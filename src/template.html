@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Guild: The Cobalt Chicken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bitter:ital,wght@0,600;0,700;0,800;1,500&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* __INLINE_CSS__ */
+</style>
+</head>
+<body>
+
+<!-- ==================== DYNAMIC LOCAL-TIME INTRO SCREEN ==================== -->
+<div class="title-overlay" id="title-screen">
+  <div class="title-frame">
+    <canvas id="title-canvas" width="960" height="450"></canvas>
+    <div class="title-left-panel" id="title-left-panel">
+      <div class="title-view" id="title-view-main">
+        <div class="crest-box">
+          <div style="font-size:10px;color:var(--cyan);margin-bottom:2px;letter-spacing:0.06em;text-transform:uppercase;" id="title-time-badge">Local Lighting: Dusk</div>
+          <h1 class="crest-title gold-emboss">THE GUILD</h1>
+          <div class="crest-sub">The Cobalt Chicken • Outskirts of the Realm</div>
+          <div class="ornament-rule" style="margin:6px 14px 2px 14px;"><span>✦</span></div>
+        </div>
+        <div class="title-menu-stack" id="title-main-buttons">
+          <button class="btn gold" id="btn-continue-run" data-action="continue-run">▶ Continue Campaign</button>
+          <button class="btn primary" data-action="toggle-new-run">⚔️ New 52-Week Campaign</button>
+          <button class="btn cyan" data-action="open-modal" data-modal="modal-compendium">📖 Compendium & Settings</button>
+        </div>
+      </div>
+
+      <div class="title-view hidden" id="new-run-drawer">
+        <div style="text-align:center;margin-bottom:6px;">
+          <div style="font-family:'Cinzel',Georgia,serif;font-size:13.5px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
+          <div style="font-size:10px;color:#d6b992;font-style:italic;">Select Difficulty (Locked for Run)</div>
+        </div>
+        <div id="diff-list" class="diff-grid-2x2"></div>
+        <div id="diff-detail-box" class="diff-detail-box"></div>
+        <div style="display:flex;gap:6px;margin-top:7px;">
+          <button class="btn sm" data-action="toggle-new-run" style="flex:1;">← Back</button>
+          <button class="btn primary sm" data-action="start-campaign" style="flex:2;">Begin Week 1</button>
+        </div>
+      </div>
+
+      <div style="font-size:10px;color:var(--muted);border-top:1px solid #3b2316;padding-top:6px;display:flex;justify-content:space-between;align-items:center;">
+        <span id="meta-status-line">Clears: 0</span>
+        <span style="color:#8c745d;">v2.1 Release</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN GAME SHELL ==================== -->
+<div class="app-shell">
+  <!-- TOP HUD BAR -->
+  <div class="hud-bar" id="hud-bar">
+    <div class="hud-group">
+      <button class="btn sm" data-action="return-title" title="Save & Return to Title Screen">☰ Title</button>
+      <div class="stat-pill">📅 <span id="hud-calendar">Wk 1/50 • Sun</span></div>
+      <div class="stat-pill">🕰️ <span id="hud-clock">8:00 AM (Setup)</span></div>
+      <div class="stat-pill gold-pill"><span id="hud-gold-ico">🪙</span> <span id="hud-gold">75g</span></div>
+      <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico">🕵️</span> <span id="hud-intel">0</span></div>
+      <div class="stat-pill finale-pill" id="hud-overthrow-pill" style="display:none;">🌹 Coup: <span id="hud-overthrow">25%</span></div>
+    </div>
+
+    <div class="hud-group">
+      <div class="susp-wrap" id="hud-susp-wrap" title="Regime Suspicion (10/10 = Garrison Raid Game Over)">
+        <div class="susp-track-art">
+          <div class="susp-slots-overlay" id="susp-bars"></div>
+        </div>
+        <span class="susp-count-tag" id="susp-label">0/10</span>
+      </div>
+      <button class="btn sm" id="btn-pause" data-action="toggle-pause" title="Pause / Resume [P]">⏸ Pause</button>
+      <button class="btn sm" id="btn-audio" data-action="toggle-audio" title="Toggle Audio">🔊 Audio</button>
+      <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]">🛡️ Guild (<span id="btn-guild-cnt">1/3</span>)</button>
+      <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board">📜 Missions (<span id="btn-msn-cnt">0</span>)</button>
+      <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]">🌹 Society (<span id="btn-soc-cnt">0/5</span>)</button>
+      <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]">🍺 Chalkboard</button>
+      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]">🔨 Upgrades</button>
+      <button class="btn sm" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
+    </div>
+  </div>
+
+  <!-- 16:9 DIORAMA STAGE & ROOM SWITCHER -->
+  <div class="stage-box">
+    <div class="room-bar">
+      <div class="room-tabs">
+        <button class="btn active" id="tab-room-taproom" data-action="switch-room" data-room="taproom">🍺 Taproom (1a)</button>
+        <button class="btn" id="tab-room-courtyard" data-action="switch-room" data-room="courtyard">🌲 Courtyard</button>
+        <button class="btn society" id="tab-room-sanctum" data-action="switch-room" data-room="sanctum" style="display:none;">🌹 Upstairs Sanctum</button>
+        <button class="btn" id="btn-stables-quick" data-action="open-modal" data-modal="modal-stables" style="display:none;">🐎 Stables (<span id="hud-horse-cnt">0/6</span>)</button>
+        <span id="stage-band-badge" style="font-size:11px;color:var(--gold);margin-left:4px;"></span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (90s Shift)</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="450"></canvas>
+      <div class="onboarding-banner hidden" id="onboarding-banner"></div>
+      <div class="inspect-card hidden" id="inspect-card"></div>
+    </div>
+
+    <div class="banner-strip">
+      <div id="serve-status-text" style="flex:1;min-width:165px;">
+        <b>8:00 AM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.
+      </div>
+      <div class="serve-dock" id="serve-dock">
+        <span class="badge" id="tap-tier-badge">🪵 Oak Spigot</span>
+        <div class="pour-meter-wrap" id="pour-meter-wrap">
+          <div class="pour-meter-art"></div>
+          <div class="pour-meter" id="pour-meter">
+            <div class="pour-fill" id="pour-fill"></div>
+            <div class="pour-zone-good" id="pour-zone-good"></div>
+            <div class="pour-zone-perf" id="pour-zone-perf"></div>
+            <div class="pour-needle" id="pour-needle"></div>
+          </div>
+        </div>
+        <button class="btn gold hold-serve-btn" id="btn-hold-serve">🍺 HOLD TO SERVE [SPACE]</button>
+      </div>
+    </div>
+
+    <div class="hotkey-bar">
+      <span>Keys: <b>1/2/3</b> Rooms • <b>M</b> Chalkboard • <b>G</b> Guild • <b>U</b> Upgrades • <b>P</b> Pause • <b>SPACE</b> Serve • Click characters to inspect</span>
+      <span id="asset-count" style="display:none;">0/76</span>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN BOTTOM DECK -->
+  <div class="deck-grid">
+    <div class="card">
+      <h3>
+        <span>🌾 Pantry & Active Chalkboard</span>
+        <label style="font-size:10px;color:var(--green);cursor:pointer;font-weight:700;">
+          <input type="checkbox" id="chk-autostock" checked style="vertical-align:middle;"> Auto-Stock · <span id="chalk-slot-summary" style="color:var(--muted);">1/1 Slots</span>
+        </label>
+      </h3>
+      <div id="chalk-mini-list" style="margin-bottom:6px;"></div>
+      <div id="pantry-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span id="deck-guild-title">🗡️ Adventurers Guild & Campus</span>
+        <div style="display:flex;gap:4px;" id="deck-guild-header-btns">
+          <button class="btn cyan sm" data-action="open-guild" data-tab="recruits">Recruits (<span id="deck-rec-cnt">5</span>)</button>
+          <button class="btn society sm" id="deck-btn-soc" style="display:none;" data-action="open-society">Petal & Thorn</button>
+        </div>
+      </h3>
+      <div id="guild-mini-list" style="max-height:132px;overflow-y:auto;"></div>
+      <div style="display:flex;gap:5px;margin-top:6px;" id="deck-guild-footer-btns">
+        <button class="btn" style="flex:1;" data-action="open-guild" data-tab="stations">Campus Stations</button>
+        <button class="btn primary" style="flex:1;" data-action="open-guild" data-tab="missions">Mission Board</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span id="deck-ledger-title">📖 Taproom Ledger</span>
+        <span class="badge" id="diff-badge">Normal</span>
+      </h3>
+      <div class="log-box" id="game-log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- 1. DAILY CHALKBOARD & PRICE LEDGER -->
+<div class="modal-backdrop" id="modal-menu">
+  <div class="modal skin-slate">
+    <h2>
+      <span>🍺 Daily Slate Chalkboard & Price Discovery Ledger</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div id="menu-lock-banner" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
+    <div id="chalkboard-slots-box" style="margin-bottom:10px;"></div>
+    <div class="menu-grid" id="recipe-ledger-grid"></div>
+  </div>
+</div>
+
+<!-- 2. UPGRADES & WEEKEND BAND BOOKINGS -->
+<div class="modal-backdrop" id="modal-upgrade">
+  <div class="modal skin-parchment">
+    <h2>
+      <span>🔨 Campus Upgrades & Stage Bookings</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div class="menu-grid" id="upgrade-list-grid"></div>
+    <div id="band-booking-section" style="display:none;margin-top:12px;border-top:1px solid rgba(92,54,24,0.35);padding-top:10px;">
+      <h3 style="margin:0 0 8px 0;font-size:14px;">🎸 Live Music Stage — Weekly Band Booking (Plays Thu / Fri / Sat)</h3>
+      <div id="band-offers-grid" class="menu-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 6-SLOT WARHORSE STABLES & 3-GEN BREEDING -->
+<div class="modal-backdrop" id="modal-stables">
+  <div class="modal skin-oak">
+    <h2>
+      <span>🐎 Courtyard Warhorse Stables (6 Stalls • 3-Gen Lineage)</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div id="stables-modal-body"></div>
+  </div>
+</div>
+
+<!-- 4. ADVENTURERS GUILD -->
+<div class="modal-backdrop" id="modal-guild">
+  <div class="modal skin-oak">
+    <h2>
+      <span>🛡️ The Adventurers Guild</span>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn" id="gtab-roster" data-action="open-guild" data-tab="roster">Roster</button>
+        <button class="btn" id="gtab-recruits" data-action="open-guild" data-tab="recruits">Sunday Recruits</button>
+        <button class="btn" id="gtab-missions" data-action="open-guild" data-tab="missions">Mission Board</button>
+        <button class="btn" id="gtab-stations" data-action="open-guild" data-tab="stations">Idle Stations</button>
+        <button class="btn" data-action="close-modals">✕ Close</button>
+      </div>
+    </h2>
+    <div id="guild-modal-body"></div>
+  </div>
+</div>
+
+<!-- 5. PETAL AND THORN -->
+<div class="modal-backdrop" id="modal-society">
+  <div class="modal skin-society">
+    <h2>
+      <span style="color:#ff9ebb;">🌹 Petal and Thorn — Inner Circle & Endgame Command</span>
+      <div style="display:flex;gap:5px;">
+        <button class="btn society" data-action="switch-room-close" data-room="sanctum">👁️ View Sanctum</button>
+        <button class="btn" data-action="close-modals">✕ Close</button>
+      </div>
+    </h2>
+    <div id="society-modal-body"></div>
+  </div>
+</div>
+
+<!-- 6. 8:00 PM END-OF-DAY SUMMARY -->
+<div class="modal-backdrop" id="modal-eod">
+  <div class="modal skin-parchment">
+    <h2><span id="eod-title">🌙 8:00 PM — End of Shift Ledger</span></h2>
+    <div id="eod-body"></div>
+  </div>
+</div>
+
+<!-- 7. COMPENDIUM & SETTINGS (INCLUDES DEV WORKBENCH & SIMULATOR ACCESS) -->
+<div class="modal-backdrop" id="modal-compendium">
+  <div class="modal skin-parchment">
+    <h2>
+      <span>📖 Barkeep's Compendium, Settings & Tools</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div id="compendium-body"></div>
+  </div>
+</div>
+
+<!-- 8. LOCAL 76-ASSET & AUDIO LOADER -->
+<div class="modal-backdrop" id="modal-assets">
+  <div class="modal skin-oak">
+    <h2>
+      <span>🖼️ 76-Asset Sprite, UI & Audio Manifest</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div style="background:var(--panel-deep);border:1px solid var(--border);padding:10px;border-radius:6px;margin-bottom:10px;font-size:12px;">
+      <p style="margin:0 0 8px 0;">All 76 assets auto-load automatically from this folder. You may also bind custom <code>.png</code>/<code>.jfif</code> overrides or custom music (<code>taproom_theme.mp3</code>, <code>courtyard_theme.mp3</code>, <code>sanctum_theme.mp3</code>) below:</p>
+      <input type="file" id="asset-folder-input" multiple accept="image/*,audio/*">
+    </div>
+    <div id="asset-manifest-grid" class="menu-grid" style="max-height:320px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- 9. DEVELOPER WORKBENCH & 400-RUN BALANCE SIMULATOR (F9 / SETTINGS) -->
+<div class="modal-backdrop" id="modal-dev">
+  <div class="modal skin-oak">
+    <h2>
+      <span>🛠️ Developer Workbench, Slicer Override & 400-Run Simulator</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+
+    <div style="background:#120906;border:1px solid #3b2316;padding:8px;border-radius:4px;margin-bottom:10px;font-size:11px;">
+      <b style="color:var(--gold);">Per-Sheet Layout Inspector:</b>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+        <select id="dev-sheet-key" style="max-width:190px;"></select>
+        <select id="dev-sheet-preset">
+          <option value="auto">Verified Manifest Default</option>
+          <option value="hero_5x4">5×4 (Hero Standard)</option>
+          <option value="hero_5x5">5×5 (Hero 5-Col)</option>
+          <option value="hero_5x6">5×6 (Hero 6-Col)</option>
+          <option value="hero_5x8">5×8 (Hero 8-Col)</option>
+          <option value="patron_5x6">5×6 (Patron 6-Col)</option>
+          <option value="patron_5x8">5×8 (Patron 8-Col)</option>
+          <option value="patron_5x9">5×9 (Patron 9-Col)</option>
+          <option value="patron_5x10">5×10 (Patron 10-Col)</option>
+        </select>
+        <label>Render H: <input type="number" id="cfg-char-h" value="68" min="32" max="128" style="width:52px;"></label>
+        <label>Hip Drop: <input type="number" id="cfg-hip-offset" value="8" min="0" max="32" style="width:46px;"></label>
+      </div>
+    </div>
+
+    <div style="background:#120906;border:1px solid #3b2316;padding:8px;border-radius:4px;margin-bottom:10px;font-size:11px;">
+      <b style="color:var(--gold);">Live Playtest Cheats & Milestone Jumps:</b>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn gold" data-action="dev-cmd" data-cmd="gold">+500g</button>
+        <button class="btn cyan" data-action="dev-cmd" data-cmd="intel">+10 Intel</button>
+        <button class="btn primary" data-action="dev-cmd" data-cmd="clear-susp">-2 Suspicion</button>
+        <button class="btn warn" data-action="dev-cmd" data-cmd="add-susp">+1 Suspicion</button>
+        <button class="btn" data-action="dev-cmd" data-cmd="spawn-patron">Spawn Patron</button>
+        <button class="btn warn" data-action="dev-cmd" data-cmd="spawn-soldier">Spawn Soldier</button>
+        <button class="btn cyan" data-action="dev-cmd" data-cmd="lv7-all">All Heroes Lv.8</button>
+        <button class="btn gold" data-action="dev-cmd" data-cmd="unlock-all">Build All Add-Ons</button>
+        <button class="btn" data-action="dev-cmd" data-cmd="unlock-rl">Unlock Real Life</button>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn" data-action="dev-jump" data-week="2">Jump Wk 2 (Stage)</button>
+        <button class="btn cyan" data-action="dev-jump" data-week="30">Jump Wk 30 (Recon #1)</button>
+        <button class="btn cyan" data-action="dev-jump" data-week="40">Jump Wk 40 (Recon #2)</button>
+        <button class="btn society" data-action="dev-jump" data-week="46">Jump Wk 46 (Warning)</button>
+        <button class="btn society" data-action="dev-jump" data-week="51">Jump Wk 51 (Coup Finale)</button>
+      </div>
+    </div>
+
+    <div style="background:#120906;border:1px solid #3b2316;padding:8px;border-radius:4px;margin-bottom:10px;font-size:11px;">
+      <b style="color:var(--gold);">📊 Built-In 400-Run Balance Simulator (Weeks 1–52 Full Campaign Math):</b>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+        <select id="sim-diff-select">
+          <option value="ALL">All 4 Difficulties (4 × 100 = 400 Runs)</option>
+          <option value="easy">Easy (100 Runs)</option>
+          <option value="normal">Normal (100 Runs)</option>
+          <option value="hard">Hard (100 Runs)</option>
+          <option value="reallife">Real Life (100 Runs)</option>
+        </select>
+        <select id="sim-skill-select">
+          <option value="0.82">Skilled Play (82% Optimal)</option>
+          <option value="0.95">Master Barkeep (95% Optimal)</option>
+          <option value="0.60">Casual Play (60% Optimal)</option>
+        </select>
+        <button class="btn primary" data-action="run-simulator">▶ Run Balance Simulation</button>
+      </div>
+      <div id="sim-results-box" style="margin-top:6px;"></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;"><b>Active Coordinates JSON:</b></div>
+    <textarea id="mapper-json-input" rows="5" style="width:100%;font-family:monospace;"></textarea>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;gap:6px;">
+      <button class="btn" data-action="coords-export">Load Current JSON</button>
+      <button class="btn" data-action="coords-reset">Reset to Defaults</button>
+      <button class="btn primary" data-action="coords-apply">Apply JSON Live</button>
+    </div>
+  </div>
+</div>
+
+<!-- 10. CAMPAIGN VICTORY / DEFEAT / RAID MODAL -->
+<div class="modal-backdrop" id="modal-gameover">
+  <div class="modal skin-society">
+    <h2 id="gameover-title">Campaign Concluded</h2>
+    <div id="gameover-body"></div>
+  </div>
+</div>
+
+<!-- 11. FTL-STYLE STORY PROLOGUE & MILESTONE DISPATCH MODAL -->
+<div class="modal-backdrop" id="modal-story">
+  <div class="modal skin-parchment story-modal" id="story-modal-inner"></div>
+</div>
+
+<!-- 12. CONTEXTUAL TUTORIAL CALLOUT TOAST -->
+<div class="tutorial-toast hidden" id="tutorial-toast" role="status" aria-live="polite">
+  <div class="tut-kicker" id="tut-kicker">💡 TAVERN GUIDE</div>
+  <div class="tut-title" id="tut-title">Welcome</div>
+  <div class="tut-body" id="tut-body"></div>
+  <div class="tut-actions">
+    <button class="btn sm" data-action="disable-tutorials" style="opacity:0.8;">Skip Tutorials</button>
+    <button class="btn gold sm" data-action="dismiss-tutorial">Got It ✓</button>
+  </div>
+</div>
+
+<script>
+/* __INLINE_JS__ */
+</script>
+</body>
+</html>

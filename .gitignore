@@ -1,0 +1,11 @@
+# Exclude large local backups, raw chunks, and design docs from GitHub Pages deploy
+Archive/
+Band_Sheets/v6_backup/
+Index-Chunk 1/
+Index-Chunk 2/
+Index-Chunk-3/
+*.docx
+*.zip
+_tmp_*.html
+.DS_Store
+Thumbs.db
