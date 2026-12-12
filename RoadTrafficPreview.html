@@ -38,7 +38,7 @@
   }
   canvas {
     display: block; width: 100%; height: auto;
-    image-rendering: pixelated;
+    image-rendering: auto;
   }
   .controls {
     margin-top: 12px;
@@ -163,7 +163,8 @@ function drawCharacterSprite(ctx, assetKey, x, y, clk, pose, seed, scale = 1) {
   ctx.fill();
   ctx.translate(Math.round(x), Math.round(y));
   if (flip) ctx.scale(-1, 1);
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, col * cw + 1, row * ch + 1, cw - 2, ch - 2, Math.round(-dw * 0.5), Math.round(-dh * 0.92), Math.round(dw), Math.round(dh));
   ctx.restore();
 }

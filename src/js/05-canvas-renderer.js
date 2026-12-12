@@ -25,7 +25,8 @@ function drawNormSlice(ctx, img, normRect, dx, dy, dw, dh) {
   const iw = img.width || img.naturalWidth;
   const ih = img.height || img.naturalHeight;
   if (!iw || !ih) return false;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = (dw < normRect.w * iw * 0.92);
+  if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     img,
     normRect.x * iw, normRect.y * ih, normRect.w * iw, normRect.h * ih,
@@ -45,7 +46,8 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
   const row = Math.floor(iconIdx / 8);
   const cw = iw / 8;
   const ch = ih / 4;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     sheet,
     col * cw + cw * 0.04, row * ch + ch * 0.02, cw * 0.92, ch * 0.72,
@@ -206,7 +208,8 @@ function drawTaproomScene(ctx, dt) {
   const now = performance.now() * 0.001;
 
   if (bgImg) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bgImg, 0, 0, 960, 450);
   } else {
     ctx.fillStyle = lv >= 4 ? "#261710" : "#1d110b";
@@ -272,7 +275,8 @@ function drawTaproomScene(ctx, dt) {
     drawCharacterSprite(ctx, hero.assetKey, slot.x, slot.y, slot.clock || 6, "idle", i + 20, 0.78, isSel, hero);
   });
   if (LOADED_ASSETS.Railing) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(LOADED_ASSETS.Railing, 0, 0, 960, 450);
   }
 
@@ -307,7 +311,8 @@ function drawTaproomScene(ctx, dt) {
 
   const barImg = LOADED_ASSETS[`${furnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(barImg, 0, 0, 960, 450);
   }
 
@@ -364,7 +369,8 @@ function drawTaproomScene(ctx, dt) {
   if (S.stageBuilt) {
     const stgImg = lv >= 4 ? LOADED_ASSETS["Level_4-5_Stage"] : LOADED_ASSETS["Level_1-3_Stage"];
     if (stgImg) {
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(stgImg, 0, 0, 960, 450);
     }
     if (isWeekendBandActive()) {
@@ -445,7 +451,8 @@ function drawTaproomScene(ctx, dt) {
             ctx.closePath();
             ctx.clip();
           }
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(
             img,
             (cs.x / 960) * cw, (cs.y / 450) * ch, (cs.w / 960) * cw, (cs.h / 450) * ch,
@@ -463,7 +470,8 @@ function drawTaproomScene(ctx, dt) {
           footY: cs.footY + 4,
           draw: () => {
             ctx.save();
-            ctx.imageSmoothingEnabled = false;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
             ctx.drawImage(
               img,
               (cs.x / 960) * cw, (fy / 450) * ch, (cs.w / 960) * cw, (fh / 450) * ch,
@@ -483,7 +491,8 @@ function drawTaproomScene(ctx, dt) {
       renderQueue.push({
         footY: tb.footY,
         draw: () => {
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(
             tablesImg,
             (tb.x / 960) * tw, (tb.y / 450) * th, (tb.w / 960) * tw, (tb.h / 450) * th,
@@ -895,7 +904,8 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   if (bg && typeof drawExteriorEnvironment === "function") {
     drawExteriorEnvironment(ctx, bg, key, seasonId, todId, now, dt, false);
   } else if (bg) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bg, 0, 0, 960, 450);
   } else {
     const sky = ctx.createLinearGradient(0, 0, 0, 180);
@@ -942,7 +952,8 @@ function drawCourtyardScene(ctx, dt = 0.016) {
           const row = h.stars >= 4.0 ? 2 : 0; // Golden-barded white warhorse for 4.0★+!
           const col = Math.floor((now * 2.2 + i) % 2);
           ctx.save();
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.translate(Math.round(sl.x), Math.round(sl.y));
           if (sl.clock >= 7 && sl.clock <= 11) ctx.scale(-1, 1);
           ctx.fillStyle = "rgba(0,0,0,0.4)";
@@ -1063,7 +1074,8 @@ function drawSanctumScene(ctx) {
   const now = performance.now() * 0.001;
 
   if (bg) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bg, 0, 0, 960, 450);
   } else {
     ctx.fillStyle = "#12080d"; ctx.fillRect(0, 0, 960, 450);
@@ -1108,7 +1120,8 @@ function drawSanctumScene(ctx) {
     q.push({
       footY: 342,
       draw: () => {
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(LOADED_ASSETS.Sanctum_Table, 0, 0, 960, 450);
       }
     });
@@ -1118,7 +1131,8 @@ function drawSanctumScene(ctx) {
     q.push({
       footY: 432,
       draw: () => {
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(LOADED_ASSETS.Sanctum_ChairBacks, 0, 0, 960, 450);
       }
     });
@@ -1219,7 +1233,8 @@ function renderTitleCanvas(dt = 0.016) {
     if (typeof drawExteriorEnvironment === "function") {
       drawExteriorEnvironment(ctx, LOADED_ASSETS.intro_backdrop, "intro_backdrop", seasonId, todId, now, dt, true);
     } else {
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(LOADED_ASSETS.intro_backdrop, 0, 0, 960, 450);
     }
 
@@ -1255,7 +1270,8 @@ function renderTitleCanvas(dt = 0.016) {
 
       // The actual angled Cobalt Chicken tavern sign swinging from its iron rings
       ctx.save();
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.translate(pivotX, pivotY);
       ctx.rotate(swing);
       ctx.drawImage(TAVERN_WALL_SIGN_IMG, ox, oy, dw, dh);
@@ -1509,7 +1525,8 @@ function drawDemoCrop(ctx, key, sx960, sy450, sw960, sh450, dx = 0, dy = 0, dw =
   const iw = img.width || img.naturalWidth;
   const ih = img.height || img.naturalHeight;
   if (!iw || !ih) return false;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, (sx960 / 960) * iw, (sy450 / 450) * ih, (sw960 / 960) * iw, (sh450 / 450) * ih, dx, dy, dw, dh);
   return true;
 }
@@ -1875,7 +1892,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
         const dh = 104, dw = dh * (cw / ch);
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(sheet, frame * cw + 1, sp.r * ch + 1, cw - 2, ch - 2, Math.round(sp.x - dw / 2), Math.round(sp.y - dh + 5), Math.round(dw), Math.round(dh));
       });
     }
@@ -1899,7 +1917,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       const hh = (hImg.height || hImg.naturalHeight) / 4;
       const hf = Math.floor(t * 5) % 4;
       const trotX = 110 + ((cyc / 6.0) * 260);
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(hImg, hf * hw + 1, 2 * hh + 1, hw - 2, hh - 2, Math.round(trotX - 42), 146, 84, 84);
       ctx.drawImage(hImg, ((hf + 2) % 4) * hw + 1, 1 * hh + 1, hw - 2, hh - 2, 315, 118, 76, 76);
     }

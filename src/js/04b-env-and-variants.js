@@ -130,7 +130,8 @@ function getSeasonalCanvas(img, cacheKey, seasonId) {
   const c = document.createElement("canvas");
   c.width = 960; c.height = 450;
   const ctx = c.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, 960, 450);
 
   try {
@@ -206,7 +207,8 @@ function drawExteriorEnvironment(ctx, baseImg, cacheKey, seasonId, todId, nowSec
 
   if (seasonalImg) {
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     // Fallback filter when running under strict file:// origin without getImageData
     if (seasonalImg === baseImg && seasonId !== "summer") {
       if (seasonId === "autumn") ctx.filter = "hue-rotate(-46deg) saturate(1.25)";
@@ -475,10 +477,11 @@ function getHeroPortraitDataUrl(hero) {
     const ih = src.height || src.naturalHeight;
     const cw = iw / 5, ch = ih / 5;
     const c = document.createElement("canvas");
-    c.width = 48; c.height = 48;
+    c.width = 64; c.height = 64;
     const ctx = c.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(src, cw * 0.14, ch * 4 + ch * 0.04, cw * 0.72, ch * 0.72, 0, 0, 48, 48);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, cw * 0.14, ch * 4 + ch * 0.04, cw * 0.72, ch * 0.72, 0, 0, 64, 64);
     const url = c.toDataURL("image/png");
     HERO_PORTRAIT_CACHE[aKey] = url;
     return url;
@@ -677,7 +680,8 @@ function drawRoadVehicle(ctx, v, now, todId) {
   const frameIdx = Math.floor(v.dist * 0.112) % 6;
   const hDraw = 76 * v.scale;
   // Grounded hoof baseline inside 256x256 cell planted cleanly on the wheel dirt line
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     horseImg,
     frameIdx * hCellW, 0, hCellW, hCellH,
@@ -709,7 +713,8 @@ function drawRoadVehicle(ctx, v, now, todId) {
       ctx.save();
       ctx.translate(wx, wy);
       ctx.rotate(angle);
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(wheelImg, -wr * 1.07, -wr * 1.07, wr * 2.14, wr * 2.14);
       ctx.restore();
     };
@@ -839,7 +844,8 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
   // Foreground Roadside Bushes & Ferns Overlay (vehicles & travelers emerge seamlessly from behind hedges!)
   const folImg = LOADED_ASSETS.Courtyard_RoadFoliage;
   if (folImg) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(folImg, 0, 0, 960, 450);
   }
 

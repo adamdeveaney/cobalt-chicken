@@ -440,7 +440,7 @@ function showGameOverModal(won, title, detail) {
         ${survivors.map(h => {
           const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
           return `<div style="display:flex;align-items:center;gap:6px;background:rgba(15,8,12,0.75);border:1px solid #8a4468;border-radius:6px;padding:4px 8px;">
-            ${p ? `<img src="${p}" style="width:34px;height:34px;image-rendering:pixelated;border-radius:4px;border:1px solid #c89b3c;" />` : ""}
+            ${p ? `<img src="${p}" style="width:34px;height:34px;image-rendering:auto;border-radius:4px;border:1px solid #c89b3c;" />` : ""}
             <div style="font-size:11px;line-height:1.25;"><b>${h.name}</b><br><span style="color:var(--muted);">Lv.${h.lv} ${h.clsId}</span></div>
           </div>`;
         }).join("")}
@@ -644,7 +644,7 @@ function renderInspectCard() {
         <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        ${p ? `<img src="${p}" style="width:42px;height:42px;image-rendering:pixelated;border-radius:5px;border:1px solid #c89b3c;filter:sepia(0.35);flex-shrink:0;" />` : ""}
+        ${p ? `<img src="${p}" style="width:42px;height:42px;image-rendering:auto;border-radius:5px;border:1px solid #c89b3c;filter:sepia(0.35);flex-shrink:0;" />` : ""}
         <div style="line-height:1.35;">
           <b style="color:#ffe5a8;">${f.name}</b><br>
           <span style="color:var(--muted);">Lv.${f.lv} ${f.clsId} • Ops Won: ${f.missionsCompleted || 0}</span><br>
@@ -707,7 +707,8 @@ function getHorseThumbDataUrl(isGolden) {
     const c = document.createElement("canvas");
     c.width = 56; c.height = 56;
     const cx = c.getContext("2d");
-    cx.imageSmoothingEnabled = false;
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
     cx.drawImage(img, 2, (isGolden ? 2 : 0) * sh + 2, sw - 4, sh - 4, 2, 2, 52, 52);
     window[key] = c.toDataURL("image/png");
     return window[key];
@@ -1388,7 +1389,7 @@ function renderGuildModal() {
           return `
             <div class="menu-card">
               <div style="display:flex;gap:8px;align-items:center;">
-                ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:pixelated;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
+                ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
                   <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
@@ -1417,7 +1418,7 @@ function renderGuildModal() {
           return `
           <div class="menu-card">
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-              ${portrait ? `<img src="${portrait}" alt="${r.name}" style="width:44px;height:44px;image-rendering:pixelated;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
+              ${portrait ? `<img src="${portrait}" alt="${r.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${r.lv} ${r.name} <span class="badge">${r.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><b style="color:var(--gold);">${r.cost}g</b></div>
                 <div style="margin:4px 0 0;">${r.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${r.weakness}</span></div>

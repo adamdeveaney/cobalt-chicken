@@ -145,7 +145,7 @@ canvas#title-canvas {
   inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
   display: block;
 }
 
@@ -511,7 +511,7 @@ canvas#game-canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 960 / 450;
-  image-rendering: pixelated;
+  image-rendering: auto;
   background: #090503;
   cursor: pointer;
   touch-action: none;
@@ -1053,7 +1053,7 @@ canvas#game-canvas {
   width: 100%;
   height: 100%;
   display: block;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .tut-caption {
   font-size: 11.5px;
@@ -1338,7 +1338,7 @@ canvas#game-canvas {
   border-radius: 5px;
   border: 1.5px solid #7d5628;
   margin-bottom: 6px;
-  image-rendering: pixelated;
+  image-rendering: auto;
   display: block;
 }
 details.adv-settings summary {
@@ -1369,7 +1369,7 @@ details.adv-settings summary {
   display: inline-block;
   vertical-align: middle;
   background-repeat: no-repeat;
-  image-rendering: pixelated;
+  image-rendering: auto;
   flex-shrink: 0;
 }
 
@@ -1534,7 +1534,7 @@ table.sim-table th {
 .msn-hero-portrait {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
+  image-rendering: auto;
   border-radius: 5px;
   border: 1.5px solid #a87b3c;
   background: #1a110b;
@@ -1573,7 +1573,7 @@ table.sim-table th {
 .msn-hero-chip img {
   width: 20px;
   height: 20px;
-  image-rendering: pixelated;
+  image-rendering: auto;
   border-radius: 3px;
   background: #140c07;
 }
@@ -1735,7 +1735,7 @@ table.sim-table th {
   border: 1.5px solid #8a6434;
   background: #170e08;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
   flex-shrink: 0;
 }
 .stat-mini-bar {
