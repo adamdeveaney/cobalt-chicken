@@ -755,6 +755,10 @@ function renderTitleScreenUI() {
     stipBtn.textContent = META.adsRemoved ? "👑 Guildmaster's Charter Active" : "👑 Guildmaster's Charter";
     stipBtn.disabled = !!META.adsRemoved;
   }
+  const bkM = document.getElementById("btn-bk-male");
+  const bkF = document.getElementById("btn-bk-female");
+  if (bkM) bkM.classList.toggle("active", selectedBarkeepGender !== "female");
+  if (bkF) bkF.classList.toggle("active", selectedBarkeepGender === "female");
   const diffList = document.getElementById("diff-list");
   if (diffList) {
     diffList.innerHTML = Object.values(DIFFICULTIES).map(d => {
@@ -2002,6 +2006,12 @@ function renderCompendiumModal() {
           </div>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-reduced-fx" ${META.reducedEffects ? "checked" : ""}> Reduced Ambient Effects (embers/weather/particles)</label>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Illustrated Field Guide Pop-Ups</label>
+          ${S ? `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:1px dashed rgba(130,90,46,0.35);">
+            <span style="font-weight:700;">Innkeeper:</span>
+            <button type="button" class="btn sm ${S.barkeepGender !== "female" ? "active" : ""}" data-action="set-active-barkeep" data-gender="male">👨 Male</button>
+            <button type="button" class="btn sm ${S.barkeepGender === "female" ? "active" : ""}" data-action="set-active-barkeep" data-gender="female">👩 Female</button>
+            <span class="p-muted" style="font-size:10px;">(Outfit: ${S.taproomLv >= 5 ? "Lv.5 Royal Coat" : (S.taproomLv >= 3 ? "Lv.3–4 Burgundy Vest" : "Lv.1–2 Apron")})</span>
+          </div>` : ""}
         </div>
       </div>
       <div class="menu-card">
@@ -2090,6 +2100,25 @@ function bindAllEvents() {
         const opening = dr ? dr.classList.contains("hidden") : true;
         setTitlePanelView(opening ? "new-run" : "main");
         renderTitleScreenUI();
+        break;
+      }
+      case "select-barkeep": {
+        selectedBarkeepGender = btn.getAttribute("data-gender") === "female" ? "female" : "male";
+        renderTitleScreenUI();
+        break;
+      }
+      case "set-active-barkeep": {
+        const g = btn.getAttribute("data-gender") === "female" ? "female" : "male";
+        selectedBarkeepGender = g;
+        if (S) {
+          S.barkeepGender = g;
+          if (typeof getActiveBarkeepAssetKey === "function" && typeof ensureAssetLoaded === "function") {
+            ensureAssetLoaded(getActiveBarkeepAssetKey());
+          }
+          saveActiveRun();
+          renderCompendiumModal();
+          renderAllUI();
+        }
         break;
       }
       case "select-diff": {

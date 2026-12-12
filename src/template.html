@@ -56,9 +56,13 @@
       </div>
 
       <div class="title-view hidden" id="new-run-drawer">
-        <div style="text-align:center;margin-bottom:6px;">
-          <div style="font-family:'Cinzel',Georgia,serif;font-size:13.5px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
-          <div style="font-size:10px;color:#d6b992;font-style:italic;">Select Difficulty (Locked for Run)</div>
+        <div style="text-align:center;margin-bottom:5px;">
+          <div style="font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
+          <div style="font-size:9.5px;color:#d6b992;font-style:italic;">Choose Innkeeper &amp; Difficulty</div>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:6px;" id="barkeep-gender-row">
+          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;">👨 Innkeeper (M)</button>
+          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;">👩 Innkeeper (F)</button>
         </div>
         <div id="diff-list" class="diff-grid-2x2"></div>
         <div id="diff-detail-box" class="diff-detail-box"></div>

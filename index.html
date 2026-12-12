@@ -442,28 +442,19 @@ canvas#title-canvas {
   border-image-source: url("src/ui/btn_crimson_p.png");
 }
 
-/* Primary Emerald-Brass Action Button (Open Tavern / Start / Hire) */
+/* Primary Emerald-Brass Painted Button (9-Slice Matching All Other Tavern Buttons!) */
 .btn.primary {
-  border-image: none;
-  background: linear-gradient(180deg, #2d7843 0%, #1a4f2a 55%, #11341c 100%);
-  border: 2px solid #82eb9f;
-  border-radius: 5px;
-  padding: 5px 12px 6px 12px;
-  min-height: 32px;
+  border-image: url("src/ui/btn_emerald_n.png") 78 112 116 112 fill / 6px 10px 9px 10px stretch;
   color: #f4fff7;
-  box-shadow:
-    inset 0 1px 0 rgba(210, 255, 224, 0.42),
-    inset 0 -3px 0 rgba(7, 26, 12, 0.85),
-    0 3px 8px rgba(0, 0, 0, 0.65);
 }
 .btn.primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #389151 0%, #216334 55%, #164223 100%);
-  border-color: #bcffce;
-  filter: drop-shadow(0 0 9px rgba(72, 207, 112, 0.48));
+  border-image-source: url("src/ui/btn_emerald_h.png");
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(72, 207, 112, 0.48));
 }
 .btn.primary:active:not(:disabled) {
+  border-image-source: url("src/ui/btn_emerald_p.png");
   transform: translateY(1px);
-  filter: brightness(0.92);
 }
 
 /* Compact button variant for HUD bar, table rows & pantry */
@@ -475,8 +466,10 @@ canvas#title-canvas {
   font-size: 11px;
 }
 .btn.primary.sm {
-  border-width: 2px;
-  padding: 3px 9px 4px 9px;
+  min-height: 27px;
+  border-width: 5px 8px 7px 8px;
+  border-image-width: 5px 8px 7px 8px;
+  padding: 1px 8px 2px 8px;
 }
 
 /* ==================== DIORAMA STAGE, ONBOARDING & PAINTED POUR DOCK ==================== */
@@ -753,7 +746,7 @@ canvas#game-canvas {
   display: none;
   justify-content: center;
   align-items: center;
-  z-index: 80;
+  z-index: 160;
   padding: 14px;
   backdrop-filter: blur(4px);
 }
@@ -1819,9 +1812,13 @@ table.sim-table th {
       </div>
 
       <div class="title-view hidden" id="new-run-drawer">
-        <div style="text-align:center;margin-bottom:6px;">
-          <div style="font-family:'Cinzel',Georgia,serif;font-size:13.5px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
-          <div style="font-size:10px;color:#d6b992;font-style:italic;">Select Difficulty (Locked for Run)</div>
+        <div style="text-align:center;margin-bottom:5px;">
+          <div style="font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
+          <div style="font-size:9.5px;color:#d6b992;font-style:italic;">Choose Innkeeper &amp; Difficulty</div>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:6px;" id="barkeep-gender-row">
+          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;">👨 Innkeeper (M)</button>
+          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;">👩 Innkeeper (F)</button>
         </div>
         <div id="diff-list" class="diff-grid-2x2"></div>
         <div id="diff-detail-box" class="diff-detail-box"></div>
@@ -2318,7 +2315,13 @@ const ASSET_MANIFEST = {
   // 2. ITEMS, PROPS, STORY LEADS, MOUNTS & BAND (6 FILES)
   Items_UI:             { file: "Items_UI.png",             fallbacks: ["Items_UI.jfif"],             keyMode: "flood",  category: "ui",    layout: "icons_4x8" },
   Props_Taps_Memorials: { file: "Props_Taps_Memorials.png", fallbacks: ["Props_Taps_Memorials.jfif"], keyMode: "flood",  category: "prop" },
-  Master_Barkeep:       { file: "Master_Barkeep.png",       fallbacks: ["Master_Barkeep.jfif"],       keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Master_Barkeep:       { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barkeep_Male_Lv1:     { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barkeep_Male_Lv3:     { file: "Barkeep_Male_Lv3.png",     fallbacks: ["Barkeep_Male_Lv1.png"],      keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barkeep_Male_Lv5:     { file: "Barkeep_Male_Lv5.png",     fallbacks: ["Barkeep_Male_Lv3.png"],      keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barkeep_Female_Lv1:   { file: "Barkeep_Female_Lv1.png",   fallbacks: ["Barkeep_Male_Lv1.png"],      keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barkeep_Female_Lv3:   { file: "Barkeep_Female_Lv3.png",   fallbacks: ["Barkeep_Female_Lv1.png"],    keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barkeep_Female_Lv5:   { file: "Barkeep_Female_Lv5.png",   fallbacks: ["Barkeep_Female_Lv3.png"],    keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Vespera_Botanist:     { file: "Vespera_Botanist.png",     fallbacks: ["Vespera_Botanist.jfif"],     keyMode: "flood",  category: "char",  layout: "vespera_5x5" },
   Horses:               { file: "Horses.png",               fallbacks: ["Horses.jfif"],               keyMode: "flood",  category: "mount", layout: "horse_4x4" },
   Stage_Band:           { file: "Stage_Band.png",           fallbacks: ["Stage_Band.jfif"],           keyMode: "flood",  category: "char",  layout: "band_3x4" },
@@ -5615,6 +5618,7 @@ let S = null;
 let hasLiveCampaign = false;
 let midShiftSaveAccum = 0;
 let selectedDiffId = "normal";
+let selectedBarkeepGender = "male";
 let activeGuildTab = "roster";
 let manualPaused = false;
 let modalPaused = false;
@@ -5823,6 +5827,7 @@ function buildDefaultCampaignState(diffId) {
   return {
     version: 5,
     diffId: diff.id,
+    barkeepGender: selectedBarkeepGender === "female" ? "female" : "male",
     week: 1,
     dayIdx: 0,
     phase: "setup",
@@ -6044,6 +6049,7 @@ function migrateAndNormalizeState(raw) {
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
   if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
+  m.barkeepGender = raw.barkeepGender === "female" ? "female" : "male";
   // Advance uidCounter past saved value so resumed campaigns never collide IDs
   if (typeof raw.uidCounter === "number" && raw.uidCounter > uidCounter) {
     uidCounter = raw.uidCounter + 10;
@@ -6053,6 +6059,13 @@ function migrateAndNormalizeState(raw) {
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(m);
 
   return m;
+}
+
+function getActiveBarkeepAssetKey() {
+  const g = (S && S.barkeepGender === "female") ? "Female" : "Male";
+  const lv = S ? (S.taproomLv || 1) : 1;
+  const tier = lv >= 5 ? "Lv5" : (lv >= 3 ? "Lv3" : "Lv1");
+  return `Barkeep_${g}_${tier}`;
 }
 
 function saveActiveRun(force = false) {
@@ -8667,7 +8680,9 @@ function drawTaproomScene(ctx, dt) {
   } else {
     barkeepAnim.x = barkeepAnim.targetX;
   }
-  drawCharacterSprite(ctx, "Master_Barkeep", barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
+  const bkKey = (typeof getActiveBarkeepAssetKey === "function") ? getActiveBarkeepAssetKey() : "Barkeep_Male_Lv1";
+  if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(bkKey);
+  drawCharacterSprite(ctx, bkKey, barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
 
   // 3. Ensure active tier furniture & bar layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
   const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
@@ -11137,6 +11152,10 @@ function renderTitleScreenUI() {
     stipBtn.textContent = META.adsRemoved ? "👑 Guildmaster's Charter Active" : "👑 Guildmaster's Charter";
     stipBtn.disabled = !!META.adsRemoved;
   }
+  const bkM = document.getElementById("btn-bk-male");
+  const bkF = document.getElementById("btn-bk-female");
+  if (bkM) bkM.classList.toggle("active", selectedBarkeepGender !== "female");
+  if (bkF) bkF.classList.toggle("active", selectedBarkeepGender === "female");
   const diffList = document.getElementById("diff-list");
   if (diffList) {
     diffList.innerHTML = Object.values(DIFFICULTIES).map(d => {
@@ -12384,6 +12403,12 @@ function renderCompendiumModal() {
           </div>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-reduced-fx" ${META.reducedEffects ? "checked" : ""}> Reduced Ambient Effects (embers/weather/particles)</label>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Illustrated Field Guide Pop-Ups</label>
+          ${S ? `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:1px dashed rgba(130,90,46,0.35);">
+            <span style="font-weight:700;">Innkeeper:</span>
+            <button type="button" class="btn sm ${S.barkeepGender !== "female" ? "active" : ""}" data-action="set-active-barkeep" data-gender="male">👨 Male</button>
+            <button type="button" class="btn sm ${S.barkeepGender === "female" ? "active" : ""}" data-action="set-active-barkeep" data-gender="female">👩 Female</button>
+            <span class="p-muted" style="font-size:10px;">(Outfit: ${S.taproomLv >= 5 ? "Lv.5 Royal Coat" : (S.taproomLv >= 3 ? "Lv.3–4 Burgundy Vest" : "Lv.1–2 Apron")})</span>
+          </div>` : ""}
         </div>
       </div>
       <div class="menu-card">
@@ -12472,6 +12497,25 @@ function bindAllEvents() {
         const opening = dr ? dr.classList.contains("hidden") : true;
         setTitlePanelView(opening ? "new-run" : "main");
         renderTitleScreenUI();
+        break;
+      }
+      case "select-barkeep": {
+        selectedBarkeepGender = btn.getAttribute("data-gender") === "female" ? "female" : "male";
+        renderTitleScreenUI();
+        break;
+      }
+      case "set-active-barkeep": {
+        const g = btn.getAttribute("data-gender") === "female" ? "female" : "male";
+        selectedBarkeepGender = g;
+        if (S) {
+          S.barkeepGender = g;
+          if (typeof getActiveBarkeepAssetKey === "function" && typeof ensureAssetLoaded === "function") {
+            ensureAssetLoaded(getActiveBarkeepAssetKey());
+          }
+          saveActiveRun();
+          renderCompendiumModal();
+          renderAllUI();
+        }
         break;
       }
       case "select-diff": {

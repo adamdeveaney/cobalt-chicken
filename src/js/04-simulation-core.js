@@ -6,6 +6,7 @@ let S = null;
 let hasLiveCampaign = false;
 let midShiftSaveAccum = 0;
 let selectedDiffId = "normal";
+let selectedBarkeepGender = "male";
 let activeGuildTab = "roster";
 let manualPaused = false;
 let modalPaused = false;
@@ -214,6 +215,7 @@ function buildDefaultCampaignState(diffId) {
   return {
     version: 5,
     diffId: diff.id,
+    barkeepGender: selectedBarkeepGender === "female" ? "female" : "male",
     week: 1,
     dayIdx: 0,
     phase: "setup",
@@ -435,6 +437,7 @@ function migrateAndNormalizeState(raw) {
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
   if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
+  m.barkeepGender = raw.barkeepGender === "female" ? "female" : "male";
   // Advance uidCounter past saved value so resumed campaigns never collide IDs
   if (typeof raw.uidCounter === "number" && raw.uidCounter > uidCounter) {
     uidCounter = raw.uidCounter + 10;
@@ -444,6 +447,13 @@ function migrateAndNormalizeState(raw) {
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(m);
 
   return m;
+}
+
+function getActiveBarkeepAssetKey() {
+  const g = (S && S.barkeepGender === "female") ? "Female" : "Male";
+  const lv = S ? (S.taproomLv || 1) : 1;
+  const tier = lv >= 5 ? "Lv5" : (lv >= 3 ? "Lv3" : "Lv1");
+  return `Barkeep_${g}_${tier}`;
 }
 
 function saveActiveRun(force = false) {

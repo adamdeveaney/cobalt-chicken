@@ -289,7 +289,9 @@ function drawTaproomScene(ctx, dt) {
   } else {
     barkeepAnim.x = barkeepAnim.targetX;
   }
-  drawCharacterSprite(ctx, "Master_Barkeep", barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
+  const bkKey = (typeof getActiveBarkeepAssetKey === "function") ? getActiveBarkeepAssetKey() : "Barkeep_Male_Lv1";
+  if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(bkKey);
+  drawCharacterSprite(ctx, bkKey, barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
 
   // 3. Ensure active tier furniture & bar layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
   const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
