@@ -248,7 +248,17 @@ function drawTaproomScene(ctx, dt) {
   }
   drawCharacterSprite(ctx, "Master_Barkeep", barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
 
-  const barImg = lv === 5 ? LOADED_ASSETS.Level_5_Bar : LOADED_ASSETS["Level_1-4_Bar"];
+  // 3. Ensure active tier furniture & bar layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
+  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
+  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(`${furnTier}_Bar`);
+    ensureAssetLoaded(`${furnTier}_Chairs`);
+    ensureAssetLoaded(`${furnTier}_ChairSeats`);
+    ensureAssetLoaded(`${furnTier}_ChairBacks`);
+    ensureAssetLoaded(`${furnTier}_Tables`);
+  }
+
+  const barImg = LOADED_ASSETS[`${furnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(barImg, 0, 0, 960, 450);
@@ -272,15 +282,35 @@ function drawTaproomScene(ctx, dt) {
     ctx.fill();
     ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
-  }
 
-  // 3. Ensure active tier furniture depth layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
-  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
-  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(`${furnTier}_Chairs`);
-    ensureAssetLoaded(`${furnTier}_ChairSeats`);
-    ensureAssetLoaded(`${furnTier}_ChairBacks`);
-    ensureAssetLoaded(`${furnTier}_Tables`);
+    // Live animated golden ale pour stream & frothy foam droplets while holding to serve!
+    if (holdState && holdState.active && !SPRITE_RENDER_CFG.reducedEffects) {
+      const pct = holdState.pct || 0;
+      const inGold = pct >= 75 && pct <= 92;
+      const inGreen = pct >= 50 && pct < 75;
+      const streamCol = inGold ? "#ffe97a" : (inGreen ? "#f5c84c" : "#d9922b");
+      const sx = tapPos.x + (S.tapTier >= 2 ? -2 : 0);
+      const sy = tapPos.y - (S.tapTier >= 2 ? 12 : 6);
+      ctx.save();
+      ctx.strokeStyle = streamCol;
+      ctx.lineWidth = inGold ? 3 : 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.sin(now * 28) * 1.4, sy + 14);
+      ctx.stroke();
+      // Frothy foam crown rising at the mug
+      ctx.fillStyle = inGold ? "#fff9d6" : "#f7ebd0";
+      const foamR = 3.2 + Math.sin(now * 24) * 1.1 + (pct / 100) * 2.2;
+      ctx.beginPath();
+      ctx.arc(sx, sy + 13, foamR, 0, Math.PI * 2);
+      ctx.fill();
+      if (inGold) {
+        ctx.fillStyle = "#fff4a8";
+        ctx.fillRect(sx - 6 + Math.sin(now * 19) * 3, sy + 4, 2, 2);
+        ctx.fillRect(sx + 5 + Math.cos(now * 23) * 3, sy + 7, 2, 2);
+      }
+      ctx.restore();
+    }
   }
 
   // 4. Right-Wall Live Music Stage (1b-5b) + Animated 3-Piece Weekend Band
@@ -437,6 +467,10 @@ function drawTaproomScene(ctx, dt) {
     });
   });
 
+  // Identify whichever waiting patron SPACE / Hold-to-Serve will target next for the glowing reticle!
+  const nextAutoTarget = (typeof pickNextWaitingPatron === "function") ? pickNextWaitingPatron() : null;
+  const activeTargetId = holdState.active ? holdState.targetPatronId : (nextAutoTarget ? nextAutoTarget.id : null);
+
   // Walking & Seated Patrons (seamless swap into seated/drinking sprites on stools & chairs!)
   S.patrons.forEach((p, idx) => {
     const isSeated = p.state === "waiting" || p.state === "drinking";
@@ -446,11 +480,25 @@ function drawTaproomScene(ctx, dt) {
       : (SPRITE_RENDER_CFG.stoolHipOffset ?? SPRITE_RENDER_CFG.hipOffset);
     const drawY = isSeated ? p.y + seatHip : p.y;
     const isTarget = holdState.active && holdState.targetPatronId === p.id;
+    const isNextTarget = !holdState.active && p.state === "waiting" && activeTargetId === p.id;
     const isSel = isTarget || (inspectedEntity && inspectedEntity.id === p.id) || (hoveredEntity && hoveredEntity.id === p.id);
 
     renderQueue.push({
       footY: p.y,
       draw: () => {
+        // Subtle pulsing ground target reticle under the next-to-serve patron!
+        if (isTarget || isNextTarget) {
+          const pulse = 0.65 + 0.35 * Math.sin(now * (isTarget ? 11 : 6));
+          ctx.save();
+          ctx.strokeStyle = p.isSoldier
+            ? `rgba(255, 100, 100, ${pulse.toFixed(2)})`
+            : (isTarget ? `rgba(255, 232, 118, ${pulse.toFixed(2)})` : `rgba(243, 200, 82, ${(pulse * 0.78).toFixed(2)})`);
+          ctx.lineWidth = isTarget ? 2.4 : 1.7;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 2, 17 + (isTarget ? 2 : 0), 6.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         drawCharacterSprite(ctx, p.assetKey, p.x, drawY, p.clock, p.state, idx + 40, 0.96, isSel);
         if (p.state === "waiting") {
           const ratio = Math.max(0, p.patience / p.maxPatience);
@@ -534,6 +582,46 @@ function drawTaproomScene(ctx, dt) {
 
   renderQueue.sort((a, b) => a.footY - b.footY);
   renderQueue.forEach(item => item.draw());
+
+  // Dynamic Taproom 8:00 AM -> 8:00 PM Lighting & Flickering Hearth Firelight Glow
+  if (!SPRITE_RENDER_CFG.reducedEffects && S) {
+    const dayFrac = S.phase === "service"
+      ? Math.max(0, Math.min(1, (S.shiftElapsed || 0) / SHIFT_DURATION))
+      : (S.phase === "eod" ? 1 : 0);
+    ctx.save();
+    if (dayFrac < 0.30) {
+      // Crisp 8:00 AM Morning Sunbeams slanting gently from upper-left rafters
+      const mAlpha = (1 - dayFrac / 0.30) * 0.085;
+      const sunGrad = ctx.createLinearGradient(120, 0, 620, 420);
+      sunGrad.addColorStop(0, `rgba(255, 244, 205, ${mAlpha.toFixed(3)})`);
+      sunGrad.addColorStop(1, "rgba(255, 244, 205, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, 960, 450);
+    } else if (dayFrac >= 0.55) {
+      // Golden Afternoon -> Warm Candlelit Evening Twilight shift
+      const eve = (dayFrac - 0.55) / 0.45;
+      const amberA = Math.sin(eve * Math.PI) * 0.085;
+      const duskA  = Math.max(0, (eve - 0.32) / 0.68) * 0.17;
+      if (amberA > 0.005) {
+        ctx.fillStyle = `rgba(255, 162, 68, ${amberA.toFixed(3)})`;
+        ctx.fillRect(0, 0, 960, 450);
+      }
+      if (duskA > 0.005) {
+        ctx.fillStyle = `rgba(14, 10, 32, ${duskA.toFixed(3)})`;
+        ctx.fillRect(0, 0, 960, 450);
+      }
+    }
+    // Warm flickering hearth firelight bloom radiating across the left tables (intensifies toward evening!)
+    const hearthPulse = 0.09 + 0.03 * Math.sin(now * 6.5) + 0.015 * Math.cos(now * 11.3) + dayFrac * 0.07;
+    const hGlow = ctx.createRadialGradient(132, 315, 14, 132, 315, 275);
+    hGlow.addColorStop(0, `rgba(255, 152, 48, ${hearthPulse.toFixed(3)})`);
+    hGlow.addColorStop(0.55, `rgba(255, 118, 32, ${(hearthPulse * 0.42).toFixed(3)})`);
+    hGlow.addColorStop(1, "rgba(255, 100, 20, 0)");
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = hGlow;
+    ctx.fillRect(0, 0, 460, 450);
+    ctx.restore();
+  }
 
   // Ambient hearth embers & golden dust motes (intensify during Pour Combo Fever!)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
@@ -943,6 +1031,69 @@ function renderGameCanvas(dt) {
     }
   }
 
+  // Flying Served Drink / Meal Delivery Arcs (bar tap -> served guest!)
+  if (typeof deliveryArcs !== "undefined") {
+    for (let i = deliveryArcs.length - 1; i >= 0; i--) {
+      const da = deliveryArcs[i];
+      da.t += dt / da.dur;
+      if (da.t >= 1) { deliveryArcs.splice(i, 1); continue; }
+      const u = da.t;
+      const omt = 1 - u;
+      const px = omt * omt * da.x0 + 2 * omt * u * da.cx + u * u * da.x1;
+      const py = omt * omt * da.y0 + 2 * omt * u * da.cy + u * u * da.y1;
+      ctx.save();
+      ctx.globalAlpha = u > 0.8 ? (1 - u) * 5 : 0.96;
+      ctx.fillStyle = "rgba(255, 232, 150, 0.25)";
+      ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill();
+      if (!drawItemIconCanvas(ctx, da.iconIdx, px, py, 18)) {
+        ctx.font = "14px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(da.emoji || "🍺", px, py + 5);
+      }
+      ctx.restore();
+    }
+  }
+
+  // Living Hero & Tavern Speech-Bubble Quips
+  if (typeof activeQuips !== "undefined" && S && S.room === "taproom") {
+    for (let i = activeQuips.length - 1; i >= 0; i--) {
+      const q = activeQuips[i];
+      q.life -= dt;
+      if (q.life <= 0) { activeQuips.splice(i, 1); continue; }
+      const fadeIn = Math.min(1, (q.maxLife - q.life) * 7 + 0.15);
+      const fadeOut = Math.min(1, q.life * 2.2);
+      ctx.save();
+      ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+      ctx.font = "600 10.5px 'Atkinson Hyperlegible', sans-serif";
+      const tw = ctx.measureText(q.text).width;
+      const bw = Math.min(250, tw + 16);
+      const bh = 21;
+      const bx = Math.max(10, Math.min(950 - bw, Math.round(q.x - bw / 2)));
+      const by = Math.max(12, Math.round(q.y));
+      ctx.fillStyle = "rgba(248, 238, 214, 0.96)";
+      ctx.strokeStyle = "#6e441e";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6);
+      else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+      // Little parchment speech-bubble tail pointing toward the speaker
+      const tx = Math.max(bx + 12, Math.min(bx + bw - 12, Math.round(q.x)));
+      ctx.beginPath();
+      ctx.moveTo(tx - 5, by + bh - 1);
+      ctx.lineTo(tx, by + bh + 6);
+      ctx.lineTo(tx + 5, by + bh - 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = q.color || "#241308";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(q.text, bx + bw / 2, by + bh / 2 + 0.5, bw - 10);
+      ctx.restore();
+    }
+  }
+
   // Smooth 60 FPS Pour Needle update (only touches 2 style properties, zero DOM rebuild!)
   const fill = document.getElementById("pour-fill");
   const needle = document.getElementById("pour-needle");
@@ -1020,12 +1171,12 @@ function findEntityAtCanvas(cx, cy) {
 function ensureTutorialDemoAssets(tutId) {
   if (typeof ensureAssetLoaded !== "function") return;
   const req = {
-    day1_setup:     ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Items_UI"],
-    first_patron:   ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Patron_1_Male", "Items_UI"],
+    day1_setup:     ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Items_UI"],
+    first_patron:   ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Patron_1_Male", "Items_UI"],
     first_eod:      ["Taproom_Level_1", "Level_1-2_Tables", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female", "Items_UI"],
     day2_guild:     ["Taproom_Level_1", "Courtyard_BS0-S0", "Vespera_Botanist", "Knight_Male", "Archer_Female", "Alchemist_Male", "Items_UI"],
-    first_regime:   ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Regime_Soldier_Male", "Master_Barkeep", "Items_UI"],
-    upgrades_ready: ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Props_Taps_Memorials"],
+    first_regime:   ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Regime_Soldier_Male", "Master_Barkeep", "Items_UI"],
+    upgrades_ready: ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Bar", "Level_3-4_Bar", "Level_5_Bar", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Props_Taps_Memorials"],
     stage_ready:    ["Taproom_Level_5", "Level_4-5_Stage", "Band_caitlin", "Patron_3_Male", "Patron_4_Female"],
     stables_ready:  ["Courtyard_BS1-S1", "Horses", "Cavalier_Female", "Knight_Male"],
     society_ready:  ["Secret_Society_Room", "Sanctum_Table", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"]
@@ -1112,7 +1263,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   if (tutId === "day1_setup") {
     // 1. Live Taproom bar backdrop + Barkeep + floating interactive Chalkboard card
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
-    drawDemoCrop(ctx, "Level_1-4_Bar",   340, 120, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_Bar",   340, 120, 440, 248);
     drawDemoCrop(ctx, "Level_1-2_Chairs",340, 120, 440, 248);
     drawCharacterSprite(ctx, "Master_Barkeep", 195, 148, 6, "idle", 1, 1.05, false);
 
@@ -1178,7 +1329,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   if (tutId === "first_patron") {
     // 2. Live Hold-to-Pour Gauge Demo with Barkeep, Seated Patron, Golden Release & Coin Arcs!
     drawDemoCrop(ctx, "Taproom_Level_1", 365, 135, 360, 203);
-    drawDemoCrop(ctx, "Level_1-4_Bar",   365, 135, 360, 203);
+    drawDemoCrop(ctx, "Level_1-2_Bar",   365, 135, 360, 203);
     drawDemoCrop(ctx, "Level_1-2_Chairs",365, 135, 360, 203);
 
     const pouring = cyc >= 0.8 && cyc < 3.3;
@@ -1300,7 +1451,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   if (tutId === "first_regime") {
     // 5. Regime Patrol Alert: Pulsing Red Banner Shield + Draining Patience Ring + Suspicion Meter
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 145, 420, 236);
-    drawDemoCrop(ctx, "Level_1-4_Bar",   340, 145, 420, 236);
+    drawDemoCrop(ctx, "Level_1-2_Bar",   340, 145, 420, 236);
     drawDemoCrop(ctx, "Level_1-2_Chairs",340, 145, 420, 236);
 
     const sx = 185, sy = 195;
@@ -1359,6 +1510,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     const lbl  = tier === 0 ? "Tier 1–2: Rustic Oak & Keg Tap" : (tier === 1 ? "Tier 3–4: Mahogany, Leather & Brass Tap" : "Tier 5: Royal Velvet, Marble & Alchemist Tap!");
 
     drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
+    drawDemoCrop(ctx, `${pf}_Bar`, 120, 150, 560, 315);
     drawDemoCrop(ctx, `${pf}_Chairs`, 120, 150, 560, 315);
     drawDemoCrop(ctx, `${pf}_Tables`, 120, 150, 560, 315);
     drawDemoCrop(ctx, `${pf}_ChairSeats`, 120, 150, 560, 315);

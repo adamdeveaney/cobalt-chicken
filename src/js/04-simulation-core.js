@@ -58,6 +58,56 @@ function addFloatText(x, y, text, color = "#f3c852") {
   floatTexts.push({ x, y, text, color, life: 1.45, maxLife: 1.45 });
 }
 const coinArcs = [];
+const deliveryArcs = [];
+const activeQuips = [];
+let quipCooldown = 5.5;
+
+function spawnDeliveryArc(x0, y0, x1, y1, iconIdx, emoji) {
+  if (SPRITE_RENDER_CFG.reducedEffects) return;
+  deliveryArcs.push({
+    x0, y0, x1, y1,
+    cx: (x0 + x1) * 0.5,
+    cy: Math.min(y0, y1) - 42,
+    iconIdx, emoji,
+    t: 0,
+    dur: 0.42
+  });
+}
+
+function spawnTavernQuip(x, y, text, color = "#241308") {
+  if (!text) return;
+  activeQuips.push({ x, y, text, color, life: 3.6, maxLife: 3.6 });
+  if (activeQuips.length > 3) activeQuips.shift();
+}
+
+function getHeroBio(hero) {
+  if (!hero) return "";
+  if (hero.bio) return hero.bio;
+  const pool = hero.isVespera ? HERO_BIOS.Vespera : (HERO_BIOS[hero.clsId] || HERO_BIOS.Fighter);
+  const hash = (hero.name || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  hero.bio = pool[hash % pool.length];
+  return hero.bio;
+}
+
+function pickQuipForHero(hero) {
+  if (!hero) return "";
+  if (hero.isVespera) return TAVERN_QUIPS.vespera[Math.floor(Math.random() * TAVERN_QUIPS.vespera.length)];
+  if (S && S.patrons && S.patrons.some(p => p.isSoldier && p.state !== "leaving") && Math.random() < 0.45) {
+    return TAVERN_QUIPS.regime[Math.floor(Math.random() * TAVERN_QUIPS.regime.length)];
+  }
+  if (S && S.pourStreak >= 4 && Math.random() < 0.40) {
+    return TAVERN_QUIPS.streak[Math.floor(Math.random() * TAVERN_QUIPS.streak.length)];
+  }
+  if (typeof isWeekendBandActive === "function" && isWeekendBandActive() && Math.random() < 0.40) {
+    return TAVERN_QUIPS.band[Math.floor(Math.random() * TAVERN_QUIPS.band.length)];
+  }
+  if (S && S.week >= 28 && Math.random() < 0.35) {
+    return TAVERN_QUIPS.late_game[Math.floor(Math.random() * TAVERN_QUIPS.late_game.length)];
+  }
+  const pool = (TAVERN_QUIPS.general && TAVERN_QUIPS.general[hero.clsId]) || TAVERN_QUIPS.general.Fighter;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 function spawnCoinArcs(x, y, count = 3) {
   if (SPRITE_RENDER_CFG.reducedEffects) return;
   for (let i = 0; i < count; i++) {
@@ -134,6 +184,10 @@ function rollHero(clsId, level = 1, forceVespera = false) {
     traits: cls.traits.slice(),
     weakness,
     isVespera: !!forceVespera,
+    bio: (function() {
+      const pool = forceVespera ? (HERO_BIOS.Vespera || []) : ((HERO_BIOS && HERO_BIOS[cls.id]) || []);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : "";
+    })(),
     station: "floor",
     missionId: null,
     missionsCompleted: 0,
@@ -679,6 +733,7 @@ function spawnPatron(forceType = null) {
     roleLabel = PATRON_TIERS[tier].name;
     basePatience = PATRON_TIERS[tier].patience;
     baseSpeed = PATRON_TIERS[tier].speed;
+    if (S.room === "taproom") SoundEngine.playSFX("door_bell");
   }
 
   const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
@@ -874,6 +929,7 @@ function completeServePatron(patron, quality) {
     if (typeof triggerHaptic === "function") triggerHaptic([35, 30, 35]);
     SoundEngine.playSFX("outrageous");
     addFloatText(patron.x, patron.y - 46, "😡 Outrageous!", "#ff6b6b");
+    if (typeof showOverpriceAlert === "function") showOverpriceAlert(item.name, price);
     if (patron.isSoldier) {
       const activeIds = S.chalkboard.filter(Boolean);
       const allOutrageous = activeIds.length > 0 && activeIds.every(id => {
@@ -967,6 +1023,9 @@ function completeServePatron(patron, quality) {
   patron.drinkTimer = 3.2;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
+  const tapX = barkeepAnim ? barkeepAnim.x : 550;
+  const tapY = (barkeepAnim ? barkeepAnim.y : 250) - 24;
+  spawnDeliveryArc(tapX, tapY, patron.x, patron.y - 28, item ? item.iconIdx : UI_ICON_IDX.swill, item ? item.emoji : "🍺");
   if (typeof spawnCoinArcs === "function") spawnCoinArcs(patron.x, patron.y - 34, Math.min(6, Math.max(2, Math.ceil(totalGold / 8))));
   if (typeof triggerHaptic === "function") triggerHaptic(quality === "perfect" ? 24 : (quality === "good" ? 10 : 0));
 
@@ -1017,6 +1076,25 @@ function updateServiceShift(rawDt) {
   }
   if (S.phase !== "service") return;
   S.shiftElapsed += dt;
+
+  // Periodic ambient living tavern chatter from idle heroes in the Taproom!
+  if (S.room === "taproom" && S.guild && S.guild.length) {
+    quipCooldown -= rawDt;
+    if (quipCooldown <= 0) {
+      quipCooldown = 9.5 + Math.random() * 6.5;
+      const speakers = S.guild.filter(h => !h.missionId && h.injuredDays <= 0 && h.station !== "forge" && h.station !== "stables" && h.station !== "garden");
+      if (speakers.length) {
+        const sp = speakers[Math.floor(Math.random() * speakers.length)];
+        let slot = null;
+        if (sp.isVespera) slot = (MAP_COORDS.guildSlots || [])[0];
+        else {
+          const idx = speakers.filter(x => !x.isVespera).indexOf(sp) + 1;
+          slot = (MAP_COORDS.guildSlots || [])[idx % 20];
+        }
+        if (slot) spawnTavernQuip(slot.x, slot.y - 70, pickQuipForHero(sp));
+      }
+    }
+  }
 
   if (S.shiftElapsed < SPAWN_CUTOFF_SEC) {
     S.spawnTimer -= dt;

@@ -334,6 +334,26 @@ function dismissTutorialPopup() {
   if (modal) modal.classList.remove("open");
   modalPaused = !!document.querySelector(".modal-backdrop.open");
 }
+let nowPlayingTimer = null;
+function showNowPlayingToast(label) {
+  const el = document.getElementById("now-playing-pill");
+  if (!el || !label) return;
+  el.textContent = label;
+  el.classList.add("show");
+  if (nowPlayingTimer) clearTimeout(nowPlayingTimer);
+  nowPlayingTimer = setTimeout(() => { el.classList.remove("show"); }, 4200);
+}
+
+let overpriceAlertTimer = null;
+function showOverpriceAlert(itemName, price) {
+  const el = document.getElementById("overprice-alert");
+  if (!el) return;
+  el.textContent = `⚠️ ${itemName} overpriced (${price}g)! Tap to Fix [M]`;
+  el.classList.add("show");
+  if (overpriceAlertTimer) clearTimeout(overpriceAlertTimer);
+  overpriceAlertTimer = setTimeout(() => { el.classList.remove("show"); }, 5500);
+}
+
 function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -344,6 +364,11 @@ function openModal(modalId) {
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   const target = document.getElementById(modalId);
   if (!target) return;
+  if (modalId === "modal-menu") {
+    const oa = document.getElementById("overprice-alert");
+    if (oa) oa.classList.remove("show");
+  }
+  SoundEngine.playSFX("page_turn");
   target.classList.add("open");
   modalPaused = true;
 
@@ -1014,8 +1039,20 @@ function renderMenuModal() {
     }).join(" + ");
     const batchCost = m.ing.reduce((sum, id) => sum + getDiff().ingCosts[INGREDIENTS.findIndex(x => x.id === id)], 0);
     const kr = S.knownReactions[m.id] || {};
-    const histPairs = Object.entries(kr.history || {}).map(([p, em]) => `${p}g:${em}`).join(" · ");
-    const ledgerHint = histPairs || kr.lastReaction || "Undiscovered — watch patron faces!";
+    const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+    const hasCheap  = histEntries.some(([, em]) => em === "🤩");
+    const hasFair   = histEntries.some(([, em]) => em === "😊");
+    const hasPricey = histEntries.some(([, em]) => em === "😒");
+    const hasOutr   = histEntries.some(([, em]) => em === "😡");
+    const pinsHtml = histEntries.length
+      ? histEntries.map(([p, em]) => {
+          const cls = em === "😊" ? "fair" : (em === "🤩" ? "cheap" : (em === "😒" ? "pricey" : "outr"));
+          return `<span class="price-pin ${cls}">${p}g ${em}</span>`;
+        }).join("")
+      : `<span style="color:var(--muted);font-style:italic;">Serve guests to map price reactions!</span>`;
+    const sweetBadge = (kr.minFair !== null && kr.minFair !== undefined)
+      ? `<span style="color:#72e698;font-weight:700;">😊 Sweet Spot: ${kr.minFair === kr.maxFair ? `${kr.minFair}g` : `${kr.minFair}–${kr.maxFair}g`}</span>`
+      : `<span style="color:var(--cyan);">📖 Price Discovery Ledger</span>`;
     const canPrep = m.ing.every(id => (S.pantry[id] || 0) >= 1);
 
     return `
@@ -1027,7 +1064,16 @@ function renderMenuModal() {
           </button>
         </div>
         <div style="color:var(--muted);margin-bottom:4px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></div>
-        <div style="font-size:10.5px;color:var(--cyan);margin-bottom:6px;">📖 ${ledgerHint}</div>
+        <div class="price-meter-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">🤩 · 😊 · 😒 · 😡</span></div>
+          <div class="price-meter-track">
+            <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
+            <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
+            <div class="pm-seg pricey ${hasPricey ? "lit" : ""}"></div>
+            <div class="pm-seg outr ${hasOutr ? "lit" : ""}"></div>
+          </div>
+          <div class="price-meter-pins">${pinsHtml}</div>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="display:flex;align-items:center;gap:4px;">
             <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" title="Decrease by 5g">-5</button>
@@ -1251,6 +1297,7 @@ function renderGuildModal() {
                 <div style="flex:1;min-width:0;">
                   <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
+                  <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap;">
@@ -1279,6 +1326,7 @@ function renderGuildModal() {
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${r.lv} ${r.name} <span class="badge">${r.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><b style="color:var(--gold);">${r.cost}g</b></div>
                 <div style="margin:4px 0 0;">${r.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${r.weakness}</span></div>
+                <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(r) : ""}"</div>
               </div>
             </div>
             <button class="btn primary" data-action="hire-recruit" data-id="${r.id}" ${(S.hiredToday || S.guild.length >= cap || S.gold < r.cost) ? "disabled" : ""}>Hire Operative (${r.cost}g)</button>
@@ -1505,10 +1553,20 @@ function renderCompendiumModal() {
     </div>
     <div class="menu-grid" style="margin-bottom:10px;">
       <div class="menu-card">
-        <b class="p-gold">✨ Visual &amp; Comfort Settings</b>
-        <div style="margin-top:6px;display:flex;flex-direction:column;gap:5px;">
+        <b class="p-gold">🎚️ Audio Mixer &amp; Comfort Settings</b>
+        <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+          <div class="vol-slider-row">
+            <span>🎵 Music</span>
+            <input type="range" id="rng-music-vol" min="0" max="100" value="${Math.round((META.musicVol ?? 0.78) * 100)}">
+            <b id="lbl-music-vol" style="min-width:34px;text-align:right;">${Math.round((META.musicVol ?? 0.78) * 100)}%</b>
+          </div>
+          <div class="vol-slider-row">
+            <span>🔔 SFX</span>
+            <input type="range" id="rng-sfx-vol" min="0" max="100" value="${Math.round((META.sfxVol ?? 0.85) * 100)}">
+            <b id="lbl-sfx-vol" style="min-width:34px;text-align:right;">${Math.round((META.sfxVol ?? 0.85) * 100)}%</b>
+          </div>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-reduced-fx" ${META.reducedEffects ? "checked" : ""}> Reduced Ambient Effects (embers/weather/particles)</label>
-          <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Contextual Tutorial Pop-Ups</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Illustrated Field Guide Pop-Ups</label>
         </div>
       </div>
       <div class="menu-card">
@@ -1930,6 +1988,15 @@ function bindAllEvents() {
     else if (t.id === "chk-autostock" && S) { S.autoStock = t.checked; saveActiveRun(); renderDeck(); }
     else if (t.id === "chk-reduced-fx") { META.reducedEffects = t.checked; SPRITE_RENDER_CFG.reducedEffects = t.checked; saveMetaProfile(); }
     else if (t.id === "chk-show-tips") { META.onboardingDismissed = !t.checked; saveMetaProfile(); renderOnboardingBanner(); }
+    else if (t.id === "rng-music-vol") {
+      META.musicVol = Math.max(0, Math.min(1, parseInt(t.value, 10) / 100));
+      const lb = document.getElementById("lbl-music-vol"); if (lb) lb.textContent = `${t.value}%`;
+      SoundEngine.applyVolumeSettings(); saveMetaProfile();
+    } else if (t.id === "rng-sfx-vol") {
+      META.sfxVol = Math.max(0, Math.min(1, parseInt(t.value, 10) / 100));
+      const lb = document.getElementById("lbl-sfx-vol"); if (lb) lb.textContent = `${t.value}%`;
+      SoundEngine.applyVolumeSettings(); SoundEngine.playSFX("ui_click"); saveMetaProfile();
+    }
     else if (t.getAttribute("data-action") === "station-select") { assignHeroStation(t.getAttribute("data-hero"), t.value); renderGuildModal(); renderDeck(); }
     else if (t.getAttribute("data-action") === "finale-select") { assignFinaleOperative(parseInt(t.getAttribute("data-slot"), 10), t.value, false); renderSocietyModal(); renderHUD(true); }
     else if (t.id === "dev-sheet-key") {
@@ -1980,11 +2047,17 @@ function bindAllEvents() {
         }
         if (hit && (hit.kind === "hero" || hit.kind === "society")) {
           inspectedEntity = hit; renderInspectCard();
+          if (typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
+            spawnTavernQuip(cx, cy - 34, pickQuipForHero(hit.data));
+          }
           return;
         }
         beginHoldServe(null);
       } else {
         inspectedEntity = hit;
+        if (hit && (hit.kind === "hero" || hit.kind === "society") && typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
+          spawnTavernQuip(cx, cy - 34, pickQuipForHero(hit.data));
+        }
         renderInspectCard();
       }
     });

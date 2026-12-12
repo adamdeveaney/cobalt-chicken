@@ -533,3 +533,101 @@ const TAVERN_EVENTS = [
     ]
   }
 ];
+
+/* --- LIVING HERO PERSONALITY BIOS & CONTEXTUAL TAVERN QUIPS --- */
+const HERO_BIOS = {
+  Vespera: [
+    "Keeper of the Lavender Cloak — archivist of forgotten royal ledgers and architect of Petal & Thorn."
+  ],
+  Fighter: [
+    "Former quarry bouncer who left the capital after Varek's tax thugs burned their brother's cart.",
+    "Carries a notched broadsword and swears the Cobalt Ale heals bruises faster than liniment.",
+    "Won three village wrestling belts before joining the outskirts underground."
+  ],
+  Archer: [
+    "Former royal forester who refused to hunt starving poachers in the King's Pines.",
+    "Can split a copper coin at sixty paces — prefers quiet corners near the hearth.",
+    "Tracks Red Banner supply wagons by the mud on their spokes."
+  ],
+  Alchemist: [
+    "Exiled apothecary who brews soothing tonic by day and smokescreens by midnight.",
+    "Always smells faintly of lavender, juniper, and singed eyebrows.",
+    "Keeps twelve coded reagent jars tucked inside their traveling satchel."
+  ],
+  Nightwatch: [
+    "Walked the lantern beat for ten winters until the watch was replaced by Varek's mercenaries.",
+    "Knows every alley, cellar grate, and loose cobblestone between the bridge and the citadel.",
+    "Sleeps with one eye open and a brass whistle on their collar."
+  ],
+  Bard: [
+    "Collected banned ballads from seven provinces — hides coded ciphers inside tavern choruses.",
+    "Never pays full price for strings and charms secrets out of tipsy captains effortlessly.",
+    "Claims a good fiddle tune lowers suspicion faster than a bribe."
+  ],
+  Smith: [
+    "Apprenticed at the Royal Foundry before Varek melted down plowshares for siege bolts.",
+    "Tests every horseshoe by ear and drinks stout straight from the pitcher.",
+    "Quiet, steady hands that can forge a blade or pick a padlock."
+  ],
+  Assassin: [
+    "Vanished from the capital guild rolls three summers ago; leaves no bootprints on wet timber.",
+    "Speaks softly, tips generously, and watches every doorway from the corner.",
+    "Prefers a clean dispatch over a noisy brawl."
+  ],
+  Professor: [
+    "Dismissed from the Grand Academy for publishing true grain-shortage tallies.",
+    "Carries ink-stained cuffs and an encyclopedic memory of garrison patrol schedules.",
+    "Insists rebellions are won with logistics, ciphers, and warm soup."
+  ],
+  Knight: [
+    "Swore an oath to the realm, not to a usurper — hung up their royal tabard in disgust.",
+    "Polishes their greaves beside the hearth and keeps watch over every apprentice.",
+    "Still rides like thunder when the horn calls."
+  ],
+  Cavalier: [
+    "Outrider from the eastern pastures who can outrun any Red Banner dragoon.",
+    "Talks to the stable horses more often than to nobles — and gets better answers.",
+    "Knows every hidden ford across the river."
+  ]
+};
+
+const TAVERN_QUIPS = {
+  vespera: [
+    "Keep the ale flowing — the walls have ears tonight.",
+    "Every fair mug buys us another week of cover.",
+    "Watch the Red Banners closely, barkeep.",
+    "Our network grows stronger with every shift."
+  ],
+  band: [
+    "Now THIS band knows how to lift a roof!",
+    "Encore! Pour another round for the stage!",
+    "Best music within forty leagues of the capital!"
+  ],
+  regime: [
+    "Careful... Red Banners at the bar.",
+    "Smile and pour true — don't give 'em an excuse.",
+    "Keep your voices low till the patrol leaves."
+  ],
+  streak: [
+    "Look at that pour! Smooth as silk!",
+    "Barkeep's on fire tonight!",
+    "Not a single drop spilled — cheers!"
+  ],
+  late_game: [
+    "Word in the valley says the usurper's grip is slipping...",
+    "Soon the Cobalt Rose will bloom in the capital.",
+    "Keep our blades sharp and our glasses full."
+  ],
+  general: {
+    Fighter:    ["Pour it heavy, boss — long road back from the ridge.", "My sword arm's earned a tall mug today."],
+    Archer:     ["Spotted two supply carts on the north trail at dawn.", "Best hearth fire in the whole province."],
+    Alchemist:  ["Mmm, hints of mountain hops and juniper — superb!", "Need fresh herbs? Point me toward the woods."],
+    Nightwatch: ["All quiet by the south gate... for now.", "Lanterns are lit and doors are solid."],
+    Bard:       ["I've got a new verse about Varek — just whisper it!", "This room has splendid acoustics!"],
+    Smith:      ["The forge is hot and the ale is cold. Perfection.", "Nothing beats honest oak and honest iron."],
+    Assassin:   ["Saw three couriers pass the crossroads. Noted.", "Quiet corner, sharp ale — just how I like it."],
+    Professor:  ["By my calculations, fair pricing maximizes tip velocity!", "Fascinating clientele tonight, barkeep."],
+    Knight:     ["For the realm — and for the finest inn on the outskirts!", "The stables are ready whenever you give the word."],
+    Cavalier:   ["Wind's shifting east — fine weather for riding.", "My mount's rested and eager for the next run."]
+  }
+};

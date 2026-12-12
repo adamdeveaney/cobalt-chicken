@@ -30,7 +30,9 @@ let META = {
   realLifeUnlocked: false,
   adsRemoved: false,
   reducedEffects: false,
-  onboardingDismissed: false
+  onboardingDismissed: false,
+  musicVol: 0.78,
+  sfxVol: 0.85
 };
 
 function loadMetaProfile() {
@@ -44,6 +46,8 @@ function loadMetaProfile() {
       META.adsRemoved = !!p.adsRemoved;
       META.reducedEffects = !!p.reducedEffects;
       META.onboardingDismissed = !!p.onboardingDismissed;
+      if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
+      if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
     }
   } catch (e) {}
@@ -248,7 +252,7 @@ const CORE_BOOT_ASSETS = new Set([
   "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
   "Items_UI", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist",
-  "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-4_Bar", "Level_1-2_Tables", "Railing",
+  "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-2_Bar", "Level_1-2_Tables", "Railing",
   "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
   "Courtyard_BS0-S0"
 ]);
@@ -293,7 +297,7 @@ function preloadCampaignAssets(st) {
     ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
   } else if (lv >= 3) {
     ensureAssetLoaded("Level_3-4_Chairs"); ensureAssetLoaded("Level_3-4_ChairSeats"); ensureAssetLoaded("Level_3-4_ChairBacks");
-    ensureAssetLoaded("Level_3-4_Tables");
+    ensureAssetLoaded("Level_3-4_Bar"); ensureAssetLoaded("Level_3-4_Tables");
   }
   if (st.stageBuilt) {
     ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
@@ -374,9 +378,17 @@ const SoundEngine = {
       try {
         this.ctx = new AC();
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 0.72;
+        this.masterGain.gain.value = 0.72 * (typeof META.sfxVol === "number" ? META.sfxVol : 0.85);
         this.masterGain.connect(this.ctx.destination);
       } catch (e) {}
+    }
+  },
+  applyVolumeSettings() {
+    if (this.masterGain) {
+      this.masterGain.gain.value = 0.72 * (typeof META.sfxVol === "number" ? META.sfxVol : 0.85);
+    }
+    if (this.extAudio) {
+      this.extAudio.volume = Math.max(0, Math.min(1, 0.44 * (typeof META.musicVol === "number" ? META.musicVol : 0.78)));
     }
   },
   resume() {
@@ -568,24 +580,37 @@ const SoundEngine = {
       case "ui_click":
         this.tone(360, 0.035, "triangle", 0.04, 290);
         break;
+      case "page_turn":
+        this.noise(0.085, 2100, 1.4, 0.032);
+        this.noise(0.06, 3400, 2.2, 0.018, 0.03);
+        break;
+      case "door_bell":
+        this.tone(1174.66, 0.16, "sine", 0.034);
+        this.tone(1567.98, 0.24, "sine", 0.030, null, 0.07);
+        this.noise(0.05, 520, 1.5, 0.018);
+        break;
       case "pour_tick": {
         const pct = (typeof holdState !== "undefined" ? holdState.pct : 50);
-        this.noise(0.08, 700 + pct * 14, 3.2, 0.032);
-        this.tone(240 + pct * 3.8, 0.055, "sine", 0.025);
+        this.noise(0.075, 650 + pct * 18, 2.8, 0.035);
+        this.noise(0.045, 2200 + pct * 22, 4.2, 0.016, 0.015);
+        this.tone(220 + pct * 4.4, 0.055, "sine", 0.026, 250 + pct * 4.8);
         break;
       }
       case "serve_good":
-        // Ceramic mug set down + crisp chord
-        this.noise(0.06, 480, 1.5, 0.04);
-        this.tone(523.25, 0.13, "triangle", 0.07);
-        this.tone(659.25, 0.18, "triangle", 0.075, null, 0.065);
+        // Wooden mug thud + warm glass clink + chord
+        this.noise(0.055, 360, 1.4, 0.048);
+        this.tone(1480, 0.05, "sine", 0.032, null, 0.01);
+        this.tone(523.25, 0.13, "triangle", 0.068);
+        this.tone(659.25, 0.19, "triangle", 0.074, null, 0.06);
         break;
       case "serve_perfect":
-        // Glass clink + shimmering triad
-        this.tone(1760, 0.07, "sine", 0.05);
-        this.tone(587.33, 0.12, "triangle", 0.08, null, 0.02);
-        this.tone(880.00, 0.16, "triangle", 0.085, null, 0.08);
-        this.tone(1174.66, 0.24, "sine", 0.075, null, 0.14);
+        // Crisp crystal clink + celebratory harp arpeggio
+        this.noise(0.045, 420, 1.5, 0.040);
+        this.tone(1760, 0.08, "sine", 0.055);
+        this.tone(2349.3, 0.10, "sine", 0.035, null, 0.03);
+        this.tone(587.33, 0.14, "triangle", 0.078, null, 0.02);
+        this.tone(880.00, 0.18, "triangle", 0.084, null, 0.075);
+        this.tone(1174.66, 0.26, "sine", 0.076, null, 0.13);
         break;
       case "serve_miss":
         this.noise(0.10, 320, 1.2, 0.04);
@@ -802,6 +827,23 @@ const SOUNDTRACK_FILES = {
   band_silverline:  "Audio/band_silverline.mp3"
 };
 
+const SOUNDTRACK_TITLES = {
+  title:            "♪ The Cobalt Chicken Overture",
+  taproom:          "♪ Hearth & Tankard",
+  courtyard:        "♪ Sunlit Outskirts",
+  sanctum:          "♪ Council of the Lavender Cloak",
+  band_caitlin:     "🎸 Caitlin & The Loud Sounds — Raise Your Mugs High",
+  band_velvet:      "🎻 The Velvet Alibi — Whisper Under Lavender",
+  band_crows:       "🪕 Three Crows & a Lantern — Raven's Lantern",
+  band_lateshift:   "🎵 The Late Shift — Last Ember on the Road",
+  band_lowtide:     "⚓ Low Tide Chorus — Saltwind Shanty",
+  band_heavyhearts: "🎻 The Heavy Hearts — Stout & Timber Jig",
+  band_coldfront:   "🎶 Cold Front Trio — Frostpeak Highland March",
+  band_highwater:   "🪕 Highwater Reel — Riverboat Reel",
+  band_glassharbor: "🎼 Glass Harbor Quartet — Minuet of the Blue Lantern",
+  band_silverline:  "🎺 Silver Line Ensemble — Gilded Spire Fanfare"
+};
+
 SoundEngine.getOrCreateBgm = function(trackKey) {
   if (this.bgmFailed[trackKey] || !SOUNDTRACK_FILES[trackKey]) return null;
   if (window.location.protocol === "blob:") return null;
@@ -881,6 +923,10 @@ SoundEngine.stepMusic = function(dt) {
     }
   }
 
+  // Scale target music volume by player's Music Volume slider (META.musicVol)
+  const mVolMult = (typeof META.musicVol === "number") ? META.musicVol : 0.78;
+  targetVol *= mVolMult;
+
   // Stream & crossfade mastered MP3 tracks once user has interacted (respecting browser autoplay rules!)
   const desiredPlayer = this.audioUnlocked ? this.getOrCreateBgm(desiredKey) : null;
   if (desiredPlayer) {
@@ -888,6 +934,9 @@ SoundEngine.stepMusic = function(dt) {
       this.bgmActiveKey = desiredKey;
       if (desiredPlayer.paused) {
         desiredPlayer.play().catch(() => {});
+      }
+      if (mVolMult > 0.02 && typeof showNowPlayingToast === "function" && SOUNDTRACK_TITLES[desiredKey]) {
+        showNowPlayingToast(SOUNDTRACK_TITLES[desiredKey]);
       }
     } else if (desiredPlayer.paused && this.audioUnlocked) {
       desiredPlayer.play().catch(() => {});

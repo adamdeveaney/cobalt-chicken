@@ -1164,6 +1164,120 @@ canvas#game-canvas {
   .tut-layout { grid-template-columns: 1fr; gap: 10px; }
 }
 
+/* Moonlighter-Style Visual Price Range Discovery Bar */
+.price-meter-wrap {
+  margin: 4px 0 7px;
+  background: rgba(14, 8, 5, 0.72);
+  border: 1px solid rgba(181, 132, 58, 0.35);
+  border-radius: 5px;
+  padding: 5px 7px;
+}
+.price-meter-track {
+  position: relative;
+  height: 12px;
+  border-radius: 4px;
+  overflow: visible;
+  display: flex;
+  background: #23140b;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  margin: 4px 0 3px;
+}
+.pm-seg { height: 100%; opacity: 0.42; }
+.pm-seg.cheap { flex: 1; background: #3bb6e8; border-radius: 3px 0 0 3px; }
+.pm-seg.fair  { flex: 1; background: #49c96d; }
+.pm-seg.pricey{ flex: 1; background: #e8a73b; }
+.pm-seg.outr  { flex: 1; background: #e04646; border-radius: 0 3px 3px 0; }
+.pm-seg.lit   { opacity: 0.92; box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.35); }
+.price-meter-pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 10px;
+}
+.price-pin {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  background: rgba(34, 20, 11, 0.95);
+  border: 1px solid #6b4623;
+  color: #f4e2bc;
+}
+.price-pin.fair  { border-color: #49c96d; color: #9effb8; background: rgba(18, 56, 28, 0.92); }
+.price-pin.cheap { border-color: #3bb6e8; color: #a8e8ff; }
+.price-pin.pricey{ border-color: #e8a73b; color: #ffe09a; }
+.price-pin.outr  { border-color: #ff6060; color: #ffb2b2; background: rgba(68, 16, 18, 0.92); }
+
+/* Subtle "Now Playing" Music Ticker Pill */
+.now-playing-pill {
+  position: fixed;
+  top: 54px;
+  right: 16px;
+  z-index: 140;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.93) 0%, rgba(15, 8, 5, 0.95) 100%);
+  color: #ffe8a3;
+  border: 1.5px solid rgba(212, 162, 76, 0.72);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.now-playing-pill.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 1-Tap Mid-Shift Overprice Alert Banner */
+.overprice-alert {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 145;
+  background: linear-gradient(180deg, #8b1e24 0%, #561015 100%);
+  color: #fff2d6;
+  border: 2px solid #ffd269;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.75), 0 0 14px rgba(255, 92, 92, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.overprice-alert.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.hero-bio-line {
+  font-size: 10.5px;
+  font-style: italic;
+  color: #c8b28d;
+  margin-top: 3px;
+  line-height: 1.32;
+}
+.vol-slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.vol-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: #d4a24c;
+  cursor: pointer;
+}
+
 /* Band booking card concept art thumbnail */
 .band-book-thumb {
   width: 100%;
@@ -1665,6 +1779,17 @@ canvas#game-canvas {
 .tut-step-text { font-size: 10.5px !important; line-height: 1.3 !important; }
 .tut-tip { padding: 5px 7px !important; font-size: 10.5px !important; line-height: 1.3 !important; }
 .tut-footer { margin-top: 7px !important; padding-top: 6px !important; }
+.now-playing-pill {
+  top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
+  right: max(8px, env(safe-area-inset-right)) !important;
+  font-size: 10px !important;
+  padding: 3px 9px !important;
+}
+.overprice-alert {
+  top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
+  font-size: 10.5px !important;
+  padding: 4px 11px !important;
+}
 
 </style>
 </head>
@@ -2105,6 +2230,12 @@ canvas#game-canvas {
   </div>
 </div>
 
+<!-- Subtle "Now Playing" Music Ticker Pill -->
+<div class="now-playing-pill" id="now-playing-pill" aria-live="polite"></div>
+
+<!-- 1-Tap Mid-Shift Overprice Alert Banner -->
+<button class="overprice-alert" id="overprice-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to lower price"></button>
+
 <script>
 // >>> SOURCE: src/js/01-manifest-and-coords.js
 /* ============================================================================
@@ -2274,7 +2405,8 @@ const ASSET_MANIFEST = {
   Level_5_Chairs:       { file: "Level_5_Chairs.png",       fallbacks: ["Level_5_Chairs.jfif"],       keyMode: "global", category: "layer" },
   Level_5_ChairSeats:   { file: "Level_5_ChairSeats.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Level_5_ChairBacks:   { file: "Level_5_ChairBacks.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
-  "Level_1-4_Bar":      { file: "Level_1-4_Bar.png",        fallbacks: ["Level_1-4_Bar.jpeg"],        keyMode: "global", category: "layer" },
+  "Level_1-2_Bar":      { file: "Level_1-2_Bar.png",        fallbacks: ["Level_1-4_Bar.png","Level_1-4_Bar.jpeg"], keyMode: "global", category: "layer" },
+  "Level_3-4_Bar":      { file: "Level_3-4_Bar.png",        fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Level_5_Bar:          { file: "Level_5_Bar.png",          fallbacks: ["Level_5_Bar.jfif"],          keyMode: "global", category: "layer" },
   "Level_1-2_Tables":   { file: "Level_1-2_Tables.png",     fallbacks: ["Level_1-4_Tables.png","Level_1-4_Tables.jpeg"], keyMode: "global", category: "layer" },
   "Level_3-4_Tables":   { file: "Level_3-4_Tables.png",     fallbacks: [],                            keyMode: "skip",   category: "layer" },
@@ -3079,6 +3211,104 @@ const TAVERN_EVENTS = [
   }
 ];
 
+/* --- LIVING HERO PERSONALITY BIOS & CONTEXTUAL TAVERN QUIPS --- */
+const HERO_BIOS = {
+  Vespera: [
+    "Keeper of the Lavender Cloak — archivist of forgotten royal ledgers and architect of Petal & Thorn."
+  ],
+  Fighter: [
+    "Former quarry bouncer who left the capital after Varek's tax thugs burned their brother's cart.",
+    "Carries a notched broadsword and swears the Cobalt Ale heals bruises faster than liniment.",
+    "Won three village wrestling belts before joining the outskirts underground."
+  ],
+  Archer: [
+    "Former royal forester who refused to hunt starving poachers in the King's Pines.",
+    "Can split a copper coin at sixty paces — prefers quiet corners near the hearth.",
+    "Tracks Red Banner supply wagons by the mud on their spokes."
+  ],
+  Alchemist: [
+    "Exiled apothecary who brews soothing tonic by day and smokescreens by midnight.",
+    "Always smells faintly of lavender, juniper, and singed eyebrows.",
+    "Keeps twelve coded reagent jars tucked inside their traveling satchel."
+  ],
+  Nightwatch: [
+    "Walked the lantern beat for ten winters until the watch was replaced by Varek's mercenaries.",
+    "Knows every alley, cellar grate, and loose cobblestone between the bridge and the citadel.",
+    "Sleeps with one eye open and a brass whistle on their collar."
+  ],
+  Bard: [
+    "Collected banned ballads from seven provinces — hides coded ciphers inside tavern choruses.",
+    "Never pays full price for strings and charms secrets out of tipsy captains effortlessly.",
+    "Claims a good fiddle tune lowers suspicion faster than a bribe."
+  ],
+  Smith: [
+    "Apprenticed at the Royal Foundry before Varek melted down plowshares for siege bolts.",
+    "Tests every horseshoe by ear and drinks stout straight from the pitcher.",
+    "Quiet, steady hands that can forge a blade or pick a padlock."
+  ],
+  Assassin: [
+    "Vanished from the capital guild rolls three summers ago; leaves no bootprints on wet timber.",
+    "Speaks softly, tips generously, and watches every doorway from the corner.",
+    "Prefers a clean dispatch over a noisy brawl."
+  ],
+  Professor: [
+    "Dismissed from the Grand Academy for publishing true grain-shortage tallies.",
+    "Carries ink-stained cuffs and an encyclopedic memory of garrison patrol schedules.",
+    "Insists rebellions are won with logistics, ciphers, and warm soup."
+  ],
+  Knight: [
+    "Swore an oath to the realm, not to a usurper — hung up their royal tabard in disgust.",
+    "Polishes their greaves beside the hearth and keeps watch over every apprentice.",
+    "Still rides like thunder when the horn calls."
+  ],
+  Cavalier: [
+    "Outrider from the eastern pastures who can outrun any Red Banner dragoon.",
+    "Talks to the stable horses more often than to nobles — and gets better answers.",
+    "Knows every hidden ford across the river."
+  ]
+};
+
+const TAVERN_QUIPS = {
+  vespera: [
+    "Keep the ale flowing — the walls have ears tonight.",
+    "Every fair mug buys us another week of cover.",
+    "Watch the Red Banners closely, barkeep.",
+    "Our network grows stronger with every shift."
+  ],
+  band: [
+    "Now THIS band knows how to lift a roof!",
+    "Encore! Pour another round for the stage!",
+    "Best music within forty leagues of the capital!"
+  ],
+  regime: [
+    "Careful... Red Banners at the bar.",
+    "Smile and pour true — don't give 'em an excuse.",
+    "Keep your voices low till the patrol leaves."
+  ],
+  streak: [
+    "Look at that pour! Smooth as silk!",
+    "Barkeep's on fire tonight!",
+    "Not a single drop spilled — cheers!"
+  ],
+  late_game: [
+    "Word in the valley says the usurper's grip is slipping...",
+    "Soon the Cobalt Rose will bloom in the capital.",
+    "Keep our blades sharp and our glasses full."
+  ],
+  general: {
+    Fighter:    ["Pour it heavy, boss — long road back from the ridge.", "My sword arm's earned a tall mug today."],
+    Archer:     ["Spotted two supply carts on the north trail at dawn.", "Best hearth fire in the whole province."],
+    Alchemist:  ["Mmm, hints of mountain hops and juniper — superb!", "Need fresh herbs? Point me toward the woods."],
+    Nightwatch: ["All quiet by the south gate... for now.", "Lanterns are lit and doors are solid."],
+    Bard:       ["I've got a new verse about Varek — just whisper it!", "This room has splendid acoustics!"],
+    Smith:      ["The forge is hot and the ale is cold. Perfection.", "Nothing beats honest oak and honest iron."],
+    Assassin:   ["Saw three couriers pass the crossroads. Noted.", "Quiet corner, sharp ale — just how I like it."],
+    Professor:  ["By my calculations, fair pricing maximizes tip velocity!", "Fascinating clientele tonight, barkeep."],
+    Knight:     ["For the realm — and for the finest inn on the outskirts!", "The stables are ready whenever you give the word."],
+    Cavalier:   ["Wind's shifting east — fine weather for riding.", "My mount's rested and eager for the next run."]
+  }
+};
+
 
 // >>> SOURCE: src/js/03-storage-assets-audio.js
 /* ============================================================================
@@ -3113,7 +3343,9 @@ let META = {
   realLifeUnlocked: false,
   adsRemoved: false,
   reducedEffects: false,
-  onboardingDismissed: false
+  onboardingDismissed: false,
+  musicVol: 0.78,
+  sfxVol: 0.85
 };
 
 function loadMetaProfile() {
@@ -3127,6 +3359,8 @@ function loadMetaProfile() {
       META.adsRemoved = !!p.adsRemoved;
       META.reducedEffects = !!p.reducedEffects;
       META.onboardingDismissed = !!p.onboardingDismissed;
+      if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
+      if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
     }
   } catch (e) {}
@@ -3331,7 +3565,7 @@ const CORE_BOOT_ASSETS = new Set([
   "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
   "Items_UI", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist",
-  "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-4_Bar", "Level_1-2_Tables", "Railing",
+  "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-2_Bar", "Level_1-2_Tables", "Railing",
   "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
   "Courtyard_BS0-S0"
 ]);
@@ -3376,7 +3610,7 @@ function preloadCampaignAssets(st) {
     ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
   } else if (lv >= 3) {
     ensureAssetLoaded("Level_3-4_Chairs"); ensureAssetLoaded("Level_3-4_ChairSeats"); ensureAssetLoaded("Level_3-4_ChairBacks");
-    ensureAssetLoaded("Level_3-4_Tables");
+    ensureAssetLoaded("Level_3-4_Bar"); ensureAssetLoaded("Level_3-4_Tables");
   }
   if (st.stageBuilt) {
     ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
@@ -3457,9 +3691,17 @@ const SoundEngine = {
       try {
         this.ctx = new AC();
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 0.72;
+        this.masterGain.gain.value = 0.72 * (typeof META.sfxVol === "number" ? META.sfxVol : 0.85);
         this.masterGain.connect(this.ctx.destination);
       } catch (e) {}
+    }
+  },
+  applyVolumeSettings() {
+    if (this.masterGain) {
+      this.masterGain.gain.value = 0.72 * (typeof META.sfxVol === "number" ? META.sfxVol : 0.85);
+    }
+    if (this.extAudio) {
+      this.extAudio.volume = Math.max(0, Math.min(1, 0.44 * (typeof META.musicVol === "number" ? META.musicVol : 0.78)));
     }
   },
   resume() {
@@ -3651,24 +3893,37 @@ const SoundEngine = {
       case "ui_click":
         this.tone(360, 0.035, "triangle", 0.04, 290);
         break;
+      case "page_turn":
+        this.noise(0.085, 2100, 1.4, 0.032);
+        this.noise(0.06, 3400, 2.2, 0.018, 0.03);
+        break;
+      case "door_bell":
+        this.tone(1174.66, 0.16, "sine", 0.034);
+        this.tone(1567.98, 0.24, "sine", 0.030, null, 0.07);
+        this.noise(0.05, 520, 1.5, 0.018);
+        break;
       case "pour_tick": {
         const pct = (typeof holdState !== "undefined" ? holdState.pct : 50);
-        this.noise(0.08, 700 + pct * 14, 3.2, 0.032);
-        this.tone(240 + pct * 3.8, 0.055, "sine", 0.025);
+        this.noise(0.075, 650 + pct * 18, 2.8, 0.035);
+        this.noise(0.045, 2200 + pct * 22, 4.2, 0.016, 0.015);
+        this.tone(220 + pct * 4.4, 0.055, "sine", 0.026, 250 + pct * 4.8);
         break;
       }
       case "serve_good":
-        // Ceramic mug set down + crisp chord
-        this.noise(0.06, 480, 1.5, 0.04);
-        this.tone(523.25, 0.13, "triangle", 0.07);
-        this.tone(659.25, 0.18, "triangle", 0.075, null, 0.065);
+        // Wooden mug thud + warm glass clink + chord
+        this.noise(0.055, 360, 1.4, 0.048);
+        this.tone(1480, 0.05, "sine", 0.032, null, 0.01);
+        this.tone(523.25, 0.13, "triangle", 0.068);
+        this.tone(659.25, 0.19, "triangle", 0.074, null, 0.06);
         break;
       case "serve_perfect":
-        // Glass clink + shimmering triad
-        this.tone(1760, 0.07, "sine", 0.05);
-        this.tone(587.33, 0.12, "triangle", 0.08, null, 0.02);
-        this.tone(880.00, 0.16, "triangle", 0.085, null, 0.08);
-        this.tone(1174.66, 0.24, "sine", 0.075, null, 0.14);
+        // Crisp crystal clink + celebratory harp arpeggio
+        this.noise(0.045, 420, 1.5, 0.040);
+        this.tone(1760, 0.08, "sine", 0.055);
+        this.tone(2349.3, 0.10, "sine", 0.035, null, 0.03);
+        this.tone(587.33, 0.14, "triangle", 0.078, null, 0.02);
+        this.tone(880.00, 0.18, "triangle", 0.084, null, 0.075);
+        this.tone(1174.66, 0.26, "sine", 0.076, null, 0.13);
         break;
       case "serve_miss":
         this.noise(0.10, 320, 1.2, 0.04);
@@ -3885,6 +4140,23 @@ const SOUNDTRACK_FILES = {
   band_silverline:  "Audio/band_silverline.mp3"
 };
 
+const SOUNDTRACK_TITLES = {
+  title:            "♪ The Cobalt Chicken Overture",
+  taproom:          "♪ Hearth & Tankard",
+  courtyard:        "♪ Sunlit Outskirts",
+  sanctum:          "♪ Council of the Lavender Cloak",
+  band_caitlin:     "🎸 Caitlin & The Loud Sounds — Raise Your Mugs High",
+  band_velvet:      "🎻 The Velvet Alibi — Whisper Under Lavender",
+  band_crows:       "🪕 Three Crows & a Lantern — Raven's Lantern",
+  band_lateshift:   "🎵 The Late Shift — Last Ember on the Road",
+  band_lowtide:     "⚓ Low Tide Chorus — Saltwind Shanty",
+  band_heavyhearts: "🎻 The Heavy Hearts — Stout & Timber Jig",
+  band_coldfront:   "🎶 Cold Front Trio — Frostpeak Highland March",
+  band_highwater:   "🪕 Highwater Reel — Riverboat Reel",
+  band_glassharbor: "🎼 Glass Harbor Quartet — Minuet of the Blue Lantern",
+  band_silverline:  "🎺 Silver Line Ensemble — Gilded Spire Fanfare"
+};
+
 SoundEngine.getOrCreateBgm = function(trackKey) {
   if (this.bgmFailed[trackKey] || !SOUNDTRACK_FILES[trackKey]) return null;
   if (window.location.protocol === "blob:") return null;
@@ -3964,6 +4236,10 @@ SoundEngine.stepMusic = function(dt) {
     }
   }
 
+  // Scale target music volume by player's Music Volume slider (META.musicVol)
+  const mVolMult = (typeof META.musicVol === "number") ? META.musicVol : 0.78;
+  targetVol *= mVolMult;
+
   // Stream & crossfade mastered MP3 tracks once user has interacted (respecting browser autoplay rules!)
   const desiredPlayer = this.audioUnlocked ? this.getOrCreateBgm(desiredKey) : null;
   if (desiredPlayer) {
@@ -3971,6 +4247,9 @@ SoundEngine.stepMusic = function(dt) {
       this.bgmActiveKey = desiredKey;
       if (desiredPlayer.paused) {
         desiredPlayer.play().catch(() => {});
+      }
+      if (mVolMult > 0.02 && typeof showNowPlayingToast === "function" && SOUNDTRACK_TITLES[desiredKey]) {
+        showNowPlayingToast(SOUNDTRACK_TITLES[desiredKey]);
       }
     } else if (desiredPlayer.paused && this.audioUnlocked) {
       desiredPlayer.play().catch(() => {});
@@ -4605,6 +4884,56 @@ function addFloatText(x, y, text, color = "#f3c852") {
   floatTexts.push({ x, y, text, color, life: 1.45, maxLife: 1.45 });
 }
 const coinArcs = [];
+const deliveryArcs = [];
+const activeQuips = [];
+let quipCooldown = 5.5;
+
+function spawnDeliveryArc(x0, y0, x1, y1, iconIdx, emoji) {
+  if (SPRITE_RENDER_CFG.reducedEffects) return;
+  deliveryArcs.push({
+    x0, y0, x1, y1,
+    cx: (x0 + x1) * 0.5,
+    cy: Math.min(y0, y1) - 42,
+    iconIdx, emoji,
+    t: 0,
+    dur: 0.42
+  });
+}
+
+function spawnTavernQuip(x, y, text, color = "#241308") {
+  if (!text) return;
+  activeQuips.push({ x, y, text, color, life: 3.6, maxLife: 3.6 });
+  if (activeQuips.length > 3) activeQuips.shift();
+}
+
+function getHeroBio(hero) {
+  if (!hero) return "";
+  if (hero.bio) return hero.bio;
+  const pool = hero.isVespera ? HERO_BIOS.Vespera : (HERO_BIOS[hero.clsId] || HERO_BIOS.Fighter);
+  const hash = (hero.name || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  hero.bio = pool[hash % pool.length];
+  return hero.bio;
+}
+
+function pickQuipForHero(hero) {
+  if (!hero) return "";
+  if (hero.isVespera) return TAVERN_QUIPS.vespera[Math.floor(Math.random() * TAVERN_QUIPS.vespera.length)];
+  if (S && S.patrons && S.patrons.some(p => p.isSoldier && p.state !== "leaving") && Math.random() < 0.45) {
+    return TAVERN_QUIPS.regime[Math.floor(Math.random() * TAVERN_QUIPS.regime.length)];
+  }
+  if (S && S.pourStreak >= 4 && Math.random() < 0.40) {
+    return TAVERN_QUIPS.streak[Math.floor(Math.random() * TAVERN_QUIPS.streak.length)];
+  }
+  if (typeof isWeekendBandActive === "function" && isWeekendBandActive() && Math.random() < 0.40) {
+    return TAVERN_QUIPS.band[Math.floor(Math.random() * TAVERN_QUIPS.band.length)];
+  }
+  if (S && S.week >= 28 && Math.random() < 0.35) {
+    return TAVERN_QUIPS.late_game[Math.floor(Math.random() * TAVERN_QUIPS.late_game.length)];
+  }
+  const pool = (TAVERN_QUIPS.general && TAVERN_QUIPS.general[hero.clsId]) || TAVERN_QUIPS.general.Fighter;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 function spawnCoinArcs(x, y, count = 3) {
   if (SPRITE_RENDER_CFG.reducedEffects) return;
   for (let i = 0; i < count; i++) {
@@ -4681,6 +5010,10 @@ function rollHero(clsId, level = 1, forceVespera = false) {
     traits: cls.traits.slice(),
     weakness,
     isVespera: !!forceVespera,
+    bio: (function() {
+      const pool = forceVespera ? (HERO_BIOS.Vespera || []) : ((HERO_BIOS && HERO_BIOS[cls.id]) || []);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : "";
+    })(),
     station: "floor",
     missionId: null,
     missionsCompleted: 0,
@@ -5226,6 +5559,7 @@ function spawnPatron(forceType = null) {
     roleLabel = PATRON_TIERS[tier].name;
     basePatience = PATRON_TIERS[tier].patience;
     baseSpeed = PATRON_TIERS[tier].speed;
+    if (S.room === "taproom") SoundEngine.playSFX("door_bell");
   }
 
   const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
@@ -5421,6 +5755,7 @@ function completeServePatron(patron, quality) {
     if (typeof triggerHaptic === "function") triggerHaptic([35, 30, 35]);
     SoundEngine.playSFX("outrageous");
     addFloatText(patron.x, patron.y - 46, "😡 Outrageous!", "#ff6b6b");
+    if (typeof showOverpriceAlert === "function") showOverpriceAlert(item.name, price);
     if (patron.isSoldier) {
       const activeIds = S.chalkboard.filter(Boolean);
       const allOutrageous = activeIds.length > 0 && activeIds.every(id => {
@@ -5514,6 +5849,9 @@ function completeServePatron(patron, quality) {
   patron.drinkTimer = 3.2;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
+  const tapX = barkeepAnim ? barkeepAnim.x : 550;
+  const tapY = (barkeepAnim ? barkeepAnim.y : 250) - 24;
+  spawnDeliveryArc(tapX, tapY, patron.x, patron.y - 28, item ? item.iconIdx : UI_ICON_IDX.swill, item ? item.emoji : "🍺");
   if (typeof spawnCoinArcs === "function") spawnCoinArcs(patron.x, patron.y - 34, Math.min(6, Math.max(2, Math.ceil(totalGold / 8))));
   if (typeof triggerHaptic === "function") triggerHaptic(quality === "perfect" ? 24 : (quality === "good" ? 10 : 0));
 
@@ -5564,6 +5902,25 @@ function updateServiceShift(rawDt) {
   }
   if (S.phase !== "service") return;
   S.shiftElapsed += dt;
+
+  // Periodic ambient living tavern chatter from idle heroes in the Taproom!
+  if (S.room === "taproom" && S.guild && S.guild.length) {
+    quipCooldown -= rawDt;
+    if (quipCooldown <= 0) {
+      quipCooldown = 9.5 + Math.random() * 6.5;
+      const speakers = S.guild.filter(h => !h.missionId && h.injuredDays <= 0 && h.station !== "forge" && h.station !== "stables" && h.station !== "garden");
+      if (speakers.length) {
+        const sp = speakers[Math.floor(Math.random() * speakers.length)];
+        let slot = null;
+        if (sp.isVespera) slot = (MAP_COORDS.guildSlots || [])[0];
+        else {
+          const idx = speakers.filter(x => !x.isVespera).indexOf(sp) + 1;
+          slot = (MAP_COORDS.guildSlots || [])[idx % 20];
+        }
+        if (slot) spawnTavernQuip(slot.x, slot.y - 70, pickQuipForHero(sp));
+      }
+    }
+  }
 
   if (S.shiftElapsed < SPAWN_CUTOFF_SEC) {
     S.spawnTimer -= dt;
@@ -7051,7 +7408,17 @@ function drawTaproomScene(ctx, dt) {
   }
   drawCharacterSprite(ctx, "Master_Barkeep", barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
 
-  const barImg = lv === 5 ? LOADED_ASSETS.Level_5_Bar : LOADED_ASSETS["Level_1-4_Bar"];
+  // 3. Ensure active tier furniture & bar layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
+  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
+  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(`${furnTier}_Bar`);
+    ensureAssetLoaded(`${furnTier}_Chairs`);
+    ensureAssetLoaded(`${furnTier}_ChairSeats`);
+    ensureAssetLoaded(`${furnTier}_ChairBacks`);
+    ensureAssetLoaded(`${furnTier}_Tables`);
+  }
+
+  const barImg = LOADED_ASSETS[`${furnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(barImg, 0, 0, 960, 450);
@@ -7075,15 +7442,35 @@ function drawTaproomScene(ctx, dt) {
     ctx.fill();
     ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
-  }
 
-  // 3. Ensure active tier furniture depth layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
-  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
-  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(`${furnTier}_Chairs`);
-    ensureAssetLoaded(`${furnTier}_ChairSeats`);
-    ensureAssetLoaded(`${furnTier}_ChairBacks`);
-    ensureAssetLoaded(`${furnTier}_Tables`);
+    // Live animated golden ale pour stream & frothy foam droplets while holding to serve!
+    if (holdState && holdState.active && !SPRITE_RENDER_CFG.reducedEffects) {
+      const pct = holdState.pct || 0;
+      const inGold = pct >= 75 && pct <= 92;
+      const inGreen = pct >= 50 && pct < 75;
+      const streamCol = inGold ? "#ffe97a" : (inGreen ? "#f5c84c" : "#d9922b");
+      const sx = tapPos.x + (S.tapTier >= 2 ? -2 : 0);
+      const sy = tapPos.y - (S.tapTier >= 2 ? 12 : 6);
+      ctx.save();
+      ctx.strokeStyle = streamCol;
+      ctx.lineWidth = inGold ? 3 : 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.sin(now * 28) * 1.4, sy + 14);
+      ctx.stroke();
+      // Frothy foam crown rising at the mug
+      ctx.fillStyle = inGold ? "#fff9d6" : "#f7ebd0";
+      const foamR = 3.2 + Math.sin(now * 24) * 1.1 + (pct / 100) * 2.2;
+      ctx.beginPath();
+      ctx.arc(sx, sy + 13, foamR, 0, Math.PI * 2);
+      ctx.fill();
+      if (inGold) {
+        ctx.fillStyle = "#fff4a8";
+        ctx.fillRect(sx - 6 + Math.sin(now * 19) * 3, sy + 4, 2, 2);
+        ctx.fillRect(sx + 5 + Math.cos(now * 23) * 3, sy + 7, 2, 2);
+      }
+      ctx.restore();
+    }
   }
 
   // 4. Right-Wall Live Music Stage (1b-5b) + Animated 3-Piece Weekend Band
@@ -7240,6 +7627,10 @@ function drawTaproomScene(ctx, dt) {
     });
   });
 
+  // Identify whichever waiting patron SPACE / Hold-to-Serve will target next for the glowing reticle!
+  const nextAutoTarget = (typeof pickNextWaitingPatron === "function") ? pickNextWaitingPatron() : null;
+  const activeTargetId = holdState.active ? holdState.targetPatronId : (nextAutoTarget ? nextAutoTarget.id : null);
+
   // Walking & Seated Patrons (seamless swap into seated/drinking sprites on stools & chairs!)
   S.patrons.forEach((p, idx) => {
     const isSeated = p.state === "waiting" || p.state === "drinking";
@@ -7249,11 +7640,25 @@ function drawTaproomScene(ctx, dt) {
       : (SPRITE_RENDER_CFG.stoolHipOffset ?? SPRITE_RENDER_CFG.hipOffset);
     const drawY = isSeated ? p.y + seatHip : p.y;
     const isTarget = holdState.active && holdState.targetPatronId === p.id;
+    const isNextTarget = !holdState.active && p.state === "waiting" && activeTargetId === p.id;
     const isSel = isTarget || (inspectedEntity && inspectedEntity.id === p.id) || (hoveredEntity && hoveredEntity.id === p.id);
 
     renderQueue.push({
       footY: p.y,
       draw: () => {
+        // Subtle pulsing ground target reticle under the next-to-serve patron!
+        if (isTarget || isNextTarget) {
+          const pulse = 0.65 + 0.35 * Math.sin(now * (isTarget ? 11 : 6));
+          ctx.save();
+          ctx.strokeStyle = p.isSoldier
+            ? `rgba(255, 100, 100, ${pulse.toFixed(2)})`
+            : (isTarget ? `rgba(255, 232, 118, ${pulse.toFixed(2)})` : `rgba(243, 200, 82, ${(pulse * 0.78).toFixed(2)})`);
+          ctx.lineWidth = isTarget ? 2.4 : 1.7;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 2, 17 + (isTarget ? 2 : 0), 6.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         drawCharacterSprite(ctx, p.assetKey, p.x, drawY, p.clock, p.state, idx + 40, 0.96, isSel);
         if (p.state === "waiting") {
           const ratio = Math.max(0, p.patience / p.maxPatience);
@@ -7337,6 +7742,46 @@ function drawTaproomScene(ctx, dt) {
 
   renderQueue.sort((a, b) => a.footY - b.footY);
   renderQueue.forEach(item => item.draw());
+
+  // Dynamic Taproom 8:00 AM -> 8:00 PM Lighting & Flickering Hearth Firelight Glow
+  if (!SPRITE_RENDER_CFG.reducedEffects && S) {
+    const dayFrac = S.phase === "service"
+      ? Math.max(0, Math.min(1, (S.shiftElapsed || 0) / SHIFT_DURATION))
+      : (S.phase === "eod" ? 1 : 0);
+    ctx.save();
+    if (dayFrac < 0.30) {
+      // Crisp 8:00 AM Morning Sunbeams slanting gently from upper-left rafters
+      const mAlpha = (1 - dayFrac / 0.30) * 0.085;
+      const sunGrad = ctx.createLinearGradient(120, 0, 620, 420);
+      sunGrad.addColorStop(0, `rgba(255, 244, 205, ${mAlpha.toFixed(3)})`);
+      sunGrad.addColorStop(1, "rgba(255, 244, 205, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, 960, 450);
+    } else if (dayFrac >= 0.55) {
+      // Golden Afternoon -> Warm Candlelit Evening Twilight shift
+      const eve = (dayFrac - 0.55) / 0.45;
+      const amberA = Math.sin(eve * Math.PI) * 0.085;
+      const duskA  = Math.max(0, (eve - 0.32) / 0.68) * 0.17;
+      if (amberA > 0.005) {
+        ctx.fillStyle = `rgba(255, 162, 68, ${amberA.toFixed(3)})`;
+        ctx.fillRect(0, 0, 960, 450);
+      }
+      if (duskA > 0.005) {
+        ctx.fillStyle = `rgba(14, 10, 32, ${duskA.toFixed(3)})`;
+        ctx.fillRect(0, 0, 960, 450);
+      }
+    }
+    // Warm flickering hearth firelight bloom radiating across the left tables (intensifies toward evening!)
+    const hearthPulse = 0.09 + 0.03 * Math.sin(now * 6.5) + 0.015 * Math.cos(now * 11.3) + dayFrac * 0.07;
+    const hGlow = ctx.createRadialGradient(132, 315, 14, 132, 315, 275);
+    hGlow.addColorStop(0, `rgba(255, 152, 48, ${hearthPulse.toFixed(3)})`);
+    hGlow.addColorStop(0.55, `rgba(255, 118, 32, ${(hearthPulse * 0.42).toFixed(3)})`);
+    hGlow.addColorStop(1, "rgba(255, 100, 20, 0)");
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = hGlow;
+    ctx.fillRect(0, 0, 460, 450);
+    ctx.restore();
+  }
 
   // Ambient hearth embers & golden dust motes (intensify during Pour Combo Fever!)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
@@ -7746,6 +8191,69 @@ function renderGameCanvas(dt) {
     }
   }
 
+  // Flying Served Drink / Meal Delivery Arcs (bar tap -> served guest!)
+  if (typeof deliveryArcs !== "undefined") {
+    for (let i = deliveryArcs.length - 1; i >= 0; i--) {
+      const da = deliveryArcs[i];
+      da.t += dt / da.dur;
+      if (da.t >= 1) { deliveryArcs.splice(i, 1); continue; }
+      const u = da.t;
+      const omt = 1 - u;
+      const px = omt * omt * da.x0 + 2 * omt * u * da.cx + u * u * da.x1;
+      const py = omt * omt * da.y0 + 2 * omt * u * da.cy + u * u * da.y1;
+      ctx.save();
+      ctx.globalAlpha = u > 0.8 ? (1 - u) * 5 : 0.96;
+      ctx.fillStyle = "rgba(255, 232, 150, 0.25)";
+      ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill();
+      if (!drawItemIconCanvas(ctx, da.iconIdx, px, py, 18)) {
+        ctx.font = "14px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(da.emoji || "🍺", px, py + 5);
+      }
+      ctx.restore();
+    }
+  }
+
+  // Living Hero & Tavern Speech-Bubble Quips
+  if (typeof activeQuips !== "undefined" && S && S.room === "taproom") {
+    for (let i = activeQuips.length - 1; i >= 0; i--) {
+      const q = activeQuips[i];
+      q.life -= dt;
+      if (q.life <= 0) { activeQuips.splice(i, 1); continue; }
+      const fadeIn = Math.min(1, (q.maxLife - q.life) * 7 + 0.15);
+      const fadeOut = Math.min(1, q.life * 2.2);
+      ctx.save();
+      ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+      ctx.font = "600 10.5px 'Atkinson Hyperlegible', sans-serif";
+      const tw = ctx.measureText(q.text).width;
+      const bw = Math.min(250, tw + 16);
+      const bh = 21;
+      const bx = Math.max(10, Math.min(950 - bw, Math.round(q.x - bw / 2)));
+      const by = Math.max(12, Math.round(q.y));
+      ctx.fillStyle = "rgba(248, 238, 214, 0.96)";
+      ctx.strokeStyle = "#6e441e";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6);
+      else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+      // Little parchment speech-bubble tail pointing toward the speaker
+      const tx = Math.max(bx + 12, Math.min(bx + bw - 12, Math.round(q.x)));
+      ctx.beginPath();
+      ctx.moveTo(tx - 5, by + bh - 1);
+      ctx.lineTo(tx, by + bh + 6);
+      ctx.lineTo(tx + 5, by + bh - 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = q.color || "#241308";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(q.text, bx + bw / 2, by + bh / 2 + 0.5, bw - 10);
+      ctx.restore();
+    }
+  }
+
   // Smooth 60 FPS Pour Needle update (only touches 2 style properties, zero DOM rebuild!)
   const fill = document.getElementById("pour-fill");
   const needle = document.getElementById("pour-needle");
@@ -7823,12 +8331,12 @@ function findEntityAtCanvas(cx, cy) {
 function ensureTutorialDemoAssets(tutId) {
   if (typeof ensureAssetLoaded !== "function") return;
   const req = {
-    day1_setup:     ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Items_UI"],
-    first_patron:   ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Patron_1_Male", "Items_UI"],
+    day1_setup:     ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Items_UI"],
+    first_patron:   ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Patron_1_Male", "Items_UI"],
     first_eod:      ["Taproom_Level_1", "Level_1-2_Tables", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female", "Items_UI"],
     day2_guild:     ["Taproom_Level_1", "Courtyard_BS0-S0", "Vespera_Botanist", "Knight_Male", "Archer_Female", "Alchemist_Male", "Items_UI"],
-    first_regime:   ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Regime_Soldier_Male", "Master_Barkeep", "Items_UI"],
-    upgrades_ready: ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Props_Taps_Memorials"],
+    first_regime:   ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Regime_Soldier_Male", "Master_Barkeep", "Items_UI"],
+    upgrades_ready: ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Bar", "Level_3-4_Bar", "Level_5_Bar", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Props_Taps_Memorials"],
     stage_ready:    ["Taproom_Level_5", "Level_4-5_Stage", "Band_caitlin", "Patron_3_Male", "Patron_4_Female"],
     stables_ready:  ["Courtyard_BS1-S1", "Horses", "Cavalier_Female", "Knight_Male"],
     society_ready:  ["Secret_Society_Room", "Sanctum_Table", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"]
@@ -7915,7 +8423,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   if (tutId === "day1_setup") {
     // 1. Live Taproom bar backdrop + Barkeep + floating interactive Chalkboard card
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
-    drawDemoCrop(ctx, "Level_1-4_Bar",   340, 120, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_Bar",   340, 120, 440, 248);
     drawDemoCrop(ctx, "Level_1-2_Chairs",340, 120, 440, 248);
     drawCharacterSprite(ctx, "Master_Barkeep", 195, 148, 6, "idle", 1, 1.05, false);
 
@@ -7981,7 +8489,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   if (tutId === "first_patron") {
     // 2. Live Hold-to-Pour Gauge Demo with Barkeep, Seated Patron, Golden Release & Coin Arcs!
     drawDemoCrop(ctx, "Taproom_Level_1", 365, 135, 360, 203);
-    drawDemoCrop(ctx, "Level_1-4_Bar",   365, 135, 360, 203);
+    drawDemoCrop(ctx, "Level_1-2_Bar",   365, 135, 360, 203);
     drawDemoCrop(ctx, "Level_1-2_Chairs",365, 135, 360, 203);
 
     const pouring = cyc >= 0.8 && cyc < 3.3;
@@ -8103,7 +8611,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   if (tutId === "first_regime") {
     // 5. Regime Patrol Alert: Pulsing Red Banner Shield + Draining Patience Ring + Suspicion Meter
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 145, 420, 236);
-    drawDemoCrop(ctx, "Level_1-4_Bar",   340, 145, 420, 236);
+    drawDemoCrop(ctx, "Level_1-2_Bar",   340, 145, 420, 236);
     drawDemoCrop(ctx, "Level_1-2_Chairs",340, 145, 420, 236);
 
     const sx = 185, sy = 195;
@@ -8162,6 +8670,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     const lbl  = tier === 0 ? "Tier 1–2: Rustic Oak & Keg Tap" : (tier === 1 ? "Tier 3–4: Mahogany, Leather & Brass Tap" : "Tier 5: Royal Velvet, Marble & Alchemist Tap!");
 
     drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
+    drawDemoCrop(ctx, `${pf}_Bar`, 120, 150, 560, 315);
     drawDemoCrop(ctx, `${pf}_Chairs`, 120, 150, 560, 315);
     drawDemoCrop(ctx, `${pf}_Tables`, 120, 150, 560, 315);
     drawDemoCrop(ctx, `${pf}_ChairSeats`, 120, 150, 560, 315);
@@ -8598,6 +9107,26 @@ function dismissTutorialPopup() {
   if (modal) modal.classList.remove("open");
   modalPaused = !!document.querySelector(".modal-backdrop.open");
 }
+let nowPlayingTimer = null;
+function showNowPlayingToast(label) {
+  const el = document.getElementById("now-playing-pill");
+  if (!el || !label) return;
+  el.textContent = label;
+  el.classList.add("show");
+  if (nowPlayingTimer) clearTimeout(nowPlayingTimer);
+  nowPlayingTimer = setTimeout(() => { el.classList.remove("show"); }, 4200);
+}
+
+let overpriceAlertTimer = null;
+function showOverpriceAlert(itemName, price) {
+  const el = document.getElementById("overprice-alert");
+  if (!el) return;
+  el.textContent = `⚠️ ${itemName} overpriced (${price}g)! Tap to Fix [M]`;
+  el.classList.add("show");
+  if (overpriceAlertTimer) clearTimeout(overpriceAlertTimer);
+  overpriceAlertTimer = setTimeout(() => { el.classList.remove("show"); }, 5500);
+}
+
 function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -8608,6 +9137,11 @@ function openModal(modalId) {
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   const target = document.getElementById(modalId);
   if (!target) return;
+  if (modalId === "modal-menu") {
+    const oa = document.getElementById("overprice-alert");
+    if (oa) oa.classList.remove("show");
+  }
+  SoundEngine.playSFX("page_turn");
   target.classList.add("open");
   modalPaused = true;
 
@@ -9278,8 +9812,20 @@ function renderMenuModal() {
     }).join(" + ");
     const batchCost = m.ing.reduce((sum, id) => sum + getDiff().ingCosts[INGREDIENTS.findIndex(x => x.id === id)], 0);
     const kr = S.knownReactions[m.id] || {};
-    const histPairs = Object.entries(kr.history || {}).map(([p, em]) => `${p}g:${em}`).join(" · ");
-    const ledgerHint = histPairs || kr.lastReaction || "Undiscovered — watch patron faces!";
+    const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+    const hasCheap  = histEntries.some(([, em]) => em === "🤩");
+    const hasFair   = histEntries.some(([, em]) => em === "😊");
+    const hasPricey = histEntries.some(([, em]) => em === "😒");
+    const hasOutr   = histEntries.some(([, em]) => em === "😡");
+    const pinsHtml = histEntries.length
+      ? histEntries.map(([p, em]) => {
+          const cls = em === "😊" ? "fair" : (em === "🤩" ? "cheap" : (em === "😒" ? "pricey" : "outr"));
+          return `<span class="price-pin ${cls}">${p}g ${em}</span>`;
+        }).join("")
+      : `<span style="color:var(--muted);font-style:italic;">Serve guests to map price reactions!</span>`;
+    const sweetBadge = (kr.minFair !== null && kr.minFair !== undefined)
+      ? `<span style="color:#72e698;font-weight:700;">😊 Sweet Spot: ${kr.minFair === kr.maxFair ? `${kr.minFair}g` : `${kr.minFair}–${kr.maxFair}g`}</span>`
+      : `<span style="color:var(--cyan);">📖 Price Discovery Ledger</span>`;
     const canPrep = m.ing.every(id => (S.pantry[id] || 0) >= 1);
 
     return `
@@ -9291,7 +9837,16 @@ function renderMenuModal() {
           </button>
         </div>
         <div style="color:var(--muted);margin-bottom:4px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></div>
-        <div style="font-size:10.5px;color:var(--cyan);margin-bottom:6px;">📖 ${ledgerHint}</div>
+        <div class="price-meter-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">🤩 · 😊 · 😒 · 😡</span></div>
+          <div class="price-meter-track">
+            <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
+            <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
+            <div class="pm-seg pricey ${hasPricey ? "lit" : ""}"></div>
+            <div class="pm-seg outr ${hasOutr ? "lit" : ""}"></div>
+          </div>
+          <div class="price-meter-pins">${pinsHtml}</div>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="display:flex;align-items:center;gap:4px;">
             <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" title="Decrease by 5g">-5</button>
@@ -9515,6 +10070,7 @@ function renderGuildModal() {
                 <div style="flex:1;min-width:0;">
                   <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
+                  <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap;">
@@ -9543,6 +10099,7 @@ function renderGuildModal() {
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${r.lv} ${r.name} <span class="badge">${r.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><b style="color:var(--gold);">${r.cost}g</b></div>
                 <div style="margin:4px 0 0;">${r.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${r.weakness}</span></div>
+                <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(r) : ""}"</div>
               </div>
             </div>
             <button class="btn primary" data-action="hire-recruit" data-id="${r.id}" ${(S.hiredToday || S.guild.length >= cap || S.gold < r.cost) ? "disabled" : ""}>Hire Operative (${r.cost}g)</button>
@@ -9769,10 +10326,20 @@ function renderCompendiumModal() {
     </div>
     <div class="menu-grid" style="margin-bottom:10px;">
       <div class="menu-card">
-        <b class="p-gold">✨ Visual &amp; Comfort Settings</b>
-        <div style="margin-top:6px;display:flex;flex-direction:column;gap:5px;">
+        <b class="p-gold">🎚️ Audio Mixer &amp; Comfort Settings</b>
+        <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+          <div class="vol-slider-row">
+            <span>🎵 Music</span>
+            <input type="range" id="rng-music-vol" min="0" max="100" value="${Math.round((META.musicVol ?? 0.78) * 100)}">
+            <b id="lbl-music-vol" style="min-width:34px;text-align:right;">${Math.round((META.musicVol ?? 0.78) * 100)}%</b>
+          </div>
+          <div class="vol-slider-row">
+            <span>🔔 SFX</span>
+            <input type="range" id="rng-sfx-vol" min="0" max="100" value="${Math.round((META.sfxVol ?? 0.85) * 100)}">
+            <b id="lbl-sfx-vol" style="min-width:34px;text-align:right;">${Math.round((META.sfxVol ?? 0.85) * 100)}%</b>
+          </div>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-reduced-fx" ${META.reducedEffects ? "checked" : ""}> Reduced Ambient Effects (embers/weather/particles)</label>
-          <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Contextual Tutorial Pop-Ups</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Illustrated Field Guide Pop-Ups</label>
         </div>
       </div>
       <div class="menu-card">
@@ -10194,6 +10761,15 @@ function bindAllEvents() {
     else if (t.id === "chk-autostock" && S) { S.autoStock = t.checked; saveActiveRun(); renderDeck(); }
     else if (t.id === "chk-reduced-fx") { META.reducedEffects = t.checked; SPRITE_RENDER_CFG.reducedEffects = t.checked; saveMetaProfile(); }
     else if (t.id === "chk-show-tips") { META.onboardingDismissed = !t.checked; saveMetaProfile(); renderOnboardingBanner(); }
+    else if (t.id === "rng-music-vol") {
+      META.musicVol = Math.max(0, Math.min(1, parseInt(t.value, 10) / 100));
+      const lb = document.getElementById("lbl-music-vol"); if (lb) lb.textContent = `${t.value}%`;
+      SoundEngine.applyVolumeSettings(); saveMetaProfile();
+    } else if (t.id === "rng-sfx-vol") {
+      META.sfxVol = Math.max(0, Math.min(1, parseInt(t.value, 10) / 100));
+      const lb = document.getElementById("lbl-sfx-vol"); if (lb) lb.textContent = `${t.value}%`;
+      SoundEngine.applyVolumeSettings(); SoundEngine.playSFX("ui_click"); saveMetaProfile();
+    }
     else if (t.getAttribute("data-action") === "station-select") { assignHeroStation(t.getAttribute("data-hero"), t.value); renderGuildModal(); renderDeck(); }
     else if (t.getAttribute("data-action") === "finale-select") { assignFinaleOperative(parseInt(t.getAttribute("data-slot"), 10), t.value, false); renderSocietyModal(); renderHUD(true); }
     else if (t.id === "dev-sheet-key") {
@@ -10244,11 +10820,17 @@ function bindAllEvents() {
         }
         if (hit && (hit.kind === "hero" || hit.kind === "society")) {
           inspectedEntity = hit; renderInspectCard();
+          if (typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
+            spawnTavernQuip(cx, cy - 34, pickQuipForHero(hit.data));
+          }
           return;
         }
         beginHoldServe(null);
       } else {
         inspectedEntity = hit;
+        if (hit && (hit.kind === "hero" || hit.kind === "society") && typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
+          spawnTavernQuip(cx, cy - 34, pickQuipForHero(hit.data));
+        }
         renderInspectCard();
       }
     });
