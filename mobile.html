@@ -2097,9 +2097,9 @@ const UI_SLICE_DEFAULTS = {
     medallion:  { x: 0.7917, y: 0.4821, w: 0.1583, h: 0.3571 }
   },
   props: {
-    tapWood:       { x: 0.09,   y: 0.0826, w: 0.1717, h: 0.2388 },
-    tapBrass:      { x: 0.4217, y: 0.1004, w: 0.1583, h: 0.3125 },
-    tapAlch:       { x: 0.7383, y: 0.0424, w: 0.1717, h: 0.4375 },
+    tapWood:       { x: 0.0667, y: 0.0608, w: 0.2167, h: 0.2796 },
+    tapBrass:      { x: 0.42,   y: 0.0335, w: 0.1517, h: 0.3795 },
+    tapAlch:       { x: 0.7242, y: 0.0223, w: 0.1846, h: 0.4576 },
     vesperaStatue: { x: 0.0767, y: 0.4219, w: 0.2633, h: 0.5312 },
     candles: [
       { x: 0.5283, y: 0.6362, w: 0.09,   h: 0.1942 },
@@ -6644,16 +6644,23 @@ function drawTaproomScene(ctx, dt) {
     ctx.drawImage(barImg, 0, 0, 960, 450);
   }
 
-  // Render actual Draft Tap Prop from Props_Taps_Memorials.png on the bar counter!
-  const tapPos = MAP_COORDS.barTap || { x: 565, y: 237 };
+  // Render actual bar-angled Draft Tap Prop from Props_Taps_Memorials.png on the bar counter!
+  const tapPos = MAP_COORDS.barTap || { x: 576, y: 238 };
   const propsImg = LOADED_ASSETS.Props_Taps_Memorials;
   if (propsImg) {
     const rl = getDiff().realLifeRules;
     const tapRect = (S.tapTier === 3 && !rl)
       ? UI_SLICE_DEFAULTS.props.tapAlch
       : (S.tapTier >= 2 ? UI_SLICE_DEFAULTS.props.tapBrass : UI_SLICE_DEFAULTS.props.tapWood);
-    const tapH = S.tapTier === 3 && !rl ? 44 : (S.tapTier >= 2 ? 36 : 28);
+    const tapH = S.tapTier === 3 && !rl ? 48 : (S.tapTier >= 2 ? 42 : 30);
     const tapW = tapH * (tapRect.w * 2400) / (tapRect.h * 1792);
+    // Subtle grounding shadow so the tap sits naturally flush on the wood bar top
+    ctx.save();
+    ctx.fillStyle = "rgba(18, 8, 3, 0.36)";
+    ctx.beginPath();
+    ctx.ellipse(tapPos.x, tapPos.y + 4, tapW * 0.46, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
   }
 

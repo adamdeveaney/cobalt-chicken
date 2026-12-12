@@ -254,16 +254,23 @@ function drawTaproomScene(ctx, dt) {
     ctx.drawImage(barImg, 0, 0, 960, 450);
   }
 
-  // Render actual Draft Tap Prop from Props_Taps_Memorials.png on the bar counter!
-  const tapPos = MAP_COORDS.barTap || { x: 565, y: 237 };
+  // Render actual bar-angled Draft Tap Prop from Props_Taps_Memorials.png on the bar counter!
+  const tapPos = MAP_COORDS.barTap || { x: 576, y: 238 };
   const propsImg = LOADED_ASSETS.Props_Taps_Memorials;
   if (propsImg) {
     const rl = getDiff().realLifeRules;
     const tapRect = (S.tapTier === 3 && !rl)
       ? UI_SLICE_DEFAULTS.props.tapAlch
       : (S.tapTier >= 2 ? UI_SLICE_DEFAULTS.props.tapBrass : UI_SLICE_DEFAULTS.props.tapWood);
-    const tapH = S.tapTier === 3 && !rl ? 44 : (S.tapTier >= 2 ? 36 : 28);
+    const tapH = S.tapTier === 3 && !rl ? 48 : (S.tapTier >= 2 ? 42 : 30);
     const tapW = tapH * (tapRect.w * 2400) / (tapRect.h * 1792);
+    // Subtle grounding shadow so the tap sits naturally flush on the wood bar top
+    ctx.save();
+    ctx.fillStyle = "rgba(18, 8, 3, 0.36)";
+    ctx.beginPath();
+    ctx.ellipse(tapPos.x, tapPos.y + 4, tapW * 0.46, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
   }
 
