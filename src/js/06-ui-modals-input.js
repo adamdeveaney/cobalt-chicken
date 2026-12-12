@@ -91,6 +91,90 @@ function showTutorialPopup(tutId) {
   saveActiveRun();
 }
 
+let deferredPwaPrompt = null;
+
+function isStandaloneApp() {
+  return window.matchMedia("(display-mode: fullscreen)").matches ||
+         window.matchMedia("(display-mode: standalone)").matches ||
+         window.navigator.standalone === true;
+}
+
+function updateFullscreenButtons() {
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  document.body.classList.toggle("is-fullscreen", isFs || isStandaloneApp());
+  const lbl = isFs ? "✕ Exit Full" : "⛶ Full";
+  const b1 = document.getElementById("btn-fullscreen");
+  const b2 = document.getElementById("btn-title-fullscreen");
+  if (b1) {
+    b1.textContent = lbl;
+    b1.style.display = isStandaloneApp() ? "none" : "inline-flex";
+  }
+  if (b2) {
+    b2.textContent = isFs ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+    b2.style.display = isStandaloneApp() ? "none" : "inline-flex";
+  }
+}
+
+async function toggleMobileFullscreen() {
+  const doc = document;
+  const el = document.documentElement;
+  const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+  if (isFs) {
+    try {
+      if (doc.exitFullscreen) await doc.exitFullscreen();
+      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (e) {}
+    updateFullscreenButtons();
+    return;
+  }
+
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (req) {
+    try {
+      await req.call(el, { navigationUI: "hide" });
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+      updateFullscreenButtons();
+      return;
+    } catch (e) {
+      // Fall through to iOS / manual Home Screen fullscreen instructions
+    }
+  }
+
+  // iOS Safari fallback (Apple only hides browser bars when launched from Home Screen)
+  const toast = document.getElementById("tutorial-toast");
+  if (toast) {
+    document.getElementById("tut-kicker").textContent = "📱 FULLSCREEN ON IPHONE / MOBILE";
+    document.getElementById("tut-title").textContent = "Add to Home Screen for True Fullscreen";
+    document.getElementById("tut-body").innerHTML =
+      "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!";
+    toast.classList.remove("hidden");
+  }
+}
+
+function registerPwaSupport() {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    const btn = document.getElementById("btn-install-pwa");
+    if (btn) btn.style.display = "inline-flex";
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPwaPrompt = null;
+    const btn = document.getElementById("btn-install-pwa");
+    if (btn) btn.style.display = "none";
+    updateFullscreenButtons();
+  });
+  document.addEventListener("fullscreenchange", updateFullscreenButtons);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenButtons);
+  updateFullscreenButtons();
+}
+
 function dismissTutorialPopup() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -1385,6 +1469,31 @@ function bindAllEvents() {
         if (document.getElementById("modal-compendium").classList.contains("open")) renderCompendiumModal();
         if (document.getElementById("modal-eod").classList.contains("open")) renderEODModal();
         break;
+      case "toggle-fullscreen":
+        toggleMobileFullscreen();
+        break;
+      case "install-pwa":
+        if (deferredPwaPrompt) {
+          deferredPwaPrompt.prompt();
+          deferredPwaPrompt.userChoice.then(() => {
+            deferredPwaPrompt = null;
+            const b = document.getElementById("btn-install-pwa");
+            if (b) b.style.display = "none";
+          }).catch(() => {});
+        } else {
+          toggleMobileFullscreen();
+        }
+        break;
+      case "toggle-mobile-deck": {
+        const dg = document.getElementById("deck-grid");
+        if (dg) dg.classList.toggle("mobile-deck-open");
+        break;
+      }
+      case "dismiss-rotate-tip": {
+        const rt = document.getElementById("mobile-rotate-tip");
+        if (rt) rt.classList.add("dismissed");
+        break;
+      }
       case "dismiss-onboarding":
         META.onboardingDismissed = true; saveMetaProfile();
         renderOnboardingBanner();
@@ -1602,6 +1711,7 @@ function boot() {
     loadMetaProfile();
     loadSavedCoords();
     bindAllEvents();
+    registerPwaSupport();
     tryAutoLoadManifest();
     updateAssetBadges();
 

@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0e09">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cobalt Chicken">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="src/ui/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="src/ui/icon-192.png">
 <title>The Guild: The Cobalt Chicken</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +37,10 @@
           <button class="btn gold" id="btn-continue-run" data-action="continue-run">▶ Continue Campaign</button>
           <button class="btn primary" data-action="toggle-new-run">⚔️ New 52-Week Campaign</button>
           <button class="btn cyan" data-action="open-modal" data-modal="modal-compendium">📖 Compendium & Settings</button>
+          <div style="display:flex;gap:5px;" id="title-mobile-row">
+            <button class="btn sm" id="btn-title-fullscreen" data-action="toggle-fullscreen" style="flex:1;">⛶ Fullscreen</button>
+            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;display:none;">📲 Install App</button>
+          </div>
         </div>
       </div>
 
@@ -50,6 +62,15 @@
         <span style="color:#8c745d;">v2.1 Release</span>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Mobile Portrait Tip Banner (shown only on narrow vertical phones) -->
+<div class="mobile-rotate-tip" id="mobile-rotate-tip">
+  <span>📱 Rotate phone to <b>Landscape</b> for the best fullscreen tavern view</span>
+  <div style="display:flex;gap:5px;align-items:center;">
+    <button class="btn sm gold" data-action="toggle-fullscreen">⛶ Fullscreen</button>
+    <button class="btn sm" data-action="dismiss-rotate-tip">✕</button>
   </div>
 </div>
 
@@ -80,6 +101,8 @@
       <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]">🌹 Society (<span id="btn-soc-cnt">0/5</span>)</button>
       <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]">🍺 Chalkboard</button>
       <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]">🔨 Upgrades</button>
+      <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck">📋 Deck</button>
+      <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
       <button class="btn sm" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
     </div>
   </div>
@@ -130,8 +153,12 @@
     </div>
   </div>
 
-  <!-- 3-COLUMN BOTTOM DECK -->
-  <div class="deck-grid">
+  <!-- 3-COLUMN BOTTOM DECK (Slide-up drawer on compact mobile landscape) -->
+  <div class="deck-grid" id="deck-grid">
+    <div class="mobile-deck-bar">
+      <b>📋 Tavern Pantry, Guild &amp; Ledger</b>
+      <button class="btn sm" data-action="toggle-mobile-deck">✕ Close Deck</button>
+    </div>
     <div class="card">
       <h3>
         <span>🌾 Pantry & Active Chalkboard</span>
