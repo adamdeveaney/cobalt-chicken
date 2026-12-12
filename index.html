@@ -6371,6 +6371,27 @@ function choosePatronOrder(patron) {
   return { itemId: chosen.id, isSwill: false };
 }
 
+function getSeatFootPoint(seat) {
+  if (!seat) return null;
+  // Barstools S1-S4: stop directly at the bottom foot of the wooden stool legs (never walk up into the bar!)
+  if (seat.type === "stool") {
+    if (seat.id === "S6" || seat.id === "S17") {
+      return { x: seat.seatX + 20, y: seat.seatY + 14 };
+    }
+    return { x: seat.seatX, y: seat.seatY + 28 };
+  }
+  // Table Chairs: stop right at the outer foot/edge of the chair (16px out toward the approach aisle) and snap cleanly onto the cushion!
+  const dx = (seat.approachX ?? seat.seatX) - seat.seatX;
+  const dy = (seat.approachY ?? (seat.seatY + 18)) - seat.seatY;
+  const d = Math.hypot(dx, dy);
+  if (d < 4) return { x: seat.seatX, y: seat.seatY + 16 };
+  const pull = Math.min(18, d);
+  return {
+    x: Math.round(seat.seatX + (dx / d) * pull),
+    y: Math.round(seat.seatY + (dy / d) * pull)
+  };
+}
+
 function spawnPatron(forceType = null) {
   if (!S) return false;
   const openSeats = getActiveSeats().filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
@@ -6430,8 +6451,11 @@ function spawnPatron(forceType = null) {
 
   const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
   const walkSpeed = 104 * baseSpeed * (isWeekendBandActive() && S.bookedBand === "highwater" ? 1.40 : 1.0);
+  const footPt = getSeatFootPoint(seat) || { x: seat.seatX, y: seat.seatY };
   const path = findWaypointPath(MAP_COORDS.door.x, MAP_COORDS.door.y, seat.approachX, seat.approachY);
-  path.push({ x: seat.seatX, y: seat.seatY });
+  if (Math.hypot(footPt.x - seat.approachX, footPt.y - seat.approachY) > 4) {
+    path.push(footPt);
+  }
 
   S.patrons.push({
     id: nextUid("pat"),
@@ -6610,14 +6634,21 @@ function sendPatronOut(patron, bubble = "") {
     holdState.targetPatronId = null;
     barkeepAnim.pose = "idle";
   }
-  // Always step cleanly off the stool/chair to its approach node BEFORE routing to the door!
+  // Immediately step cleanly off the stool/chair onto its foot point BEFORE routing to the door!
   const seat = (MAP_COORDS.seats || []).find(s => s.id === patron.seatId);
   const exitPath = [];
   let fromX = patron.x, fromY = patron.y;
-  if (seat && Math.hypot(patron.x - seat.seatX, patron.y - seat.seatY) < 24) {
-    exitPath.push({ x: seat.approachX, y: seat.approachY });
-    fromX = seat.approachX;
-    fromY = seat.approachY;
+  if (seat && Math.hypot(patron.x - seat.seatX, patron.y - seat.seatY) < 28) {
+    const footPt = getSeatFootPoint(seat) || { x: seat.approachX, y: seat.approachY };
+    patron.x = footPt.x;
+    patron.y = footPt.y;
+    fromX = footPt.x;
+    fromY = footPt.y;
+    if (Math.hypot(seat.approachX - footPt.x, seat.approachY - footPt.y) > 4) {
+      exitPath.push({ x: seat.approachX, y: seat.approachY });
+      fromX = seat.approachX;
+      fromY = seat.approachY;
+    }
   }
   patron.path = exitPath.concat(findWaypointPath(fromX, fromY, MAP_COORDS.door.x, MAP_COORDS.door.y));
 }
@@ -6936,6 +6967,12 @@ function updateServiceShift(rawDt) {
     const p = S.patrons[i];
     if (p.state === "entering") {
       if (stepPatronMovement(p, dt)) {
+        // Snap cleanly onto the exact chair/barstool cushion the instant feet reach the base of the seat!
+        const seatObj = (MAP_COORDS.seats || []).find(s => s.id === p.seatId);
+        if (seatObj) {
+          p.x = seatObj.seatX;
+          p.y = seatObj.seatY;
+        }
         p.clock = p.seatClock;
         const ord = choosePatronOrder(p);
         if (!ord.itemId) {
@@ -8523,7 +8560,9 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
 
     const dw = targetH * (sw / sh);
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    // Use high-quality supersampled filtering when downscaling 256px sprite cells to ~92-140px (prevents lopsided eyes & dropped pixel rows!)
+    ctx.imageSmoothingEnabled = (dw < sw * 0.92);
+    if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(x), Math.round(y));
 
     // Selection / hover golden ground ring
@@ -8796,7 +8835,8 @@ function drawTaproomScene(ctx, dt) {
           ctx.beginPath();
           ctx.ellipse(Math.round(pos.x), Math.round(pos.y + 1), 15, 5, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = (dw < sw * 0.92);
+          if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
           ctx.drawImage(bandSheet, col * sw + 1, rIdx * sh + 1, sw - 2, sh - 2, Math.round(pos.x - dw / 2), Math.round(pos.y - dh + 4), Math.round(dw), Math.round(dh));
         });
       }

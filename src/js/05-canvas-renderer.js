@@ -126,7 +126,9 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
 
     const dw = targetH * (sw / sh);
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    // Use high-quality supersampled filtering when downscaling 256px sprite cells to ~92-140px (prevents lopsided eyes & dropped pixel rows!)
+    ctx.imageSmoothingEnabled = (dw < sw * 0.92);
+    if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(x), Math.round(y));
 
     // Selection / hover golden ground ring
@@ -399,7 +401,8 @@ function drawTaproomScene(ctx, dt) {
           ctx.beginPath();
           ctx.ellipse(Math.round(pos.x), Math.round(pos.y + 1), 15, 5, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = (dw < sw * 0.92);
+          if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
           ctx.drawImage(bandSheet, col * sw + 1, rIdx * sh + 1, sw - 2, sh - 2, Math.round(pos.x - dw / 2), Math.round(pos.y - dh + 4), Math.round(dw), Math.round(dh));
         });
       }
