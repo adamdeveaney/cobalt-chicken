@@ -400,10 +400,16 @@ function openModal(modalId) {
   renderHUD(true);
 }
 
+let _victoryMapTimer = null;
+function stopVictoryMapAnim() {
+  if (_victoryMapTimer) { clearInterval(_victoryMapTimer); _victoryMapTimer = null; }
+}
+
 function closeAllModals(force = false) {
   if (!force && S && S.phase === "eod") return;
   stopBandAudition();
   stopTutorialDemoLoop();
+  stopVictoryMapAnim();
   activeTutorialId = null;
   const wasStory = document.getElementById("modal-story") && document.getElementById("modal-story").classList.contains("open");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
@@ -419,6 +425,7 @@ function closeAllModals(force = false) {
 }
 
 function showGameOverModal(won, title, detail) {
+  stopVictoryMapAnim();
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   const m = document.getElementById("modal-gameover");
   const t = document.getElementById("gameover-title");
@@ -427,8 +434,12 @@ function showGameOverModal(won, title, detail) {
   const st = (S && S.stats) ? S.stats : { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 };
   const survivors = (S && S.society && S.society.active) ? S.society.active : [];
   const fallen = (S && S.society && S.society.fallen) ? S.society.fallen : [];
+  const claimedIds = (S && S.legendary && Array.isArray(S.legendary.completed)) ? S.legendary.completed : [];
+  const claimedDefs = (typeof LEGENDARY_QUESTS !== "undefined")
+    ? claimedIds.map(id => LEGENDARY_QUESTS.find(q => q.artifactId === id)).filter(Boolean)
+    : [];
 
-  t.innerHTML = `<span style="color:${won ? "var(--gold)" : "#ff6b6b"};">${won ? "📜 THE CAPITAL CHRONICLE — " : ""}${title}</span>`;
+  t.innerHTML = `<span style="color:${won ? "var(--gold)" : "#ff6b6b"};">${won ? "📜 THE IRONSHIRE HERALD — " : ""}${title}</span>`;
   const rlNote = (won && S && S.diffId === "hard")
     ? `<div class="menu-card" style="border-color:var(--gold);margin-top:8px;color:var(--gold);">🔥 <b>REAL LIFE DIFFICULTY UNLOCKED!</b> Select Ironman Real Life mode on the Title Screen.</div>`
     : "";
@@ -455,10 +466,50 @@ function showGameOverModal(won, title, detail) {
       </div>
     </div>` : "";
 
+  let victoryShowcaseHTML = "";
+  if (won && S) {
+    const goldenDawn = !!(S.legendary && S.legendary.vesperaDone);
+    const bloodless = fallen.length === 0;
+    const ghostCover = (S.peakSuspicion || 0) <= 2;
+    const headline = goldenDawn
+      ? "GOLDEN DAWN: VESPERA'S COBALT ROSE BLOOMS OVER FREE CITADEL!"
+      : (bloodless
+        ? "BLOODLESS REVOLUTION: ROADSIDE TAVERN CELL TOPPLES VAREK!"
+        : (ghostCover
+          ? "THE GHOST INNKEEPER: REGIME NEVER SUSPECTED THE COBALT CHICKEN!"
+          : "HIGH MARSHAL VAREK OVERTHROWN — ALL SIX DISTRICTS REJOICE!"));
+    const subhead = goldenDawn
+      ? "Noble houses rally peacefully beneath the lavender banner; bells ring from Millbrook to the Harbor."
+      : `After 52 weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Lv.${S.taproomLv}) lit the spark that freed the realm.`;
+    const lastBand = (S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(x => x.id === S.bookedBand) : null;
+    const relicStrip = claimedDefs.length
+      ? `<div class="herald-relics">${claimedDefs.map(q => `<span class="herald-relic-chip">${getRelicIconHTML(q.relicIdx, q.artifactIcon, 18)} <b>${q.artifactName}</b></span>`).join("")}</div>`
+      : "";
+    const survivorNames = survivors.length ? survivors.map(h => h.name).join(", ") : "the nameless volunteers of the Outskirts";
+
+    victoryShowcaseHTML = `
+      <div class="victory-map-wrap">
+        <canvas id="victory-map-canvas" width="620" height="340"></canvas>
+        <div class="victory-map-caption" id="victory-map-caption">🌹 Replaying the Liberation of the Six Districts…</div>
+      </div>
+      <div class="herald-paper">
+        <div class="herald-top-meta"><span>IRONSHIRE REALM · VOL. LII</span><span>EXTRA LIBERATION EDITION</span><span>PRICE: 1 COPPER</span></div>
+        <div class="herald-masthead">THE IRONSHIRE HERALD</div>
+        <div class="herald-headline">${headline}</div>
+        <div class="herald-subhead">${subhead}</div>
+        <div class="herald-cols">
+          <p><span class="herald-dropcap">B</span>y dawn of Week 52, crimson banners lay trampled along the Citadel stairs as citizens toasted <b>The Cobalt Chicken</b> — the unassuming outskirts alehouse that sheltered <b>Petal &amp; Thorn</b> under High Marshal Varek's very nose.</p>
+          <p>Witnesses credited Inner Circle heroes <b>${survivorNames}</b> with turning the tide after <b>${st.missionsWon}</b> covert operations. Across the year, the inn poured <b>${st.totalServed.toLocaleString()}</b> tankards (<b>${st.totalPerfects}</b> flawless, peak streak <b>×${st.bestStreak}</b>) while peaking at only <b>${S.peakSuspicion || 0}/10</b> Regime Suspicion${lastBand ? ` — with victory celebrations headlined by <b>${lastBand.name}</b>` : ""}.</p>
+        </div>
+        ${relicStrip}
+      </div>`;
+  }
+
   b.innerHTML = `
-    <div class="menu-card society-card" style="font-size:13px;line-height:1.58;">
+    ${victoryShowcaseHTML}
+    <div class="menu-card society-card" style="font-size:13px;line-height:1.58;${won ? "margin-top:8px;" : ""}">
       <p style="margin:0 0 8px 0;">${detail}</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px;font-size:11.5px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin-top:8px;font-size:11.5px;">
         <div class="badge" style="justify-content:center;padding:5px;">⚔️ ${getDiff().name} · Wk ${S ? S.week : 1}</div>
         <div class="badge" style="justify-content:center;padding:5px;">🍺 ${st.totalServed} Served (${st.totalPerfects} Perf)</div>
         <div class="badge" style="justify-content:center;padding:5px;">🔥 Best Streak: ×${st.bestStreak}</div>
@@ -470,12 +521,48 @@ function showGameOverModal(won, title, detail) {
     ${circleHTML}
     ${fallenHTML}
     ${rlNote}
-    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      ${won ? `<button class="btn primary" data-action="enter-endless">👑 Continue in Liberated Endless Mode</button>` : ""}
       <button class="btn gold" data-action="gameover-return">Return to Title Screen</button>
     </div>
   `;
   m.classList.add("open");
   modalPaused = true;
+
+  // Launch animated 6-district Crimson → Amber → Cobalt Blue Liberation Map playback!
+  if (won) {
+    const cvs = document.getElementById("victory-map-canvas");
+    const cap = document.getElementById("victory-map-caption");
+    const order = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+    if (cvs && order.length && typeof renderKingdomMapCanvas === "function") {
+      const ctx = cvs.getContext("2d");
+      let step = 0;
+      const drawStep = () => {
+        const ov = {};
+        let focusId = order[0].id;
+        order.forEach((d, idx) => {
+          if (idx === 0) ov[d.id] = "liberated";
+          else if (step >= idx * 2) { ov[d.id] = "liberated"; focusId = d.id; }
+          else if (step === idx * 2 - 1) { ov[d.id] = "contested"; focusId = d.id; }
+          else ov[d.id] = "regime";
+        });
+        renderKingdomMapCanvas(ctx, focusId, ov);
+        if (cap) {
+          const libCount = Object.values(ov).filter(v => v === "liberated").length;
+          const focusObj = order.find(d => d.id === focusId);
+          cap.textContent = libCount >= order.length
+            ? "👑 ALL SIX DISTRICTS LIBERATED! Cobalt banners fly from the Outskirts to the Citadel!"
+            : `🌹 Advancing on ${focusObj ? focusObj.name : "the Realm"}… (${libCount}/${order.length} Districts Free)`;
+        }
+      };
+      drawStep();
+      _victoryMapTimer = setInterval(() => {
+        step++;
+        drawStep();
+        if (step >= order.length * 2) stopVictoryMapAnim();
+      }, 340);
+    }
+  }
 }
 
 let activeTavernEvent = null;
@@ -669,7 +756,7 @@ function renderInspectCard() {
 /* --- TOP HUD (DIRTY-CHECKED SO IT NEVER THRASHES DOM AT 60FPS) --- */
 function formatShiftClock() {
   if (!S) return "8:00 AM";
-  if (S.phase === "setup") return S.week >= 51 ? "8:00 AM (Briefing)" : "8:00 AM (Setup)";
+  if (S.phase === "setup") return (typeof isFinaleMode === "function" && isFinaleMode()) ? "8:00 AM (Briefing)" : "8:00 AM (Setup)";
   if (S.phase === "eod") return "8:00 PM (Summary)";
   if (S.phase === "ops") return `Coup Ops (${Math.max(0, Math.ceil(OPS_DURATION - S.shiftElapsed))}s)`;
   const hrsElapsed = Math.min(12, Math.floor(S.shiftElapsed / 7.5));
@@ -687,8 +774,18 @@ const PX_SVG_ICONS = {
   scroll: `<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="#f0d9a8" stroke="#6b411e" stroke-width="1.4"/><line x1="5" y1="5.5" x2="11" y2="5.5" stroke="#6b411e" stroke-width="1.3"/><line x1="5" y1="8.2" x2="11" y2="8.2" stroke="#6b411e" stroke-width="1.3"/><line x1="5" y1="11" x2="9" y2="11" stroke="#8f242c" stroke-width="1.4"/></svg>`,
   map:    `<svg viewBox="0 0 16 16"><path d="M2 3.5L6 2L10 3.5L14 2V12.5L10 14L6 12.5L2 14V3.5Z" fill="#e2c288" stroke="#5e3a1a" stroke-width="1.3"/><circle cx="10.5" cy="6.5" r="1.6" fill="#a8242e"/></svg>`,
   mug:    `<svg viewBox="0 0 16 16"><rect x="3" y="4.5" width="7.5" height="9.5" rx="1" fill="#c77b28" stroke="#4a260c" stroke-width="1.3"/><path d="M10.5 6.5H13V11H10.5" fill="none" stroke="#d49b3c" stroke-width="1.6"/><rect x="3" y="3" width="7.5" height="2.4" rx="1" fill="#fff4d6"/></svg>`,
-  hammer: `<svg viewBox="0 0 16 16"><rect x="6.5" y="6" width="2.6" height="8.5" fill="#9e6430" stroke="#3b1f0c" stroke-width="1"/><rect x="2.5" y="2.5" width="11" height="4.2" rx="0.8" fill="#8f9aa6" stroke="#2c333b" stroke-width="1.2"/></svg>`
+  hammer: `<svg viewBox="0 0 16 16"><rect x="6.5" y="6" width="2.6" height="8.5" fill="#9e6430" stroke="#3b1f0c" stroke-width="1"/><rect x="2.5" y="2.5" width="11" height="4.2" rx="0.8" fill="#8f9aa6" stroke="#2c333b" stroke-width="1.2"/></svg>`,
+  pine:   `<svg viewBox="0 0 16 16"><polygon points="8,1.5 3.5,7.5 12.5,7.5" fill="#3e8c4c" stroke="#1b4222" stroke-width="1"/><polygon points="8,5 2.5,11.8 13.5,11.8" fill="#2d6e3a" stroke="#18381d" stroke-width="1"/><rect x="6.7" y="11.5" width="2.6" height="3.2" fill="#7a4c28"/></svg>`,
+  rose:   `<svg viewBox="0 0 16 16"><path d="M8 10.5V14.5M8 12.2L5.5 10.8M8 13L10.5 11.6" stroke="#4b9c56" stroke-width="1.4" fill="none"/><circle cx="8" cy="6.4" r="4.3" fill="#b86fe6" stroke="#381854" stroke-width="1.2"/><circle cx="8" cy="6.2" r="2.2" fill="#e5b8ff" stroke="#5b2880" stroke-width="0.9"/><circle cx="8" cy="6.2" r="0.9" fill="#f5d262"/></svg>`,
+  horse:  `<svg viewBox="0 0 16 16"><path d="M4 13.5V9.2C4 6.2 6 3.5 9.2 3L11.2 1.8L11.6 3.8L13.5 5.4L12.5 7.2L10.2 6.8L9.6 9.2L11.5 13.5H4Z" fill="#b36e38" stroke="#3d1e0c" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10.2" cy="4.9" r="0.8" fill="#1f1006"/></svg>`,
+  door:   `<svg viewBox="0 0 16 16"><path d="M4 14V5.5C4 3 5.8 1.8 8 1.8C10.2 1.8 12 3 12 5.5V14H4Z" fill="#a6642b" stroke="#3d1f0a" stroke-width="1.3"/><line x1="8" y1="2.2" x2="8" y2="14" stroke="#5c3214" stroke-width="1"/><circle cx="10" cy="8.5" r="1" fill="#f3c852"/></svg>`,
+  ledger: `<svg viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1.2" fill="#823426" stroke="#38140d" stroke-width="1.3"/><rect x="4.5" y="2.4" width="8.5" height="11.2" fill="#ead4a4"/><line x1="6" y1="5.5" x2="11.5" y2="5.5" stroke="#63401f" stroke-width="1.2"/><line x1="6" y1="8.2" x2="11.5" y2="8.2" stroke="#63401f" stroke-width="1.2"/><line x1="6" y1="10.8" x2="10" y2="10.8" stroke="#63401f" stroke-width="1.2"/></svg>`,
+  gear:   `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.6" fill="#c7a04a" stroke="#3d280c" stroke-width="1.4" stroke-dasharray="2.4 1.2"/><circle cx="8" cy="8" r="2.2" fill="#2c190c" stroke="#f0d07a" stroke-width="1"/></svg>`,
+  home:   `<svg viewBox="0 0 16 16"><polygon points="8,1.8 2,7 14,7" fill="#a83636" stroke="#3d1212" stroke-width="1.1"/><rect x="3.5" y="7" width="9" height="7" fill="#d9b982" stroke="#4d2c12" stroke-width="1.2"/><rect x="6.5" y="9.5" width="3" height="4.5" fill="#6e3c19"/></svg>`
 };
+function pxIco(k) {
+  return PX_SVG_ICONS[k] ? `<span class="px-ico">${PX_SVG_ICONS[k]}</span>` : "";
+}
 let _displayedGold = null;
 function initPixelHudIcons() {
   document.querySelectorAll(".px-ico[data-px]").forEach(el => {
@@ -730,7 +827,7 @@ function renderTitleScreenUI() {
         } else if (sv.phase === "eod") {
           phaseTag = " • End of Day";
         }
-        contBtn.textContent = `▶ Continue (Wk ${sv.week || 1} ${DAYS_OF_WEEK[sv.dayIdx || 0]} • ${sv.gold ?? 0}g${phaseTag})`;
+        contBtn.textContent = `▶ Continue (${sv.endlessMode ? "👑 FREEPLAY " : ""}Wk ${sv.week || 1} ${DAYS_OF_WEEK[sv.dayIdx || 0]} • ${sv.gold ?? 0}g${phaseTag})`;
       } catch (e) { contBtn.disabled = true; }
     } else {
       contBtn.disabled = true;
@@ -801,7 +898,7 @@ function renderHUD(force = false) {
     S.week, S.dayIdx, clkStr, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.horses.length,
-    S.endgame.overthrowProb, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}` : "",
+    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}` : "",
     holdState.latched
   ].join("|");
   if (!force && hash === lastHudHash) return;
@@ -815,7 +912,10 @@ function renderHUD(force = false) {
   const ovPill = document.getElementById("hud-overthrow-pill");
   const ovTxt = document.getElementById("hud-overthrow");
 
-  if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}` : `⚔️ FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  if (cal) cal.textContent = S.endlessMode
+    ? `👑 FREEPLAY Wk ${S.week} • ${DAYS_OF_WEEK[S.dayIdx]}`
+    : (finMode ? `⚔️ FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}` : `Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`);
   if (clk) clk.textContent = clkStr;
   if (_displayedGold === null) _displayedGold = S.gold;
   if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
@@ -828,8 +928,8 @@ function renderHUD(force = false) {
   const intelPill = document.getElementById("hud-intel-pill");
   if (intelPill) intelPill.style.display = (S.guildUnlocked || S.intel > 0) ? "inline-flex" : "none";
 
-  const showSusp = S.week < 51 && (S.seenRegimePatrol || S.suspicion > 0 || S.week >= 2);
-  if (S.week >= 51) {
+  const showSusp = !finMode && !S.endlessMode && (S.seenRegimePatrol || S.suspicion > 0 || S.week >= 2);
+  if (finMode) {
     if (suspWrap) suspWrap.style.display = "none";
     if (ovPill) ovPill.style.display = "inline-flex";
     if (ovTxt) ovTxt.textContent = `${S.endgame.overthrowProb}%`;
@@ -892,10 +992,10 @@ function renderHUD(force = false) {
   const mmMap = document.getElementById("mob-more-map");
   const mmSoc = document.getElementById("mob-more-soc");
   const mmStb = document.getElementById("mob-more-stables");
-  if (mmGuild) { mmGuild.style.display = S.guildUnlocked ? "" : "none"; mmGuild.textContent = `🛡️ Guild (${S.guild.length}/${gCap})`; }
-  if (mmMsn) { mmMsn.style.display = S.guildUnlocked ? "" : "none"; mmMsn.textContent = `📜 Missions (${S.activeMissions.length})`; }
+  if (mmGuild) { mmGuild.style.display = S.guildUnlocked ? "" : "none"; mmGuild.innerHTML = `${pxIco("shield")}Guild (${S.guild.length}/${gCap})`; }
+  if (mmMsn) { mmMsn.style.display = S.guildUnlocked ? "" : "none"; mmMsn.innerHTML = `${pxIco("scroll")}Missions (${S.activeMissions.length})`; }
   if (mmMap) mmMap.style.display = S.guildUnlocked ? "" : "none";
-  if (mmSoc) { mmSoc.style.display = socUnlocked ? "" : "none"; mmSoc.textContent = `🌹 Society (${S.society.active.length}/5)`; }
+  if (mmSoc) { mmSoc.style.display = socUnlocked ? "" : "none"; mmSoc.innerHTML = `${pxIco("rose")}Society (${S.society.active.length}/5)`; }
   if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
@@ -903,9 +1003,9 @@ function renderHUD(force = false) {
   const tTap = document.getElementById("tab-room-taproom");
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
-  if (tTap) { tTap.textContent = isMob ? `🍺 Tap (${S.taproomLv}${suf})` : `🍺 Taproom (${S.taproomLv}${suf})`; tTap.classList.toggle("active", S.room === "taproom"); }
-  if (tCourt) { tCourt.textContent = isMob ? "🌲 Yard" : "🌲 Courtyard"; tCourt.style.display = courtUnlocked ? "inline-block" : "none"; tCourt.classList.toggle("active", S.room === "courtyard"); }
-  if (tabSanctum) { tabSanctum.textContent = isMob ? "🌹 Sanctum" : "🌹 Upstairs Sanctum"; tabSanctum.classList.toggle("active", S.room === "sanctum"); }
+  if (tTap) { tTap.innerHTML = `${pxIco("mug")}${isMob ? `Tap (${S.taproomLv}${suf})` : `Taproom (${S.taproomLv}${suf})`}`; tTap.classList.toggle("active", S.room === "taproom"); }
+  if (tCourt) { tCourt.innerHTML = `${pxIco("pine")}${isMob ? "Yard" : "Courtyard"}`; tCourt.style.display = courtUnlocked ? "inline-flex" : "none"; tCourt.classList.toggle("active", S.room === "courtyard"); }
+  if (tabSanctum) { tabSanctum.innerHTML = `${pxIco("rose")}${isMob ? "Sanctum" : "Upstairs Sanctum"}`; tabSanctum.style.display = socUnlocked ? "inline-flex" : "none"; tabSanctum.classList.toggle("active", S.room === "sanctum"); }
 
   const bandBadge = document.getElementById("stage-band-badge");
   if (bandBadge) {
@@ -927,7 +1027,7 @@ function renderHUD(force = false) {
 
   const btnPhase = document.getElementById("btn-phase");
   if (btnPhase) {
-    if (S.week >= 51) {
+    if (finMode) {
       if (S.phase === "setup") {
         const assigned = S.endgame.finaleMissionsToday.filter(m => m.heroId).length;
         btnPhase.textContent = isMob ? `⚔️ Ops (${assigned}/2)` : `⚔️ Launch Coup Ops (${assigned}/2 Assigned)`;
@@ -937,7 +1037,7 @@ function renderHUD(force = false) {
         btnPhase.className = "btn warn";
       }
     } else if (S.phase === "setup") {
-      btnPhase.textContent = isMob ? `🚪 Open` : `🚪 Open Tavern (90s Shift)`;
+      btnPhase.innerHTML = `${pxIco("door")}${isMob ? "Open" : "Open Tavern (90s Shift)"}`;
       btnPhase.className = "btn primary";
     } else {
       btnPhase.textContent = isMob ? `🔔 End` : `🔔 End Shift Early (8:00 PM)`;
@@ -964,16 +1064,18 @@ function renderHUD(force = false) {
     tapBadge.textContent = (S.tapTier === 3 && !rl) ? "⚗️ Alchemist (Auto-Perf)" : (S.tapTier >= 2 ? "⚙️ Brass (Auto-Good)" : "🪵 Oak Spigot");
   }
   const serveDock = document.getElementById("serve-dock");
-  if (serveDock) serveDock.style.display = S.week >= 51 ? "none" : "flex";
+  if (serveDock) serveDock.style.display = finMode ? "none" : "flex";
 
   const stTxt = document.getElementById("serve-status-text");
   if (stTxt && !holdState.latched) {
-    if (S.week >= 51) {
+    if (finMode) {
       stTxt.innerHTML = `<b style="color:#ff9ebb;">Weeks 51–52 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`;
     } else if (S.phase === "setup") {
-      stTxt.innerHTML = S.guildUnlocked
-        ? `<b>8:00 AM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.`
-        : `<b>8:00 AM Setup:</b> Curate your Chalkboard [M] & check Pantry stock, then click <b>Open Tavern</b> for your first shift.`;
+      stTxt.innerHTML = S.endlessMode
+        ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
+        : (S.guildUnlocked
+          ? `<b>8:00 AM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.`
+          : `<b>8:00 AM Setup:</b> Curate your Chalkboard [M] & check Pantry stock, then click <b>Open Tavern</b> for your first shift.`);
     } else if (S.phase === "service") {
       if (nextP) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
@@ -1011,7 +1113,7 @@ function renderDeck() {
       const kr = S.knownReactions[m.id] && S.knownReactions[m.id].history ? S.knownReactions[m.id].history[S.prices[m.id]] : "";
       return `
         <div class="chalk-slot">
-          <span style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(m.iconIdx, m.emoji, 18)} <b>${m.name}</b> ${kr || ""}</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 18) : getIconHTML(m.iconIdx, m.emoji, 18)} <b>${m.name}</b> ${kr || ""}</span>
           <span style="color:${stocked ? "var(--gold)" : "#ff8a8a"};">${S.prices[m.id]}g • ${stocked ? (rem > 0 ? `${rem}/4 tap` : "Auto") : "Out!"}</span>
         </div>`;
     }).join("");
@@ -1104,7 +1206,7 @@ function renderMenuModal() {
       : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
     slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
       `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
-      active.map(m => `<span class="badge" style="border-color:var(--gold);color:var(--gold);padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${S.prices[m.id]}g)</span>`).join("") +
+      active.map(m => `<span class="badge" style="border-color:var(--gold);color:var(--gold);padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 16) : getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${S.prices[m.id]}g)</span>`).join("") +
       `</div>${rBtn}</div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
@@ -1137,7 +1239,7 @@ function renderMenuModal() {
     return `
       <div class="menu-card" style="border-color:${onBoard ? "var(--gold)" : "#472b1b"};">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <b style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
+          <b style="display:inline-flex;align-items:center;gap:5px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 22) : getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
           <button class="btn ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${locked ? "disabled" : ""}>
             ${onBoard ? "✓ On Board" : "+ Add to Board"}
           </button>
@@ -1272,7 +1374,7 @@ function renderUpgradeModal() {
         lowtide: "Band_Concepts/05_lowtide.jpg", heavyhearts: "Band_Concepts/06_heavyhearts.jpg",
         coldfront: "Band_Concepts/07_coldfront.jpg", highwater: "Band_Concepts/08_highwater.jpg",
         glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg",
-        cobalt_choir: "Band_Concepts/02_velvet.jpg"
+        cobalt_choir: "Band_Concepts/11_cobalt_choir.jpg"
       };
       bandGrid.innerHTML = S.bandOffers.map(id => {
         const b = BANDS.find(x => x.id === id);
@@ -1673,13 +1775,13 @@ function renderGuildModal() {
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div>
                   <span class="leg-kicker">${qDef.secret ? "🌹 HIDDEN 11TH QUEST · VESPERA'S LINEAGE" : `✨ RARE 5-PART LEGENDARY QUEST · ${qDef.clsId.toUpperCase()}`}</span>
-                  <div class="leg-title">${qDef.artifactIcon} ${qDef.title} — ${stg.title}</div>
+                  <div class="leg-title" style="display:flex;align-items:center;gap:7px;">${getRelicIconHTML(qDef.relicIdx, qDef.artifactIcon, 26)}<span>${qDef.title} — ${stg.title}</span></div>
                 </div>
                 <div class="leg-pips" title="5-Part Legendary Quest Progress">${pips}</div>
               </div>
               <div class="leg-brief">${stg.brief}</div>
               <div class="msn-pills" style="margin:6px 0;">
-                <span class="msn-pill gold">🏆 Reward: ${qDef.artifactIcon} ${qDef.artifactName} (${qDef.passiveTag})</span>
+                <span class="msn-pill gold" style="display:inline-flex;align-items:center;gap:4px;">${getRelicIconHTML(qDef.relicIdx, qDef.artifactIcon, 16)} Reward: ${qDef.artifactName} (${qDef.passiveTag})</span>
                 <span class="msn-pill cyan">⏱️ ${stg.days}d</span>
                 ${qDef.traits.map(t => `<span class="msn-pill match">${TRAIT_ICONS[t] || ""} ${t}</span>`).join("")}
                 <span class="msn-pill warn">⚠️ Hazard: ${qDef.hazard}</span>
@@ -1713,7 +1815,7 @@ function renderGuildModal() {
       if (S.legendary.completed && S.legendary.completed.length && typeof LEGENDARY_QUESTS !== "undefined") {
         const chips = S.legendary.completed.map(aId => {
           const q = LEGENDARY_QUESTS.find(x => x.artifactId === aId);
-          return q ? `<span class="msn-pill gold" title="${q.passiveDesc}">${q.artifactIcon} ${q.artifactName} · ${q.passiveTag}</span>` : "";
+          return q ? `<span class="msn-pill gold" style="display:inline-flex;align-items:center;gap:4px;" title="${q.passiveDesc}">${getRelicIconHTML(q.relicIdx, q.artifactIcon, 16)} ${q.artifactName} · ${q.passiveTag}</span>` : "";
         }).join("");
         html += `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:6px 9px;background:rgba(48,28,12,0.75);border:1px solid #c89b3c;border-radius:6px;"><b style="font-size:11px;color:#ffe58f;">🏆 Active Campaign Relics:</b> ${chips}</div>`;
       }
@@ -1763,7 +1865,7 @@ function renderSocietyModal() {
     </div>`;
 
   let finaleSection = "";
-  if (S.week >= 51) {
+  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode)) {
     finaleSection = `
       <div class="menu-card society-card" style="border-color:var(--gold);margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
@@ -1998,7 +2100,7 @@ function renderCompendiumModal() {
             return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.9+ with clean cover into Week 40…</div></div></div>`;
           }
           return `<div class="relic-tile ${got ? "unlocked" : "locked"}" style="${got ? `border-color:${q.artifactColor};` : ""}">
-            <div class="relic-ico">${got ? q.artifactIcon : "🔒"}</div>
+            <div class="relic-ico">${got ? getRelicIconHTML(q.relicIdx, q.artifactIcon, 28) : "🔒"}</div>
             <div style="min-width:0;">
               <b>${got ? q.artifactName : `??? (${q.clsId} Relic)`}</b>
               <div class="p-muted">${got ? `${q.passiveDesc} <i>(Claimed by ${got.heroName || "Champion"})</i>` : `5-Part ${q.clsId} Legendary Quest — traits ${q.traits.join(" & ")}`}</div>
@@ -2289,6 +2391,16 @@ function bindAllEvents() {
         setTitlePanelView("main");
         document.getElementById("title-screen").classList.remove("hidden");
         renderTitleScreenUI();
+        break;
+      }
+      case "enter-endless": {
+        stopVictoryMapAnim();
+        if (typeof enterEndlessMode === "function") enterEndlessMode();
+        closeAllModals(true);
+        renderAllUI();
+        if (typeof showSystemToast === "function" && S) {
+          showSystemToast("LIBERATED ENDLESS MODE", `👑 Welcome to Week ${S.week}!`, "The Regime has fallen (0 Suspicion forever). Keep serving, hosting bands &amp; hunting Legendary Relics!");
+        }
         break;
       }
       case "toggle-pause": manualPaused = !manualPaused; renderHUD(true); break;

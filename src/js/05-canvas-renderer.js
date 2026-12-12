@@ -56,6 +56,43 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
   return true;
 }
 
+// Draw a crisp hand-painted 32-bit relic / secret drink / coin icon from Relics_And_Secrets.png (4x4 grid)
+function drawRelicIconCanvas(ctx, relicIdx, cx, cy, size) {
+  if (typeof ensureAssetLoaded === "function" && !LOADED_ASSETS.Relics_And_Secrets) ensureAssetLoaded("Relics_And_Secrets");
+  const sheet = LOADED_ASSETS.Relics_And_Secrets;
+  if (!sheet || relicIdx === undefined || relicIdx === null) return false;
+  const iw = sheet.width || sheet.naturalWidth;
+  const ih = sheet.height || sheet.naturalHeight;
+  if (!iw || !ih) return false;
+  const col = relicIdx % 4;
+  const row = Math.floor(relicIdx / 4);
+  const cw = iw / 4;
+  const ch = ih / 4;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(
+    sheet,
+    col * cw + 2, row * ch + 2, cw - 4, ch - 4,
+    Math.round(cx - size / 2), Math.round(cy - size / 2), Math.round(size), Math.round(size)
+  );
+  return true;
+}
+
+const serveBursts = [];
+let roomFadeTimer = 0;
+let lastRenderedRoom = null;
+let canvasPulseTimer = 0;
+
+function spawnServeBurst(x, y, isPerfect, streak = 0) {
+  if (SPRITE_RENDER_CFG.reducedEffects) return;
+  serveBursts.push({ x, y, t: 0, dur: isPerfect ? 0.55 : 0.35, isPerfect: !!isPerfect, streak });
+  if (isPerfect) canvasPulseTimer = 0.14;
+}
+
+function triggerRoomCrossfade() {
+  if (!SPRITE_RENDER_CFG.reducedEffects) roomFadeTimer = 0.22;
+}
+
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
   if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
@@ -569,7 +606,24 @@ function drawTaproomScene(ctx, dt) {
           ctx.restore();
         }
         const drinkBob = (p.state === "drinking") ? Math.sin(now * 6 + idx) * -1.2 : 0;
-        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, isSel);
+        const isPourTarget = !!(holdState && holdState.active && holdState.patronId === p.id);
+        if ((isPourTarget || (isSel && p.state === "waiting")) && !SPRITE_RENDER_CFG.reducedEffects) {
+          ctx.save();
+          const tp = 0.65 + 0.35 * Math.sin(now * 10);
+          ctx.strokeStyle = isPourTarget ? `rgba(255, 224, 96, ${tp.toFixed(2)})` : "rgba(243, 200, 82, 0.55)";
+          ctx.lineWidth = isPourTarget ? 2.6 : 1.8;
+          ctx.beginPath(); ctx.ellipse(p.x, drawY + 2, 22, 8, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, isSel || isPourTarget);
+        // Served Frothy Tankard resting cleanly in front of drinking patrons!
+        if (p.state === "drinking" && !p.isSwill) {
+          const mOffX = (p.clock === 3 || p.clock === 4) ? 14 : ((p.clock === 8 || p.clock === 9) ? -14 : 11);
+          const mOffY = (p.clock === 12) ? -34 : -24;
+          const itD = MENU_ITEMS.find(m => m.id === p.orderId);
+          if (itD && typeof itD.relicIdx === "number") drawRelicIconCanvas(ctx, itD.relicIdx, p.x + mOffX, drawY + mOffY, 16);
+          else drawRelicIconCanvas(ctx, 14, p.x + mOffX, drawY + mOffY, 15);
+        }
         if (p.state === "waiting") {
           const ratio = Math.max(0, Math.min(1, p.patience / p.maxPatience));
           const medR = p.isSoldier ? 16 : 14.5;
@@ -623,10 +677,11 @@ function drawTaproomScene(ctx, dt) {
           ctx.arc(mx, my, medR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
           ctx.stroke();
 
-          // Crisp Drink/Food Icon centered inside medallion
+          // Crisp Drink/Food Icon centered inside medallion (supports bespoke Relics_And_Secrets icons!)
           const it = MENU_ITEMS.find(m => m.id === p.orderId);
           const icoIdx = p.isSwill ? UI_ICON_IDX.swill : (it ? it.iconIdx : UI_ICON_IDX.swill);
-          if (!drawItemIconCanvas(ctx, icoIdx, mx, my + 0.5, 19)) {
+          const drewRelic = (!p.isSwill && it && typeof it.relicIdx === "number") && drawRelicIconCanvas(ctx, it.relicIdx, mx, my + 0.5, 20);
+          if (!drewRelic && !drawItemIconCanvas(ctx, icoIdx, mx, my + 0.5, 19)) {
             ctx.font = "bold 12px sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = p.isSoldier ? "#ffe8a3" : "#1b0f0a";
@@ -789,8 +844,26 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Ambient hearth embers & golden dust motes (intensify during Pour Combo Fever!)
+  // Ambient hearth embers, golden dust motes & subtle seasonal doorway snow/rain!
   if (!SPRITE_RENDER_CFG.reducedEffects) {
+    const tSeason = (typeof getGameSeasonId === "function" && S) ? getGameSeasonId(S.week) : "summer";
+    if (tSeason === "winter" || tSeason === "autumn") {
+      ctx.save();
+      for (let i = 0; i < 10; i++) {
+        const ph = ((now * (tSeason === "winter" ? 0.25 : 0.75)) + i * 0.11) % 1;
+        const wx = 310 + ((i * 23) % 120) + Math.sin(now * 2 + i) * 4;
+        const wy = 400 + ph * 46;
+        if (tSeason === "winter") {
+          ctx.fillStyle = `rgba(225, 240, 255, ${(0.35 * (1 - ph)).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(wx, wy, 1.8, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = `rgba(180, 210, 240, ${(0.22 * (1 - ph)).toFixed(2)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 2, wy + 7); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     const fever = (S && S.pourStreak >= 5) ? 1.65 : 1.0;
     ambientEmbers.forEach(em => {
       em.y -= em.vy * fever * dt;
@@ -1170,14 +1243,16 @@ function drawSanctumScene(ctx) {
       gg.addColorStop(1, "rgba(255, 200, 80, 0)");
       ctx.fillStyle = gg;
       ctx.beginPath(); ctx.arc(rx, ry, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(26, 14, 22, 0.92)";
+      ctx.fillStyle = "rgba(26, 14, 22, 0.90)";
       ctx.strokeStyle = qDef.artifactColor || "#f3c852";
       ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(rx, ry, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = "12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(qDef.artifactIcon, rx, ry + 0.5);
+      ctx.beginPath(); ctx.arc(rx, ry, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (typeof qDef.relicIdx !== "number" || !drawRelicIconCanvas(ctx, qDef.relicIdx, rx, ry, 20)) {
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(qDef.artifactIcon, rx, ry + 0.5);
+      }
       ctx.restore();
     });
   }
@@ -1218,7 +1293,7 @@ function drawSanctumScene(ctx) {
     ctx.restore();
   }
 
-  if (S.week >= 51) {
+  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode)) {
     ctx.fillStyle = "rgba(22, 6, 15, 0.88)";
     ctx.fillRect(270, 396, 420, 38);
     ctx.strokeStyle = "#d14f6e"; ctx.lineWidth = 2;
@@ -1227,6 +1302,15 @@ function drawSanctumScene(ctx) {
     ctx.font = "bold 13.5px Bitter, Georgia, serif";
     ctx.textAlign = "center";
     ctx.fillText(`⚔️ COUP OVERTHROW PROBABILITY: ${S.endgame.overthrowProb}%`, 480, 420);
+  } else if (S.endlessMode) {
+    ctx.fillStyle = "rgba(18, 28, 52, 0.86)";
+    ctx.fillRect(270, 396, 420, 34);
+    ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.8;
+    ctx.strokeRect(270, 396, 420, 34);
+    ctx.fillStyle = "#ffe89e";
+    ctx.font = "bold 12.5px Bitter, Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`👑 REALM LIBERATED · PEACEFUL ENDLESS MODE (WEEK ${S.week})`, 480, 417);
   }
 }
 
@@ -1317,11 +1401,36 @@ function renderGameCanvas(dt) {
   const canvas = document.getElementById("game-canvas");
   if (!canvas || !S) return;
   const ctx = canvas.getContext("2d");
+  if (lastRenderedRoom && lastRenderedRoom !== S.room) triggerRoomCrossfade();
+  lastRenderedRoom = S.room;
   ctx.clearRect(0, 0, 960, 450);
+
+  // Subtle vertical micro-pulse on PERFECT pours
+  ctx.save();
+  if (canvasPulseTimer > 0 && !SPRITE_RENDER_CFG.reducedEffects) {
+    canvasPulseTimer = Math.max(0, canvasPulseTimer - dt);
+    const dy = Math.sin((canvasPulseTimer / 0.14) * Math.PI) * -2.2;
+    ctx.translate(0, dy);
+  }
 
   if (S.room === "courtyard") drawCourtyardScene(ctx, dt);
   else if (S.room === "sanctum") drawSanctumScene(ctx);
   else drawTaproomScene(ctx, dt);
+
+  // Golden radial burst rings on PERFECT pours & Streak milestones!
+  for (let i = serveBursts.length - 1; i >= 0; i--) {
+    const sb = serveBursts[i];
+    sb.t += dt;
+    if (sb.t >= sb.dur) { serveBursts.splice(i, 1); continue; }
+    const u = sb.t / sb.dur;
+    const rad = 10 + u * (sb.isPerfect ? 38 : 24);
+    ctx.save();
+    ctx.globalAlpha = (1 - u) * (sb.isPerfect ? 0.85 : 0.55);
+    ctx.strokeStyle = sb.streak >= 5 ? "#fff4a8" : (sb.isPerfect ? "#f5cb42" : "#72e698");
+    ctx.lineWidth = sb.isPerfect ? 2.6 : 1.6;
+    ctx.beginPath(); ctx.arc(sb.x, sb.y, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
 
   // Serve splash / gold sparkle particles
   for (let i = particles.length - 1; i >= 0; i--) {
@@ -1367,12 +1476,12 @@ function renderGameCanvas(dt) {
       const py = omt * omt * ca.y0 + 2 * omt * u * ca.cy + u * u * ca.y1;
       ctx.save();
       ctx.globalAlpha = u > 0.8 ? (1 - u) * 5 : 1;
-      ctx.fillStyle = "#2b1605";
-      ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffd85a";
-      ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 3.3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff7c2";
-      ctx.fillRect(Math.round(px) - 1, Math.round(py) - 2, 1.5, 1.5);
+      if (!drawRelicIconCanvas(ctx, 15, px, py, 13)) {
+        ctx.fillStyle = "#2b1605";
+        ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffd85a";
+        ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 3.3, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -1438,6 +1547,18 @@ function renderGameCanvas(dt) {
       ctx.fillText(q.text, bx + bw / 2, by + bh / 2 + 0.5, bw - 10);
       ctx.restore();
     }
+  }
+
+  ctx.restore();
+
+  // Smooth 180ms Warm Lantern Crossfade between Taproom <-> Courtyard <-> Sanctum
+  if (roomFadeTimer > 0 && !SPRITE_RENDER_CFG.reducedEffects) {
+    roomFadeTimer = Math.max(0, roomFadeTimer - dt);
+    const a = Math.sin((roomFadeTimer / 0.22) * Math.PI) * 0.58;
+    ctx.save();
+    ctx.fillStyle = `rgba(18, 9, 4, ${a.toFixed(3)})`;
+    ctx.fillRect(0, 0, 960, 450);
+    ctx.restore();
   }
 
   // Smooth 60 FPS Pour Needle update (only touches 2 style properties, zero DOM rebuild!)
@@ -2209,7 +2330,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 /* ============================================================================
    INTERACTIVE HAND-STYLED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
    ============================================================================ */
-function renderKingdomMapCanvas(ctx, selectedId) {
+function renderKingdomMapCanvas(ctx, selectedId, overrideStatuses = null) {
   const W = 620, H = 340;
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
@@ -2282,15 +2403,17 @@ function renderKingdomMapCanvas(ctx, selectedId) {
   // Draw all 6 District Medallions colored by live rebellion control!
   const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
   districts.forEach(d => {
-    const status = d.statusFn ? d.statusFn(st) : "regime";
+    const status = (overrideStatuses && overrideStatuses[d.id])
+      ? overrideStatuses[d.id]
+      : (st.endlessMode ? "liberated" : (d.statusFn ? d.statusFn(st) : "regime"));
     const isSel = selectedId === d.id;
     const fillCol = status === "liberated" ? "#2655a8" : (status === "contested" ? "#c97b1e" : "#9c1f28");
     const rimCol  = isSel ? "#fff2a8" : (status === "liberated" ? "#f3c852" : (status === "contested" ? "#ffe099" : "#ff8888"));
     const icon    = status === "liberated" ? "🌹" : (status === "contested" ? "⚔️" : "🚩");
 
-    if (isSel || d.id === "outskirts") {
-      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.25)" : "rgba(243, 200, 82, 0.28)";
-      ctx.beginPath(); ctx.arc(d.x, d.y, 24, 0, Math.PI * 2); ctx.fill();
+    if (isSel || d.id === "outskirts" || (overrideStatuses && status === "liberated")) {
+      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.28)" : "rgba(243, 200, 82, 0.28)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 26 : 24, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = fillCol;
     ctx.strokeStyle = rimCol;

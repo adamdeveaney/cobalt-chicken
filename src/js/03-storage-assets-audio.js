@@ -321,6 +321,21 @@ function getIconHTML(iconIdx, fallbackEmoji, size = 18) {
   return `<span class="item-ico" style="width:${size}px;height:${size}px;background-image:url('${url}');background-size:${sheetW.toFixed(1)}px ${sheetH.toFixed(1)}px;background-position:${ox.toFixed(1)}px ${oy.toFixed(1)}px;"></span>`;
 }
 
+// Pure-CSS crisp 4x4 sprite icon helper for Relics_And_Secrets.png (11 Legendary Relics + 2 Secret Recipes + Tankard + Coin + Wax Dispatch)
+function getRelicIconHTML(relicIdx, fallbackEmoji, size = 22) {
+  const url = ASSET_URLS.Relics_And_Secrets || "Relics_And_Secrets.png";
+  if (relicIdx === undefined || relicIdx === null) {
+    return `<span style="font-size:${Math.max(12, size - 2)}px;line-height:1;">${fallbackEmoji || "✨"}</span>`;
+  }
+  const col = relicIdx % 4;
+  const row = Math.floor(relicIdx / 4);
+  const sheetW = size * 4;
+  const sheetH = size * 4;
+  const ox = -(col * size);
+  const oy = -(row * size);
+  return `<span class="relic-ico-img" style="width:${size}px;height:${size}px;background-image:url('${url}');background-size:${sheetW}px ${sheetH}px;background-position:${ox}px ${oy}px;"></span>`;
+}
+
 function updateAssetBadges() {
   const cnt = `${countLoadedAssets()}/${Object.keys(ASSET_MANIFEST).length}`;
   const el1 = document.getElementById("asset-count");
@@ -374,7 +389,7 @@ const ASSET_LOADING = {};
 // Core Day-1 / Title essentials loaded immediately on boot (~6x smaller & faster on mobile cellular!)
 const CORE_BOOT_ASSETS = new Set([
   "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
-  "Items_UI", "Props_Taps_Memorials",
+  "Items_UI", "Relics_And_Secrets", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist",
   "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-2_Bar", "Level_1-2_Tables", "Railing",
   "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
@@ -521,6 +536,7 @@ const SoundEngine = {
     if (this.ctx && this.ctx.state === "suspended") {
       try { this.ctx.resume(); } catch (e) {}
     }
+    if (typeof this.startAmbience === "function") this.startAmbience();
     if (!this.muted && this.bgmActiveKey && this.bgmPlayers[this.bgmActiveKey]) {
       const a = this.bgmPlayers[this.bgmActiveKey];
       if (a.paused) a.play().catch(() => {});
@@ -811,7 +827,61 @@ const SoundEngine = {
           this.tone(n, 0.34, "sawtooth", 0.06, null, i * 0.12);
         });
         break;
+      case "wax_seal":
+        // Deep parchment wax stamp thud + mystic harmonic shimmer
+        this.noise(0.07, 190, 1.1, 0.068);
+        this.tone(146.83, 0.16, "triangle", 0.085, 98.0);
+        this.tone(587.33, 0.24, "sine", 0.042, null, 0.06);
+        this.tone(880.00, 0.32, "sine", 0.035, null, 0.12);
+        break;
+      case "door_creak":
+        this.tone(245, 0.11, "triangle", 0.032, 310);
+        this.noise(0.06, 520, 2.0, 0.018);
+        break;
     }
+  },
+  // Pentatonic escalating musical chime on consecutive Good/Perfect Rush-Hour Streaks!
+  playStreakChime(streak, isPerfect) {
+    if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+    const pent = [587.33, 659.25, 739.99, 880.00, 987.77, 1174.66, 1318.51, 1479.98, 1760.00];
+    const idx = Math.max(0, Math.min(pent.length - 1, (streak || 1) - 1));
+    const freq = pent[idx];
+    this.tone(freq, isPerfect ? 0.28 : 0.18, "triangle", isPerfect ? 0.065 : 0.042, null, 0.05);
+    if (isPerfect && streak >= 3) {
+      this.tone(freq * 1.5, 0.24, "sine", 0.038, null, 0.11);
+    }
+  },
+  // Soft procedural room ambient soundscape (hearth crackle + crowd murmur / breeze / sanctum hum)
+  _ambTimer: null,
+  startAmbience() {
+    if (this._ambTimer) return;
+    this._ambTimer = setInterval(() => {
+      if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+      if (typeof S === "undefined" || !S || (typeof isTitleHidden === "function" && !isTitleHidden())) return;
+      const room = S.room || "taproom";
+      if (room === "taproom") {
+        // Gentle hearth ember crackle
+        if (Math.random() < 0.55) {
+          this.noise(0.025 + Math.random() * 0.03, 1800 + Math.random() * 1400, 3.2, 0.009);
+        }
+        // Subtle warm tavern crowd murmur scaling with seated patrons!
+        const seated = (S.patrons || []).filter(p => p.state === "waiting" || p.state === "drinking").length;
+        if (seated >= 2 && Math.random() < Math.min(0.75, 0.18 + seated * 0.06)) {
+          const vol = Math.min(0.015, 0.004 + seated * 0.0012);
+          this.noise(0.22 + Math.random() * 0.18, 340 + Math.random() * 220, 1.4, vol);
+        }
+      } else if (room === "courtyard") {
+        // Crisp outdoor breeze + occasional distant bird / cricket chirp
+        if (Math.random() < 0.35) this.noise(0.35, 620 + Math.random() * 240, 1.8, 0.008);
+        if (Math.random() < 0.25) {
+          const f = 1950 + Math.random() * 800;
+          this.tone(f, 0.06, "sine", 0.011, f * 1.12);
+        }
+      } else if (room === "sanctum") {
+        // Hushed candlelight & attic air whisper
+        if (Math.random() < 0.30) this.noise(0.32, 240, 2.2, 0.007);
+      }
+    }, 950);
   }
 };
 
@@ -979,7 +1049,7 @@ const SOUNDTRACK_FILES = {
   band_highwater:   "Audio/band_highwater.mp3",
   band_glassharbor: "Audio/band_glassharbor.mp3",
   band_silverline:  "Audio/band_silverline.mp3",
-  band_cobalt_choir:"Audio/band_velvet.mp3"
+  band_cobalt_choir:"Audio/band_cobalt_choir.mp3"
 };
 
 const SOUNDTRACK_TITLES = {
@@ -1067,7 +1137,7 @@ SoundEngine.stepMusic = function(dt) {
     if (S.room === "taproom" && typeof isWeekendBandActive === "function" && isWeekendBandActive() && S.bookedBand && SOUNDTRACK_FILES["band_" + S.bookedBand]) {
       desiredKey = "band_" + S.bookedBand;
       targetVol = paused ? 0.22 : 0.48;
-    } else if (S.room === "sanctum" || S.week >= 51) {
+    } else if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode))) {
       desiredKey = "sanctum";
       targetVol = paused ? 0.20 : 0.44;
     } else if (S.room === "courtyard") {
@@ -1133,7 +1203,7 @@ SoundEngine.stepMusic = function(dt) {
   let tempo = 0.44;
   let melody = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
   let bass   = [146.83, 146.83, 110.00, 110.00, 123.47, 98.00, 110.00, 146.83];
-  if (S.room === "sanctum" || S.week >= 51) {
+  if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode))) {
     tempo = 0.56;
     melody = [220.00, 261.63, 293.66, 329.63, 349.23, 440.00];
     bass   = [110.00, 110.00, 87.31, 87.31, 98.00, 98.00, 82.41, 110.00];

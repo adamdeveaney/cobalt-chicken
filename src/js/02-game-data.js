@@ -144,8 +144,8 @@ const MENU_ITEMS = [
   { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
   { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
   { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 2, sweet: 44, ing: ["hops","herbs"],    iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 2, sweet: 44, ing: ["hops","herbs"],    iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -711,7 +711,7 @@ const KINGDOM_DISTRICTS = [
   {
     id: "citadel", name: "Citadel of Varek", x: 548, y: 84,
     desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
-    statusFn: (s) => (s.phase === "victory") ? "liberated" : (s.week >= 51 ? "contested" : "regime")
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "liberated" : (s.week >= 51 ? "contested" : "regime")
   }
 ];
 
@@ -881,7 +881,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_assassin", clsId: "Assassin",
     title: "The Shadow of the High Spire",
-    artifactId: "umbral_signet", artifactName: "Umbral Signet", artifactIcon: "💍", artifactColor: "#b48cf2",
+    artifactId: "umbral_signet", artifactName: "Umbral Signet", artifactIcon: "💍", relicIdx: 0, artifactColor: "#b48cf2",
     passiveTag: "+15% Stealth Ops · -50% Coup Casualty",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% odds on Stealth Finale ops & halves Coup casualty risk.",
     traits: ["Stealth", "Education"], hazard: "Strength",
@@ -898,7 +898,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_archer", clsId: "Archer",
     title: "Fletcher of the King's Wood",
-    artifactId: "whisperwind_bow", artifactName: "Whisperwind Longbow", artifactIcon: "🏹", artifactColor: "#72e698",
+    artifactId: "whisperwind_bow", artifactName: "Whisperwind Longbow", artifactIcon: "🏹", relicIdx: 1, artifactColor: "#72e698",
     passiveTag: "1st Failed Finale Op/Wk Auto-Retries",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically retries your first failed Finale op each week cleanly.",
     traits: ["Stealth", "Survival"], hazard: "Charisma",
@@ -915,7 +915,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_fighter", clsId: "Fighter",
     title: "The Pit Beneath the Garrison",
-    artifactId: "breakers_gauntlets", artifactName: "Breaker's Gauntlets", artifactIcon: "🥊", artifactColor: "#ff9b54",
+    artifactId: "breakers_gauntlets", artifactName: "Breaker's Gauntlets", artifactIcon: "🥊", relicIdx: 2, artifactColor: "#ff9b54",
     passiveTag: "+15% Strength Ops · Auto-Quells Brawls",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% Strength Finale odds & instantly quells Taproom brawls/incidents.",
     traits: ["Strength", "Charisma"], hazard: "Education",
@@ -932,7 +932,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_alchemist", clsId: "Alchemist",
     title: "Formula of the Cobalt Dew",
-    artifactId: "eternal_alembic", artifactName: "Alembic of Eternal Foam", artifactIcon: "⚗️", artifactColor: "#5ce1e6",
+    artifactId: "eternal_alembic", artifactName: "Alembic of Eternal Foam", artifactIcon: "⚗️", relicIdx: 3, artifactColor: "#5ce1e6",
     passiveTag: "Free Draughts · +15% Surv/Edu Ops",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), free Healing Draughts on missions & +15% Survival/Education Finale odds.",
     traits: ["Survival", "Education"], hazard: "Strength",
@@ -949,7 +949,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_bard", clsId: "Bard",
     title: "The Unfinished Ballad",
-    artifactId: "gilded_lute", artifactName: "Gilded Lute of Dawn", artifactIcon: "🪕", artifactColor: "#ffd966",
+    artifactId: "gilded_lute", artifactName: "Gilded Lute of Dawn", artifactIcon: "🪕", relicIdx: 4, artifactColor: "#ffd966",
     passiveTag: "+10% All Ops Morale (Finale Days 1–3)",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Inner Circle operatives with +10% odds on Finale Days 1–3.",
     traits: ["Stealth", "Charisma"], hazard: "Survival",
@@ -966,7 +966,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_knight", clsId: "Knight",
     title: "Oath of the Sunken Keep",
-    artifactId: "cobalt_aegis", artifactName: "Cobalt-Forged Aegis", artifactIcon: "🛡️", artifactColor: "#66b8ff",
+    artifactId: "cobalt_aegis", artifactName: "Cobalt-Forged Aegis", artifactIcon: "🛡️", relicIdx: 5, artifactColor: "#66b8ff",
     passiveTag: "Blocks 1st Fatal Coup Wound",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Inner Circle hero would suffer.",
     traits: ["Strength", "Survival"], hazard: "Stealth",
@@ -983,7 +983,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_cavalier", clsId: "Cavalier",
     title: "The Phantom Courier",
-    artifactId: "astral_spurs", artifactName: "Spurs of the Astral Charger", artifactIcon: "🐎", artifactColor: "#f3c852",
+    artifactId: "astral_spurs", artifactName: "Spurs of the Astral Charger", artifactIcon: "🐎", relicIdx: 6, artifactColor: "#f3c852",
     passiveTag: "+12% Finale Odds · +1★ Mount Power",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), +12% Finale mission odds & adds +1★ equivalent mount power to all rides.",
     traits: ["Survival", "Charisma"], hazard: "Education",
@@ -1000,7 +1000,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_nightwatch", clsId: "Nightwatch",
     title: "Keys to the Iron Bastion",
-    artifactId: "wardens_ring", artifactName: "Warden's Master Ring", artifactIcon: "🗝️", artifactColor: "#ff7878",
+    artifactId: "wardens_ring", artifactName: "Warden's Master Ring", artifactIcon: "🗝️", relicIdx: 7, artifactColor: "#ff7878",
     passiveTag: "Halves Suspicion · +15% Garrison Ops",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), halves all future Regime Suspicion gains & adds +15% Garrison Finale odds.",
     traits: ["Stealth", "Strength"], hazard: "Charisma",
@@ -1017,7 +1017,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_smith", clsId: "Smith",
     title: "Hammer of the Old Crown",
-    artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", artifactColor: "#f0a858",
+    artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", relicIdx: 8, artifactColor: "#f0a858",
     passiveTag: "+1 Virtual Level to Inner Circle",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits the entire Inner Circle with masterwork arms (+1 virtual Level in Weeks 51–52).",
     traits: ["Strength", "Education"], hazard: "Stealth",
@@ -1034,7 +1034,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_professor", clsId: "Professor",
     title: "The Burnt Archives",
-    artifactId: "cipher_codex", artifactName: "Royal Cipher Codex", artifactIcon: "📜", artifactColor: "#92d8ff",
+    artifactId: "cipher_codex", artifactName: "Royal Cipher Codex", artifactIcon: "📜", relicIdx: 9, artifactColor: "#92d8ff",
     passiveTag: "Leftover Intel -> +2% Coup Each",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 51 into +2% bonus Coup Probability each (up to +16%).",
     traits: ["Charisma", "Education"], hazard: "Strength",
@@ -1052,7 +1052,7 @@ const LEGENDARY_QUESTS = [
   {
     id: "leg_vespera", clsId: "Botanist", secret: true,
     title: "The First Cobalt Rose",
-    artifactId: "first_cobalt_rose", artifactName: "Crown of the First Rose", artifactIcon: "🌹", artifactColor: "#e6a8ff",
+    artifactId: "first_cobalt_rose", artifactName: "Crown of the First Rose", artifactIcon: "🌹", relicIdx: 10, artifactColor: "#e6a8ff",
     passiveTag: "Golden Dawn Ending · +12% Coup",
     passiveDesc: "+12% Starting Coup (+8% Real Life cap), +10% ALL Finale ops & unlocks the secret GOLDEN DAWN True Ending!",
     traits: ["Survival", "Education"], hazard: "Strength",

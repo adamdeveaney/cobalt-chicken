@@ -52,6 +52,7 @@ const ASSET_MANIFEST = {
 
   // 2. ITEMS, PROPS, STORY LEADS, MOUNTS & BAND (6 FILES)
   Items_UI:             { file: "Items_UI.png",             fallbacks: ["Items_UI.jfif"],             keyMode: "flood",  category: "ui",    layout: "icons_4x8" },
+  Relics_And_Secrets:   { file: "Relics_And_Secrets.png",   fallbacks: [],                            keyMode: "skip",   category: "ui" },
   Props_Taps_Memorials: { file: "Props_Taps_Memorials.png", fallbacks: ["Props_Taps_Memorials.jfif"], keyMode: "flood",  category: "prop" },
   Master_Barkeep:       { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Male_Lv1:     { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
@@ -75,7 +76,7 @@ const ASSET_MANIFEST = {
   Band_highwater:       { file: "Band_Sheets/Band_08_highwater.png",   keyMode: "flood", category: "band", layout: "band_3x12" },
   Band_glassharbor:     { file: "Band_Sheets/Band_09_glassharbor.png", keyMode: "flood", category: "band", layout: "band_3x12" },
   Band_silverline:      { file: "Band_Sheets/Band_10_silverline.png",  keyMode: "flood", category: "band", layout: "band_3x12" },
-  Band_cobalt_choir:    { file: "Band_Sheets/Band_02_velvet.png",      keyMode: "flood", category: "band", layout: "band_3x12" },
+  Band_cobalt_choir:    { file: "Band_Sheets/Band_11_cobalt_choir.png", keyMode: "skip", category: "band", layout: "band_3x12" },
 
   // 3. GUILD ADVENTURER HEROES — 10 CLASSES x M/F (20 FILES — Unified 32-Bit Hi-Bit 5x5 with Seated Col 4)
   Alchemist_Male:       { file: "Alchemist_Male.png",       fallbacks: ["Alchemist_Male.jfif"],       keyMode: "flood",  category: "hero",  layout: "vespera_5x5" },

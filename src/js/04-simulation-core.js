@@ -316,9 +316,14 @@ function buildDefaultCampaignState(diffId) {
     },
     eodSummary: [],
     logs: [],
+    endlessMode: false,
     savedAt: 0,
     uidCounter: 1000
   };
+}
+
+function isFinaleMode(st = S) {
+  return !!(st && st.week >= 51 && !st.endlessMode);
 }
 
 function createNewCampaignState(diffId) {
@@ -363,7 +368,8 @@ function migrateAndNormalizeState(raw) {
   const m = Object.assign(base, raw);
 
   if (m.phase === "closed" || m.phase === "prep") m.phase = "setup";
-  if (m.phase === "open" || m.phase === "active") m.phase = m.week >= 51 ? "ops" : "service";
+  m.endlessMode = !!raw.endlessMode;
+  if (m.phase === "open" || m.phase === "active") m.phase = isFinaleMode(m) ? "ops" : "service";
   if (!["setup", "service", "ops", "eod", "gameover"].includes(m.phase)) m.phase = "setup";
   if (m.autoStock === undefined) m.autoStock = true;
 
@@ -788,14 +794,15 @@ function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
 }
 
 function checkLegendaryQuestTrigger(isHotLeadBonus = false) {
-  if (!S || !S.legendary || S.week < 22 || S.week > 47 || S.taproomLv < 3) return false;
+  if (!S || !S.legendary || S.taproomLv < 3) return false;
+  if (!S.endlessMode && (S.week < 22 || S.week > 47)) return false;
   if (S.legendary.active) return false;
   if (typeof LEGENDARY_QUESTS === "undefined") return false;
 
   const allHeroes = [...(S.guild || []), ...(S.society ? S.society.active : [])];
 
   // 1. HIDDEN 11TH QUEST: Vespera's True Heritage ("The First Cobalt Rose") at Week 40+, Lv.9+, Suspicion <= 2!
-  if (S.week >= 40 && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera")) {
+  if ((S.week >= 40 || S.endlessMode) && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera")) {
     const vesp = allHeroes.find(h => h.isVespera && h.lv >= 9 && h.injuredDays === 0);
     if (vesp) {
       S.legendary.active = { questId: "leg_vespera", heroId: vesp.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
@@ -809,12 +816,14 @@ function checkLegendaryQuestTrigger(isHotLeadBonus = false) {
     }
   }
 
-  // 2. CLASS LEGENDARY QUESTS (Weeks 22–44, max 2 class relics per campaign!)
-  if (S.week > 44) return false;
-  const classRelicsDone = (S.legendary.completed || []).filter(id => id !== "first_cobalt_rose").length;
-  if (classRelicsDone >= 2) return false;
+  // 2. CLASS LEGENDARY QUESTS (Weeks 22–44, max 2 class relics per campaign; uncapped in Liberated Endless Mode!)
+  if (!S.endlessMode) {
+    if (S.week > 44) return false;
+    const classRelicsDone = (S.legendary.completed || []).filter(id => id !== "first_cobalt_rose").length;
+    if (classRelicsDone >= 2) return false;
+  }
 
-  const rollChance = isHotLeadBonus ? 0.28 : 0.17;
+  const rollChance = S.endlessMode ? 0.38 : (isHotLeadBonus ? 0.28 : 0.17);
   if (Math.random() > rollChance) return false;
 
   // Eligible clean-trait veteran heroes (Lv.6+, 3+ missions won, weakness does NOT clash with class traits or quest hazard!)
@@ -901,7 +910,7 @@ function dispatchLegendaryStage(heroId, usePart4Boost = false) {
     fromSociety,
     prepDraught: hasRelic("eternal_alembic")
   });
-  SoundEngine.playSFX("society");
+  SoundEngine.playSFX("wax_seal");
   addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${stg.days}d)${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
   saveActiveRun();
 }
@@ -937,7 +946,7 @@ function triggerCanvasEasterEgg(kind) {
 }
 
 function adjustSuspicion(delta, reason = "") {
-  if (!S || S.week >= 51 || S.phase === "gameover") return;
+  if (!S || isFinaleMode() || S.endlessMode || S.phase === "gameover") return;
   // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
   if (delta > 0 && hasRelic("wardens_ring")) {
     const halved = Math.floor(delta / 2) + ((delta % 2 === 1 && Math.random() < 0.5) ? 1 : 0);
@@ -1040,11 +1049,13 @@ function spawnPatron(forceType = null) {
   if (!openSeats.length) return false;
   const seat = openSeats[Math.floor(Math.random() * openSeats.length)];
 
-  const effSusp = getEffectiveSuspicion();
+  const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
-  if (effSusp >= 7) soldierChance = 0.75;
-  else if (effSusp >= 4) soldierChance = 0.45;
-  else if (effSusp >= 2) soldierChance = 0.20;
+  if (!S.endlessMode) {
+    if (effSusp >= 7) soldierChance = 0.75;
+    else if (effSusp >= 4) soldierChance = 0.45;
+    else if (effSusp >= 2) soldierChance = 0.20;
+  }
 
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
   const gender = Math.random() < 0.5 ? "Male" : "Female";
@@ -1099,7 +1110,7 @@ function spawnPatron(forceType = null) {
       roleLabel = PATRON_TIERS[tier].name;
       basePatience = PATRON_TIERS[tier].patience;
       baseSpeed = PATRON_TIERS[tier].speed;
-      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
+      if (S.room === "taproom") SoundEngine.playSFX(Math.random() < 0.35 ? "door_creak" : "door_bell");
     }
   }
 
@@ -1164,7 +1175,7 @@ function checkAllAchievements() {
 
 function startServiceShift() {
   if (!S) return;
-  if (S.week >= 51) {
+  if (isFinaleMode()) {
     S.phase = "ops";
     S.shiftElapsed = 0;
     manualPaused = false;
@@ -1517,7 +1528,11 @@ function completeServePatron(patron, quality) {
   const qTag = quality === "perfect" ? "PERFECT!" : (quality === "good" ? "GOOD" : "OK");
   const streakTag = S.pourStreak >= 3 ? ` 🔥×${S.pourStreak}` : "";
   addFloatText(patron.x, patron.y - 46, `${reactEmoji} +${baseEarned}g${tipGold ? ` (+${tipGold}g tip)` : ""} [${qTag}]${streakTag}`, quality === "perfect" ? "#ffe58f" : "#72e698");
+  if (typeof spawnServeBurst === "function") spawnServeBurst(patron.x, patron.y - 44, quality === "perfect", S.pourStreak || 0);
   SoundEngine.playSFX(quality === "perfect" ? "serve_perfect" : (quality === "good" ? "serve_good" : "fair"));
+  if ((quality === "perfect" || quality === "good") && S.pourStreak >= 2 && typeof SoundEngine.playStreakChime === "function") {
+    SoundEngine.playStreakChime(S.pourStreak, quality === "perfect");
+  }
   if (tipGold > 0) SoundEngine.playSFX("coin");
   saveActiveRun();
   if (typeof renderDeck === "function") renderDeck();
@@ -1843,7 +1858,7 @@ function maybeAttachHotLead(msn, chance) {
 }
 
 function generateDailyBoard() {
-  if (!S || S.week >= 51) { if (S) S.dailyBoard = []; return; }
+  if (!S || isFinaleMode()) { if (S) S.dailyBoard = []; return; }
   const total = TAPROOM_TIERS[S.taproomLv].dailies;
   const forageCount = [0, 1, 2, 3, 4, 5][S.taproomLv] || 1;
   const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
@@ -1910,7 +1925,7 @@ function generateDailyBoard() {
 }
 
 function generateWeeklyBoard() {
-  if (!S || S.week >= 51) { if (S) S.weeklyBoard = []; return; }
+  if (!S || isFinaleMode()) { if (S) S.weeklyBoard = []; return; }
   const count = TAPROOM_TIERS[S.taproomLv].weeklies;
   const stdGold = [0, 140, 180, 220, 270, 320][S.taproomLv] || 140;
   const rl = getDiff().realLifeRules;
@@ -2085,7 +2100,7 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   // Legendary Artifact Tactical Passives!
   let relicOdds = 0;
   let relicCasMult = 1.0;
-  const isFinaleOp = !!(S && S.week >= 51);
+  const isFinaleOp = isFinaleMode();
   if (S && S.legendary && S.legendary.completed && S.legendary.completed.length) {
     if (hasRelic("umbral_signet")) {
       if ((msn.reqTraits || []).includes("Stealth")) relicOdds += 15;
@@ -2906,7 +2921,7 @@ function endShiftAt8PM() {
 }
 
 function claimNightlyStipend(choice) {
-  if (!S || S.stipendClaimedToday || S.week >= 51 || getDiff().realLifeRules) return;
+  if (!S || S.stipendClaimedToday || isFinaleMode() || getDiff().realLifeRules) return;
   S.stipendClaimedToday = true;
   if (choice === "gold") {
     const amt = getDiff().stipendGold || 15;
@@ -2971,11 +2986,39 @@ function triggerCampaignEnd(won, title, detail) {
   if (typeof showGameOverModal === "function") showGameOverModal(won, title, detail);
 }
 
+function enterEndlessMode() {
+  if (!S) return;
+  S.endlessMode = true;
+  S.week = Math.max(53, (S.week || 52) + 1);
+  S.dayIdx = 0;
+  S.phase = "setup";
+  S.room = "taproom";
+  S.suspicion = 0;
+  S.shiftElapsed = 0;
+  S.patrons = [];
+  S.activeMissions = [];
+  S.stipendClaimedToday = false;
+  S.hiredToday = false;
+  S.eventsThisWeek = 0;
+  [...(S.guild || []), ...(S.society && S.society.active ? S.society.active : [])].forEach(h => { if (h) h.missionId = null; });
+  if (S.legendary && S.legendary.active) S.legendary.active = null;
+  refreshSundayRecruits();
+  generateDailyBoard();
+  generateWeeklyBoard();
+  if (S.stageBuilt) refreshBandOffers();
+  if (S.stablesBuilt) refreshHorseMarket();
+  hasLiveCampaign = true;
+  addLog(`👑 LIBERATED ENDLESS MODE BEGINS (Week ${S.week})! The Regime is gone (0 Suspicion forever). Keep pouring ales, hosting bands, breeding 5★ horses, and hunting remaining Legendary Relics!`, "#ffe58f");
+  SoundEngine.playSFX("victory");
+  saveActiveRun();
+  saveMorningCheckpoint();
+}
+
 function advanceToNextMorning() {
   if (!S || S.phase !== "eod") return;
   if (adCountdownTimer) { clearInterval(adCountdownTimer); adCountdownTimer = null; }
 
-  if (S.week === 52 && S.dayIdx === 6) {
+  if (!S.endlessMode && S.week === 52 && S.dayIdx === 6) {
     if (typeof closeAllModals === "function") closeAllModals(true);
     resolveWeek52Coup();
     return;
@@ -2996,7 +3039,7 @@ function advanceToNextMorning() {
   if (newWeek) {
     S.eventsThisWeek = 0;
     S.society.initiatedThisWeek = false;
-    if (S.week === 51) {
+    if (S.week === 51 && !S.endlessMode) {
       // Recall & force-resolve any active Week 50 missions/legendary stages so NO operative is locked out of Weeks 51-52!
       if (S.activeMissions && S.activeMissions.length) {
         const recallLines = [];
@@ -3027,7 +3070,7 @@ function advanceToNextMorning() {
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
       addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relics!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
-    } else if (S.week <= 50) {
+    } else if (!isFinaleMode()) {
       refreshSundayRecruits();
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
@@ -3036,7 +3079,7 @@ function advanceToNextMorning() {
     }
   }
 
-  if (S.week <= 50) {
+  if (!isFinaleMode()) {
     if (S.guildUnlocked) generateDailyBoard();
   } else {
     generateFinaleDayMissions();
@@ -3062,7 +3105,7 @@ function advanceToNextMorning() {
     else if (S.week === 51) { openStoryDispatch("week51_finale"); dispatchedStory = true; }
   }
   // Roll 1-2 FTL-style Weekly Random Tavern Events (starting Week 1 Wednesday so Days 1-2 onboarding stays clean!)
-  if (!dispatchedStory && S.week <= 50 && (S.week > 1 || S.dayIdx >= 3) && (S.eventsThisWeek || 0) < 2) {
+  if (!dispatchedStory && !isFinaleMode() && (S.week > 1 || S.dayIdx >= 3) && (S.eventsThisWeek || 0) < 2) {
     const evChance = (S.eventsThisWeek || 0) === 0 ? 0.34 : 0.16;
     if (Math.random() < evChance && typeof openRandomTavernEvent === "function") {
       openRandomTavernEvent();
