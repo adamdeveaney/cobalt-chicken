@@ -324,25 +324,27 @@ function drawTaproomScene(ctx, dt) {
     const tapRect = (S.tapTier === 3 && !rl)
       ? UI_SLICE_DEFAULTS.props.tapAlch
       : (S.tapTier >= 2 ? UI_SLICE_DEFAULTS.props.tapBrass : UI_SLICE_DEFAULTS.props.tapWood);
-    const tapH = S.tapTier === 3 && !rl ? 48 : (S.tapTier >= 2 ? 42 : 30);
+    const tapH = S.tapTier === 3 && !rl ? 48 : (S.tapTier >= 2 ? 40 : 32);
     const tapW = tapH * (tapRect.w * 2400) / (tapRect.h * 1792);
-    // Subtle grounding shadow so the tap sits naturally flush on the wood bar top
+    // Subtle perspective-tilted grounding shadow flush on the +6 deg wood bar top
     ctx.save();
-    ctx.fillStyle = "rgba(18, 8, 3, 0.36)";
+    ctx.translate(tapPos.x, tapPos.y + 3);
+    ctx.rotate(0.105);
+    ctx.fillStyle = "rgba(18, 8, 3, 0.32)";
     ctx.beginPath();
-    ctx.ellipse(tapPos.x, tapPos.y + 4, tapW * 0.46, 4.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, tapW * 0.48, 4.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
 
-    // Live animated golden ale pour stream & frothy foam droplets while holding to serve!
+    // Live animated golden ale pour stream & frothy foam droplets directly beneath the left brass spigot!
     if (holdState && holdState.active && !SPRITE_RENDER_CFG.reducedEffects) {
       const pct = holdState.pct || 0;
       const inGold = pct >= 75 && pct <= 92;
       const inGreen = pct >= 50 && pct < 75;
       const streamCol = inGold ? "#ffe97a" : (inGreen ? "#f5c84c" : "#d9922b");
-      const sx = tapPos.x + (S.tapTier >= 2 ? -2 : 0);
-      const sy = tapPos.y - (S.tapTier >= 2 ? 12 : 6);
+      const sx = tapPos.x - (S.tapTier === 3 && !rl ? tapW * 0.28 : (S.tapTier >= 2 ? tapW * 0.24 : tapW * 0.34));
+      const sy = tapPos.y - (S.tapTier === 3 && !rl ? 19 : (S.tapTier >= 2 ? 15 : 10));
       ctx.save();
       ctx.strokeStyle = streamCol;
       ctx.lineWidth = inGold ? 3 : 2.2;
@@ -1897,15 +1899,16 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       const th = 36, tw = th * (r.w * 2400) / (r.h * 1792);
       drawNormSlice(ctx, propsImg, r, 294 - tw / 2, 134 - th, tw, th);
       if (pouring) {
+        const spX = 294 - tw * 0.34;
         ctx.save();
         ctx.strokeStyle = pct >= 75 ? "#ffe97a" : "#f5c84c";
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(294, 126);
-        ctx.lineTo(294 + Math.sin(t * 28) * 1.4, 142);
+        ctx.moveTo(spX, 118);
+        ctx.lineTo(spX + Math.sin(safeT * 28) * 1.2, 132);
         ctx.stroke();
         ctx.fillStyle = "#fff8d6";
-        ctx.beginPath(); ctx.arc(294, 142, 4 + Math.sin(t * 24) * 1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(spX, 132, 3.6 + Math.sin(safeT * 24) * 0.8, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     }
