@@ -48,6 +48,31 @@ function deepClone(obj) {
 }
 
 /* --- PERMANENT META PROFILE (PERSISTS ACROSS CAMPAIGNS) --- */
+function createDefaultLifetimeStats() {
+  return {
+    campaignsStarted: 0,
+    campaignsWon: 0,
+    campaignsLost: 0,
+    totalDrinksServed: 0,
+    totalPerfectPours: 0,
+    totalGoldEarned: 0,
+    totalIntelEarned: 0,
+    totalMissionsWon: 0,
+    totalMissionsFailed: 0,
+    totalHotLeadsWon: 0,
+    totalChainOpsWon: 0,
+    totalHeroesHired: 0,
+    totalHeroesFallen: 0,
+    totalBrawlsStopped: 0,
+    totalBandsHosted: 0,
+    totalVipsServed: 0,
+    bestStreakEver: 0,
+    highestWeekReached: 1,
+    highestTaproomLv: 1,
+    bestSingleDayGold: 0
+  };
+}
+
 let META = {
   victories: { easy: 0, normal: 0, hard: 0, reallife: 0 },
   realLifeUnlocked: false,
@@ -56,7 +81,9 @@ let META = {
   onboardingDismissed: false,
   musicVol: 0.78,
   sfxVol: 0.85,
-  achievements: {}
+  achievements: {},
+  lifetime: createDefaultLifetimeStats(),
+  runHistory: []
 };
 
 function loadMetaProfile() {
@@ -73,10 +100,69 @@ function loadMetaProfile() {
       if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
       if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
       if (p.achievements && typeof p.achievements === "object") META.achievements = Object.assign({}, p.achievements);
+      META.lifetime = Object.assign(createDefaultLifetimeStats(), (p.lifetime && typeof p.lifetime === "object") ? p.lifetime : {});
+      META.runHistory = Array.isArray(p.runHistory) ? p.runHistory.slice(0, 12) : [];
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
     }
   } catch (e) {}
 }
+
+let _metaSaveTimer = null;
+function saveMetaProfile(immediate = true) {
+  if (immediate) {
+    if (_metaSaveTimer) { clearTimeout(_metaSaveTimer); _metaSaveTimer = null; }
+    safeSetStorage("cobalt_chicken_meta_profile", JSON.stringify(META));
+    return;
+  }
+  if (_metaSaveTimer) return;
+  _metaSaveTimer = setTimeout(() => {
+    _metaSaveTimer = null;
+    safeSetStorage("cobalt_chicken_meta_profile", JSON.stringify(META));
+  }, 600);
+}
+
+function recordMetaStat(field, delta = 1, immediate = false) {
+  if (!META || !delta) return;
+  if (!META.lifetime) META.lifetime = createDefaultLifetimeStats();
+  META.lifetime[field] = (META.lifetime[field] || 0) + delta;
+  saveMetaProfile(immediate);
+}
+
+function recordMetaMax(field, val, immediate = false) {
+  if (!META || typeof val !== "number") return;
+  if (!META.lifetime) META.lifetime = createDefaultLifetimeStats();
+  if (val > (META.lifetime[field] || 0)) {
+    META.lifetime[field] = val;
+    saveMetaProfile(immediate);
+  }
+}
+
+function recordCampaignResult(won, title, stateObj) {
+  if (!META) return;
+  if (!META.lifetime) META.lifetime = createDefaultLifetimeStats();
+  if (!Array.isArray(META.runHistory)) META.runHistory = [];
+  if (won) META.lifetime.campaignsWon = (META.lifetime.campaignsWon || 0) + 1;
+  else META.lifetime.campaignsLost = (META.lifetime.campaignsLost || 0) + 1;
+  if (stateObj) {
+    META.lifetime.highestWeekReached = Math.max(META.lifetime.highestWeekReached || 1, stateObj.week || 1);
+    META.lifetime.highestTaproomLv = Math.max(META.lifetime.highestTaproomLv || 1, stateObj.taproomLv || 1);
+    META.runHistory.unshift({
+      date: Date.now(),
+      diffId: stateObj.diffId || "normal",
+      won: !!won,
+      title: title || (won ? "Victory" : "Defeat"),
+      week: stateObj.week || 1,
+      dayIdx: stateObj.dayIdx || 0,
+      gold: (stateObj.stats && stateObj.stats.totalGoldEarned) || stateObj.gold || 0,
+      taproomLv: stateObj.taproomLv || 1,
+      served: (stateObj.stats && stateObj.stats.totalServed) || 0,
+      missionsWon: (stateObj.stats && stateObj.stats.missionsWon) || 0
+    });
+    if (META.runHistory.length > 12) META.runHistory.length = 12;
+  }
+  saveMetaProfile(true);
+}
+
 function unlockAchievement(achId) {
   if (!achId || !META) return false;
   if (!META.achievements) META.achievements = {};
@@ -84,13 +170,10 @@ function unlockAchievement(achId) {
   const def = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.find(a => a.id === achId) : null;
   if (!def) return false;
   META.achievements[achId] = Date.now();
-  saveMetaProfile();
+  saveMetaProfile(true);
   if (typeof SoundEngine !== "undefined" && SoundEngine.playSFX) SoundEngine.playSFX("achievement");
   if (typeof showAchievementToast === "function") showAchievementToast(def);
   return true;
-}
-function saveMetaProfile() {
-  safeSetStorage("cobalt_chicken_meta_profile", JSON.stringify(META));
 }
 
 /* --- LIVE COORDINATE & SLICER CONFIGURATION --- */

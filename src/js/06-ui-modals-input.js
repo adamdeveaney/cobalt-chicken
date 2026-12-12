@@ -703,7 +703,11 @@ function renderTitleScreenUI() {
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");
   if (metaLine) {
-    metaLine.textContent = `Clears: ${totalWins} (E:${META.victories.easy} N:${META.victories.normal} H:${META.victories.hard} RL:${META.victories.reallife})`;
+    const lt = META.lifetime || {};
+    const ltTail = (lt.totalDrinksServed || lt.totalMissionsWon)
+      ? ` · 🍺 ${(lt.totalDrinksServed || 0).toLocaleString()} Served · 🗺️ ${lt.totalMissionsWon || 0} Ops`
+      : "";
+    metaLine.textContent = `Clears: ${totalWins} (E:${META.victories.easy} N:${META.victories.normal} H:${META.victories.hard} RL:${META.victories.reallife})${ltTail}`;
   }
   const vCrest = document.getElementById("title-victory-crest");
   if (vCrest) {
@@ -1368,35 +1372,221 @@ function renderGuildModal() {
         }).join("")}
       </div>`;
   } else {
+    if (typeof window._msnSubTab === "undefined") window._msnSubTab = "daily";
+    if (typeof window._msnHeroSel === "undefined") window._msnHeroSel = {};
+    if (typeof window._msnPrepSel === "undefined") window._msnPrepSel = {};
+
     const idleGuild = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
     const idleSoc = S.society.active.filter(h => !h.missionId && h.injuredDays === 0);
+    const reports = Array.isArray(S.missionReports) ? S.missionReports : [];
+    const draughtIng = (typeof getDraughtIngId === "function") ? getDraughtIngId() : "hops";
+    const draughtIngObj = INGREDIENTS.find(g => g.id === draughtIng) || INGREDIENTS[0];
+    const draughtStock = (S.pantry && S.pantry[draughtIng]) || 0;
+    const diff = getDiff();
+
+    const buildRewardPills = (m) => {
+      const pills = [];
+      if (m.kind === "forage") {
+        const ingObj = INGREDIENTS.find(g => g.id === m.ingReward);
+        pills.push(`<span class="msn-pill good">🌿 +1–2 ${ingObj ? ingObj.name : m.ingReward}</span>`);
+      } else {
+        if (m.goldReward > 0) pills.push(`<span class="msn-pill gold">💰 +${Math.round(m.goldReward * diff.payoutMult)}g</span>`);
+        if (m.intelReward > 0 || m.kind === "risky_daily") pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
+        if (m.suspClear > 0 || m.kind === "daily_cover" || m.kind === "counter_weekly") {
+          const clr = m.suspClear || (m.kind === "daily_cover" ? 1 : (diff.id === "easy" ? 4 : (diff.realLifeRules ? 2 : 3)));
+          pills.push(`<span class="msn-pill good">🛡️ -${clr} Susp</span>`);
+        }
+        if (m.kind === "std_weekly" || m.kind === "chain_weekly") {
+          pills.push(`<span class="msn-pill good">📦 +${m.kind === "chain_weekly" ? "3–4" : "2–3"} Top Pantry</span>`);
+        }
+        if (m.kind === "bs_unlock_1" || m.kind === "bs_unlock_2a" || m.kind === "bs_unlock_2b") {
+          pills.push(`<span class="msn-pill gold">⚒️ Forge Upgrade</span>`);
+        }
+        if (m.kind === "recon_30" || m.kind === "recon_40") {
+          pills.push(`<span class="msn-pill cyan">🎯 Finale Intel</span>`);
+        }
+      }
+      if (m.hotLead && m.hotLead.bonusIng > 0) pills.push(`<span class="msn-pill gold">📦 +${m.hotLead.bonusIng} Bonus Pantry</span>`);
+      pills.push(`<span class="msn-pill">⭐ +${m.xp || 35} XP</span>`);
+      if (m.intelCost > 0) pills.push(`<span class="msn-pill cyan">Cost: ${m.intelCost} 🕵️</span>`);
+      const lSusp = (typeof getMissionLaunchSusp === "function") ? getMissionLaunchSusp(m) : (m.launchSusp || 0);
+      if (lSusp > 0) pills.push(`<span class="msn-pill warn">⚠️ +${lSusp} Susp on launch</span>`);
+      else if (m.hotLead && m.hotLead.zeroSusp) pills.push(`<span class="msn-pill good">🤫 0 Launch Susp!</span>`);
+      return pills.join("");
+    };
+
     const renderMsnCard = (m) => {
-      const candidates = m.societyOnly ? idleSoc : ((m.kind === "recon_30" || m.kind === "recon_40") ? [...idleSoc, ...idleGuild] : idleGuild);
+      const rawCands = m.societyOnly ? idleSoc : ((m.kind === "recon_30" || m.kind === "recon_40") ? [...idleSoc, ...idleGuild] : idleGuild);
+      // Sort candidates Best Match first (highest win %, lowest casualty risk)
+      const prep = window._msnPrepSel[m.id] || { map: false, draught: false };
+      const ranked = rawCands.map(h => {
+        const isSoc = S.society.active.some(s => s.id === h.id);
+        const odds = calcMissionOdds(h, m, false, prep);
+        return { h, isSoc, odds, key: `${h.id}|${isSoc ? "1" : "0"}` };
+      }).sort((a, b) => (b.odds.chance - a.odds.chance) || (a.odds.casRate - b.odds.casRate) || (b.h.lv - a.h.lv));
+
+      let selKey = window._msnHeroSel[m.id];
+      let chosen = ranked.find(r => r.key === selKey) || ranked[0] || null;
+      if (chosen) window._msnHeroSel[m.id] = chosen.key;
+
+      const hero = chosen ? chosen.h : null;
+      const odds = chosen ? chosen.odds : null;
+      const portrait = (hero && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(hero) : "";
+      const winColor = !odds ? "#666" : (odds.chance >= 75 ? "#57d982" : (odds.chance >= 48 ? "#f0b93b" : "#e65c5c"));
+      const needIntel = (m.intelCost || 0) + (prep.map ? 1 : 0);
+      const canMap = m.baseRate < 100 && (S.intel >= (m.intelCost || 0) + 1 || prep.map);
+      const canDraught = (m.casBase > 0 || m.casClash > 0) && (draughtStock >= 1 || prep.draught);
+      const canDispatch = !!chosen && S.intel >= needIntel && (!prep.draught || draughtStock >= 1);
+
+      const traitPills = (m.reqTraits || []).map(t => {
+        const matched = hero && hero.traits && hero.traits.includes(t);
+        return `<span class="msn-pill ${matched ? "match" : ""}">${matched ? "✓ " : ""}${TRAIT_ICONS[t] || ""} ${t}${matched ? " +15%" : ""}</span>`;
+      }).join("");
+      const hazPill = m.hazard
+        ? `<span class="msn-pill ${odds && odds.clashed ? "clash" : "warn"}">${odds && odds.clashed ? "🚨 CLASH: " : "⚠️ Hazard: "}${TRAIT_ICONS[m.hazard] || ""} ${m.hazard}${odds && odds.clashed ? " (-25%)" : ""}</span>`
+        : `<span class="msn-pill good">🛡️ 0% Casualty</span>`;
+
+      const cardCls = [
+        "menu-card msn-card",
+        m.societyOnly ? "society-card" : "",
+        m.hotLead ? "hot-lead" : "",
+        m.isChain ? "chain-op" : ""
+      ].filter(Boolean).join(" ");
+
       return `
-        <div class="menu-card ${m.societyOnly ? "society-card" : ""}">
-          <div style="display:flex;justify-content:space-between;"><b>${m.title} (${m.days}d)</b><span style="color:var(--cyan);">${m.intelCost > 0 ? `${m.intelCost} 🕵️ Intel` : "0 Intel"}</span></div>
-          <div style="margin:4px 0;">Favors: ${(m.reqTraits || []).map(renderTraitBadge).join(" ")} ${m.hazard ? `<span class="badge weak">Hazard: ${m.hazard}</span>` : `<span class="badge">0% Casualty</span>`}</div>
-          <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
-            <select id="sel-msn-${m.id}" style="flex:1;">
-              ${candidates.map(h => {
-                const isSoc = S.society.active.some(s => s.id === h.id);
-                const odds = calcMissionOdds(h, m, false);
-                return `<option value="${h.id}|${isSoc ? "1" : "0"}">${isSoc ? "🌹 " : ""}${h.name} (Lv.${h.lv}) — ${odds.chance}% Win / ${odds.casRate}% Risk</option>`;
-              }).join("") || `<option value="">No available operatives</option>`}
-            </select>
-            <button class="btn primary" data-action="dispatch-msn" data-msn="${m.id}" ${(candidates.length === 0 || S.intel < m.intelCost) ? "disabled" : ""}>Dispatch</button>
+        <div class="${cardCls}">
+          ${m.isChain ? `<div><span class="msn-banner-pill chain">🔗 CHAIN PAYOFF (PART 2)</span></div>` : ""}
+          ${m.hotLead ? `<div><span class="msn-banner-pill hot">${m.hotLead.badge}</span></div>` : ""}
+          <div class="msn-head">
+            <div>
+              <div class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</div>
+              <div class="msn-loc">📍 ${m.region || "Outskirts Hollow"} · ${m.days} ${m.days === 1 ? "Day" : "Days"}</div>
+            </div>
+            <span class="badge ${m.societyOnly ? "soc" : ""}">${m.days === 1 ? "Daily" : (m.societyOnly ? "Society" : "Weekly")}</span>
+          </div>
+          ${m.brief ? `<div class="msn-brief">${m.brief}</div>` : ""}
+          <div class="msn-pills">${buildRewardPills(m)}</div>
+          <div class="msn-pills">${traitPills} ${hazPill}</div>
+
+          ${chosen ? `
+            <div class="msn-hero-box">
+              ${portrait ? `<img src="${portrait}" alt="${hero.name}" class="msn-hero-portrait" />` : ""}
+              <div class="msn-hero-info">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+                  <b style="font-size:12px;color:#fff4d6;">${chosen.isSoc ? "🌹 " : ""}${hero.name} <span style="font-weight:600;color:#bfa686;">Lv.${hero.lv} ${hero.clsId}</span></b>
+                  <span style="font-size:11.5px;font-weight:800;color:${winColor};">${odds.chance}% Win</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#cbb696;margin-top:1px;">
+                  <span>${odds.matches === 2 ? "★ Perfect Trait Match" : (odds.matches === 1 ? "✓ Partial Trait Match" : "No Trait Match")}${odds.clashed ? " · ⚠️ Hazard Clash!" : ""}</span>
+                  <span style="color:${odds.casRate > 0 ? "#ff9c9c" : "#8ae6a5"};font-weight:700;">${odds.casRate}% Risk</span>
+                </div>
+                <div class="msn-odds-bar"><div class="msn-odds-fill" style="width:${odds.chance}%;background:${winColor};"></div></div>
+              </div>
+            </div>
+            ${ranked.length > 1 ? `
+              <div class="msn-roster-strip">
+                ${ranked.map(r => {
+                  const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(r.h) : "";
+                  return `<button type="button" class="msn-hero-chip ${r.key === chosen.key ? "selected" : ""}" data-action="msn-pick-hero" data-msn="${m.id}" data-hero="${r.key}" title="Select ${r.h.name} (${r.odds.chance}% Win / ${r.odds.casRate}% Risk)">
+                    ${pUrl ? `<img src="${pUrl}" alt="${r.h.name}" />` : ""}
+                    <span>${r.h.name.split(" ")[0]} · ${r.odds.chance}%</span>
+                  </button>`;
+                }).join("")}
+              </div>` : ""}
+          ` : `<div class="msn-hero-box" style="justify-content:center;color:#c9a68a;font-size:11px;">No idle ${m.societyOnly ? "Petal & Thorn" : "Guild"} operatives available right now.</div>`}
+
+          <div class="msn-prep-row">
+            <div class="msn-prep-group">
+              ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +1 Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (1🕵️)</button>` : ""}
+              ${(m.casBase > 0 || m.casClash > 0) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="Spend 1 ${draughtIngObj.name} to halve Casualty Risk">🧪 Draught -50% Risk (1 ${draughtIngObj.name.split(" ").slice(-1)[0]})</button>` : ""}
+            </div>
+            <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
           </div>
         </div>`;
     };
-    body.innerHTML = `
-      ${S.activeMissions.length ? `<div style="margin-bottom:10px;"><b style="color:var(--cyan);">⏳ In-Progress Expeditions (${S.activeMissions.length}):</b><div class="menu-grid" style="margin-top:4px;">${S.activeMissions.map(am => {
+
+    const renderActiveOps = () => {
+      if (!S.activeMissions.length) {
+        return `<div class="menu-card" style="text-align:center;padding:18px;">No operatives currently in the field. Dispatch heroes from <b>Daily</b> or <b>Weekly</b> contracts!</div>`;
+      }
+      return `<div class="menu-grid">${S.activeMissions.map(am => {
         const h = [...S.guild, ...S.society.active].find(x => x.id === am.heroId);
-        return `<div class="menu-card"><b>${am.title}</b> — ${h ? h.name : "Operative"} (${am.daysLeft}d left)</div>`;
-      }).join("")}</div></div>` : ""}
-      <h3 style="margin:4px 0;font-size:13px;color:var(--gold);">☀️ Daily Contracts (1 Day • 0 Intel)</h3>
-      <div class="menu-grid" style="margin-bottom:10px;">${S.dailyBoard.map(renderMsnCard).join("") || `<div class="menu-card">All daily contracts dispatched!</div>`}</div>
-      <h3 style="margin:4px 0;font-size:13px;color:var(--gold);">🗺️ Weekly Expeditions & Milestones (7 Days)</h3>
-      <div class="menu-grid">${S.weeklyBoard.map(renderMsnCard).join("") || `<div class="menu-card">All weekly expeditions dispatched!</div>`}</div>`;
+        const portrait = (h && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+        const tot = Math.max(1, am.totalDays || am.days || 1);
+        const doneDays = Math.max(0, tot - (am.daysLeft || 0));
+        const pct = Math.max(12, Math.min(100, Math.round(((doneDays + 0.5) / tot) * 100)));
+        const gear = [am.prepMap ? "🗺️ Scout Map" : "", am.prepDraught ? "🧪 Healing Draught" : ""].filter(Boolean).join(" · ");
+        return `
+          <div class="menu-card ${am.societyOnly ? "society-card" : ""}">
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${portrait ? `<img src="${portrait}" alt="${h ? h.name : "Operative"}" class="msn-hero-portrait" />` : ""}
+              <div style="flex:1;min-width:0;">
+                <div class="msn-title">${am.title}</div>
+                <div class="msn-loc">${h ? `${h.name} (Lv.${h.lv} ${h.clsId})` : (am.heroName || "Operative")} · 📍 ${am.region || "Field"}</div>
+                ${gear ? `<div style="font-size:10px;color:#8fe2ff;margin-top:2px;">Gear: ${gear}</div>` : ""}
+              </div>
+              <span class="msn-pill cyan">${am.daysLeft}d left</span>
+            </div>
+            <div class="msn-prog-track"><div class="msn-prog-fill" style="width:${pct}%;"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#bba585;margin-top:3px;">
+              <span>Day ${Math.min(tot, doneDays + 1)} of ${tot}</span>
+              <span>${am.daysLeft <= 1 ? "Returning at 8:00 PM tonight!" : "En route…"}</span>
+            </div>
+          </div>`;
+      }).join("")}</div>`;
+    };
+
+    const renderReports = () => {
+      if (!reports.length) {
+        return `<div class="menu-card" style="text-align:center;padding:18px;">No completed field reports yet. Completed missions archive full procedural debriefs here!</div>`;
+      }
+      return reports.map(rep => {
+        const fakeHero = rep.heroAssetKey ? { assetKey: rep.heroAssetKey, isVespera: rep.heroAssetKey === "Vespera_Botanist" } : null;
+        const portrait = (fakeHero && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(fakeHero) : "";
+        const tag = rep.outcome === "win" ? `<span class="msn-pill good">✅ SUCCESS</span>`
+                  : rep.outcome === "injured" ? `<span class="msn-pill gold">🩹 INJURED</span>`
+                  : rep.outcome === "fallen" ? `<span class="msn-pill clash">🕯️ FALLEN</span>`
+                  : `<span class="msn-pill warn">❌ ABORTED</span>`;
+        return `
+          <div class="menu-card msn-report-card ${rep.outcome || "win"}">
+            ${portrait ? `<img src="${portrait}" alt="${rep.heroName}" class="msn-hero-portrait" />` : ""}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+                <b style="font-size:12.5px;color:#fff2cf;">${rep.title} <span style="font-weight:600;color:#b89f80;font-size:11px;">(Wk ${rep.week} ${DAYS_OF_WEEK[rep.dayIdx || 0]} · 📍 ${rep.region})</span></b>
+                ${tag}
+              </div>
+              <div style="font-size:11.5px;line-height:1.45;color:#e5d6ba;margin-top:4px;">${rep.summary}</div>
+              ${rep.rewardTxt ? `<div style="font-size:10.5px;color:#ffe28a;margin-top:3px;font-weight:700;">Outcome: ${rep.rewardTxt}</div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    };
+
+    const sub = window._msnSubTab;
+    const subContent = sub === "daily"
+      ? `<div class="menu-grid">${S.dailyBoard.map(renderMsnCard).join("") || `<div class="menu-card">All daily contracts dispatched for today! New contracts arrive tomorrow morning.</div>`}</div>`
+      : sub === "weekly"
+      ? `<div class="menu-grid">${S.weeklyBoard.map(renderMsnCard).join("") || `<div class="menu-card">All weekly expeditions dispatched! New expeditions arrive Sunday morning.</div>`}</div>`
+      : sub === "active"
+      ? renderActiveOps()
+      : renderReports();
+
+    body.innerHTML = `
+      <div class="msn-topbar">
+        <div class="msn-subtabs">
+          <button type="button" class="msn-subtab ${sub === "daily" ? "active" : ""}" data-action="msn-subtab" data-sub="daily">☀️ Daily (${S.dailyBoard.length})</button>
+          <button type="button" class="msn-subtab ${sub === "weekly" ? "active" : ""}" data-action="msn-subtab" data-sub="weekly">🗺️ Weekly (${S.weeklyBoard.length})</button>
+          <button type="button" class="msn-subtab ${sub === "active" ? "active" : ""}" data-action="msn-subtab" data-sub="active">⏳ Active (${S.activeMissions.length})</button>
+          <button type="button" class="msn-subtab ${sub === "reports" ? "active" : ""}" data-action="msn-subtab" data-sub="reports">📜 Field Reports (${reports.length})</button>
+        </div>
+        <div class="msn-res-strip">
+          <span>🕵️ <b>${S.intel}</b> Intel</span>
+          <span>🧪 <b>${draughtStock}</b> ${draughtIngObj.name.split(" ").slice(-1)[0]}</span>
+          <span>🛡️ <b>${idleGuild.length}</b>/${S.guild.length} Guild Idle</span>
+          ${S.society.active.length ? `<span>🌹 <b>${idleSoc.length}</b>/${S.society.active.length} Society Idle</span>` : ""}
+        </div>
+      </div>
+      ${subContent}`;
   }
 }
 
@@ -1670,6 +1860,36 @@ function renderCompendiumModal() {
       </div>
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">📊 Tavern Legacy &amp; Multi-Run Lifetime Records</b>
+      <div class="p-muted" style="margin-top:2px;">Persists permanently across all campaigns on this device (and transfers with Save Codes).</div>
+      ${(() => {
+        const lt = (META && META.lifetime) ? META.lifetime : {};
+        const hist = (META && Array.isArray(META.runHistory)) ? META.runHistory : [];
+        return `
+          <div class="legacy-grid">
+            <div class="legacy-tile"><div class="lv">${(lt.totalDrinksServed || 0).toLocaleString()}</div><div class="lk">🍺 Drinks Served</div></div>
+            <div class="legacy-tile"><div class="lv">${(lt.totalPerfectPours || 0).toLocaleString()}</div><div class="lk">✨ Perfect Pours</div></div>
+            <div class="legacy-tile"><div class="lv">${(lt.totalGoldEarned || 0).toLocaleString()}g</div><div class="lk">💰 Lifetime Gold</div></div>
+            <div class="legacy-tile"><div class="lv">${lt.totalMissionsWon || 0} / ${(lt.totalMissionsWon || 0) + (lt.totalMissionsFailed || 0)}</div><div class="lk">🗺️ Ops Won</div></div>
+            <div class="legacy-tile"><div class="lv">🔥 ${lt.bestStreakEver || 0}×</div><div class="lk">Best Pour Streak</div></div>
+            <div class="legacy-tile"><div class="lv">Wk ${lt.highestWeekReached || 1}</div><div class="lk">Furthest Week</div></div>
+            <div class="legacy-tile"><div class="lv">${lt.totalHeroesHired || 0} (${lt.totalHeroesFallen || 0} 🕯️)</div><div class="lk">🛡️ Hired / Fallen</div></div>
+            <div class="legacy-tile"><div class="lv">${lt.campaignsWon || 0}W – ${lt.campaignsLost || 0}L</div><div class="lk">🏆 Campaign Record</div></div>
+          </div>
+          ${hist.length ? `
+            <div style="margin-top:8px;">
+              <b style="font-size:11px;color:#4f2209;">🏛️ Hall of Campaigns (Recent Runs)</b>
+              <div style="margin-top:3px;border:1px solid #967247;border-radius:5px;background:rgba(34,20,11,0.08);">
+                ${hist.slice(0, 6).map(r => `
+                  <div class="run-hist-row">
+                    <span><b>${r.won ? "🏆 Victory" : "💀 Defeat"}</b> · ${(r.diffId || "normal").toUpperCase()} · Wk ${r.week} ${DAYS_OF_WEEK[r.dayIdx || 0]}</span>
+                    <span style="color:#5c3d22;">Tap Lv.${r.taproomLv} · ${r.served} served · ${r.missionsWon} ops · ${(r.gold || 0).toLocaleString()}g</span>
+                  </div>`).join("")}
+              </div>
+            </div>` : ""}`;
+      })()}
+    </div>
+    <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🏆 Tavern Medallion Shelf (${(typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.filter(a => META.achievements && META.achievements[a.id]).length : 0)}/${typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : 14} Unlocked)</b>
       <div class="ach-grid">
         ${(typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : []).map(a => {
@@ -1941,12 +2161,38 @@ function bindAllEvents() {
         dismissHero(btn.getAttribute("data-id"));
         renderGuildModal(); renderAllUI();
         break;
+      case "msn-subtab":
+        window._msnSubTab = btn.getAttribute("data-sub") || "daily";
+        renderGuildModal();
+        break;
+      case "msn-pick-hero": {
+        const mId = btn.getAttribute("data-msn");
+        const hKey = btn.getAttribute("data-hero");
+        if (!window._msnHeroSel) window._msnHeroSel = {};
+        if (mId && hKey) window._msnHeroSel[mId] = hKey;
+        renderGuildModal();
+        break;
+      }
+      case "msn-toggle-prep": {
+        const mId = btn.getAttribute("data-msn");
+        const prepKind = btn.getAttribute("data-prep");
+        if (!window._msnPrepSel) window._msnPrepSel = {};
+        const cur = window._msnPrepSel[mId] || { map: false, draught: false };
+        if (prepKind === "map") cur.map = !cur.map;
+        if (prepKind === "draught") cur.draught = !cur.draught;
+        window._msnPrepSel[mId] = cur;
+        renderGuildModal();
+        break;
+      }
       case "dispatch-msn": {
         const mId = btn.getAttribute("data-msn");
-        const sel = document.getElementById(`sel-msn-${mId}`);
-        if (sel && sel.value) {
-          const [hId, socFlag] = sel.value.split("|");
-          dispatchMission(mId, hId, socFlag === "1");
+        const selVal = (window._msnHeroSel && window._msnHeroSel[mId]) || (document.getElementById(`sel-msn-${mId}`) && document.getElementById(`sel-msn-${mId}`).value);
+        if (selVal) {
+          const [hId, socFlag] = selVal.split("|");
+          const prep = (window._msnPrepSel && window._msnPrepSel[mId]) || { map: false, draught: false };
+          dispatchMission(mId, hId, socFlag === "1", prep);
+          if (window._msnHeroSel) delete window._msnHeroSel[mId];
+          if (window._msnPrepSel) delete window._msnPrepSel[mId];
           renderGuildModal(); renderAllUI();
         }
         break;
@@ -2057,12 +2303,13 @@ function bindAllEvents() {
       case "copy-save-code": {
         if (!S) break;
         try {
-          const json = JSON.stringify(S);
-          const code = "CC1:" + btoa(unescape(encodeURIComponent(json)));
+          const payload = { __ccv: 2, run: S, meta: META };
+          const json = JSON.stringify(payload);
+          const code = "CC2:" + btoa(unescape(encodeURIComponent(json)));
           const msg = document.getElementById("save-transfer-msg");
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(code).then(() => {
-              if (msg) msg.textContent = "✅ Save Code copied to clipboard! Paste it on your phone or PC.";
+              if (msg) msg.textContent = "✅ Save Code copied (includes campaign + lifetime stats)! Paste on your phone or PC.";
             }).catch(() => prompt("Copy your Save Code:", code));
           } else {
             prompt("Copy your Save Code:", code);
@@ -2073,14 +2320,25 @@ function bindAllEvents() {
         break;
       }
       case "import-save-code": {
-        const rawCode = prompt("Paste your Cobalt Chicken Save Code (starts with CC1:):");
+        const rawCode = prompt("Paste your Cobalt Chicken Save Code (starts with CC2: or CC1:):");
         if (!rawCode) break;
         try {
           const trimmed = rawCode.trim();
-          const b64 = trimmed.startsWith("CC1:") ? trimmed.slice(4) : trimmed;
+          const b64 = (trimmed.startsWith("CC2:") || trimmed.startsWith("CC1:")) ? trimmed.slice(4) : trimmed;
           const json = decodeURIComponent(escape(atob(b64)));
           const parsed = JSON.parse(json);
-          const imported = migrateAndNormalizeState(parsed);
+          const runObj = (parsed && parsed.__ccv === 2 && parsed.run) ? parsed.run : parsed;
+          if (parsed && parsed.__ccv === 2 && parsed.meta && typeof parsed.meta === "object") {
+            META.victories = Object.assign(META.victories, parsed.meta.victories || {});
+            META.realLifeUnlocked = !!META.realLifeUnlocked || !!parsed.meta.realLifeUnlocked;
+            META.achievements = Object.assign({}, META.achievements || {}, parsed.meta.achievements || {});
+            if (parsed.meta.lifetime) {
+              META.lifetime = Object.assign(createDefaultLifetimeStats(), parsed.meta.lifetime);
+            }
+            if (Array.isArray(parsed.meta.runHistory)) META.runHistory = parsed.meta.runHistory.slice(0, 12);
+            saveMetaProfile(true);
+          }
+          const imported = migrateAndNormalizeState(runObj);
           if (!imported) throw new Error("Empty state");
           S = imported;
           hasLiveCampaign = true;
@@ -2091,7 +2349,7 @@ function bindAllEvents() {
           renderAllUI();
           addLog(`📥 Imported Save Code! Resumed Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]}.`, "#72e698");
         } catch (err) {
-          alert("Invalid Save Code — please make sure you copied the entire CC1:... string.");
+          alert("Invalid Save Code — please make sure you copied the entire CC2:/CC1: string.");
         }
         break;
       }

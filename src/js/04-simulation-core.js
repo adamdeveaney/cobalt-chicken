@@ -253,6 +253,8 @@ function buildDefaultCampaignState(diffId) {
     dailyBoard: [],
     weeklyBoard: [],
     activeMissions: [],
+    missionReports: [],
+    pendingChainOps: [],
     bandOffers: [],
     bookedBand: null,
     horses: [],
@@ -308,6 +310,7 @@ function createNewCampaignState(diffId) {
   refreshBandOffers();
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(state);
   addLog(`Sunday morning at The Cobalt Chicken. Check your Chalkboard prices, stock Hops, and open the doors for your first shift!`, "#f3c852");
+  if (typeof recordMetaStat === "function") recordMetaStat("campaignsStarted", 1, true);
   saveActiveRun();
   saveMorningCheckpoint();
   return state;
@@ -395,6 +398,8 @@ function migrateAndNormalizeState(raw) {
   m.dailyBoard = Array.isArray(raw.dailyBoard) ? raw.dailyBoard : [];
   m.weeklyBoard = Array.isArray(raw.weeklyBoard) ? raw.weeklyBoard : [];
   m.activeMissions = Array.isArray(raw.activeMissions) ? raw.activeMissions : [];
+  m.missionReports = Array.isArray(raw.missionReports) ? raw.missionReports : [];
+  m.pendingChainOps = Array.isArray(raw.pendingChainOps) ? raw.pendingChainOps : [];
   m.bandOffers = Array.isArray(raw.bandOffers) ? raw.bandOffers : [];
   m.horses = Array.isArray(raw.horses) ? raw.horses : [];
   m.horseMarket = Array.isArray(raw.horseMarket) ? raw.horseMarket : [];
@@ -830,6 +835,7 @@ function resolveTavernIncident() {
   addFloatText(inc.x, inc.y - 42, "🥊 Peace Kept! +12g · -1 Susp!", "#72e698");
   addLog(`Your staff swiftly broke up a ${inc.title}! (+12g, -1 Suspicion)`, "#72e698");
   if (typeof unlockAchievement === "function") unlockAchievement("bouncer");
+  if (typeof recordMetaStat === "function") recordMetaStat("totalBrawlsStopped", 1);
   saveActiveRun();
   return true;
 }
@@ -1144,6 +1150,13 @@ function completeServePatron(patron, quality) {
     S.stats.totalGoldEarned += totalGold;
     if (quality === "perfect") S.stats.totalPerfects += 1;
   }
+  if (typeof recordMetaStat === "function") {
+    recordMetaStat("totalDrinksServed", 1);
+    recordMetaStat("totalGoldEarned", totalGold);
+    if (quality === "perfect") recordMetaStat("totalPerfectPours", 1);
+    if (patron.vipId && (reaction === "fair" || reaction === "cheap")) recordMetaStat("totalVipsServed", 1);
+    if (typeof recordMetaMax === "function") recordMetaMax("bestStreakEver", S.pourStreak || 0);
+  }
 
   patron.state = "drinking";
   patron.drinkTimer = 3.2;
@@ -1383,6 +1396,7 @@ function hireRecruit(recId) {
   S.guild.push(rec);
   SoundEngine.playSFX("coin");
   addLog(`Hired Lv.${rec.lv} ${rec.clsId} ${rec.name} (${rec.traits.join("+")}, Weak: ${rec.weakness}).`, "#72e698");
+  if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesHired", 1);
   saveActiveRun();
 }
 
@@ -1440,21 +1454,64 @@ function rollTwoDistinctTraits() {
   return [a, rem[Math.floor(Math.random() * rem.length)]];
 }
 
+function getMissionLaunchSusp(msn) {
+  if (!msn) return 0;
+  if (msn.hotLead && msn.hotLead.zeroSusp) return 0;
+  const diff = getDiff();
+  if (msn.kind === "risky_daily") return 1;
+  if (msn.kind === "std_weekly" || msn.kind === "chain_weekly") return diff.id === "easy" ? 1 : 2;
+  if (msn.kind === "bs_unlock_1" || msn.kind === "bs_unlock_2a" || msn.kind === "bs_unlock_2b") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
+  if (msn.kind === "society_weekly") return diff.realLifeRules ? 3 : 2;
+  if (msn.kind === "recon_30" || msn.kind === "recon_40") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
+  return 0;
+}
+
+function maybeAttachHotLead(msn, chance) {
+  if (!msn || typeof MISSION_HOT_LEADS === "undefined" || Math.random() >= chance) return;
+  // Filter zero_susp only for missions that actually cost launch suspicion
+  const baseSusp = getMissionLaunchSusp(msn);
+  const pool = MISSION_HOT_LEADS.filter(h => {
+    if (h.zeroSusp && baseSusp <= 0) return false;
+    if (h.goldMult > 1 && !(msn.goldReward > 0)) return false;
+    return true;
+  });
+  if (!pool.length) return;
+  const hl = pool[Math.floor(Math.random() * pool.length)];
+  msn.hotLead = Object.assign({}, hl);
+  if (hl.goldMult > 1 && msn.goldReward) msn.goldReward = Math.round(msn.goldReward * hl.goldMult);
+  if (hl.xpMult > 1 && msn.xp) msn.xp = Math.round(msn.xp * hl.xpMult);
+  msn.launchSusp = getMissionLaunchSusp(msn);
+}
+
 function generateDailyBoard() {
   if (!S || S.week >= 51) { if (S) S.dailyBoard = []; return; }
   const total = TAPROOM_TIERS[S.taproomLv].dailies;
   const forageCount = [0, 1, 2, 3, 4, 5][S.taproomLv] || 1;
   const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
   const board = [];
+  const usedTitles = new Set();
+  const makeCopy = (kind, ingObj = null) => {
+    let copy = (typeof buildProceduralMissionCopy === "function")
+      ? buildProceduralMissionCopy(kind, S.taproomLv, ingObj)
+      : { title: kind, brief: "", region: "Outskirts Hollow", landmark: "the crossroads" };
+    for (let tries = 0; tries < 5 && usedTitles.has(copy.title); tries++) {
+      copy = buildProceduralMissionCopy(kind, S.taproomLv, ingObj);
+    }
+    usedTitles.add(copy.title);
+    return copy;
+  };
 
   for (let i = 0; i < forageCount; i++) {
     const ing = unlockedIngs[i % unlockedIngs.length];
-    board.push({
-      id: nextUid("dmsn"), kind: "forage", title: `Forage: ${ing.name}`,
+    const copy = makeCopy("forage", ing);
+    const m = {
+      id: nextUid("dmsn"), kind: "forage",
+      title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
       days: 1, intelCost: 0, baseRate: 100,
       reqTraits: ["Survival", i % 2 === 0 ? "Stealth" : "Education"],
-      hazard: null, casBase: 0, casClash: 0, xp: 35, ingReward: ing.id
-    });
+      hazard: null, casBase: 0, casClash: 0, xp: 35, ingReward: ing.id, launchSusp: 0
+    };
+    board.push(m);
   }
 
   const riskyGold = [0, 20, 30, 40, 50, 60][S.taproomLv] || 20;
@@ -1462,20 +1519,33 @@ function generateDailyBoard() {
   for (let r = 0; r < riskyCount && board.length < total; r++) {
     const [t1, t2] = rollTwoDistinctTraits();
     const hazPool = TRAITS.filter(t => t !== t1 && t !== t2);
-    board.push({
-      id: nextUid("dmsn"), kind: "risky_daily", title: `Shadow Courier Run`,
+    const copy = makeCopy("risky_daily");
+    const m = {
+      id: nextUid("dmsn"), kind: "risky_daily",
+      title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
       days: 1, intelCost: 0, baseRate: 65, reqTraits: [t1, t2],
       hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
-      casBase: 8, casClash: 20, goldReward: riskyGold, xp: 45
-    });
+      casBase: 8, casClash: 20, goldReward: riskyGold, intelReward: 1, xp: 45
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.push(m);
   }
 
   while (board.length < total) {
-    board.push({
-      id: nextUid("dmsn"), kind: "daily_cover", title: `Bribe & Misdirect Patrols`,
+    const copy = makeCopy("daily_cover");
+    const m = {
+      id: nextUid("dmsn"), kind: "daily_cover",
+      title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
       days: 1, intelCost: 0, baseRate: 75, reqTraits: ["Charisma", "Stealth"],
-      hazard: null, casBase: 0, casClash: 0, goldReward: 10, xp: 35
-    });
+      hazard: null, casBase: 0, casClash: 0, goldReward: 10, suspClear: 1, xp: 35, launchSusp: 0
+    };
+    board.push(m);
+  }
+
+  // Highlight up to 1 exciting "Hot Lead" bonus modifier on the Daily Board
+  if (board.length) {
+    const pick = board[Math.floor(Math.random() * board.length)];
+    maybeAttachHotLead(pick, 0.50);
   }
   S.dailyBoard = board;
 }
@@ -1486,81 +1556,160 @@ function generateWeeklyBoard() {
   const stdGold = [0, 140, 180, 220, 270, 320][S.taproomLv] || 140;
   const rl = getDiff().realLifeRules;
   const board = [];
+  const usedTitles = new Set();
+  const makeCopy = (kind) => {
+    let copy = (typeof buildProceduralMissionCopy === "function")
+      ? buildProceduralMissionCopy(kind, S.taproomLv)
+      : { title: kind, brief: "", region: "Outskirts Hollow", landmark: "the crossroads" };
+    for (let tries = 0; tries < 5 && usedTitles.has(copy.title); tries++) {
+      copy = buildProceduralMissionCopy(kind, S.taproomLv);
+    }
+    usedTitles.add(copy.title);
+    return copy;
+  };
+
+  // Inject any unlocked Two-Stage Chain Payoff Operations at the top of the Weekly Board!
+  if (Array.isArray(S.pendingChainOps) && S.pendingChainOps.length) {
+    while (S.pendingChainOps.length) {
+      const ch = S.pendingChainOps.shift();
+      const [t1, t2] = rollTwoDistinctTraits();
+      const hazPool = TRAITS.filter(t => t !== t1 && t !== t2);
+      const m = {
+        id: nextUid("cmsn"), kind: "chain_weekly", isChain: true, societyOnly: !!ch.societyOnly,
+        title: ch.title, brief: ch.brief, region: ch.region || "Harbor Quarter", landmark: ch.landmark || "the hidden vault",
+        days: 7, intelCost: ch.societyOnly ? 4 : 2, baseRate: ch.societyOnly ? (rl ? 45 : 50) : 45,
+        reqTraits: [t1, t2], hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
+        casBase: ch.societyOnly ? 30 : 22, casClash: ch.societyOnly ? 60 : 48,
+        goldReward: Math.round((ch.societyOnly ? 340 : stdGold) * 1.45), xp: ch.societyOnly ? 550 : 460
+      };
+      m.launchSusp = getMissionLaunchSusp(m);
+      board.push(m);
+    }
+  }
 
   for (let i = 0; i < count; i++) {
     const [t1, t2] = rollTwoDistinctTraits();
     const hazPool = TRAITS.filter(t => t !== t1 && t !== t2);
-    board.push({
-      id: nextUid("wmsn"), kind: "std_weekly", title: `Trade-Road Syndicate Raid #${i + 1}`,
+    const copy = makeCopy("std_weekly");
+    const m = {
+      id: nextUid("wmsn"), kind: "std_weekly",
+      title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
+      chainTitle: copy.chainTitle, chainBrief: copy.chainBrief,
       days: 7, intelCost: 2, baseRate: 40, reqTraits: [t1, t2],
       hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
       casBase: 25, casClash: 50, goldReward: stdGold, xp: 375
-    });
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.push(m);
   }
 
   if (S.taproomLv >= 2) {
+    const copy = makeCopy("counter_weekly");
+    const clr = getDiff().id === "easy" ? 4 : (rl ? 2 : 3);
     board.push({
-      id: nextUid("wmsn"), kind: "counter_weekly", title: `Counter-Op: Purge Garrison Files`,
+      id: nextUid("wmsn"), kind: "counter_weekly",
+      title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
       days: 7, intelCost: 2, baseRate: 50, reqTraits: ["Stealth", "Education"],
-      hazard: "Strength", casBase: 15, casClash: 35, goldReward: 40, xp: 375
+      hazard: "Strength", casBase: 15, casClash: 35, goldReward: 40, suspClear: clr, xp: 375, launchSusp: 0
     });
   }
 
   if (S.blacksmithLv === 1 && S.taproomLv >= 3 && !S.bsUnlock1Done) {
-    board.push({
-      id: nextUid("wmsn"), kind: "bs_unlock_1", title: `Forge Blueprint: Reinforced Anvil`,
+    const m = {
+      id: nextUid("wmsn"), kind: "bs_unlock_1",
+      title: `Forge Blueprint: Reinforced Anvil`,
+      brief: `Recover royal tempering plans from Varek's Old Foundry to unlock Blacksmith Stage 2 (+10% Global Mission Win).`,
+      region: "Garrison Ward", landmark: "the Red Banner foundry",
       days: 7, intelCost: 4, baseRate: 25, reqTraits: ["Strength", "Education"],
       hazard: "Stealth", casBase: 40, casClash: 75, goldReward: 150, xp: 450
-    });
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.push(m);
   }
   if (S.blacksmithLv === 2 && !S.bsUnlock2A && (rl ? S.taproomLv >= 5 : S.taproomLv >= 4)) {
-    board.push({
-      id: nextUid("wmsn"), kind: "bs_unlock_2a", title: `Foundry Ore Heist (Part 1/2)`,
+    const m = {
+      id: nextUid("wmsn"), kind: "bs_unlock_2a",
+      title: `Foundry Ore Heist (Part 1/2)`,
+      brief: `Intercept high-carbon Ironspire ingots along the river barges to begin the Masterwork Foundry upgrade.`,
+      region: "Harbor Quarter", landmark: "the iron-loading wharf",
       days: 7, intelCost: 4, baseRate: 25, reqTraits: ["Strength", "Education"],
       hazard: "Charisma", casBase: 40, casClash: 75, goldReward: 150, xp: 450
-    });
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.push(m);
   }
   if (S.blacksmithLv === 2 && S.bsUnlock2A && !S.bsUnlock2B && S.taproomLv >= 5) {
-    board.push({
-      id: nextUid("wmsn"), kind: "bs_unlock_2b", title: `Masterwork Crucible (Part 2/2)`,
+    const m = {
+      id: nextUid("wmsn"), kind: "bs_unlock_2b",
+      title: `Masterwork Crucible (Part 2/2)`,
+      brief: `Liberate the master smith's hearth bellows from Ironspire Approaches to unlock +15% Global Mission Win.`,
+      region: "Ironspire Approaches", landmark: "the royal forge annex",
       days: 7, intelCost: 4, baseRate: 25, reqTraits: ["Strength", "Education"],
       hazard: "Survival", casBase: 40, casClash: 75, goldReward: 150, xp: 450
-    });
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.push(m);
   }
 
   if (S.taproomLv >= 3 && S.society.active.length > 0) {
     for (let s = 0; s < 2; s++) {
       const [t1, t2] = rollTwoDistinctTraits();
       const hazPool = TRAITS.filter(t => t !== t1 && t !== t2);
-      board.push({
+      const copy = makeCopy("society_weekly");
+      const m = {
         id: nextUid("smsn"), kind: "society_weekly", societyOnly: true,
-        title: `Petal & Thorn: Whispering Coup Prep #${s + 1}`,
+        title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
+        chainTitle: copy.chainTitle, chainBrief: copy.chainBrief,
         days: 7, intelCost: 4, baseRate: rl ? 45 : 50, reqTraits: [t1, t2],
         hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
         casBase: 30, casClash: 65, goldReward: 260 + s * 80, xp: 475
-      });
+      };
+      m.launchSusp = getMissionLaunchSusp(m);
+      board.push(m);
     }
   }
 
+  // Highlight up to 1 exciting "Hot Lead" bonus modifier on standard/society weeklies
+  const hlPool = board.filter(x => x.kind === "std_weekly" || x.kind === "society_weekly" || x.kind === "counter_weekly");
+  if (hlPool.length) {
+    maybeAttachHotLead(hlPool[Math.floor(Math.random() * hlPool.length)], 0.60);
+  }
+
   if (S.week === 30 && !S.endgame.recon30Done) {
-    board.unshift({
-      id: "recon_wk30", kind: "recon_30", title: `🎯 MILESTONE (Wk 30): Scout Regime Weak Point`,
+    const m = {
+      id: "recon_wk30", kind: "recon_30",
+      title: `🎯 MILESTONE (Wk 30): Scout Regime Weak Point`,
+      brief: `Infiltrate Whisper Ridge Watch to uncover Varek's key Coup Strength Trait (+15% Win on all Week 51–52 Finale Ops!).`,
+      region: "Whisper Ridge", landmark: "the watchtower war-room",
       days: 7, intelCost: 6, baseRate: rl ? 20 : 30, reqTraits: ["Stealth", "Education"],
       hazard: "Strength", casBase: 35, casClash: 65, goldReward: 200, xp: 450
-    });
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.unshift(m);
   }
   if (S.week === 40 && !S.endgame.recon40Done) {
-    board.unshift({
-      id: "recon_wk40", kind: "recon_40", title: `🎯 MILESTONE (Wk 40): Capitol Hazard Infiltration`,
+    const m = {
+      id: "recon_wk40", kind: "recon_40",
+      title: `🎯 MILESTONE (Wk 40): Capitol Hazard Infiltration`,
+      brief: `Map the Ironspire garrison traps to expose Varek's lethal Finale Hazard before the Week 51 uprising begins.`,
+      region: "Ironspire Approaches", landmark: "the inner gatehouse",
       days: 7, intelCost: 6, baseRate: rl ? 20 : 30, reqTraits: ["Charisma", "Stealth"],
       hazard: "Survival", casBase: 35, casClash: 65, goldReward: 200, xp: 450
-    });
+    };
+    m.launchSusp = getMissionLaunchSusp(m);
+    board.unshift(m);
   }
   S.weeklyBoard = board;
 }
 
-function calcMissionOdds(hero, msn, useBriefing = false) {
+function getDraughtIngId() {
+  return (S && S.taproomLv >= 2) ? "herbs" : "hops";
+}
+
+function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   if (!hero || !msn) return { chance: 10, matches: 0, clashed: false, casRate: 0 };
+  const prepMap = !!(prepOpts ? prepOpts.map : msn.prepMap);
+  const prepDraught = !!(prepOpts ? prepOpts.draught : msn.prepDraught);
   if (msn.baseRate >= 100) {
     let matches = 0;
     (msn.reqTraits || []).forEach(t => { if (hero.traits.includes(t)) matches++; });
@@ -1572,15 +1721,17 @@ function calcMissionOdds(hero, msn, useBriefing = false) {
   const clashed = !!(msn.hazard && hero.weakness === msn.hazard);
   const bsBonus = [0, 5, 10, 15][S ? S.blacksmithLv : 0] || 0;
   const briefBonus = (useBriefing && !diff.realLifeRules) ? 10 : 0;
+  const mapBonus = prepMap ? (diff.realLifeRules ? 8 : 10) : 0;
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus;
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus;
   const chance = Math.max(10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
-  const casRate = Math.min(100, Math.round(baseCas * diff.casMult));
+  const casMult = prepDraught ? 0.5 : 1.0;
+  const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate };
 }
 
-function dispatchMission(msnId, heroId, fromSociety = false) {
+function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   if (!S) return;
   let msnIdx = S.dailyBoard.findIndex(m => m.id === msnId);
   let boardArr = S.dailyBoard;
@@ -1595,39 +1746,53 @@ function dispatchMission(msnId, heroId, fromSociety = false) {
   if (!msn.societyOnly && fromSociety && msn.kind !== "recon_30" && msn.kind !== "recon_40") {
     addLog("Active Society operatives run Society Weeklies, Recon, and Finale ops.", "#ff9494"); return;
   }
-  if (S.intel < msn.intelCost) { addLog(`Need ${msn.intelCost} 🕵️ Whispered Intel to launch ${msn.title}.`, "#ff9494"); return; }
+  const useMap = !!(prepOpts && prepOpts.map && msn.baseRate < 100);
+  const useDraught = !!(prepOpts && prepOpts.draught && (msn.casBase > 0 || msn.casClash > 0));
+  const totalIntel = (msn.intelCost || 0) + (useMap ? 1 : 0);
+  const draughtIng = getDraughtIngId();
+  if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
+  if (useDraught && (S.pantry[draughtIng] || 0) < 1) {
+    const ingObj = INGREDIENTS.find(g => g.id === draughtIng);
+    addLog(`Need 1 ${ingObj ? ingObj.name : draughtIng} in Pantry to pack a Healing Draught.`, "#ff9494");
+    return;
+  }
 
-  S.intel -= msn.intelCost;
+  S.intel -= totalIntel;
+  if (useDraught) S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - 1);
   if (msn.kind === "recon_30") S.endgame.recon30Done = true;
   if (msn.kind === "recon_40") S.endgame.recon40Done = true;
 
-  const diff = getDiff();
-  if (msn.kind === "risky_daily") adjustSuspicion(1, `Launched ${msn.title}`);
-  else if (msn.kind === "std_weekly") adjustSuspicion(diff.id === "easy" ? 1 : 2, `Launched ${msn.title}`);
-  else if (msn.kind === "bs_unlock_1" || msn.kind === "bs_unlock_2a" || msn.kind === "bs_unlock_2b") {
-    adjustSuspicion((diff.id === "hard" || diff.realLifeRules) ? 3 : 2, `Launched ${msn.title}`);
-  } else if (msn.kind === "society_weekly") adjustSuspicion(diff.realLifeRules ? 3 : 2, `Launched ${msn.title}`);
-  else if (msn.kind === "recon_30" || msn.kind === "recon_40") {
-    adjustSuspicion((diff.id === "hard" || diff.realLifeRules) ? 3 : 2, `Launched ${msn.title}`);
-  }
+  const launchSusp = getMissionLaunchSusp(msn);
+  if (launchSusp > 0) adjustSuspicion(launchSusp, `Launched ${msn.title}`);
   if (S.phase === "gameover") return;
 
   boardArr.splice(msnIdx, 1);
-  const activeEntry = Object.assign({}, msn, { heroId: hero.id, fromSociety, daysLeft: msn.days });
+  const activeEntry = Object.assign({}, msn, {
+    heroId: hero.id,
+    heroName: hero.name,
+    heroCls: hero.clsId,
+    heroAssetKey: hero.assetKey,
+    fromSociety,
+    totalDays: msn.days,
+    daysLeft: msn.days,
+    prepMap: useMap,
+    prepDraught: useDraught
+  });
   hero.missionId = activeEntry.id;
   S.activeMissions.push(activeEntry);
-  addLog(`Dispatched ${hero.name} on ${msn.title} (${msn.days}d).`, "#52c0ec");
+  const gearTag = (useMap || useDraught) ? ` [${[useMap ? "🗺️ Map" : "", useDraught ? "🧪 Draught" : ""].filter(Boolean).join(" + ")}]` : "";
+  addLog(`Dispatched ${hero.name} to ${msn.region || "the field"} on "${msn.title}" (${msn.days}d)${gearTag}.`, "#52c0ec");
   saveActiveRun();
 }
 
 function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
-  if (odds.casRate <= 0 || Math.random() * 100 >= odds.casRate) return false;
+  if (odds.casRate <= 0 || Math.random() * 100 >= odds.casRate) return "none";
   const diff = getDiff();
-  if (diff.id === "easy" && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < 0.50)) {
+  if ((diff.id === "easy" || msn.prepDraught) && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < (msn.prepDraught ? 0.65 : 0.50))) {
     hero.injuredDays = 3;
     const msg = `🩹 ${hero.name} was injured on ${msn.title} (Recovering for 3 days).`;
     summaryLines.push(msg); addLog(msg, "#f3c852");
-    return false;
+    return "injured";
   }
 
   if (fromSociety) {
@@ -1648,10 +1813,37 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
     if (idx >= 0) S.guild.splice(idx, 1);
   }
   if (hero.isVespera) S.vesperaDead = true;
+  if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesFallen", 1, true);
   const deathMsg = `🕯️ FALLEN: ${hero.name} (Lv.${hero.lv} ${hero.clsId}) perished on ${msn.title}!${fromSociety ? " A candle lights on the Bench of the Fallen." : ""}`;
   summaryLines.push(deathMsg); addLog(deathMsg, "#ff5c5c");
   SoundEngine.playSFX("defeat");
-  return true;
+  return "fallen";
+}
+
+function pushMissionReport(hero, msn, outcome, odds, rewardTxt) {
+  if (!S) return "";
+  if (!Array.isArray(S.missionReports)) S.missionReports = [];
+  const summary = (typeof buildMissionDebrief === "function")
+    ? buildMissionDebrief(hero, msn, outcome, odds, rewardTxt)
+    : `${hero ? hero.name : "Operative"}: ${msn.title} (${outcome})`;
+  S.missionReports.unshift({
+    id: nextUid("rep"),
+    week: S.week,
+    dayIdx: S.dayIdx,
+    heroName: hero ? hero.name : (msn.heroName || "Operative"),
+    heroCls: hero ? hero.clsId : (msn.heroCls || ""),
+    heroAssetKey: hero ? hero.assetKey : (msn.heroAssetKey || ""),
+    heroLv: hero ? hero.lv : 1,
+    title: msn.title,
+    region: msn.region || "Outskirts Hollow",
+    outcome,
+    rewardTxt: (rewardTxt || "").trim(),
+    summary,
+    isChain: !!msn.isChain,
+    hotLeadBadge: msn.hotLead ? msn.hotLead.badge : ""
+  });
+  if (S.missionReports.length > 20) S.missionReports.length = 20;
+  return summary;
 }
 
 function resolveCompletedMissions(summaryLines) {
@@ -1673,6 +1865,11 @@ function resolveCompletedMissions(summaryLines) {
     if (win) {
       hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
       if (S.stats) S.stats.missionsWon += 1;
+      if (typeof recordMetaStat === "function") {
+        recordMetaStat("totalMissionsWon", 1);
+        if (m.hotLead) recordMetaStat("totalHotLeadsWon", 1);
+        if (m.isChain) recordMetaStat("totalChainOpsWon", 1);
+      }
       let rewardTxt = "";
       if (m.kind === "forage") {
         const qty = odds.matches >= 2 ? 2 : 1;
@@ -1682,50 +1879,85 @@ function resolveCompletedMissions(summaryLines) {
         if (odds.matches >= 2) {
           const bonusG = Math.round(10 * diff.payoutMult);
           S.gold += bonusG; rewardTxt += `, +${bonusG}g`;
+          if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", bonusG);
         }
       } else {
         const g = Math.round((m.goldReward || 0) * diff.payoutMult);
-        if (g > 0) { S.gold += g; rewardTxt += `+${g}g `; }
-        if (m.kind === "risky_daily") { S.intel += 1; rewardTxt += `+1 🕵️ Intel `; }
+        if (g > 0) {
+          S.gold += g; rewardTxt += `+${g}g `;
+          if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", g);
+        }
+        if (m.kind === "risky_daily") {
+          S.intel += 1; rewardTxt += `+1 🕵️ Intel `;
+          if (typeof recordMetaStat === "function") recordMetaStat("totalIntelEarned", 1);
+        }
         if (m.kind === "daily_cover") { adjustSuspicion(-1, `${hero.name} completed Daily Cover`); rewardTxt += `-1 Suspicion `; }
         if (m.kind === "counter_weekly") {
           const clr = diff.id === "easy" ? -4 : (diff.realLifeRules ? -2 : -3);
           adjustSuspicion(clr, `${hero.name} completed Counter-Op`);
           rewardTxt += `${clr} Suspicion `;
         }
-        if (m.kind === "std_weekly") {
+        if (m.kind === "std_weekly" || m.kind === "chain_weekly") {
           const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
           const topIng = unlocked[unlocked.length - 1];
-          const rQty = 2 + (Math.random() < 0.5 ? 1 : 0);
-          S.pantry[topIng.id] += rQty;
-          rewardTxt += `+${rQty} ${topIng.name}`;
+          const rQty = (m.kind === "chain_weekly" ? 3 : 2) + (Math.random() < 0.5 ? 1 : 0);
+          S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + rQty;
+          rewardTxt += `+${rQty} ${topIng.name} `;
         }
-        if (m.kind === "bs_unlock_1") { S.bsUnlock1Done = true; rewardTxt += `(Reinforced Forge Unlocked!)`; }
-        if (m.kind === "bs_unlock_2a") { S.bsUnlock2A = true; rewardTxt += `(Foundry Part 1 Complete!)`; }
-        if (m.kind === "bs_unlock_2b") { S.bsUnlock2B = true; rewardTxt += `(Masterwork Foundry Unlocked!)`; }
-        if (m.kind === "recon_30") { S.endgame.recon30Revealed = true; rewardTxt += `REVEALED STRENGTH: ${S.endgame.strengthTrait}!`; }
-        if (m.kind === "recon_40") { S.endgame.recon40Revealed = true; rewardTxt += `REVEALED HAZARD: ${S.endgame.hazardWeakness}!`; }
+        if (m.kind === "bs_unlock_1") { S.bsUnlock1Done = true; rewardTxt += `(Reinforced Forge Unlocked!) `; }
+        if (m.kind === "bs_unlock_2a") { S.bsUnlock2A = true; rewardTxt += `(Foundry Part 1 Complete!) `; }
+        if (m.kind === "bs_unlock_2b") { S.bsUnlock2B = true; rewardTxt += `(Masterwork Foundry Unlocked!) `; }
+        if (m.kind === "recon_30") { S.endgame.recon30Revealed = true; rewardTxt += `REVEALED STRENGTH: ${S.endgame.strengthTrait}! `; }
+        if (m.kind === "recon_40") { S.endgame.recon40Revealed = true; rewardTxt += `REVEALED HAZARD: ${S.endgame.hazardWeakness}! `; }
+      }
+      // Hot Lead Rare Pantry Cache Bonus!
+      if (m.hotLead && m.hotLead.bonusIng > 0) {
+        const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
+        const topIng = unlocked[unlocked.length - 1] || INGREDIENTS[0];
+        S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + m.hotLead.bonusIng;
+        rewardTxt += `+${m.hotLead.bonusIng} ${topIng.name} (Hot Lead) `;
+      }
+      // Two-Stage Chain Operation Unlock (~40% on completed Weekly / Society Heists!)
+      let chainNote = "";
+      if ((m.kind === "std_weekly" || m.kind === "society_weekly") && m.chainTitle && Math.random() < 0.42) {
+        if (!Array.isArray(S.pendingChainOps)) S.pendingChainOps = [];
+        if (S.pendingChainOps.length < 2) {
+          S.pendingChainOps.push({
+            title: m.chainTitle,
+            brief: m.chainBrief,
+            region: m.region,
+            landmark: m.landmark,
+            societyOnly: !!m.societyOnly
+          });
+          chainNote = ` • 🔗 Unlocked Chain Op next week!`;
+        }
       }
       const lvUp = grantHeroXP(hero, m.xp);
-      const line = `✅ ${hero.name} succeeded on ${m.title} (${rewardTxt}${lvUp ? ` • Lv.${hero.lv}!` : ""})`;
+      const debrief = pushMissionReport(hero, m, "win", odds, `${rewardTxt.trim()}${lvUp ? ` • Lv.${hero.lv}!` : ""}${chainNote}`);
+      const line = `✅ ${debrief}`;
       summaryLines.push(line); addLog(line, "#72e698");
     } else {
+      if (typeof recordMetaStat === "function") recordMetaStat("totalMissionsFailed", 1);
       if (m.kind === "risky_daily") adjustSuspicion(1, `Botched ${m.title}`);
-      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
+      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "chain_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
         adjustSuspicion(1, `Compromised weekly operation`);
       }
-      const died = handleOperativeCasualty(hero, m.fromSociety, m, odds, summaryLines);
-      if (!died) {
+      const casRes = handleOperativeCasualty(hero, m.fromSociety, m, odds, summaryLines);
+      if (casRes === "fallen") {
+        pushMissionReport(hero, m, "fallen", odds, "Operative Fallen");
+      } else {
         if (!diff.realLifeRules) grantHeroXP(hero, Math.round(m.xp * 0.30));
         if (!diff.realLifeRules && (m.kind === "recon_30" || m.kind === "recon_40")) {
           if (m.kind === "recon_30") S.endgame.recon30Revealed = true;
           if (m.kind === "recon_40") S.endgame.recon40Revealed = true;
           adjustSuspicion(2, "Emergency Intel Fallback extraction");
           const traitMsg = m.kind === "recon_30" ? `Strength: ${S.endgame.strengthTrait}` : `Hazard: ${S.endgame.hazardWeakness}`;
-          const fbLine = `⚠️ ${hero.name} escaped failed ${m.title} & recovered ${traitMsg} (+2 Suspicion)!`;
+          const debrief = pushMissionReport(hero, m, casRes === "injured" ? "injured" : "fail", odds, `Emergency Intel: ${traitMsg} (+2 Susp)`);
+          const fbLine = `⚠️ ${debrief}`;
           summaryLines.push(fbLine); addLog(fbLine, "#f3c852");
         } else {
-          const fLine = `❌ ${hero.name} failed ${m.title} (${odds.chance}% roll).`;
+          const debrief = pushMissionReport(hero, m, casRes === "injured" ? "injured" : "fail", odds, casRes === "injured" ? "Injured 3d" : "Aborted");
+          const fLine = `${casRes === "injured" ? "🩹" : "❌"} ${debrief}`;
           summaryLines.push(fLine); addLog(fLine, "#ff9494");
         }
       }
@@ -2183,6 +2415,12 @@ function endShiftAt8PM() {
   S.tavernIncident = null;
   if (typeof unlockAchievement === "function") unlockAchievement("first_shift");
   if (typeof checkAllAchievements === "function") checkAllAchievements();
+  if (typeof recordMetaMax === "function") {
+    recordMetaMax("bestSingleDayGold", todayGold);
+    recordMetaMax("highestWeekReached", S.week || 1);
+    recordMetaMax("highestTaproomLv", S.taproomLv || 1);
+  }
+  if (isWeekendBandActive() && typeof recordMetaStat === "function") recordMetaStat("totalBandsHosted", 1);
   saveActiveRun(); // Checkpoint BEFORE any optional ad/stipend
   if (typeof openModal === "function") openModal("modal-eod");
 }
@@ -2236,6 +2474,7 @@ function triggerCampaignEnd(won, title, detail) {
   } else {
     SoundEngine.playSFX("defeat");
   }
+  if (typeof recordCampaignResult === "function") recordCampaignResult(won, title, S);
   hasLiveCampaign = false;
   safeRemoveStorage("cobalt_chicken_active_run");
   if (typeof showGameOverModal === "function") showGameOverModal(won, title, detail);

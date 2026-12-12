@@ -729,3 +729,143 @@ const ACHIEVEMENTS = [
   { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 20 without ever exceeding 3 Suspicion." },
   { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 52 Coup Finale!" }
 ];
+
+/* --- PROCEDURAL MISSION BOARD GRAMMAR, HOT LEADS, CHAIN OPS & FIELD DEBRIEFS --- */
+const MISSION_REGIONS = [
+  { id: "outskirts",     name: "Outskirts Hollow",  landmark: "the mossy cedar ravine",    minLv: 1 },
+  { id: "millbrook",     name: "Millbrook Crossing",landmark: "the stone toll bridge",     minLv: 1 },
+  { id: "whisper_ridge", name: "Whisper Ridge",     landmark: "the fog-choked watchtrail", minLv: 2 },
+  { id: "harbor",        name: "Harbor Quarter",    landmark: "the lantern-lit salt piers",minLv: 2 },
+  { id: "garrison",      name: "Garrison Ward",     landmark: "the Red Banner barracks",   minLv: 3 },
+  { id: "citadel",       name: "Ironspire Approaches", landmark: "the outer citadel arches", minLv: 4 }
+];
+
+const MISSION_CLIENTS = [
+  "starving millers", "a deserting watchman", "river smugglers", "an underground printer",
+  "a sympathetic apothecary", "dockside stevedores", "former palace cooks", "wandering tinkers",
+  "a silenced tax clerk", "a defiant blacksmith's guild"
+];
+
+const MISSION_HOT_LEADS = [
+  { id: "double_gold", badge: "🔥 HOT LEAD: +50% Gold",     desc: "Bonus bounty paid in unmarked silver.", goldMult: 1.5, zeroSusp: false, bonusIng: 0, xpMult: 1.0 },
+  { id: "zero_susp",   badge: "🔥 HOT LEAD: 0 Launch Susp", desc: "Clean cover story — zero patrol heat on dispatch!", goldMult: 1.0, zeroSusp: true, bonusIng: 0, xpMult: 1.0 },
+  { id: "rare_cache",  badge: "🔥 HOT LEAD: +2 Pantry",     desc: "Includes a stashed contraband ingredient crate.", goldMult: 1.0, zeroSusp: false, bonusIng: 2, xpMult: 1.0 },
+  { id: "xp_surge",    badge: "🔥 HOT LEAD: 2× Hero XP",    desc: "High-value field experience for rapid leveling.", goldMult: 1.0, zeroSusp: false, bonusIng: 0, xpMult: 2.0 }
+];
+
+const MISSION_TEMPLATES = {
+  forage: [
+    { verb: "Harvest Wild {ING}", brief: "Track fresh {ING} growing near {LANDMARK} before Varek's requisition carts strip the {REGION} bare." },
+    { verb: "Scout {ING} Cache", brief: "A tip from {CLIENT} points to untouched {ING} tucked along {LANDMARK} in {REGION}." },
+    { verb: "Midnight {ING} Gather", brief: "Slip into {REGION} before dawn to cut prime {ING} near {LANDMARK} without tripping patrol bells." },
+    { verb: "Barter {ING} Satchels", brief: "Meet {CLIENT} beside {LANDMARK} to trade tavern rumors for fresh {ING} crates." },
+    { verb: "Salvage {ING} Wagon", brief: "An overturned supply cart near {LANDMARK} left crates of {ING} ripe for quiet recovery." }
+  ],
+  risky_daily: [
+    { verb: "Intercept Tax Courier", brief: "A Red Banner rider carries coin and dispatches past {LANDMARK} in {REGION}. Relieve them swiftly." },
+    { verb: "Lift Garrison Cipher", brief: "{CLIENT} spotted a loose courier satchel near {LANDMARK}. Snatch the codes and vanish." },
+    { verb: "Smuggle Rebel Leaflets", brief: "Move a bundle of printed broadsheets for {CLIENT} through {REGION} checkpoints before dusk." },
+    { verb: "Raid Toll-House Lockbox", brief: "Varek's collectors leave their midday take lightly guarded at {LANDMARK}." },
+    { verb: "Tap the Dead Drop", brief: "Retrieve a wax-sealed pouch hidden under {LANDMARK} before enemy scouts sweep {REGION}." },
+    { verb: "Shadow the Quartermaster", brief: "Tail an officer through {REGION} to skim silver and overhear tomorrow's patrol route." },
+    { verb: "Free Impounded Cart", brief: "{CLIENT} begged us to slip a seized supply handcart out of {LANDMARK} under twilight cover." },
+    { verb: "Hijack Ration Ledger", brief: "Copy Varek's forged granary tallies in {REGION} and pocket the bribe purse left on the desk." }
+  ],
+  daily_cover: [
+    { verb: "Plant False Trail", brief: "Lay decoy bootprints and counterfeit pamphlets near {LANDMARK} to pull soldiers away from The Cobalt Chicken." },
+    { verb: "Bribe Patrol Sergeant", brief: "Buy a quiet round and slip silver to an overworked sergeant in {REGION} so our tavern stays off the inspection list." },
+    { verb: "Forge Clean Tax Seal", brief: "Work with {CLIENT} near {LANDMARK} to stamp impeccable tavern paperwork into the local registry." },
+    { verb: "Spread Tavern Rumor", brief: "Redirect Red Banner investigators toward a rival warehouse in {REGION} with well-placed gossip." },
+    { verb: "Swap Inspection Roster", brief: "Quietly move The Cobalt Chicken to the bottom of next week's patrol clipboard at {LANDMARK}." }
+  ],
+  std_weekly: [
+    { verb: "Ambush Silver Convoy", brief: "Strike a week-long tax train winding past {LANDMARK} in {REGION} and divert Varek's coin to the rebellion.", chainTitle: "Chain Payoff: Cash the Captured Manifest", chainBrief: "The captured convoy ledger revealed a hidden royal drop-box in {REGION}. Hit it before the lock changes!" },
+    { verb: "Empty Supply Barge", brief: "{CLIENT} unlocked the schedule for a heavy regime cargo run near {LANDMARK}. Strip the hold clean.", chainTitle: "Chain Payoff: Intercept the Relief Payroll", chainBrief: "Scrambling to replace the looted barge, Varek dispatched an emergency paymaster through {REGION}." },
+    { verb: "Crack Customhouse Vault", brief: "Infiltrate the regime strongroom at {LANDMARK} across seven nights of careful lockwork and misdirection.", chainTitle: "Chain Payoff: Raid the Unmasked Safe-House", chainBrief: "Letters inside the vault named a secret informant's silver stash near {LANDMARK}." },
+    { verb: "Liberate Grain Wagons", brief: "Hijack confiscated harvest carts rolling through {REGION}, returning food to {CLIENT} and keeping the regime's escort coin.", chainTitle: "Chain Payoff: Tax Collector's Back-Road Chest", chainBrief: "Grateful locals in {REGION} mapped the secret back road Varek's collectors use after dark." },
+    { verb: "Rob Garrison Paychest", brief: "Slip past the shift change at {LANDMARK} while officers drink, emptying the weekly garrison payroll.", chainTitle: "Chain Payoff: Auction the Officer Signets", chainBrief: "Fence the stolen regime signets through {CLIENT} for a massive black-market windfall." },
+    { verb: "Siphon Armory Munitions", brief: "Divert steel crates bound for Ironspire near {LANDMARK} and sell the surplus to friendly border towns.", chainTitle: "Chain Payoff: Bribe the Disgraced Captain", chainBrief: "The quartermaster who lost the crates is desperate to buy silence in {REGION} — collect." }
+  ],
+  counter_weekly: [
+    { verb: "Purge Garrison Dossiers", brief: "Break into the record room near {LANDMARK} and burn every file mentioning The Cobalt Chicken." },
+    { verb: "Turn the Informant Ring", brief: "Track down Varek's spies in {REGION} and feed them fabricated reports clearing our tavern." },
+    { verb: "Scrub Watch-Captain's Ledger", brief: "Partner with {CLIENT} in {REGION} to erase weeks of suspicious patrol tallies from official ink." },
+    { verb: "Stage Decoy Smuggler Bust", brief: "Hand patrols an empty decoy cellar near {LANDMARK} so they declare the Outskirts quiet and pull back." }
+  ],
+  society_weekly: [
+    { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night.", chainTitle: "Chain Payoff: Duplicate the Postern Key", chainBrief: "Your turned lieutenant in {REGION} can slip the master iron key to an operative for one midnight hour." },
+    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 51 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
+    { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness.", chainTitle: "Chain Payoff: Recover the Ally's War Chest", chainBrief: "The freed sympathizer revealed where they buried gold and ciphers near {LANDMARK}." },
+    { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising.", chainTitle: "Chain Payoff: Skim the Officer Treasury", chainBrief: "Chaos from the sabotaged armory left the adjacent pay-office in {REGION} wide open." }
+  ]
+};
+
+const TRAIT_ACTION_PHRASES = {
+  Strength:  ["forced the barred oak door cleanly", "overpowered two startled guards without raising an alarm", "heaved the heavy iron strongbox onto their shoulders"],
+  Stealth:   ["melted through the torch shadows unseen", "slipped past the double sentry line like smoke", "picked the latch in dead silence while patrols marched inches away"],
+  Charisma:  ["talked the suspicious corporal into waving them right through", "charmed a loose-lipped clerk into handing over the route map", "bluffed past the checkpoint wearing a borrowed cloak and an easy grin"],
+  Education: ["cracked the regime cipher ledger in minutes", "spotted the forged patrol schedule and timed the window to the second", "read the architectural blueprint to bypass every inner lock"],
+  Survival:  ["navigated the fog-bound back trails by starlight", "read fresh hoofprints to dodge a roving cavalry sweep", "vanished into the treeline before the hounds ever caught a scent"]
+};
+
+const HAZARD_FAIL_PHRASES = {
+  Strength:  "a brutal armored barricade blocked the escape route",
+  Stealth:   "hidden tripwires and rooftop lookouts blew their cover",
+  Charisma:  "a sharp-eyed inquisitor saw straight through their disguise",
+  Education: "an unexpected cipher lock stalled them until reinforcements arrived",
+  Survival:  "a sudden storm and mudslide forced an early retreat"
+};
+
+function pickProceduralRegion(tapLv) {
+  const pool = MISSION_REGIONS.filter(r => r.minLv <= Math.max(1, tapLv || 1));
+  return pool[Math.floor(Math.random() * pool.length)] || MISSION_REGIONS[0];
+}
+
+function buildProceduralMissionCopy(kind, tapLv, ingObj = null) {
+  const reg = pickProceduralRegion(tapLv);
+  const client = MISSION_CLIENTS[Math.floor(Math.random() * MISSION_CLIENTS.length)];
+  const list = MISSION_TEMPLATES[kind] || MISSION_TEMPLATES.risky_daily;
+  const tpl = list[Math.floor(Math.random() * list.length)];
+  const rep = (str) => (str || "")
+    .replace(/\{ING\}/g, ingObj ? ingObj.name : "Supplies")
+    .replace(/\{REGION\}/g, reg.name)
+    .replace(/\{LANDMARK\}/g, reg.landmark)
+    .replace(/\{CLIENT\}/g, client);
+  const rawBrief = rep(tpl.brief);
+  return {
+    title: rep(tpl.verb),
+    brief: rawBrief ? (rawBrief.charAt(0).toUpperCase() + rawBrief.slice(1)) : "",
+    region: reg.name,
+    landmark: reg.landmark,
+    client,
+    chainTitle: tpl.chainTitle ? rep(tpl.chainTitle) : null,
+    chainBrief: tpl.chainBrief ? rep(tpl.chainBrief) : null
+  };
+}
+
+function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
+  const hName = hero ? hero.name : "Your operative";
+  const hCls = hero ? hero.clsId : "Operative";
+  const loc = msn.region || "the Outskirts";
+  const lm = msn.landmark || "the misty crossroads";
+  const matched = (msn.reqTraits || []).filter(t => hero && hero.traits && hero.traits.includes(t));
+  const leadTrait = matched.length ? matched[0] : ((hero && hero.traits && hero.traits[0]) || "Stealth");
+  const maneuverList = TRAIT_ACTION_PHRASES[leadTrait] || TRAIT_ACTION_PHRASES.Stealth;
+  const maneuver = maneuverList[Math.floor(Math.random() * maneuverList.length)];
+  const gearNote = msn.prepMap
+    ? " Your Scout Map pinpointed an unguarded back lane."
+    : (msn.prepDraught ? " The Healing Draught kept them steady through a narrow scrape." : "");
+
+  if (outcome === "win") {
+    const cleanReward = (rewardTxt || "").trim() || "Objective secured";
+    return `${hName} (${hCls}) slipped into ${loc} near ${lm}, ${maneuver}, and completed "${msn.title}" before the watch bells rang.${gearNote} Secured: ${cleanReward}.`;
+  }
+  const hazTxt = (msn.hazard && HAZARD_FAIL_PHRASES[msn.hazard]) || "an unexpected Red Banner patrol swept the perimeter";
+  if (outcome === "injured") {
+    return `In ${loc} near ${lm}, ${hazTxt}. ${hName} fought clear of "${msn.title}" with a nasty wound and limped back to the cellar for 3 days of recovery.${gearNote}`;
+  }
+  if (outcome === "fallen") {
+    return `Tragedy in ${loc}: ${hazTxt} during "${msn.title}". ${hName} (Lv.${hero ? hero.lv : 1} ${hCls}) held the choke point so the cover of The Cobalt Chicken stayed unbroken, and never returned.`;
+  }
+  return `Near ${lm} in ${loc}, ${hazTxt}. ${hName} had to abort "${msn.title}" (${odds ? odds.chance : 50}% roll) and double back through the woods empty-handed.${gearNote}`;
+}
