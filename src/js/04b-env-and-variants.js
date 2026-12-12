@@ -589,12 +589,12 @@ function spawnRoadVehicle(forceKind = null, forceDir = null, startX = null) {
   if (ROAD_TRAFFIC.vehicles.some(v => v.dir === dir)) return false;
   ROAD_TRAFFIC.lastVehicleDir = dir;
   ROAD_TRAFFIC.lastVehicleKind = kind;
-  const speed = kind === "carriage" ? (42 + Math.random() * 6) : (34 + Math.random() * 5);
+  const speed = kind === "carriage" ? (48 + Math.random() * 7) : (39 + Math.random() * 6);
   ROAD_TRAFFIC.vehicles.push({
     kind, dir, speed,
-    x: startX !== null ? startX : (dir > 0 ? -155 : 1115),
-    laneOffset: dir > 0 ? -14 : 12, // Far lane eastbound (L->R), Near lane westbound (R->L)
-    scale: dir > 0 ? 0.92 : 1.05,
+    x: startX !== null ? startX : (dir > 0 ? -245 : 1205),
+    laneOffset: dir > 0 ? -16 : 14, // Far lane eastbound (L->R), Near lane westbound (R->L)
+    scale: dir > 0 ? 1.38 : 1.58,   // 1.5x enlarged to match Courtyard tavern doorway & porch scale!
     dist: Math.random() * 40,
     dustTimer: 0
   });
@@ -612,10 +612,10 @@ function spawnRoadTraveler(forceDir = null, startX = null) {
   const willPause = Math.random() < 0.45;
   ROAD_TRAFFIC.travelers.push({
     assetKey, dir,
-    x: startX !== null ? startX : (dir > 0 ? -28 : 988),
-    laneOffset: farSide ? (-18 - Math.random() * 6) : (13 + Math.random() * 5),
-    scale: farSide ? 0.80 : 0.88,
-    speed: 23 + Math.random() * 9,
+    x: startX !== null ? startX : (dir > 0 ? -42 : 1002),
+    laneOffset: farSide ? (-20 - Math.random() * 6) : (14 + Math.random() * 5),
+    scale: farSide ? 1.20 : 1.32, // 1.5x enlarged to match carriages & tavern doorway!
+    speed: 28 + Math.random() * 10,
     pauseX: willPause ? (365 + Math.random() * 95) : -999,
     pauseTimer: 0,
     pausedDone: false,
@@ -674,7 +674,7 @@ function drawRoadVehicle(ctx, v, now, todId) {
   // 2. 6-Frame Animated Trotting Draft Horse hitched cleanly between the shafts!
   const hCellW = (horseImg.width || horseImg.naturalWidth) / 6;
   const hCellH = (horseImg.height || horseImg.naturalHeight);
-  const frameIdx = Math.floor(v.dist * 0.145) % 6;
+  const frameIdx = Math.floor(v.dist * 0.112) % 6;
   const hDraw = 76 * v.scale;
   // Grounded hoof baseline inside 256x256 cell planted cleanly on the wheel dirt line
   ctx.imageSmoothingEnabled = false;
@@ -775,7 +775,7 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
         maxLife: 1.2
       });
     }
-    if ((v.dir > 0 && v.x > 1150) || (v.dir < 0 && v.x < -190)) {
+    if ((v.dir > 0 && v.x > 1245) || (v.dir < 0 && v.x < -285)) {
       ROAD_TRAFFIC.vehicles.splice(i, 1);
     }
   }
@@ -792,7 +792,7 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
         tr.pauseTimer = 1.8 + Math.random() * 1.4;
       }
     }
-    if ((tr.dir > 0 && tr.x > 1005) || (tr.dir < 0 && tr.x < -45)) {
+    if ((tr.dir > 0 && tr.x > 1025) || (tr.dir < 0 && tr.x < -65)) {
       ROAD_TRAFFIC.travelers.splice(i, 1);
     }
   }
