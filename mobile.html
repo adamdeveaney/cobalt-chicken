@@ -996,6 +996,174 @@ canvas#game-canvas {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* Full-Page Illustrated Interactive Field Guide Modal */
+#modal-tutorial { z-index: 220; }
+.tut-full-modal {
+  max-width: 920px !important;
+  width: min(94vw, 920px) !important;
+  padding: 16px 20px !important;
+  background: linear-gradient(180deg, #27170e 0%, #170d08 100%) !important;
+}
+.tut-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1.5px solid rgba(212, 162, 76, 0.35);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.tut-full-modal .tut-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #f3c852;
+  text-transform: uppercase;
+}
+.tut-modal-title {
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 21px !important;
+  color: #fff3d1 !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.tut-head-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.tut-live-pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #82f0a5;
+  background: rgba(20, 62, 34, 0.85);
+  border: 1px solid rgba(114, 230, 152, 0.55);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.tut-index-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f3d9a8;
+  background: rgba(56, 33, 18, 0.9);
+  border: 1px solid rgba(212, 162, 76, 0.45);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.tut-layout {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.tut-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tut-canvas-frame {
+  background: #0b0604;
+  border: 2.5px solid #b5843a;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 224, 150, 0.2);
+  aspect-ratio: 16 / 9;
+  position: relative;
+}
+#tut-demo-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.tut-caption {
+  font-size: 11.5px;
+  color: #d9be92;
+  background: rgba(16, 9, 6, 0.72);
+  border: 1px solid rgba(181, 132, 58, 0.35);
+  border-radius: 6px;
+  padding: 6px 10px;
+  text-align: center;
+  font-style: italic;
+}
+.tut-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tut-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #f5e6c8;
+}
+.tut-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tut-step-card {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  background: linear-gradient(180deg, rgba(48, 28, 16, 0.92) 0%, rgba(30, 17, 10, 0.94) 100%);
+  border: 1px solid rgba(212, 162, 76, 0.34);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.tut-step-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f3c852 0%, #c08322 100%);
+  color: #1f1005;
+  font-weight: 900;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.tut-step-text {
+  font-size: 12px;
+  line-height: 1.42;
+  color: #ebd8b4;
+}
+.tut-step-text b { color: #ffe7a3; }
+.tut-tip {
+  margin-top: auto;
+  background: linear-gradient(180deg, rgba(245, 230, 200, 0.95) 0%, rgba(226, 203, 158, 0.95) 100%);
+  color: #241308;
+  border: 1.5px solid #966323;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 11.8px;
+  line-height: 1.4;
+}
+.tut-tip b { color: #6e3508; }
+.tut-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(212, 162, 76, 0.28);
+}
+.tut-nav-left {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .tut-layout { grid-template-columns: 1fr; gap: 10px; }
+}
+
 /* Band booking card concept art thumbnail */
 .band-book-thumb {
   width: 100%;
@@ -1475,6 +1643,29 @@ canvas#game-canvas {
 .story-mandate-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 5px !important; margin: 8px 0 !important; }
 .story-mandate-tile { font-size: 10px !important; padding: 5px 4px !important; }
 
+/* Zero-Scroll Landscape Field Guide Modal on Mobile */
+.tut-full-modal {
+  max-width: min(96vw, 820px) !important;
+  width: min(96vw, 820px) !important;
+  max-height: 95dvh !important;
+  padding: 8px 12px !important;
+  overflow-y: auto !important;
+}
+.tut-head { padding-bottom: 5px !important; margin-bottom: 7px !important; }
+.tut-full-modal .tut-kicker { font-size: 9.5px !important; }
+.tut-modal-title { font-size: 15px !important; }
+.tut-live-pill, .tut-index-pill { font-size: 9px !important; padding: 2px 6px !important; }
+.tut-layout { grid-template-columns: 1.05fr 1fr !important; gap: 10px !important; }
+.tut-caption { font-size: 10px !important; padding: 3px 6px !important; }
+.tut-info-col { gap: 5px !important; }
+.tut-lead { font-size: 11px !important; line-height: 1.32 !important; }
+.tut-steps { gap: 4px !important; }
+.tut-step-card { padding: 5px 7px !important; gap: 6px !important; }
+.tut-step-num { width: 18px !important; height: 18px !important; font-size: 10.5px !important; }
+.tut-step-text { font-size: 10.5px !important; line-height: 1.3 !important; }
+.tut-tip { padding: 5px 7px !important; font-size: 10.5px !important; line-height: 1.3 !important; }
+.tut-footer { margin-top: 7px !important; padding-top: 6px !important; }
+
 </style>
 </head>
 <body>
@@ -1864,14 +2055,53 @@ canvas#game-canvas {
   <div class="modal skin-parchment story-modal" id="event-modal-inner"></div>
 </div>
 
-<!-- 12. CONTEXTUAL TUTORIAL CALLOUT TOAST -->
+<!-- 12. FULL-PAGE ILLUSTRATED FIELD GUIDE & LIVE ANIMATED TUTORIAL MODAL -->
+<div class="modal-backdrop" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="modal skin-oak tut-full-modal">
+    <div class="tut-head">
+      <div>
+        <div class="tut-kicker" id="tut-kicker">💡 FIELD GUIDE</div>
+        <h2 class="tut-modal-title" id="tut-title">Welcome to The Cobalt Chicken</h2>
+      </div>
+      <div class="tut-head-right">
+        <span class="tut-live-pill">● LIVE DEMO</span>
+        <span class="tut-index-pill" id="tut-index-pill">1 / 9</span>
+      </div>
+    </div>
+
+    <div class="tut-layout">
+      <div class="tut-stage-col">
+        <div class="tut-canvas-frame">
+          <canvas id="tut-demo-canvas" width="480" height="270"></canvas>
+        </div>
+        <div class="tut-caption" id="tut-caption">Watch how this mechanic works in real time.</div>
+      </div>
+
+      <div class="tut-info-col">
+        <p class="tut-lead" id="tut-body"></p>
+        <div class="tut-steps" id="tut-steps"></div>
+        <div class="tut-tip" id="tut-tip"></div>
+      </div>
+    </div>
+
+    <div class="tut-footer">
+      <div class="tut-nav-left">
+        <button class="btn sm" id="btn-tut-skip" data-action="disable-tutorials" style="opacity:0.82;">Skip Future Guides</button>
+        <button class="btn sm" id="btn-tut-prev" data-action="tut-nav" data-dir="-1" style="display:none;">◀ Prev Guide</button>
+        <button class="btn sm" id="btn-tut-next" data-action="tut-nav" data-dir="1" style="display:none;">Next Guide ▶</button>
+      </div>
+      <button class="btn gold" id="btn-tut-done" data-action="dismiss-tutorial">Got It — Let's Go! ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightweight toast kept only for non-gameplay system notices (e.g. iOS Add-to-Home-Screen tip) -->
 <div class="tutorial-toast hidden" id="tutorial-toast" role="status" aria-live="polite">
-  <div class="tut-kicker" id="tut-kicker">💡 TAVERN GUIDE</div>
-  <div class="tut-title" id="tut-title">Welcome</div>
-  <div class="tut-body" id="tut-body"></div>
+  <div class="tut-kicker" id="toast-kicker">📱 TIP</div>
+  <div class="tut-title" id="toast-title">Notice</div>
+  <div class="tut-body" id="toast-body"></div>
   <div class="tut-actions">
-    <button class="btn sm" data-action="disable-tutorials" style="opacity:0.8;">Skip Tutorials</button>
-    <button class="btn gold sm" data-action="dismiss-tutorial">Got It ✓</button>
+    <button class="btn gold sm" data-action="dismiss-toast">Got It ✓</button>
   </div>
 </div>
 
@@ -5836,6 +6066,7 @@ function buyUpgrade(upgKey) {
     refreshBandOffers();
     SoundEngine.playSFX("coin");
     addLog(`Built Live Music Stage (${S.taproomLv}b)! Bards & Weekend Bands unlocked!`, "#ffe58f");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("stage_ready");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
     const cost = getUpgradePrice(500);
     if (S.gold < cost) return;
@@ -5843,6 +6074,7 @@ function buyUpgrade(upgKey) {
     refreshHorseMarket();
     SoundEngine.playSFX("horse");
     addLog(`Built 6-Stall Courtyard Warhorse Stables! Knights, Cavaliers & Breeding unlocked!`, "#72e698");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("stables_ready");
   } else if (upgKey === "bs_1" && S.blacksmithLv === 0) {
     const cost = getUpgradePrice(400);
     if (S.gold < cost) return;
@@ -7583,6 +7815,451 @@ function findEntityAtCanvas(cx, cy) {
   return null;
 }
 
+/* ============================================================================
+   FULL-PAGE FIELD GUIDE: 9 LIVE 60 FPS ANIMATED IN-GAME CANVAS DIORAMAS
+   Uses real loaded game backgrounds, furniture layers, taps, horses, bands &
+   32-bit hero/patron sprites so every tutorial shows genuine live gameplay!
+   ============================================================================ */
+function ensureTutorialDemoAssets(tutId) {
+  if (typeof ensureAssetLoaded !== "function") return;
+  const req = {
+    day1_setup:     ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Items_UI"],
+    first_patron:   ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Master_Barkeep", "Patron_1_Male", "Items_UI"],
+    first_eod:      ["Taproom_Level_1", "Level_1-2_Tables", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female", "Items_UI"],
+    day2_guild:     ["Taproom_Level_1", "Courtyard_BS0-S0", "Vespera_Botanist", "Knight_Male", "Archer_Female", "Alchemist_Male", "Items_UI"],
+    first_regime:   ["Taproom_Level_1", "Level_1-4_Bar", "Level_1-2_Chairs", "Regime_Soldier_Male", "Master_Barkeep", "Items_UI"],
+    upgrades_ready: ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Props_Taps_Memorials"],
+    stage_ready:    ["Taproom_Level_5", "Level_4-5_Stage", "Band_caitlin", "Patron_3_Male", "Patron_4_Female"],
+    stables_ready:  ["Courtyard_BS1-S1", "Horses", "Cavalier_Female", "Knight_Male"],
+    society_ready:  ["Secret_Society_Room", "Sanctum_Table", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"]
+  };
+  (req[tutId] || []).forEach(k => ensureAssetLoaded(k));
+}
+
+function drawDemoCrop(ctx, key, sx960, sy450, sw960, sh450, dx = 0, dy = 0, dw = 480, dh = 270) {
+  const img = LOADED_ASSETS[key];
+  if (!img) return false;
+  const iw = img.width || img.naturalWidth;
+  const ih = img.height || img.naturalHeight;
+  if (!iw || !ih) return false;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, (sx960 / 960) * iw, (sy450 / 450) * ih, (sw960 / 960) * iw, (sh450 / 450) * ih, dx, dy, dw, dh);
+  return true;
+}
+
+function drawDemoPill(ctx, cx, cy, text, bg = "rgba(18,10,6,0.92)", border = "#d4a24c", fg = "#fff2d0", fontSize = 11) {
+  ctx.save();
+  ctx.font = `700 ${fontSize}px 'Segoe UI', system-ui, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const pw = tw + 16;
+  const ph = fontSize + 10;
+  const rx = Math.round(cx - pw / 2);
+  const ry = Math.round(cy - ph / 2);
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(rx, ry, pw, ph, 5);
+  else ctx.rect(rx, ry, pw, ph);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = fg;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy + 0.5);
+  ctx.restore();
+}
+
+function drawDemoPointer(ctx, x, y, pressed, label) {
+  ctx.save();
+  if (pressed) {
+    ctx.strokeStyle = "rgba(255, 224, 110, 0.85)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(x, y, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 224, 110, 0.28)";
+    ctx.fill();
+  }
+  // Crisp white/gold arrow cursor
+  ctx.translate(x, y);
+  ctx.fillStyle = pressed ? "#ffe58f" : "#ffffff";
+  ctx.strokeStyle = "#1b0e06";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 17);
+  ctx.lineTo(4.5, 13);
+  ctx.lineTo(8, 20);
+  ctx.lineTo(11, 18.5);
+  ctx.lineTo(7.5, 11.5);
+  ctx.lineTo(13, 11.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  if (label) {
+    drawDemoPill(ctx, x + 46, y + 26, label, pressed ? "rgba(95,62,12,0.95)" : "rgba(22,12,7,0.92)", pressed ? "#ffe58f" : "#c79a4b", "#fff4d6", 10);
+  }
+}
+
+function renderTutorialDemoCanvas(ctx, tutId, t) {
+  const W = 480, H = 270;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#140b07";
+  ctx.fillRect(0, 0, W, H);
+  ensureTutorialDemoAssets(tutId);
+
+  const cyc = t % 6.0; // Smooth 6-second loop
+
+  if (tutId === "day1_setup") {
+    // 1. Live Taproom bar backdrop + Barkeep + floating interactive Chalkboard card
+    drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
+    drawDemoCrop(ctx, "Level_1-4_Bar",   340, 120, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_Chairs",340, 120, 440, 248);
+    drawCharacterSprite(ctx, "Master_Barkeep", 195, 148, 6, "idle", 1, 1.05, false);
+
+    // Mini Chalkboard Card overlay on right half
+    ctx.save();
+    ctx.fillStyle = "rgba(22, 13, 8, 0.94)";
+    ctx.strokeStyle = "#d4a24c";
+    ctx.lineWidth = 2;
+    ctx.fillRect(236, 20, 226, 224);
+    ctx.strokeRect(236, 20, 226, 224);
+    ctx.fillStyle = "#ffe291";
+    ctx.font = "bold 12px Georgia, serif";
+    ctx.textAlign = "left";
+    ctx.fillText("🍺 DAILY CHALKBOARD", 248, 41);
+
+    // Animated price adjustment during t=0.5..3.2
+    const priceStep = cyc < 1.3 ? 12 : (cyc < 2.3 ? 11 : 10);
+    const stockAmt = cyc < 3.4 ? 2 : 6;
+    drawItemIconCanvas(ctx, UI_ICON_IDX.ale || 0, 260, 68, 22);
+    ctx.fillStyle = "#f5e6c8"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText("Cobalt Ale", 278, 66);
+    ctx.fillStyle = "#92d8a6"; ctx.font = "10px sans-serif";
+    ctx.fillText(`🌾 Hops Stock: ${stockAmt}`, 278, 80);
+
+    // Price controls bar
+    ctx.fillStyle = "#3b2314"; ctx.strokeStyle = "#b5843a"; ctx.lineWidth = 1.2;
+    ctx.fillRect(248, 94, 42, 24); ctx.strokeRect(248, 94, 42, 24);
+    ctx.fillRect(348, 94, 42, 24); ctx.strokeRect(348, 94, 42, 24);
+    ctx.fillStyle = "#fff2d0"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("-1g", 269, 110);
+    ctx.fillStyle = "#ffe58f"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`${priceStep}g`, 319, 111);
+    ctx.fillStyle = "#fff2d0"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("+1g", 369, 110);
+
+    // Restock & Open Tavern buttons
+    const restockLit = cyc >= 2.8 && cyc < 3.9;
+    ctx.fillStyle = restockLit ? "#2a6e43" : "#1f4f30";
+    ctx.fillRect(248, 134, 200, 28); ctx.strokeRect(248, 134, 200, 28);
+    ctx.fillStyle = "#e8fff0"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText("📦 Restock Low Pantry", 348, 152);
+
+    const openLit = cyc >= 4.2 && cyc < 5.6;
+    ctx.fillStyle = openLit ? "#b87a1c" : "#7c4e12";
+    ctx.strokeStyle = openLit ? "#fff0a8" : "#d4a24c";
+    ctx.fillRect(248, 182, 200, 34); ctx.strokeRect(248, 182, 200, 34);
+    ctx.fillStyle = "#fff9e6"; ctx.font = "bold 13px Georgia, serif";
+    ctx.fillText("🚪 OPEN TAVERN", 348, 203);
+    ctx.restore();
+
+    // Animated guiding pointer
+    if (cyc < 2.6) {
+      const click = (cyc > 1.15 && cyc < 1.4) || (cyc > 2.15 && cyc < 2.4);
+      drawDemoPointer(ctx, 269, 108, click, "SET FAIR PRICE");
+    } else if (cyc < 4.0) {
+      drawDemoPointer(ctx, 348, 148, cyc > 3.2 && cyc < 3.6, "STOCK HOPS");
+    } else {
+      drawDemoPointer(ctx, 348, 199, cyc > 4.6 && cyc < 5.2, "START 90s SHIFT");
+    }
+    return;
+  }
+
+  if (tutId === "first_patron") {
+    // 2. Live Hold-to-Pour Gauge Demo with Barkeep, Seated Patron, Golden Release & Coin Arcs!
+    drawDemoCrop(ctx, "Taproom_Level_1", 365, 135, 360, 203);
+    drawDemoCrop(ctx, "Level_1-4_Bar",   365, 135, 360, 203);
+    drawDemoCrop(ctx, "Level_1-2_Chairs",365, 135, 360, 203);
+
+    const pouring = cyc >= 0.8 && cyc < 3.3;
+    const served = cyc >= 3.3;
+    const pct = pouring ? Math.min(86, ((cyc - 0.8) / 2.5) * 86) : (served ? 86 : 0);
+
+    drawCharacterSprite(ctx, "Master_Barkeep", 230, 145, 6, pouring ? "action" : "idle", 1, 1.18, false);
+    drawCharacterSprite(ctx, "Patron_1_Male", 172, 182, 12, served ? "drinking" : "waiting", 2, 1.18, pouring);
+
+    // Order bubble above patron before serve
+    if (!served) {
+      ctx.fillStyle = "rgba(248, 238, 214, 0.96)";
+      ctx.strokeStyle = "#5c361d"; ctx.lineWidth = 2;
+      ctx.fillRect(156, 86, 32, 28); ctx.strokeRect(156, 86, 32, 28);
+      drawItemIconCanvas(ctx, UI_ICON_IDX.ale || 0, 172, 100, 22);
+    }
+
+    // Large, crystal-clear Live Pour Gauge at bottom
+    const gx = 56, gy = 212, gw = 368, gh = 26;
+    ctx.fillStyle = "rgba(15, 8, 5, 0.94)";
+    ctx.fillRect(gx - 4, gy - 4, gw + 8, gh + 8);
+    ctx.strokeStyle = "#d4a24c"; ctx.lineWidth = 2;
+    ctx.strokeRect(gx - 4, gy - 4, gw + 8, gh + 8);
+    // OK / GOOD / PERFECT / OVERFLOW zones
+    ctx.fillStyle = "#553622"; ctx.fillRect(gx, gy, gw * 0.50, gh);
+    ctx.fillStyle = "#2d7d46"; ctx.fillRect(gx + gw * 0.50, gy, gw * 0.25, gh);
+    ctx.fillStyle = "#d9a226"; ctx.fillRect(gx + gw * 0.75, gy, gw * 0.17, gh);
+    ctx.fillStyle = "#912626"; ctx.fillRect(gx + gw * 0.92, gy, gw * 0.08, gh);
+
+    // Zone labels
+    ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff4d6";
+    ctx.fillText("OK", gx + gw * 0.25, gy + 16);
+    ctx.fillText("GOOD +20%", gx + gw * 0.625, gy + 16);
+    ctx.fillStyle = "#1b0e04";
+    ctx.fillText("PERFECT!", gx + gw * 0.835, gy + 16);
+
+    // Animated Fill Needle
+    const nx = gx + (pct / 100) * gw;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(nx - 2.5, gy - 3, 5, gh + 6);
+    ctx.strokeStyle = "#1a0c04"; ctx.lineWidth = 1.2;
+    ctx.strokeRect(nx - 2.5, gy - 3, 5, gh + 6);
+
+    if (pouring) {
+      drawDemoPill(ctx, 240, 194, "HOLD [SPACE] OR PRESS & HOLD PATRON...", "rgba(24,14,8,0.94)", "#f3c852", "#ffe8a3", 11);
+      drawDemoPointer(ctx, 174, 152, true);
+    } else if (served) {
+      const rise = Math.min(1, (cyc - 3.3) / 1.4);
+      drawDemoPill(ctx, 240, 194, "RELEASE IN GOLD ZONE = BIG TIPS + STREAK!", "rgba(32,74,38,0.95)", "#72e698", "#e8ffef", 11);
+      drawDemoPill(ctx, 172, 92 - rise * 28, "✨ PERFECT! +10g (+5g tip) 🔥×3", "rgba(54,34,10,0.95)", "#ffe58f", "#ffe58f", 11);
+      // Arcing gold coins
+      for (let i = 0; i < 4; i++) {
+        const ct = Math.max(0, Math.min(1, (cyc - 3.3 - i * 0.09) * 1.4));
+        if (ct > 0 && ct < 1) {
+          const cxp = 172 + (390 - 172) * ct;
+          const cyp = 138 + (36 - 138) * ct - Math.sin(ct * Math.PI) * 52;
+          ctx.fillStyle = "#ffdf6b"; ctx.strokeStyle = "#7a4a0c"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(cxp, cyp, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+    } else {
+      drawDemoPill(ctx, 240, 194, "Guest is waiting — ready to pour!", "rgba(24,14,8,0.92)", "#c79a4b", "#f5e6c8", 11);
+    }
+    return;
+  }
+
+  if (tutId === "first_eod") {
+    // 3. Price Discovery Reactions + Live Mid-Shift Price Rescue
+    drawDemoCrop(ctx, "Taproom_Level_1", 120, 220, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_Chairs", 120, 220, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_Tables", 120, 220, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_ChairSeats", 120, 220, 440, 248);
+    drawDemoCrop(ctx, "Level_1-2_ChairBacks", 120, 220, 440, 248);
+
+    const patrons = [
+      { k: "Patron_1_Female", x: 96,  y: 190, clk: 4, lbl: "🤩 7g: CHEAP",        sub: "Fast sales, low profit", col: "#66d9ff", bg: "rgba(14,42,60,0.94)" },
+      { k: "Patron_2_Male",   x: 240, y: 186, clk: 6, lbl: "😊 10g: FAIR SWEET!", sub: "+25% Bonus Tips!",       col: "#72e698", bg: "rgba(18,58,32,0.95)" },
+      { k: "Patron_2_Female", x: 384, y: 190, clk: 8, lbl: "😡 16g: OUTRAGEOUS!", sub: "+1 ⚠️ Suspicion!",        col: "#ff7878", bg: "rgba(74,16,18,0.95)" }
+    ];
+    const activeIdx = Math.floor(cyc / 2.0) % 3;
+    patrons.forEach((p, idx) => {
+      const lit = idx === activeIdx;
+      drawCharacterSprite(ctx, p.k, p.x, p.y, p.clk, "drinking", idx + 1, lit ? 1.24 : 1.08, lit);
+      drawDemoPill(ctx, p.x, 78 + (lit ? -5 : 0), p.lbl, p.bg, lit ? p.col : "#6c4b2b", lit ? "#ffffff" : "#d8c4a0", lit ? 11.5 : 10);
+      if (lit) {
+        drawDemoPill(ctx, p.x, 104, p.sub, "rgba(18,10,6,0.92)", p.col, p.col, 10);
+      }
+    });
+    // Bottom live mid-shift adjustment tip bar
+    drawDemoPill(ctx, 240, 244, "💡 Overpriced mid-shift? Open 🍺 Chalkboard [M] anytime to tap [-5] / [-]!", "rgba(38,22,10,0.95)", "#f3c852", "#ffe8a3", 10.5);
+    return;
+  }
+
+  if (tutId === "day2_guild") {
+    // 4. Split View: Vespera's Guild Booth (Left) + Real Courtyard Heroes Working & Foraging (Right)
+    drawDemoCrop(ctx, "Taproom_Level_1", 690, 145, 250, 225, 0, 0, 185, 270);
+    drawDemoCrop(ctx, "Courtyard_BS0-S0", 140, 110, 560, 315, 188, 0, 292, 270);
+    ctx.fillStyle = "#b5843a"; ctx.fillRect(185, 0, 3, 270);
+
+    // Vespera seated cleanly on her Guild Booth bench
+    drawCharacterSprite(ctx, "Vespera_Botanist", 96, 152, 6, "seated", 1, 1.18, true);
+    drawDemoPill(ctx, 92, 30, "🛡️ VESPERA'S GUILD", "rgba(42,18,58,0.94)", "#c995f5", "#eed6ff", 10.5);
+    drawDemoPill(ctx, 92, 236, "Hire Bespoke Heroes", "rgba(22,12,8,0.92)", "#d4a24c", "#ffe58f", 10.5);
+
+    // Courtyard Heroes foraging & returning with loot
+    const walkX = 240 + ((cyc / 6.0) * 190);
+    const marchDir = cyc < 3.0 ? 3 : 9;
+    const hx = cyc < 3.0 ? (245 + (cyc / 3.0) * 165) : (410 - ((cyc - 3.0) / 3.0) * 165);
+    drawCharacterSprite(ctx, "Knight_Male", hx, 212, marchDir, "walk", 2, 1.12, false);
+    drawCharacterSprite(ctx, "Archer_Female", 268, 176, 4, "idle", 3, 1.05, false);
+    drawCharacterSprite(ctx, "Alchemist_Male", 398, 172, 8, "action", 4, 1.05, false);
+
+    drawDemoPill(ctx, 334, 30, "🌿 COURTYARD & MISSIONS", "rgba(18,46,24,0.94)", "#72e698", "#dcffe6", 10.5);
+    const bob = Math.sin(t * 4) * 4;
+    drawDemoPill(ctx, hx, 128 + bob, cyc < 3.0 ? "📜 Foraging Mission..." : "✓ +4 🌾 Free Hops +2 XP!", "rgba(20,12,7,0.94)", "#72e698", "#ffe89e", 10.5);
+    return;
+  }
+
+  if (tutId === "first_regime") {
+    // 5. Regime Patrol Alert: Pulsing Red Banner Shield + Draining Patience Ring + Suspicion Meter
+    drawDemoCrop(ctx, "Taproom_Level_1", 340, 145, 420, 236);
+    drawDemoCrop(ctx, "Level_1-4_Bar",   340, 145, 420, 236);
+    drawDemoCrop(ctx, "Level_1-2_Chairs",340, 145, 420, 236);
+
+    const sx = 185, sy = 195;
+    drawCharacterSprite(ctx, "Master_Barkeep", 280, 138, 6, "idle", 1, 1.08, false);
+    drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.28, true);
+
+    // Pulsing Red Banner Shield Crest above soldier
+    const pulse = 0.68 + 0.32 * Math.sin(t * 8);
+    ctx.save();
+    ctx.fillStyle = `rgba(225, 34, 48, ${pulse.toFixed(2)})`;
+    ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx, 54); ctx.lineTo(sx + 13, 62); ctx.lineTo(sx + 10, 76);
+    ctx.lineTo(sx, 82); ctx.lineTo(sx - 10, 76); ctx.lineTo(sx - 13, 62);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Circular Patience Ring draining
+    const ratio = 1 - ((cyc % 3.0) / 3.0);
+    const pCol = ratio > 0.5 ? "#45c86b" : (ratio > 0.25 ? "#f3c852" : "#ff4444");
+    ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(sx - 34, 102, 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = pCol; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(sx - 34, 102, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); ctx.stroke();
+    ctx.restore();
+
+    drawDemoPill(ctx, sx, 34, "⚠️ REGIME PATROL — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 11);
+
+    // Right-side Suspicion Meter warning card
+    ctx.fillStyle = "rgba(26, 10, 12, 0.94)";
+    ctx.strokeStyle = "#ff5b5b"; ctx.lineWidth = 1.8;
+    ctx.fillRect(288, 134, 178, 114); ctx.strokeRect(288, 134, 178, 114);
+    ctx.fillStyle = "#ff9999"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("RUBY SUSPICION BAR", 298, 154);
+    const filled = 3 + Math.floor((cyc / 6.0) * 6);
+    for (let i = 0; i < 10; i++) {
+      ctx.fillStyle = i < filled ? "#e02838" : "#3a1b1f";
+      ctx.fillRect(298 + i * 15.6, 164, 13, 14);
+    }
+    ctx.fillStyle = "#f5e6c8"; ctx.font = "10.5px sans-serif";
+    ctx.fillText("• Walkout = +1 Suspicion", 298, 198);
+    ctx.fillText("• Overcharged = +1 Suspicion", 298, 214);
+    ctx.fillStyle = "#ff7878"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText("• 10/10 = REGIME RAID!", 298, 234);
+    return;
+  }
+
+  if (tutId === "upgrades_ready") {
+    // 6. Live 3-Tier Tavern Renovation Showcase (Lv.1 Oak -> Lv.3 Mahogany -> Lv.5 Royal Velvet + 3 Angled Taps)
+    const tier = Math.floor(cyc / 2.0) % 3;
+    const bgK  = tier === 0 ? "Taproom_Level_1" : (tier === 1 ? "Taproom_Level_3" : "Taproom_Level_5");
+    const pf   = tier === 0 ? "Level_1-2" : (tier === 1 ? "Level_3-4" : "Level_5");
+    if (typeof ensureAssetLoaded === "function") {
+      ensureAssetLoaded(`${pf}_ChairSeats`);
+      ensureAssetLoaded(`${pf}_ChairBacks`);
+    }
+    const lbl  = tier === 0 ? "Tier 1–2: Rustic Oak & Keg Tap" : (tier === 1 ? "Tier 3–4: Mahogany, Leather & Brass Tap" : "Tier 5: Royal Velvet, Marble & Alchemist Tap!");
+
+    drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
+    drawDemoCrop(ctx, `${pf}_Chairs`, 120, 150, 560, 315);
+    drawDemoCrop(ctx, `${pf}_Tables`, 120, 150, 560, 315);
+    drawDemoCrop(ctx, `${pf}_ChairSeats`, 120, 150, 560, 315);
+    drawDemoCrop(ctx, `${pf}_ChairBacks`, 120, 150, 560, 315);
+    drawDemoPill(ctx, 240, 26, lbl, "rgba(24,13,7,0.94)", "#f3c852", "#ffe8a3", 11.5);
+
+    // Showcase all 3 angled Draft Taps along bottom right
+    const props = LOADED_ASSETS.Props_Taps_Memorials;
+    if (props) {
+      const taps = [
+        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak",   active: tier === 0 },
+        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass", active: tier === 1 },
+        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch",  active: tier === 2 }
+      ];
+      taps.forEach((tp, i) => {
+        const bx = 278 + i * 64, by = 188;
+        ctx.fillStyle = tp.active ? "rgba(74,46,16,0.95)" : "rgba(18,10,6,0.85)";
+        ctx.strokeStyle = tp.active ? "#ffe58f" : "#6c4a26";
+        ctx.lineWidth = tp.active ? 2 : 1;
+        ctx.fillRect(bx, by, 58, 72); ctx.strokeRect(bx, by, 58, 72);
+        drawNormSlice(ctx, props, tp.rect, bx + 9, by + 6, 40, 44);
+        ctx.fillStyle = tp.active ? "#ffe58f" : "#c8b28d";
+        ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(tp.name, bx + 29, by + 64);
+      });
+    }
+    return;
+  }
+
+  if (tutId === "stage_ready") {
+    // 7. Live Weekend Music Stage with Caitlin and the Loud Sounds 12-frame choreography!
+    drawDemoCrop(ctx, "Taproom_Level_5", 640, 195, 320, 180);
+    drawDemoCrop(ctx, "Level_4-5_Stage", 640, 195, 320, 180);
+    const sheet = LOADED_ASSETS.Band_caitlin || LOADED_ASSETS.Stage_Band;
+    if (sheet) {
+      const sw = sheet.width || sheet.naturalWidth;
+      const sh = sheet.height || sheet.naturalHeight;
+      const cols = sw > sh * 3.2 ? 12 : (sw > sh * 1.65 ? 6 : 4);
+      const cw = sw / cols, ch = sh / 3;
+      const frame = Math.floor(t * 8) % cols;
+      const spots = [{ x: 245, y: 214, r: 0 }, { x: 325, y: 192, r: 1 }, { x: 392, y: 224, r: 2 }];
+      spots.forEach(sp => {
+        const dh = 104, dw = dh * (cw / ch);
+        ctx.fillStyle = "rgba(0,0,0,0.38)";
+        ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(sheet, frame * cw + 1, sp.r * ch + 1, cw - 2, ch - 2, Math.round(sp.x - dw / 2), Math.round(sp.y - dh + 5), Math.round(dw), Math.round(dh));
+      });
+    }
+    // Floating golden musical notes
+    const ny = 108 - ((t * 28) % 36);
+    ctx.fillStyle = "#ffe58f"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("♪", 252 + Math.sin(t * 4) * 10, ny);
+    ctx.fillText("♫", 336 + Math.cos(t * 3.2) * 10, ny + 12);
+    ctx.fillText("♬", 388 + Math.sin(t * 3.8) * 10, ny + 6);
+    drawDemoPill(ctx, 240, 28, "🎸 LIVE BANDS PLAY THU · FRI · SAT!", "rgba(38,18,52,0.94)", "#f3c852", "#ffe8a3", 11);
+    drawDemoPill(ctx, 130, 240, "+BIGGER TIPS & UNIQUE BUFFS!", "rgba(18,54,28,0.94)", "#72e698", "#dcffe6", 10.5);
+    return;
+  }
+
+  if (tutId === "stables_ready") {
+    // 8. Courtyard Warhorse Stables + Animated Horses + 3-Gen Pedigree
+    drawDemoCrop(ctx, "Courtyard_BS1-S1", 430, 140, 480, 270);
+    const hImg = LOADED_ASSETS.Horses;
+    if (hImg) {
+      const hw = (hImg.width || hImg.naturalWidth) / 4;
+      const hh = (hImg.height || hImg.naturalHeight) / 4;
+      const hf = Math.floor(t * 5) % 4;
+      const trotX = 110 + ((cyc / 6.0) * 260);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(hImg, hf * hw + 1, 2 * hh + 1, hw - 2, hh - 2, Math.round(trotX - 42), 146, 84, 84);
+      ctx.drawImage(hImg, ((hf + 2) % 4) * hw + 1, 1 * hh + 1, hw - 2, hh - 2, 315, 118, 76, 76);
+    }
+    drawCharacterSprite(ctx, "Cavalier_Female", 125, 178, 3, "idle", 1, 1.1, false);
+    drawDemoPill(ctx, 240, 28, "🐎 BREED GEN 1 → GEN 2 → GEN 3 WARHORSES", "rgba(34,20,10,0.94)", "#f3c852", "#ffe8a3", 11);
+    drawDemoPill(ctx, 240, 242, "⚡ Faster Guild Missions + Higher Mission Success!", "rgba(16,48,62,0.94)", "#6bd4ff", "#dff6ff", 10.5);
+    return;
+  }
+
+  if (tutId === "society_ready") {
+    // 9. Upstairs Secret Society Sanctum — Inner Circle Seated Around the Rose War Table!
+    drawDemoCrop(ctx, "Secret_Society_Room", 160, 80, 640, 360);
+    const seats = [
+      { k: "Vespera_Botanist", x: 240, y: 158, clk: 6 },
+      { k: "Knight_Male",      x: 145, y: 168, clk: 4 },
+      { k: "Assassin_Female",  x: 335, y: 168, clk: 8 }
+    ];
+    seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.18, i === 0));
+    drawDemoCrop(ctx, "Sanctum_Table", 160, 80, 640, 360);
+    drawCharacterSprite(ctx, "Professor_Male", 128, 224, 2, "seated", 4, 1.24, false);
+    drawCharacterSprite(ctx, "Bard_Female",    352, 224, 10, "seated", 5, 1.24, false);
+
+    drawDemoPill(ctx, 240, 26, "🌹 PETAL AND THORN — INNER CIRCLE SANCTUM", "rgba(52,14,42,0.95)", "#ff9ebb", "#ffd6e6", 11);
+    const readiness = Math.round(((cyc / 6.0) * 100));
+    drawDemoPill(ctx, 240, 246, `Train 5 Lv.7+ Heroes & Gather 🕵️ Intel for Weeks 51–52 Coup (${readiness}%)`, "rgba(28,10,24,0.94)", "#d4a24c", "#ffe58f", 10);
+  }
+}
+
 
 // >>> SOURCE: src/js/06-ui-modals-input.js
 /* ============================================================================
@@ -7624,58 +8301,213 @@ function toggleBandAudition(bandId) {
   if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
 }
 
+const TUTORIAL_ORDER = [
+  "day1_setup", "first_patron", "first_eod", "day2_guild",
+  "first_regime", "upgrades_ready", "stage_ready", "stables_ready", "society_ready"
+];
+
 const TUTORIAL_POPUPS = {
   day1_setup: {
     kicker: "🍺 DAY 1 · MORNING SETUP",
-    title: "Prepare Your Chalkboard",
-    body: "Before opening the doors, open <b>🍺 Chalkboard</b> to check Cobalt Ale's price and make sure you have Hops stocked—then click <b>Open Tavern</b> to welcome your first guests!"
+    title: "Prepare Your Chalkboard & Pantry",
+    caption: "Live Demo: Open Chalkboard, dial your Cobalt Ale price, stock Hops, and open the doors!",
+    body: "Each morning at <b>8:00 AM</b> is your calm Setup Phase before the shift begins. Set your menu, check stock, and open when ready.",
+    steps: [
+      "Open <b>🍺 Chalkboard [M]</b> to check active drinks/food and adjust menu prices.",
+      "Tap <b>📦 Restock Low Pantry</b> (or buy Hops) so you never run dry mid-rush.",
+      "Click <b>🚪 Open Tavern</b> when ready to begin your 90-second service shift."
+    ],
+    tip: "<b>Pro Tip:</b> You can still open <b>🍺 Chalkboard</b> mid-shift to adjust prices live — the shift pauses automatically while the ledger is open!"
   },
   first_patron: {
     kicker: "🎯 LIVE POURING GUIDE",
-    title: "Hold SPACE to Pour True",
-    body: "A guest is seated and waiting! Hold <b>SPACE</b> (or press &amp; hold the patron) and release inside the <b>Green (GOOD)</b> or <b>Gold (PERFECT)</b> zone for big tips."
+    title: "Hold to Pour — Hit the Gold Zone!",
+    caption: "Live Demo: Hold SPACE (or press & hold the guest) and release inside Green or Gold!",
+    body: "A patron has taken a seat and raised their order bubble! Serve them accurately before their patience ring runs out.",
+    steps: [
+      "Hold <b>SPACE</b> — or press &amp; hold directly on the seated guest or <b>Hold to Serve</b> button.",
+      "Watch the gauge fill and <b>release in Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "Chain <b>3+ Good/Perfect</b> pours in a row to ignite <b>🔥 Rush-Hour Streak</b> tip multipliers!"
+    ],
+    tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your streak."
   },
   first_eod: {
-    kicker: "🌙 NIGHTLY LEDGER",
-    title: "Read Price Reactions",
-    body: "Each night you'll review your earnings and customer price feedback (🤩 Cheap · 😊 Fair · 😒 Pricey). Dial prices into the <b>Fair Sweet Spot</b> for maximum tips!"
+    kicker: "🌙 PRICE DISCOVERY LEDGER",
+    title: "Dial In Every Sweet-Spot Price",
+    caption: "Live Demo: Read guest reaction icons after serving — aim for 😊 Fair Sweet Spot!",
+    body: "Every recipe has a hidden fair market value. Watch the face icon that floats above each guest the moment you serve them.",
+    steps: [
+      "<b>🤩 Cheap:</b> Sells fast, but you're leaving gold on the table — nudge price up.",
+      "<b>😊 Fair (Sweet Spot):</b> Best profit + <b>+25% Bonus Tip chance</b>!",
+      "<b>😒 Pricey / 😡 Outrageous:</b> Cuts tips or adds <b>+1 ⚠️ Suspicion</b> — tap <b>[-5] / [-]</b> immediately!"
+    ],
+    tip: "<b>Pro Tip:</b> Every tested price is recorded automatically in your <b>🍺 Chalkboard Ledger</b> so you never have to memorize it."
   },
   day2_guild: {
     kicker: "🛡️ GUILD & COURTYARD UNLOCKED",
-    title: "Hire &amp; Dispatch Operatives",
-    body: "<b>🛡️ Guild</b>, <b>📜 Missions</b>, <b>🕵️ Intel</b>, and the <b>🌿 Courtyard</b> are now open! Hire recruits, send heroes foraging for free ingredients, and watch them work outdoors."
+    title: "Recruit Operatives & Run Missions",
+    caption: "Live Demo: Vespera runs your Guild Booth while hired heroes work & forage in the Courtyard!",
+    body: "Vespera has opened <b>The Adventurers Guild</b> inside your tavern — your key to free ingredients, extra gold, and levelling up your future rebellion.",
+    steps: [
+      "Open <b>🛡️ Guild [G]</b> → <b>Sunday Recruits</b> to hire bespoke heroes across 10 unique classes.",
+      "Send idle heroes on <b>📜 Daily/Weekly Missions</b> to earn free Pantry stock, Gold, Intel &amp; XP.",
+      "Switch to <b>🌿 Courtyard [2]</b> or assign <b>Idle Stations</b> (Garden, Forge, Stables) for passive perks."
+    ],
+    tip: "<b>Pro Tip:</b> Every hero class has 3 distinct hand-crafted pixel looks — check the Sunday Recruit board each week!"
   },
   first_regime: {
     kicker: "⚠️ REGIME PATROL ALERT",
-    title: "Keep Your Cover Clean",
-    body: "A Red Banner patrol has entered! Always serve soldiers before their patience runs out—letting a Regime soldier walk out adds <b>+1 Suspicion</b> (10/10 triggers a raid!)."
+    title: "Keep Your Cover Clean!",
+    caption: "Live Demo: Spot the pulsing Red Shield Crest & serve soldiers before their ring runs out!",
+    body: "A uniformed <b>Red Banner Regime Soldier</b> has entered the tavern! Treat patrols with utmost care so they never suspect your hidden guild.",
+    steps: [
+      "Look for the pulsing <b>🛡️ Red Shield Crest</b> and circular <b>Patience Ring</b> above patrols.",
+      "<b>Prioritize serving them first</b> — letting a soldier walk out adds <b>+1 ⚠️ Suspicion</b>.",
+      "Never price-gouge a soldier (Outrageous pricing also triggers <b>+1 ⚠️ Suspicion</b>)."
+    ],
+    tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid! Keep prices fair and patrols happy."
   },
   upgrades_ready: {
     kicker: "🔨 CAMPUS UPGRADES UNLOCKED",
     title: "Expand The Cobalt Chicken",
-    body: "Your coffers are growing! Open <b>🔨 Upgrades</b> during Setup to expand the Taproom, build a <b>Live Music Stage</b>, <b>Blacksmith</b>, or <b>Warhorse Stables</b>."
+    caption: "Live Demo: Upgrade Taproom tiers (Oak → Mahogany → Royal Velvet) & install precision taps!",
+    body: "Your tavern profits can transform this roadside inn into a legendary stronghold — unlocking richer clientele, gourmet dishes, and covert rooms.",
+    steps: [
+      "Open <b>🔨 Upgrades [U]</b> during 8:00 AM Setup to upgrade your <b>Taproom Level (1 → 5)</b>.",
+      "Install the <b>⚙️ Brass Tap</b> (guaranteed GOOD) and <b>⚗️ Alchemist Tap</b> (Auto-PERFECT!).",
+      "Build the <b>🎸 Music Stage</b>, <b>⚒️ Blacksmith</b>, and <b>🐎 Warhorse Stables</b> as they unlock."
+    ],
+    tip: "<b>Pro Tip:</b> Upgrading to <b>Taproom Level 3</b> unbolts the secret door upstairs and unlocks the true endgame!"
+  },
+  stage_ready: {
+    kicker: "🎸 LIVE MUSIC STAGE BUILT",
+    title: "Book Weekend Tavern Bands",
+    caption: "Live Demo: Booked bands perform live on stage Thu–Sat with unique acoustic music & buffs!",
+    body: "Your brand-new right-wall stage is ready for live performances! Every week brings 3 touring medieval bands you can audition and book.",
+    steps: [
+      "Open <b>🔨 Upgrades [U]</b> before Thursday to preview &amp; <b>🔊 Audition</b> this week's bands.",
+      "Book a band to perform live every <b>Thursday, Friday &amp; Saturday</b> shift.",
+      "Each band brings its own <b>mastered soundtrack</b> plus a unique buff (tips, Intel, or price tolerance!)."
+    ],
+    tip: "<b>Pro Tip:</b> Visit the <b>Band Gallery</b> anytime to watch all 10 animated 3-piece bands and hear their full songs."
+  },
+  stables_ready: {
+    kicker: "🐎 WARHORSE STABLES BUILT",
+    title: "Buy & Breed Elite Warhorses",
+    caption: "Live Demo: Courtyard Stables speed up Guild Missions and unlock 3-Generation horse breeding!",
+    body: "Your 6-stall Courtyard Stables are open! Warhorses let your operatives ride faster, carry bigger hauls, and survive perilous endgame strikes.",
+    steps: [
+      "Open <b>🐎 Stables [H]</b> to purchase Gen 1 mounts from the weekly Horse Market.",
+      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with stronger stat bonuses.",
+      "Switch to <b>🌿 Courtyard [2]</b> to see your horses in their stalls and assign a hero to tend them!"
+    ],
+    tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
   society_ready: {
     kicker: "🌹 UPSTAIRS SANCTUM UNLOCKED",
-    title: "Convene the Inner Circle",
-    body: "Switch to <b>🌹 Sanctum</b> to see your sworn Lv.7+ operatives seated around the Rose War Table, and plan your covert strikes for Weeks 51–52!"
+    title: "Petal & Thorn — Prepare the Coup",
+    caption: "Live Demo: Switch to Sanctum [3] to see your sworn Lv.7+ Council around the Rose War Table!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must forge an Inner Circle capable of toppling the regime.",
+    steps: [
+      "Switch to <b>🌹 Sanctum [3]</b> or open <b>🌹 Society [S]</b> to manage your sworn Inner Circle.",
+      "Train at least <b>5 operatives to Lv.7+</b> and stockpile <b>🕵️ Intel</b> for Week 30 &amp; 40 Recon.",
+      "In <b>Weeks 51–52</b>, launch the <b>Night of the Cobalt Rose</b> finale to liberate the kingdom!"
+    ],
+    tip: "<b>Pro Tip:</b> Any hero who falls in covert operations is honored with a clickable memorial candle in the Sanctum."
   }
 };
 
-function showTutorialPopup(tutId) {
-  if (!S || META.onboardingDismissed) return;
-  if (!S.seenTutorials) S.seenTutorials = {};
-  if (S.seenTutorials[tutId]) return;
+let activeTutorialId = null;
+let tutBrowseMode = false;
+let tutDemoRaf = null;
+let tutDemoStart = 0;
+
+function stopTutorialDemoLoop() {
+  if (tutDemoRaf) { cancelAnimationFrame(tutDemoRaf); tutDemoRaf = null; }
+}
+
+function startTutorialDemoLoop() {
+  stopTutorialDemoLoop();
+  tutDemoStart = performance.now();
+  const tick = (now) => {
+    const modal = document.getElementById("modal-tutorial");
+    if (!modal || !modal.classList.contains("open") || !activeTutorialId) {
+      tutDemoRaf = null;
+      return;
+    }
+    const cvs = document.getElementById("tut-demo-canvas");
+    if (cvs && typeof renderTutorialDemoCanvas === "function") {
+      const ctx = cvs.getContext("2d");
+      renderTutorialDemoCanvas(ctx, activeTutorialId, (now - tutDemoStart) * 0.001);
+    }
+    tutDemoRaf = requestAnimationFrame(tick);
+  };
+  tutDemoRaf = requestAnimationFrame(tick);
+}
+
+function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   const cfg = TUTORIAL_POPUPS[tutId];
   if (!cfg) return;
-  S.seenTutorials[tutId] = true;
-  const el = document.getElementById("tutorial-toast");
-  if (!el) return;
+  if (!forceOpen) {
+    if (!S || META.onboardingDismissed) return;
+    if (!S.seenTutorials) S.seenTutorials = {};
+    if (S.seenTutorials[tutId]) return;
+    S.seenTutorials[tutId] = true;
+    saveActiveRun();
+  }
+  activeTutorialId = tutId;
+  tutBrowseMode = !!browseMode;
+
+  const modal = document.getElementById("modal-tutorial");
+  if (!modal) return;
+  const idx = TUTORIAL_ORDER.indexOf(tutId);
   document.getElementById("tut-kicker").textContent = cfg.kicker;
   document.getElementById("tut-title").textContent = cfg.title;
+  document.getElementById("tut-caption").textContent = cfg.caption || "";
   document.getElementById("tut-body").innerHTML = cfg.body;
-  el.classList.remove("hidden");
-  saveActiveRun();
+  document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : 1} / ${TUTORIAL_ORDER.length}`;
+  document.getElementById("tut-steps").innerHTML = (cfg.steps || []).map((st, i) => `
+    <div class="tut-step-card">
+      <div class="tut-step-num">${i + 1}</div>
+      <div class="tut-step-text">${st}</div>
+    </div>`).join("");
+  document.getElementById("tut-tip").innerHTML = cfg.tip || "";
+
+  const skipBtn = document.getElementById("btn-tut-skip");
+  const prevBtn = document.getElementById("btn-tut-prev");
+  const nextBtn = document.getElementById("btn-tut-next");
+  const doneBtn = document.getElementById("btn-tut-done");
+  if (skipBtn) skipBtn.style.display = tutBrowseMode ? "none" : "inline-flex";
+  if (prevBtn) prevBtn.style.display = tutBrowseMode ? "inline-flex" : "none";
+  if (nextBtn) nextBtn.style.display = tutBrowseMode ? "inline-flex" : "none";
+  if (doneBtn) doneBtn.textContent = tutBrowseMode ? "Close Guide ✓" : "Got It — Let's Go! ✓";
+
+  // Release any active hold-pour cleanly when a live shift tutorial pops up!
+  if (holdState && (holdState.active || holdState.latched) && typeof releaseHoldServe === "function") {
+    releaseHoldServe();
+  }
+  modal.classList.add("open");
+  modalPaused = true;
+  if (typeof ensureTutorialDemoAssets === "function") ensureTutorialDemoAssets(tutId);
+  startTutorialDemoLoop();
+}
+
+function navigateTutorialGuide(dir) {
+  const curIdx = Math.max(0, TUTORIAL_ORDER.indexOf(activeTutorialId));
+  const nextIdx = (curIdx + dir + TUTORIAL_ORDER.length) % TUTORIAL_ORDER.length;
+  showTutorialPopup(TUTORIAL_ORDER[nextIdx], true, true);
+}
+
+function showSystemToast(kicker, title, bodyHtml) {
+  const toast = document.getElementById("tutorial-toast");
+  if (!toast) return;
+  const k = document.getElementById("toast-kicker");
+  const t = document.getElementById("toast-title");
+  const b = document.getElementById("toast-body");
+  if (k) k.textContent = kicker;
+  if (t) t.textContent = title;
+  if (b) b.innerHTML = bodyHtml;
+  toast.classList.remove("hidden");
 }
 
 let deferredPwaPrompt = null;
@@ -7731,14 +8563,11 @@ async function toggleMobileFullscreen() {
   }
 
   // iOS Safari fallback (Apple only hides browser bars when launched from Home Screen)
-  const toast = document.getElementById("tutorial-toast");
-  if (toast) {
-    document.getElementById("tut-kicker").textContent = "📱 FULLSCREEN ON IPHONE / MOBILE";
-    document.getElementById("tut-title").textContent = "Add to Home Screen for True Fullscreen";
-    document.getElementById("tut-body").innerHTML =
-      "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!";
-    toast.classList.remove("hidden");
-  }
+  showSystemToast(
+    "📱 FULLSCREEN ON IPHONE / MOBILE",
+    "Add to Home Screen for True Fullscreen",
+    "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!"
+  );
 }
 
 function registerPwaSupport() {
@@ -7763,6 +8592,13 @@ function registerPwaSupport() {
 }
 
 function dismissTutorialPopup() {
+  stopTutorialDemoLoop();
+  activeTutorialId = null;
+  const modal = document.getElementById("modal-tutorial");
+  if (modal) modal.classList.remove("open");
+  modalPaused = !!document.querySelector(".modal-backdrop.open");
+}
+function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
 }
@@ -7793,6 +8629,8 @@ function openModal(modalId) {
 function closeAllModals(force = false) {
   if (!force && S && S.phase === "eod") return;
   stopBandAudition();
+  stopTutorialDemoLoop();
+  activeTutorialId = null;
   const wasStory = document.getElementById("modal-story") && document.getElementById("modal-story").classList.contains("open");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   modalPaused = false;
@@ -8896,6 +9734,13 @@ function renderCompendiumModal() {
 
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🎓 Interactive Illustrated Field Guides (9 Live Demos)</b>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Replay any full-page animated tutorial showing real in-game mechanics step-by-step:</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        ${TUTORIAL_ORDER.map((id, i) => `<button class="btn sm" data-action="open-guide" data-guide="${id}">${i + 1}. ${TUTORIAL_POPUPS[id].title.split("—")[0].trim()}</button>`).join("")}
+      </div>
+    </div>
+    <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">📜 Campaign Chronicle &amp; Story Dispatches</b>
       <div class="p-muted" style="margin:3px 0 6px 0;">Re-read the opening briefing and unlocked resistance dispatches from The Cobalt Chicken.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">${storyBtns}</div>
@@ -8904,7 +9749,7 @@ function renderCompendiumModal() {
       <div class="menu-card">
         <b class="p-gold">🍺 Tavern &amp; 90s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • Prices lock when doors open at 8:00 AM. Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
+          • Chalkboard slots lock at 8:00 AM, but you can <b>adjust prices live anytime</b> (even mid-shift!). Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
           • Uniformed Regime Soldiers pay base price (0% tip/Intel) and add <b>+1 Suspicion</b> if unserved!<br>
           • Hold <b>SPACE</b> or press &amp; hold a patron / Serve button and release in Green (GOOD) or Gold (PERFECT).
         </div>
@@ -9108,6 +9953,16 @@ function bindAllEvents() {
         break;
       case "dismiss-tutorial":
         dismissTutorialPopup();
+        break;
+      case "dismiss-toast":
+        dismissSystemToast();
+        break;
+      case "tut-nav":
+        navigateTutorialGuide(parseInt(btn.getAttribute("data-dir"), 10) || 1);
+        break;
+      case "open-guide":
+        closeAllModals();
+        showTutorialPopup(btn.getAttribute("data-guide") || "day1_setup", true, true);
         break;
       case "disable-tutorials":
         META.onboardingDismissed = true;

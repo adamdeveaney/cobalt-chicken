@@ -407,14 +407,53 @@
   <div class="modal skin-parchment story-modal" id="event-modal-inner"></div>
 </div>
 
-<!-- 12. CONTEXTUAL TUTORIAL CALLOUT TOAST -->
+<!-- 12. FULL-PAGE ILLUSTRATED FIELD GUIDE & LIVE ANIMATED TUTORIAL MODAL -->
+<div class="modal-backdrop" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="modal skin-oak tut-full-modal">
+    <div class="tut-head">
+      <div>
+        <div class="tut-kicker" id="tut-kicker">💡 FIELD GUIDE</div>
+        <h2 class="tut-modal-title" id="tut-title">Welcome to The Cobalt Chicken</h2>
+      </div>
+      <div class="tut-head-right">
+        <span class="tut-live-pill">● LIVE DEMO</span>
+        <span class="tut-index-pill" id="tut-index-pill">1 / 9</span>
+      </div>
+    </div>
+
+    <div class="tut-layout">
+      <div class="tut-stage-col">
+        <div class="tut-canvas-frame">
+          <canvas id="tut-demo-canvas" width="480" height="270"></canvas>
+        </div>
+        <div class="tut-caption" id="tut-caption">Watch how this mechanic works in real time.</div>
+      </div>
+
+      <div class="tut-info-col">
+        <p class="tut-lead" id="tut-body"></p>
+        <div class="tut-steps" id="tut-steps"></div>
+        <div class="tut-tip" id="tut-tip"></div>
+      </div>
+    </div>
+
+    <div class="tut-footer">
+      <div class="tut-nav-left">
+        <button class="btn sm" id="btn-tut-skip" data-action="disable-tutorials" style="opacity:0.82;">Skip Future Guides</button>
+        <button class="btn sm" id="btn-tut-prev" data-action="tut-nav" data-dir="-1" style="display:none;">◀ Prev Guide</button>
+        <button class="btn sm" id="btn-tut-next" data-action="tut-nav" data-dir="1" style="display:none;">Next Guide ▶</button>
+      </div>
+      <button class="btn gold" id="btn-tut-done" data-action="dismiss-tutorial">Got It — Let's Go! ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightweight toast kept only for non-gameplay system notices (e.g. iOS Add-to-Home-Screen tip) -->
 <div class="tutorial-toast hidden" id="tutorial-toast" role="status" aria-live="polite">
-  <div class="tut-kicker" id="tut-kicker">💡 TAVERN GUIDE</div>
-  <div class="tut-title" id="tut-title">Welcome</div>
-  <div class="tut-body" id="tut-body"></div>
+  <div class="tut-kicker" id="toast-kicker">📱 TIP</div>
+  <div class="tut-title" id="toast-title">Notice</div>
+  <div class="tut-body" id="toast-body"></div>
   <div class="tut-actions">
-    <button class="btn sm" data-action="disable-tutorials" style="opacity:0.8;">Skip Tutorials</button>
-    <button class="btn gold sm" data-action="dismiss-tutorial">Got It ✓</button>
+    <button class="btn gold sm" data-action="dismiss-toast">Got It ✓</button>
   </div>
 </div>
 

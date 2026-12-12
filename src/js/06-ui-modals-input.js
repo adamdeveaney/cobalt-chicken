@@ -37,58 +37,213 @@ function toggleBandAudition(bandId) {
   if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
 }
 
+const TUTORIAL_ORDER = [
+  "day1_setup", "first_patron", "first_eod", "day2_guild",
+  "first_regime", "upgrades_ready", "stage_ready", "stables_ready", "society_ready"
+];
+
 const TUTORIAL_POPUPS = {
   day1_setup: {
     kicker: "🍺 DAY 1 · MORNING SETUP",
-    title: "Prepare Your Chalkboard",
-    body: "Before opening the doors, open <b>🍺 Chalkboard</b> to check Cobalt Ale's price and make sure you have Hops stocked—then click <b>Open Tavern</b> to welcome your first guests!"
+    title: "Prepare Your Chalkboard & Pantry",
+    caption: "Live Demo: Open Chalkboard, dial your Cobalt Ale price, stock Hops, and open the doors!",
+    body: "Each morning at <b>8:00 AM</b> is your calm Setup Phase before the shift begins. Set your menu, check stock, and open when ready.",
+    steps: [
+      "Open <b>🍺 Chalkboard [M]</b> to check active drinks/food and adjust menu prices.",
+      "Tap <b>📦 Restock Low Pantry</b> (or buy Hops) so you never run dry mid-rush.",
+      "Click <b>🚪 Open Tavern</b> when ready to begin your 90-second service shift."
+    ],
+    tip: "<b>Pro Tip:</b> You can still open <b>🍺 Chalkboard</b> mid-shift to adjust prices live — the shift pauses automatically while the ledger is open!"
   },
   first_patron: {
     kicker: "🎯 LIVE POURING GUIDE",
-    title: "Hold SPACE to Pour True",
-    body: "A guest is seated and waiting! Hold <b>SPACE</b> (or press &amp; hold the patron) and release inside the <b>Green (GOOD)</b> or <b>Gold (PERFECT)</b> zone for big tips."
+    title: "Hold to Pour — Hit the Gold Zone!",
+    caption: "Live Demo: Hold SPACE (or press & hold the guest) and release inside Green or Gold!",
+    body: "A patron has taken a seat and raised their order bubble! Serve them accurately before their patience ring runs out.",
+    steps: [
+      "Hold <b>SPACE</b> — or press &amp; hold directly on the seated guest or <b>Hold to Serve</b> button.",
+      "Watch the gauge fill and <b>release in Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "Chain <b>3+ Good/Perfect</b> pours in a row to ignite <b>🔥 Rush-Hour Streak</b> tip multipliers!"
+    ],
+    tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your streak."
   },
   first_eod: {
-    kicker: "🌙 NIGHTLY LEDGER",
-    title: "Read Price Reactions",
-    body: "Each night you'll review your earnings and customer price feedback (🤩 Cheap · 😊 Fair · 😒 Pricey). Dial prices into the <b>Fair Sweet Spot</b> for maximum tips!"
+    kicker: "🌙 PRICE DISCOVERY LEDGER",
+    title: "Dial In Every Sweet-Spot Price",
+    caption: "Live Demo: Read guest reaction icons after serving — aim for 😊 Fair Sweet Spot!",
+    body: "Every recipe has a hidden fair market value. Watch the face icon that floats above each guest the moment you serve them.",
+    steps: [
+      "<b>🤩 Cheap:</b> Sells fast, but you're leaving gold on the table — nudge price up.",
+      "<b>😊 Fair (Sweet Spot):</b> Best profit + <b>+25% Bonus Tip chance</b>!",
+      "<b>😒 Pricey / 😡 Outrageous:</b> Cuts tips or adds <b>+1 ⚠️ Suspicion</b> — tap <b>[-5] / [-]</b> immediately!"
+    ],
+    tip: "<b>Pro Tip:</b> Every tested price is recorded automatically in your <b>🍺 Chalkboard Ledger</b> so you never have to memorize it."
   },
   day2_guild: {
     kicker: "🛡️ GUILD & COURTYARD UNLOCKED",
-    title: "Hire &amp; Dispatch Operatives",
-    body: "<b>🛡️ Guild</b>, <b>📜 Missions</b>, <b>🕵️ Intel</b>, and the <b>🌿 Courtyard</b> are now open! Hire recruits, send heroes foraging for free ingredients, and watch them work outdoors."
+    title: "Recruit Operatives & Run Missions",
+    caption: "Live Demo: Vespera runs your Guild Booth while hired heroes work & forage in the Courtyard!",
+    body: "Vespera has opened <b>The Adventurers Guild</b> inside your tavern — your key to free ingredients, extra gold, and levelling up your future rebellion.",
+    steps: [
+      "Open <b>🛡️ Guild [G]</b> → <b>Sunday Recruits</b> to hire bespoke heroes across 10 unique classes.",
+      "Send idle heroes on <b>📜 Daily/Weekly Missions</b> to earn free Pantry stock, Gold, Intel &amp; XP.",
+      "Switch to <b>🌿 Courtyard [2]</b> or assign <b>Idle Stations</b> (Garden, Forge, Stables) for passive perks."
+    ],
+    tip: "<b>Pro Tip:</b> Every hero class has 3 distinct hand-crafted pixel looks — check the Sunday Recruit board each week!"
   },
   first_regime: {
     kicker: "⚠️ REGIME PATROL ALERT",
-    title: "Keep Your Cover Clean",
-    body: "A Red Banner patrol has entered! Always serve soldiers before their patience runs out—letting a Regime soldier walk out adds <b>+1 Suspicion</b> (10/10 triggers a raid!)."
+    title: "Keep Your Cover Clean!",
+    caption: "Live Demo: Spot the pulsing Red Shield Crest & serve soldiers before their ring runs out!",
+    body: "A uniformed <b>Red Banner Regime Soldier</b> has entered the tavern! Treat patrols with utmost care so they never suspect your hidden guild.",
+    steps: [
+      "Look for the pulsing <b>🛡️ Red Shield Crest</b> and circular <b>Patience Ring</b> above patrols.",
+      "<b>Prioritize serving them first</b> — letting a soldier walk out adds <b>+1 ⚠️ Suspicion</b>.",
+      "Never price-gouge a soldier (Outrageous pricing also triggers <b>+1 ⚠️ Suspicion</b>)."
+    ],
+    tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid! Keep prices fair and patrols happy."
   },
   upgrades_ready: {
     kicker: "🔨 CAMPUS UPGRADES UNLOCKED",
     title: "Expand The Cobalt Chicken",
-    body: "Your coffers are growing! Open <b>🔨 Upgrades</b> during Setup to expand the Taproom, build a <b>Live Music Stage</b>, <b>Blacksmith</b>, or <b>Warhorse Stables</b>."
+    caption: "Live Demo: Upgrade Taproom tiers (Oak → Mahogany → Royal Velvet) & install precision taps!",
+    body: "Your tavern profits can transform this roadside inn into a legendary stronghold — unlocking richer clientele, gourmet dishes, and covert rooms.",
+    steps: [
+      "Open <b>🔨 Upgrades [U]</b> during 8:00 AM Setup to upgrade your <b>Taproom Level (1 → 5)</b>.",
+      "Install the <b>⚙️ Brass Tap</b> (guaranteed GOOD) and <b>⚗️ Alchemist Tap</b> (Auto-PERFECT!).",
+      "Build the <b>🎸 Music Stage</b>, <b>⚒️ Blacksmith</b>, and <b>🐎 Warhorse Stables</b> as they unlock."
+    ],
+    tip: "<b>Pro Tip:</b> Upgrading to <b>Taproom Level 3</b> unbolts the secret door upstairs and unlocks the true endgame!"
+  },
+  stage_ready: {
+    kicker: "🎸 LIVE MUSIC STAGE BUILT",
+    title: "Book Weekend Tavern Bands",
+    caption: "Live Demo: Booked bands perform live on stage Thu–Sat with unique acoustic music & buffs!",
+    body: "Your brand-new right-wall stage is ready for live performances! Every week brings 3 touring medieval bands you can audition and book.",
+    steps: [
+      "Open <b>🔨 Upgrades [U]</b> before Thursday to preview &amp; <b>🔊 Audition</b> this week's bands.",
+      "Book a band to perform live every <b>Thursday, Friday &amp; Saturday</b> shift.",
+      "Each band brings its own <b>mastered soundtrack</b> plus a unique buff (tips, Intel, or price tolerance!)."
+    ],
+    tip: "<b>Pro Tip:</b> Visit the <b>Band Gallery</b> anytime to watch all 10 animated 3-piece bands and hear their full songs."
+  },
+  stables_ready: {
+    kicker: "🐎 WARHORSE STABLES BUILT",
+    title: "Buy & Breed Elite Warhorses",
+    caption: "Live Demo: Courtyard Stables speed up Guild Missions and unlock 3-Generation horse breeding!",
+    body: "Your 6-stall Courtyard Stables are open! Warhorses let your operatives ride faster, carry bigger hauls, and survive perilous endgame strikes.",
+    steps: [
+      "Open <b>🐎 Stables [H]</b> to purchase Gen 1 mounts from the weekly Horse Market.",
+      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with stronger stat bonuses.",
+      "Switch to <b>🌿 Courtyard [2]</b> to see your horses in their stalls and assign a hero to tend them!"
+    ],
+    tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
   society_ready: {
     kicker: "🌹 UPSTAIRS SANCTUM UNLOCKED",
-    title: "Convene the Inner Circle",
-    body: "Switch to <b>🌹 Sanctum</b> to see your sworn Lv.7+ operatives seated around the Rose War Table, and plan your covert strikes for Weeks 51–52!"
+    title: "Petal & Thorn — Prepare the Coup",
+    caption: "Live Demo: Switch to Sanctum [3] to see your sworn Lv.7+ Council around the Rose War Table!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must forge an Inner Circle capable of toppling the regime.",
+    steps: [
+      "Switch to <b>🌹 Sanctum [3]</b> or open <b>🌹 Society [S]</b> to manage your sworn Inner Circle.",
+      "Train at least <b>5 operatives to Lv.7+</b> and stockpile <b>🕵️ Intel</b> for Week 30 &amp; 40 Recon.",
+      "In <b>Weeks 51–52</b>, launch the <b>Night of the Cobalt Rose</b> finale to liberate the kingdom!"
+    ],
+    tip: "<b>Pro Tip:</b> Any hero who falls in covert operations is honored with a clickable memorial candle in the Sanctum."
   }
 };
 
-function showTutorialPopup(tutId) {
-  if (!S || META.onboardingDismissed) return;
-  if (!S.seenTutorials) S.seenTutorials = {};
-  if (S.seenTutorials[tutId]) return;
+let activeTutorialId = null;
+let tutBrowseMode = false;
+let tutDemoRaf = null;
+let tutDemoStart = 0;
+
+function stopTutorialDemoLoop() {
+  if (tutDemoRaf) { cancelAnimationFrame(tutDemoRaf); tutDemoRaf = null; }
+}
+
+function startTutorialDemoLoop() {
+  stopTutorialDemoLoop();
+  tutDemoStart = performance.now();
+  const tick = (now) => {
+    const modal = document.getElementById("modal-tutorial");
+    if (!modal || !modal.classList.contains("open") || !activeTutorialId) {
+      tutDemoRaf = null;
+      return;
+    }
+    const cvs = document.getElementById("tut-demo-canvas");
+    if (cvs && typeof renderTutorialDemoCanvas === "function") {
+      const ctx = cvs.getContext("2d");
+      renderTutorialDemoCanvas(ctx, activeTutorialId, (now - tutDemoStart) * 0.001);
+    }
+    tutDemoRaf = requestAnimationFrame(tick);
+  };
+  tutDemoRaf = requestAnimationFrame(tick);
+}
+
+function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   const cfg = TUTORIAL_POPUPS[tutId];
   if (!cfg) return;
-  S.seenTutorials[tutId] = true;
-  const el = document.getElementById("tutorial-toast");
-  if (!el) return;
+  if (!forceOpen) {
+    if (!S || META.onboardingDismissed) return;
+    if (!S.seenTutorials) S.seenTutorials = {};
+    if (S.seenTutorials[tutId]) return;
+    S.seenTutorials[tutId] = true;
+    saveActiveRun();
+  }
+  activeTutorialId = tutId;
+  tutBrowseMode = !!browseMode;
+
+  const modal = document.getElementById("modal-tutorial");
+  if (!modal) return;
+  const idx = TUTORIAL_ORDER.indexOf(tutId);
   document.getElementById("tut-kicker").textContent = cfg.kicker;
   document.getElementById("tut-title").textContent = cfg.title;
+  document.getElementById("tut-caption").textContent = cfg.caption || "";
   document.getElementById("tut-body").innerHTML = cfg.body;
-  el.classList.remove("hidden");
-  saveActiveRun();
+  document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : 1} / ${TUTORIAL_ORDER.length}`;
+  document.getElementById("tut-steps").innerHTML = (cfg.steps || []).map((st, i) => `
+    <div class="tut-step-card">
+      <div class="tut-step-num">${i + 1}</div>
+      <div class="tut-step-text">${st}</div>
+    </div>`).join("");
+  document.getElementById("tut-tip").innerHTML = cfg.tip || "";
+
+  const skipBtn = document.getElementById("btn-tut-skip");
+  const prevBtn = document.getElementById("btn-tut-prev");
+  const nextBtn = document.getElementById("btn-tut-next");
+  const doneBtn = document.getElementById("btn-tut-done");
+  if (skipBtn) skipBtn.style.display = tutBrowseMode ? "none" : "inline-flex";
+  if (prevBtn) prevBtn.style.display = tutBrowseMode ? "inline-flex" : "none";
+  if (nextBtn) nextBtn.style.display = tutBrowseMode ? "inline-flex" : "none";
+  if (doneBtn) doneBtn.textContent = tutBrowseMode ? "Close Guide ✓" : "Got It — Let's Go! ✓";
+
+  // Release any active hold-pour cleanly when a live shift tutorial pops up!
+  if (holdState && (holdState.active || holdState.latched) && typeof releaseHoldServe === "function") {
+    releaseHoldServe();
+  }
+  modal.classList.add("open");
+  modalPaused = true;
+  if (typeof ensureTutorialDemoAssets === "function") ensureTutorialDemoAssets(tutId);
+  startTutorialDemoLoop();
+}
+
+function navigateTutorialGuide(dir) {
+  const curIdx = Math.max(0, TUTORIAL_ORDER.indexOf(activeTutorialId));
+  const nextIdx = (curIdx + dir + TUTORIAL_ORDER.length) % TUTORIAL_ORDER.length;
+  showTutorialPopup(TUTORIAL_ORDER[nextIdx], true, true);
+}
+
+function showSystemToast(kicker, title, bodyHtml) {
+  const toast = document.getElementById("tutorial-toast");
+  if (!toast) return;
+  const k = document.getElementById("toast-kicker");
+  const t = document.getElementById("toast-title");
+  const b = document.getElementById("toast-body");
+  if (k) k.textContent = kicker;
+  if (t) t.textContent = title;
+  if (b) b.innerHTML = bodyHtml;
+  toast.classList.remove("hidden");
 }
 
 let deferredPwaPrompt = null;
@@ -144,14 +299,11 @@ async function toggleMobileFullscreen() {
   }
 
   // iOS Safari fallback (Apple only hides browser bars when launched from Home Screen)
-  const toast = document.getElementById("tutorial-toast");
-  if (toast) {
-    document.getElementById("tut-kicker").textContent = "📱 FULLSCREEN ON IPHONE / MOBILE";
-    document.getElementById("tut-title").textContent = "Add to Home Screen for True Fullscreen";
-    document.getElementById("tut-body").innerHTML =
-      "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!";
-    toast.classList.remove("hidden");
-  }
+  showSystemToast(
+    "📱 FULLSCREEN ON IPHONE / MOBILE",
+    "Add to Home Screen for True Fullscreen",
+    "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!"
+  );
 }
 
 function registerPwaSupport() {
@@ -176,6 +328,13 @@ function registerPwaSupport() {
 }
 
 function dismissTutorialPopup() {
+  stopTutorialDemoLoop();
+  activeTutorialId = null;
+  const modal = document.getElementById("modal-tutorial");
+  if (modal) modal.classList.remove("open");
+  modalPaused = !!document.querySelector(".modal-backdrop.open");
+}
+function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
 }
@@ -206,6 +365,8 @@ function openModal(modalId) {
 function closeAllModals(force = false) {
   if (!force && S && S.phase === "eod") return;
   stopBandAudition();
+  stopTutorialDemoLoop();
+  activeTutorialId = null;
   const wasStory = document.getElementById("modal-story") && document.getElementById("modal-story").classList.contains("open");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   modalPaused = false;
@@ -1309,6 +1470,13 @@ function renderCompendiumModal() {
 
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🎓 Interactive Illustrated Field Guides (9 Live Demos)</b>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Replay any full-page animated tutorial showing real in-game mechanics step-by-step:</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        ${TUTORIAL_ORDER.map((id, i) => `<button class="btn sm" data-action="open-guide" data-guide="${id}">${i + 1}. ${TUTORIAL_POPUPS[id].title.split("—")[0].trim()}</button>`).join("")}
+      </div>
+    </div>
+    <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">📜 Campaign Chronicle &amp; Story Dispatches</b>
       <div class="p-muted" style="margin:3px 0 6px 0;">Re-read the opening briefing and unlocked resistance dispatches from The Cobalt Chicken.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">${storyBtns}</div>
@@ -1317,7 +1485,7 @@ function renderCompendiumModal() {
       <div class="menu-card">
         <b class="p-gold">🍺 Tavern &amp; 90s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • Prices lock when doors open at 8:00 AM. Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
+          • Chalkboard slots lock at 8:00 AM, but you can <b>adjust prices live anytime</b> (even mid-shift!). Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
           • Uniformed Regime Soldiers pay base price (0% tip/Intel) and add <b>+1 Suspicion</b> if unserved!<br>
           • Hold <b>SPACE</b> or press &amp; hold a patron / Serve button and release in Green (GOOD) or Gold (PERFECT).
         </div>
@@ -1521,6 +1689,16 @@ function bindAllEvents() {
         break;
       case "dismiss-tutorial":
         dismissTutorialPopup();
+        break;
+      case "dismiss-toast":
+        dismissSystemToast();
+        break;
+      case "tut-nav":
+        navigateTutorialGuide(parseInt(btn.getAttribute("data-dir"), 10) || 1);
+        break;
+      case "open-guide":
+        closeAllModals();
+        showTutorialPopup(btn.getAttribute("data-guide") || "day1_setup", true, true);
         break;
       case "disable-tutorials":
         META.onboardingDismissed = true;

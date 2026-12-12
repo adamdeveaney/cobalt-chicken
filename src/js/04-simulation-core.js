@@ -1519,6 +1519,7 @@ function buyUpgrade(upgKey) {
     refreshBandOffers();
     SoundEngine.playSFX("coin");
     addLog(`Built Live Music Stage (${S.taproomLv}b)! Bards & Weekend Bands unlocked!`, "#ffe58f");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("stage_ready");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
     const cost = getUpgradePrice(500);
     if (S.gold < cost) return;
@@ -1526,6 +1527,7 @@ function buyUpgrade(upgKey) {
     refreshHorseMarket();
     SoundEngine.playSFX("horse");
     addLog(`Built 6-Stall Courtyard Warhorse Stables! Knights, Cavaliers & Breeding unlocked!`, "#72e698");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("stables_ready");
   } else if (upgKey === "bs_1" && S.blacksmithLv === 0) {
     const cost = getUpgradePrice(400);
     if (S.gold < cost) return;
