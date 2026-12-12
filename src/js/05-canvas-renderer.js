@@ -872,6 +872,11 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   queue.sort((a, b) => a.footY - b.footY);
   queue.forEach(item => item.draw());
 
+  // Dynamic Living Courtyard Road Traffic (horse-drawn carriage, cargo wagon & strolling travelers + bush mask!)
+  if (typeof stepAndDrawCourtyardTraffic === "function") {
+    stepAndDrawCourtyardTraffic(ctx, dt, now, false, todId);
+  }
+
   // Subtle status badge overlay in top-left of Courtyard (includes Season & Time of Day!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
@@ -1009,6 +1014,9 @@ function renderTitleCanvas(dt = 0.016) {
     }
 
     // Animated swinging Cobalt Chicken wall sign anchored directly to the building's angled iron bracket!
+    if (typeof stepAndDrawCourtyardTraffic === "function") {
+      stepAndDrawCourtyardTraffic(ctx, dt, now, true, todId);
+    }
     if (TAVERN_WALL_SIGN_IMG.complete && TAVERN_WALL_SIGN_IMG.naturalWidth > 0) {
       const sx = 960 / 1376;
       const sy = 450 / 768;

@@ -509,3 +509,376 @@ function rollHeroAppearance(isVespera, existingGuild, baseAssetKey = "") {
     outfitId: "default"
   };
 }
+
+/* ============================================================================
+   DYNAMIC COURTYARD LIVING ROAD TRAFFIC ENGINE
+   Horse-drawn Noble Carriage, Merchant Cargo Wagon & Strolling Road Travelers
+   following the exact curved Courtyard road spline with dual-axle pitch sync,
+   zero-slip rotating spoked wheels, 6-frame trotting horse, dust puffs & bush mask!
+   ============================================================================ */
+const COURTYARD_ROAD_KNOTS = [
+  [-220, 322], [-100, 333], [0, 344], [160, 362], [320, 378],
+  [480, 386], [640, 390], [800, 386], [960, 378], [1160, 368]
+];
+
+function getCourtyardRoadY(x) {
+  const k = COURTYARD_ROAD_KNOTS;
+  if (x <= k[0][0]) return k[0][1];
+  if (x >= k[k.length - 1][0]) return k[k.length - 1][1];
+  for (let i = 0; i < k.length - 1; i++) {
+    const x0 = k[i][0], y0 = k[i][1], x1 = k[i + 1][0], y1 = k[i + 1][1];
+    if (x >= x0 && x <= x1) {
+      const t = (x - x0) / (x1 - x0);
+      // Smooth Hermite blend across segment so pitch transitions gracefully with zero kinks!
+      const s = t * t * (3 - 2 * t);
+      return y0 + (y1 - y0) * s;
+    }
+  }
+  return 384;
+}
+
+const ROAD_VEHICLE_CFG = {
+  carriage: {
+    bodyKey: "Road_Carriage", wheelKey: "Road_Carriage_Wheel",
+    srcW: 512, srcH: 290, drawW: 128,
+    rearWheel:  { x: 58,  y: 231, r: 58 },
+    frontWheel: { x: 291, y: 240, r: 48 },
+    hands:      { x: 352, y: 120 },
+    lantern:    { x: 270, y: 102, radius: 40 },
+    horseDist:  502 // local X of horse center along shafts (512-px space)
+  },
+  wagon: {
+    bodyKey: "Road_CargoWagon", wheelKey: "Road_CargoWagon_Wheel",
+    srcW: 512, srcH: 304, drawW: 130,
+    rearWheel:  { x: 73,  y: 246, r: 57 },
+    frontWheel: { x: 283, y: 252, r: 51 },
+    hands:      { x: 362, y: 134 },
+    lantern:    { x: 344, y: 118, radius: 28 },
+    horseDist:  506
+  }
+};
+
+const ROAD_TRAVELER_KEYS = [
+  "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
+  "Patron_3_Male", "Patron_3_Female", "Patron_4_Male", "Patron_4_Female",
+  "Archer_Female", "Fighter_Male", "Bard_Female", "Alchemist_Male"
+];
+
+const ROAD_TRAFFIC = {
+  vehicles: [],
+  travelers: [],
+  dust: [],
+  nextVehicleTimer: 2.2, // First carriage/wagon enters shortly after viewing Courtyard!
+  nextTravelerTimer: 1.0,
+  lastVehicleDir: -1,
+  lastVehicleKind: "wagon",
+  assetsRequested: false
+};
+
+function ensureRoadTrafficAssets() {
+  if (ROAD_TRAFFIC.assetsRequested || typeof ensureAssetLoaded !== "function") return;
+  ROAD_TRAFFIC.assetsRequested = true;
+  ["Road_Carriage", "Road_Carriage_Wheel", "Road_CargoWagon", "Road_CargoWagon_Wheel", "Road_DraftHorse", "Courtyard_RoadFoliage"].forEach(k => ensureAssetLoaded(k));
+  ROAD_TRAVELER_KEYS.slice(0, 4).forEach(k => ensureAssetLoaded(k));
+}
+
+function spawnRoadVehicle(forceKind = null, forceDir = null, startX = null) {
+  const dir = forceDir !== null ? forceDir : -ROAD_TRAFFIC.lastVehicleDir;
+  const kind = forceKind || (ROAD_TRAFFIC.lastVehicleKind === "carriage" ? "wagon" : "carriage");
+  // Prevent two vehicles from overlapping on the same lane
+  if (ROAD_TRAFFIC.vehicles.some(v => v.dir === dir)) return false;
+  ROAD_TRAFFIC.lastVehicleDir = dir;
+  ROAD_TRAFFIC.lastVehicleKind = kind;
+  const speed = kind === "carriage" ? (42 + Math.random() * 6) : (34 + Math.random() * 5);
+  ROAD_TRAFFIC.vehicles.push({
+    kind, dir, speed,
+    x: startX !== null ? startX : (dir > 0 ? -155 : 1115),
+    laneOffset: dir > 0 ? -14 : 12, // Far lane eastbound (L->R), Near lane westbound (R->L)
+    scale: dir > 0 ? 0.92 : 1.05,
+    dist: Math.random() * 40,
+    dustTimer: 0
+  });
+  return true;
+}
+
+function spawnRoadTraveler(forceDir = null, startX = null) {
+  if (ROAD_TRAFFIC.travelers.length >= 3) return false;
+  const dir = forceDir !== null ? forceDir : (Math.random() < 0.5 ? 1 : -1);
+  // Prefer already-loaded patron/hero sheets so travelers never pop in invisible
+  const loadedPool = ROAD_TRAVELER_KEYS.filter(k => !!LOADED_ASSETS[k]);
+  const pool = loadedPool.length ? loadedPool : ["Patron_1_Male", "Patron_1_Female"];
+  const assetKey = pool[Math.floor(Math.random() * pool.length)];
+  const farSide = Math.random() < 0.52;
+  const willPause = Math.random() < 0.45;
+  ROAD_TRAFFIC.travelers.push({
+    assetKey, dir,
+    x: startX !== null ? startX : (dir > 0 ? -28 : 988),
+    laneOffset: farSide ? (-18 - Math.random() * 6) : (13 + Math.random() * 5),
+    scale: farSide ? 0.80 : 0.88,
+    speed: 23 + Math.random() * 9,
+    pauseX: willPause ? (365 + Math.random() * 95) : -999,
+    pauseTimer: 0,
+    pausedDone: false,
+    seed: Math.floor(Math.random() * 100)
+  });
+  return true;
+}
+
+function drawRoadVehicle(ctx, v, now, todId) {
+  const cfg = ROAD_VEHICLE_CFG[v.kind];
+  const bodyImg  = LOADED_ASSETS[cfg.bodyKey];
+  const wheelImg = LOADED_ASSETS[cfg.wheelKey];
+  const horseImg = LOADED_ASSETS.Road_DraftHorse;
+  if (!bodyImg || !horseImg) return;
+
+  const s = (cfg.drawW / cfg.srcW) * v.scale;
+  const drawW = cfg.srcW * s;
+  const drawH = cfg.srcH * s;
+  const rearLocalX  = cfg.rearWheel.x * s;
+  const frontLocalX = cfg.frontWheel.x * s;
+  const horseLocalX = cfg.horseDist * s;
+  const midLocalX   = (rearLocalX + horseLocalX) * 0.5;
+
+  // Dual-axle exact road surface contact points (tracks curved/angled Courtyard road cleanly!)
+  const halfSpan = (horseLocalX - rearLocalX) * 0.5;
+  const xBack  = v.x - v.dir * halfSpan;
+  const xAhead = v.x + v.dir * halfSpan;
+  const yBack  = getCourtyardRoadY(xBack)  + v.laneOffset;
+  const yAhead = getCourtyardRoadY(xAhead) + v.laneOffset;
+  const cx = (xBack + xAhead) * 0.5;
+  const cy = (yBack + yAhead) * 0.5;
+  // Local pitch angle when facing RIGHT (note: if mirrored dir=-1, flip pitch sign inside flipped space!)
+  const worldSlope = Math.atan2(yAhead - yBack, Math.abs(xAhead - xBack));
+
+  // Organic cobblestone chassis spring bounce (wheels stay glued to the ground!)
+  const chassisBob = Math.sin(v.dist * 0.32) * 0.65 + Math.sin(v.dist * 0.71) * 0.30;
+  const horseBob   = Math.abs(Math.sin(v.dist * 0.145)) * -1.1;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (v.dir < 0) ctx.scale(-1, 1);
+  ctx.rotate(worldSlope);
+
+  // Origin (0,0) in local rotated space = exact ground contact midpoint between rear wheel & horse hooves!
+  const xOff = -midLocalX;
+
+  // 1. Soft grounded contact shadows on the road beneath wheels & trotting horse
+  ctx.fillStyle = "rgba(18, 12, 6, 0.34)";
+  ctx.beginPath();
+  ctx.ellipse(xOff + (rearLocalX + frontLocalX) * 0.5, 1.5, (frontLocalX - rearLocalX) * 0.64, 5.5 * v.scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(xOff + horseLocalX, 1.5, 25 * v.scale, 4.8 * v.scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. 6-Frame Animated Trotting Draft Horse hitched cleanly between the shafts!
+  const hCellW = (horseImg.width || horseImg.naturalWidth) / 6;
+  const hCellH = (horseImg.height || horseImg.naturalHeight);
+  const frameIdx = Math.floor(v.dist * 0.145) % 6;
+  const hDraw = 76 * v.scale;
+  // Grounded hoof baseline inside 256x256 cell planted cleanly on the wheel dirt line
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    horseImg,
+    frameIdx * hCellW, 0, hCellW, hCellH,
+    xOff + horseLocalX - hDraw * 0.50, -hDraw * 0.918 + horseBob, hDraw, hDraw
+  );
+
+  // 3. Vehicle Chassis Body (with gentle cobblestone spring suspension bob!)
+  ctx.drawImage(bodyImg, xOff, -drawH + chassisBob, drawW, drawH);
+
+  // 4. Crisp Leather Reins connecting Driver's Hands -> Horse's Bridle Bit!
+  const hx0 = xOff + cfg.hands.x * s;
+  const hy0 = -drawH + cfg.hands.y * s + chassisBob;
+  const hx1 = xOff + horseLocalX + 23 * v.scale;
+  const hy1 = -44 * v.scale + horseBob;
+  ctx.strokeStyle = "#2c1408";
+  ctx.lineWidth = 1.45;
+  ctx.beginPath();
+  ctx.moveTo(hx0, hy0);
+  ctx.quadraticCurveTo((hx0 + hx1) * 0.5, Math.max(hy0, hy1) + 4.5 * v.scale, hx1, hy1);
+  ctx.stroke();
+
+  // 5. Mathematically-Synced Rotating Pixel-Art Spoked Wheels (ZERO slip: angle = dist / radius!)
+  if (wheelImg) {
+    const drawWheel = (wCfg) => {
+      const wx = xOff + wCfg.x * s;
+      const wy = -drawH + wCfg.y * s;
+      const wr = wCfg.r * s;
+      const angle = v.dist / Math.max(6, wr);
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(angle);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(wheelImg, -wr * 1.07, -wr * 1.07, wr * 2.14, wr * 2.14);
+      ctx.restore();
+    };
+    drawWheel(cfg.rearWheel);
+    drawWheel(cfg.frontWheel);
+  }
+
+  // Record world lantern position so warm halos glow cleanly ON TOP of night/dusk ambient tint!
+  if (cfg.lantern) {
+    const lx = xOff + cfg.lantern.x * s;
+    const ly = -drawH + cfg.lantern.y * s + chassisBob;
+    const cosA = Math.cos(worldSlope), sinA = Math.sin(worldSlope);
+    const rx = lx * cosA - ly * sinA;
+    const ry = lx * sinA + ly * cosA;
+    v._lanternWorld = {
+      x: cx + (v.dir < 0 ? -rx : rx),
+      y: cy + ry,
+      r: (cfg.lantern.radius || 36) * v.scale
+    };
+  } else {
+    v._lanternWorld = null;
+  }
+
+  ctx.restore();
+}
+
+function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "morning") {
+  ensureRoadTrafficAssets();
+  const safeDt = Math.min(0.08, Math.max(0, dt || 0.016));
+
+  // Spawn 1-2 passing horse-drawn wagons/carriages per minute (28-44s cadence)
+  ROAD_TRAFFIC.nextVehicleTimer -= safeDt;
+  if (ROAD_TRAFFIC.nextVehicleTimer <= 0) {
+    spawnRoadVehicle();
+    ROAD_TRAFFIC.nextVehicleTimer = 28 + Math.random() * 16;
+  }
+
+  // Spawn occasional walking patrons/heroes strolling along the road verge (10-18s cadence)
+  ROAD_TRAFFIC.nextTravelerTimer -= safeDt;
+  if (ROAD_TRAFFIC.nextTravelerTimer <= 0) {
+    spawnRoadTraveler();
+    ROAD_TRAFFIC.nextTravelerTimer = 10 + Math.random() * 8;
+  }
+
+  // Advance vehicles & emit soft road dust puffs behind hooves and rear wheel
+  for (let i = ROAD_TRAFFIC.vehicles.length - 1; i >= 0; i--) {
+    const v = ROAD_TRAFFIC.vehicles[i];
+    const step = v.speed * safeDt;
+    v.x += v.dir * step;
+    v.dist += step;
+    v.dustTimer -= safeDt;
+    if (v.dustTimer <= 0 && !SPRITE_RENDER_CFG.reducedEffects && v.x > -40 && v.x < 1000) {
+      v.dustTimer = 0.24 + Math.random() * 0.18;
+      const rearX = v.x - v.dir * 46 * v.scale;
+      const rearY = getCourtyardRoadY(rearX) + v.laneOffset;
+      ROAD_TRAFFIC.dust.push({
+        x: rearX + (Math.random() - 0.5) * 8,
+        y: rearY - 1,
+        vx: -v.dir * (6 + Math.random() * 8),
+        vy: -(5 + Math.random() * 7),
+        r: 2.5 + Math.random() * 2.5,
+        life: 0.75 + Math.random() * 0.45,
+        maxLife: 1.2
+      });
+    }
+    if ((v.dir > 0 && v.x > 1150) || (v.dir < 0 && v.x < -190)) {
+      ROAD_TRAFFIC.vehicles.splice(i, 1);
+    }
+  }
+
+  // Advance walking road travelers (with natural occasional pause to admire The Cobalt Chicken!)
+  for (let i = ROAD_TRAFFIC.travelers.length - 1; i >= 0; i--) {
+    const tr = ROAD_TRAFFIC.travelers[i];
+    if (tr.pauseTimer > 0) {
+      tr.pauseTimer -= safeDt;
+    } else {
+      tr.x += tr.dir * tr.speed * safeDt;
+      if (!tr.pausedDone && Math.abs(tr.x - tr.pauseX) < 4) {
+        tr.pausedDone = true;
+        tr.pauseTimer = 1.8 + Math.random() * 1.4;
+      }
+    }
+    if ((tr.dir > 0 && tr.x > 1005) || (tr.dir < 0 && tr.x < -45)) {
+      ROAD_TRAFFIC.travelers.splice(i, 1);
+    }
+  }
+
+  // Draw soft rising dust puffs behind wheels & hooves
+  for (let i = ROAD_TRAFFIC.dust.length - 1; i >= 0; i--) {
+    const d = ROAD_TRAFFIC.dust[i];
+    d.life -= safeDt;
+    if (d.life <= 0) { ROAD_TRAFFIC.dust.splice(i, 1); continue; }
+    d.x += d.vx * safeDt;
+    d.y += d.vy * safeDt;
+    d.r += 4.2 * safeDt;
+    const a = Math.max(0, (d.life / d.maxLife) * 0.28);
+    ctx.save();
+    ctx.fillStyle = `rgba(218, 196, 158, ${a.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Y-Sort ALL road vehicles & pedestrians cleanly so Near Lane overlaps Far Lane naturally!
+  const roadQueue = [];
+  ROAD_TRAFFIC.vehicles.forEach(v => {
+    const fy = getCourtyardRoadY(v.x) + v.laneOffset;
+    roadQueue.push({ footY: fy, draw: () => drawRoadVehicle(ctx, v, now, todId) });
+  });
+  ROAD_TRAFFIC.travelers.forEach(tr => {
+    const fy = getCourtyardRoadY(tr.x) + tr.laneOffset;
+    const clk = tr.pauseTimer > 0 ? 12 : (tr.dir > 0 ? 3 : 9);
+    const pose = tr.pauseTimer > 0 ? "idle" : "walking";
+    roadQueue.push({
+      footY: fy,
+      draw: () => {
+        if (typeof drawCharacterSprite === "function") {
+          drawCharacterSprite(ctx, tr.assetKey, tr.x, fy, clk, pose, tr.seed, tr.scale, false);
+        }
+      }
+    });
+  });
+  roadQueue.sort((a, b) => a.footY - b.footY);
+  roadQueue.forEach(item => item.draw());
+
+  // Foreground Roadside Bushes & Ferns Overlay (vehicles & travelers emerge seamlessly from behind hedges!)
+  const folImg = LOADED_ASSETS.Courtyard_RoadFoliage;
+  if (folImg) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(folImg, 0, 0, 960, 450);
+  }
+
+  // Subtle atmospheric TOD integration so traffic & bushes sit naturally inside Dusk/Night/Dawn lighting
+  const roadTint = todId === "night"  ? "rgba(10, 18, 48, 0.36)"
+                 : todId === "dusk"   ? "rgba(56, 24, 58, 0.24)"
+                 : todId === "golden" ? "rgba(180, 98, 28, 0.12)"
+                 : todId === "dawn"   ? "rgba(120, 74, 96, 0.14)"
+                 : null;
+  if (roadTint) {
+    ctx.save();
+    const fadeG = ctx.createLinearGradient(0, 275, 0, 325);
+    fadeG.addColorStop(0, "rgba(0,0,0,0)");
+    fadeG.addColorStop(1, roadTint);
+    ctx.fillStyle = fadeG;
+    ctx.fillRect(0, 275, 960, 50);
+    ctx.fillStyle = roadTint;
+    ctx.fillRect(0, 325, 960, 125);
+    ctx.restore();
+  }
+
+  // Warm Glowing Carriage & Wagon Lantern Halos shining cleanly THROUGH Dusk/Night atmosphere!
+  if (todId === "dusk" || todId === "night" || todId === "dawn" || todId === "golden") {
+    const intensity = todId === "night" ? 0.62 : (todId === "dusk" ? 0.44 : 0.24);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ROAD_TRAFFIC.vehicles.forEach(v => {
+      if (!v._lanternWorld) return;
+      const { x: lx, y: ly, r } = v._lanternWorld;
+      const flicker = 0.94 + 0.06 * Math.sin(now * 9.5 + v.dist * 0.2);
+      const lGlow = ctx.createRadialGradient(lx, ly, 2, lx, ly, r * flicker);
+      lGlow.addColorStop(0, `rgba(255, 232, 148, ${(intensity * flicker).toFixed(3)})`);
+      lGlow.addColorStop(0.45, `rgba(255, 174, 62, ${(intensity * 0.45 * flicker).toFixed(3)})`);
+      lGlow.addColorStop(1, "rgba(255, 130, 24, 0)");
+      ctx.fillStyle = lGlow;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r * flicker, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+}

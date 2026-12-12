@@ -176,6 +176,12 @@ const ASSET_MANIFEST = {
   "Level_4-5_Stage":    { file: "Level_4-5_Stage.png",      fallbacks: ["Level_4-5_Stage.jfif"],      keyMode: "global", category: "layer" },
   Secret_Society_Room:  { file: "Secret_Society_Room.jfif", fallbacks: ["Secret_Society_Room.png"],   keyMode: "skip",   category: "bg" },
   Sanctum_Table:        { file: "Sanctum_Table.png",        fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Courtyard_RoadFoliage:{ file: "Courtyard_RoadFoliage.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Road_Carriage:        { file: "Road_Carriage.png",        fallbacks: [],                            keyMode: "skip",   category: "prop" },
+  Road_Carriage_Wheel:  { file: "Road_Carriage_Wheel.png",  fallbacks: [],                            keyMode: "skip",   category: "prop" },
+  Road_CargoWagon:      { file: "Road_CargoWagon.png",      fallbacks: [],                            keyMode: "skip",   category: "prop" },
+  Road_CargoWagon_Wheel:{ file: "Road_CargoWagon_Wheel.png",fallbacks: [],                            keyMode: "skip",   category: "prop" },
+  Road_DraftHorse:      { file: "Road_DraftHorse.png",      fallbacks: [],                            keyMode: "skip",   category: "mount" },
 
   // 6. COURTYARD PERMUTATIONS (16 FILES)
   "Courtyard_BS0-S0":   { file: "Courtyard_BS0-S0.png",     fallbacks: ["Courtyard_BS0-S0.jpeg"],     keyMode: "skip",   category: "bg" },
