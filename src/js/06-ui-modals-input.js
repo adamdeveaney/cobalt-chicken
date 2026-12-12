@@ -354,6 +354,16 @@ function showOverpriceAlert(itemName, price) {
   overpriceAlertTimer = setTimeout(() => { el.classList.remove("show"); }, 5500);
 }
 
+let achToastTimer = null;
+function showAchievementToast(def) {
+  const el = document.getElementById("achievement-toast");
+  if (!el || !def) return;
+  el.innerHTML = `<span style="font-size:22px;">${def.ico}</span><div><div style="font-size:10px;color:#f3c852;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">🏆 MEDALLION UNLOCKED</div><div style="font-weight:800;font-size:13px;">${def.name}</div><div style="font-size:10.5px;color:#dcc7a2;">${def.desc}</div></div>`;
+  el.classList.add("show");
+  if (achToastTimer) clearTimeout(achToastTimer);
+  achToastTimer = setTimeout(() => { el.classList.remove("show"); }, 4800);
+}
+
 function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -382,6 +392,7 @@ function openModal(modalId) {
     if (S && S.week === 1 && S.dayIdx === 0) showTutorialPopup("first_eod");
   }
   else if (modalId === "modal-compendium") renderCompendiumModal();
+  else if (modalId === "modal-map") renderKingdomMapModal("outskirts");
   else if (modalId === "modal-assets") renderAssetModalGrid();
   else if (modalId === "modal-dev") renderDevModal();
   renderHUD(true);
@@ -788,10 +799,12 @@ function renderHUD(force = false) {
   const gCap = TAPROOM_TIERS[S.taproomLv].guildCap;
   const btnGuild = document.getElementById("btn-guild");
   const btnMissions = document.getElementById("btn-missions");
+  const btnMap = document.getElementById("btn-map");
   const btnUpgrades = document.getElementById("btn-upgrades");
   const upgUnlocked = S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt;
   if (btnGuild) btnGuild.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnMissions) btnMissions.style.display = S.guildUnlocked ? "inline-flex" : "none";
+  if (btnMap) btnMap.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnUpgrades) btnUpgrades.style.display = upgUnlocked ? "inline-flex" : "none";
   if (upgUnlocked && S.phase === "setup" && isTitleHidden() && !modalPaused) showTutorialPopup("upgrades_ready");
   if (nextP && S.phase === "service" && isTitleHidden() && !modalPaused) showTutorialPopup("first_patron");
@@ -1490,7 +1503,57 @@ function renderEODModal() {
     stipendHTML = `<div class="menu-card p-green" style="border-color:#2b7a40;margin-bottom:10px;font-weight:700;">✔ Tonight's Guildmaster's Charter Bonus claimed!</div>`;
   }
 
+  // Build "Shift MVP" highlight & 7-Day Profit/Suspicion Sparkline SVG!
+  const ds = S.dailyStats || {};
+  let topItemStr = "Quiet Night";
+  const ic = ds.itemCounts || {};
+  const topPair = Object.entries(ic).sort((a, b) => b[1] - a[1])[0];
+  if (topPair) {
+    const mDef = MENU_ITEMS.find(m => m.id === topPair[0]);
+    topItemStr = `${mDef ? mDef.name : topPair[0]} (×${topPair[1]})`;
+  }
+  const mvpHtml = S.week <= 50 ? `
+    <div class="eod-mvp-strip">
+      <div class="eod-mvp-tile"><span>⭐ Top Seller</span><b>${topItemStr}</b></div>
+      <div class="eod-mvp-tile"><span>🔥 Best Streak</span><b>×${ds.bestStreakToday || 0}</b></div>
+      <div class="eod-mvp-tile"><span>★ VIPs Served</span><b>${ds.vipsServed || 0}</b></div>
+      <div class="eod-mvp-tile"><span>🥊 Peace Kept</span><b>${ds.incidentsStopped || 0}</b></div>
+    </div>` : "";
+
+  const hist = (S.dailyHistory || []).slice(-7);
+  let sparkHtml = "";
+  if (hist.length >= 2) {
+    const maxG = Math.max(25, ...hist.map(h => h.gold || 0));
+    const sw = 420, sh = 68;
+    const stepX = sw / hist.length;
+    const bars = hist.map((h, i) => {
+      const bh = Math.max(4, Math.round(((h.gold || 0) / maxG) * 44));
+      const x = Math.round(i * stepX + stepX * 0.2);
+      const bw = Math.max(12, Math.round(stepX * 0.56));
+      return `<rect x="${x}" y="${50 - bh}" width="${bw}" height="${bh}" rx="2" fill="#c88c24" stroke="#6c3f0e" stroke-width="1"/>` +
+             `<text x="${x + bw / 2}" y="62" font-size="8.5" text-anchor="middle" fill="#4f331b">${h.tag}</text>` +
+             `<text x="${x + bw / 2}" y="${Math.max(9, 47 - bh)}" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#4b2606">${h.gold}g</text>`;
+    }).join("");
+    const suspPts = hist.map((h, i) => {
+      const cx = Math.round(i * stepX + stepX * 0.48);
+      const cy = Math.round(48 - ((h.susp || 0) / 10) * 40);
+      return `${cx},${cy}`;
+    }).join(" ");
+    sparkHtml = `
+      <div class="menu-card" style="margin-bottom:8px;padding:7px 10px;">
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;">
+          <b class="p-gold">📈 7-Day Earnings &amp; Suspicion Trend</b>
+          <span class="p-muted"><span style="color:#b87a16;">■ Gold</span> · <span style="color:#c92a2a;">━ Suspicion</span></span>
+        </div>
+        <svg viewBox="0 0 ${sw} ${sh}" style="width:100%;height:74px;display:block;background:rgba(48,28,12,0.08);border-radius:4px;">
+          ${bars}
+          <polyline fill="none" stroke="#c92a2a" stroke-width="2" points="${suspPts}"/>
+        </svg>
+      </div>`;
+  }
+
   body.innerHTML = `
+    ${mvpHtml}${sparkHtml}
     <div class="menu-card" style="margin-bottom:10px;line-height:1.58;">
       ${S.eodSummary.map(line => `<div style="margin-bottom:3px;">• ${line}</div>`).join("")}
     </div>
@@ -1500,6 +1563,58 @@ function renderEODModal() {
         ${S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
       </button>
     </div>`;
+}
+
+let selectedMapDistrict = "outskirts";
+function renderKingdomMapModal(selId) {
+  if (selId) selectedMapDistrict = selId;
+  const body = document.getElementById("map-modal-body");
+  if (!body || !S) return;
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+  let libCnt = 0, conCnt = 0;
+  districts.forEach(d => {
+    const st = d.statusFn ? d.statusFn(S) : "regime";
+    if (st === "liberated") libCnt++;
+    else if (st === "contested") conCnt++;
+  });
+  const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
+  const selStatus = sel && sel.statusFn ? sel.statusFn(S) : "regime";
+  const statusLabel = selStatus === "liberated"
+    ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">🌹 LIBERATED / ALLIED</span>`
+    : (selStatus === "contested"
+      ? `<span class="badge" style="background:#8f500e;color:#fff0bd;border-color:#f3c852;">⚔️ CONTESTED</span>`
+      : `<span class="badge" style="background:#7a161c;color:#ffc4c4;border-color:#ff7878;">🚩 REGIME OCCUPIED</span>`);
+
+  const pct = Math.round(((libCnt + conCnt * 0.45) / Math.max(1, districts.length)) * 100);
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">
+      <span><b>Rebellion Reach:</b> ${libCnt}/${districts.length} Allied · ${conCnt} Contested (${pct}%)</span>
+      <span style="font-size:11px;color:#5c3a1a;">🌹 Allied · ⚔️ Contested · 🚩 Regime — Click any district</span>
+    </div>
+    <canvas id="kingdom-map-canvas" width="620" height="340"></canvas>
+    ${sel ? `
+      <div class="menu-card" style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b class="p-gold" style="font-size:13.5px;">${sel.name}</b>
+          ${statusLabel}
+        </div>
+        <div class="p-muted" style="margin-top:4px;line-height:1.42;">${sel.desc}</div>
+      </div>` : ""}`;
+
+  const cvs = document.getElementById("kingdom-map-canvas");
+  if (cvs && typeof renderKingdomMapCanvas === "function") {
+    renderKingdomMapCanvas(cvs.getContext("2d"), selectedMapDistrict);
+    cvs.onclick = (e) => {
+      const r = cvs.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * (620 / r.width);
+      const my = (e.clientY - r.top) * (340 / r.height);
+      const hit = districts.find(d => Math.hypot(d.x - mx, d.y - my) <= 26);
+      if (hit) {
+        SoundEngine.playSFX("ui_click");
+        renderKingdomMapModal(hit.id);
+      }
+    };
+  }
 }
 
 function renderCompendiumModal() {
@@ -1547,6 +1662,27 @@ function renderCompendiumModal() {
         </div>
       </div>
     </div>
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🏆 Tavern Medallion Shelf (${(typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.filter(a => META.achievements && META.achievements[a.id]).length : 0)}/${typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : 14} Unlocked)</b>
+      <div class="ach-grid">
+        ${(typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : []).map(a => {
+          const ok = !!(META.achievements && META.achievements[a.id]);
+          return `<div class="ach-card ${ok ? "unlocked" : ""}"><span class="ach-ico">${ok ? a.ico : "🔒"}</span><div><b>${a.name}</b><div style="font-size:10px;color:#5d4128;">${a.desc}</div></div></div>`;
+        }).join("")}
+      </div>
+    </div>
+    ${S && typeof VIP_REGULARS !== "undefined" ? `
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">★ VIP Regulars &amp; Valley Loyalty</b>
+      <div class="ach-grid">
+        ${VIP_REGULARS.map(v => {
+          const loy = Math.min(5, (S.vipLoyalty && S.vipLoyalty[v.id]) || 0);
+          const stars = "★".repeat(loy) + "☆".repeat(5 - loy);
+          const fav = MENU_ITEMS.find(m => m.id === v.favItem);
+          return `<div class="ach-card ${loy > 0 ? "unlocked" : ""}"><span class="ach-ico">⭐</span><div><b>${v.name}</b> <span style="color:#9e620d;">${stars}</span><div style="font-size:10px;color:#5d4128;">${v.title} · Fav: ${fav ? fav.name : v.favItem}</div></div></div>`;
+        }).join("")}
+      </div>
+    </div>` : ""}
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🗡️ Revealed Adventurer Classes (${unlockedCls.length}/10):</b>
       <div class="p-muted" style="margin-top:4px;">${unlockedCls.map(c => `<b>${c.name}</b> (${c.traits.join("+")})`).join(" • ")}</div>
@@ -2040,6 +2176,10 @@ function bindAllEvents() {
       const hit = findEntityAtCanvas(cx, cy);
 
       if (S.phase === "service" && S.room === "taproom") {
+        if (hit && hit.kind === "incident" && typeof resolveTavernIncident === "function") {
+          resolveTavernIncident();
+          return;
+        }
         if (hit && hit.kind === "patron" && hit.data.state === "waiting") {
           inspectedEntity = hit; renderInspectCard();
           beginHoldServe(hit.id);
@@ -2098,6 +2238,7 @@ function bindAllEvents() {
     else if (k === "2" && (S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt)) { S.room = "courtyard"; inspectedEntity = null; renderAllUI(); }
     else if (k === "3" && (S.taproomLv >= 3 || S.week >= 51)) { S.room = "sanctum"; inspectedEntity = null; renderAllUI(); }
     else if (k === "m") openModal("modal-menu");
+    else if (k === "k" && S.guildUnlocked) openModal("modal-map");
     else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openModal("modal-guild"); }
     else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openModal("modal-upgrade");
     else if (k === "s" && (S.taproomLv >= 3 || S.week >= 51)) openModal("modal-society");

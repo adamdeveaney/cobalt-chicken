@@ -32,7 +32,8 @@ let META = {
   reducedEffects: false,
   onboardingDismissed: false,
   musicVol: 0.78,
-  sfxVol: 0.85
+  sfxVol: 0.85,
+  achievements: {}
 };
 
 function loadMetaProfile() {
@@ -48,9 +49,22 @@ function loadMetaProfile() {
       META.onboardingDismissed = !!p.onboardingDismissed;
       if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
       if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
+      if (p.achievements && typeof p.achievements === "object") META.achievements = Object.assign({}, p.achievements);
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
     }
   } catch (e) {}
+}
+function unlockAchievement(achId) {
+  if (!achId || !META) return false;
+  if (!META.achievements) META.achievements = {};
+  if (META.achievements[achId]) return false;
+  const def = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.find(a => a.id === achId) : null;
+  if (!def) return false;
+  META.achievements[achId] = Date.now();
+  saveMetaProfile();
+  if (typeof SoundEngine !== "undefined" && SoundEngine.playSFX) SoundEngine.playSFX("achievement");
+  if (typeof showAchievementToast === "function") showAchievementToast(def);
+  return true;
 }
 function saveMetaProfile() {
   safeSetStorage("cobalt_chicken_meta_profile", JSON.stringify(META));
@@ -659,6 +673,27 @@ const SoundEngine = {
       case "victory":
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
           this.tone(n, 0.30, "triangle", 0.08, null, i * 0.09);
+        });
+        break;
+      case "last_call_bell":
+        // Bright brass tavern last-call bell (double ring!)
+        [0, 0.24].forEach(d => {
+          this.tone(1046.5, 0.45, "sine", 0.068, null, d);
+          this.tone(2093.0, 0.30, "sine", 0.036, null, d);
+          this.tone(1567.98, 0.36, "triangle", 0.028, null, d + 0.01);
+        });
+        break;
+      case "brawl_stop":
+        // Heavy thump + crisp heroic chime
+        this.noise(0.09, 260, 1.1, 0.065);
+        this.tone(392.0, 0.12, "triangle", 0.07, 523.25, 0.04);
+        this.tone(659.25, 0.20, "sine", 0.065, null, 0.10);
+        break;
+      case "achievement":
+        // Shimmering royal medallion fanfare
+        [587.33, 739.99, 880.0, 1174.66].forEach((n, i) => {
+          this.tone(n, 0.32, "triangle", 0.065, null, i * 0.08);
+          this.tone(n * 2, 0.18, "sine", 0.025, null, i * 0.08 + 0.02);
         });
         break;
       case "defeat":

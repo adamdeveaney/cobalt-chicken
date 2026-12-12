@@ -105,6 +105,7 @@
       <button class="btn sm" id="btn-audio" data-action="toggle-audio" title="Toggle Audio">🔊 Audio</button>
       <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]">🛡️ Guild (<span id="btn-guild-cnt">1/3</span>)</button>
       <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board">📜 Missions (<span id="btn-msn-cnt">0</span>)</button>
+      <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]">🗺️ Map</button>
       <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]">🌹 Society (<span id="btn-soc-cnt">0/5</span>)</button>
       <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]">🍺 Chalkboard</button>
       <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]">🔨 Upgrades</button>
@@ -457,8 +458,22 @@
   </div>
 </div>
 
+<!-- 11c. INTERACTIVE KINGDOM REBELLION MAP MODAL -->
+<div class="modal-backdrop" id="modal-map">
+  <div class="modal skin-parchment map-modal">
+    <h2>
+      <span>🗺️ Kingdom Rebellion Map — Province of the Cobalt Rose</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div id="map-modal-body"></div>
+  </div>
+</div>
+
 <!-- Subtle "Now Playing" Music Ticker Pill -->
 <div class="now-playing-pill" id="now-playing-pill" aria-live="polite"></div>
+
+<!-- Gilded Achievement Medallion Unlock Banner -->
+<div class="achievement-toast" id="achievement-toast" aria-live="polite"></div>
 
 <!-- 1-Tap Mid-Shift Overprice Alert Banner -->
 <button class="overprice-alert" id="overprice-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to lower price"></button>

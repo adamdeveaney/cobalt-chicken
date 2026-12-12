@@ -208,6 +208,44 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillRect(0, 155, 960, 295);
   }
 
+  // Living Taproom Trophy Wall (physical wall mementos unlocked by campaign & meta milestones!)
+  if (S) {
+    ctx.save();
+    // 1. Golden Tankard Plaque on Hearth Chimney Mantle (1,000g+ lifetime gold)
+    if ((S.stats && S.stats.totalGoldEarned >= 1000) || (META.achievements && META.achievements.gold_1000)) {
+      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.5;
+      ctx.fillRect(114, 178, 22, 24); ctx.strokeRect(114, 178, 22, 24);
+      ctx.fillStyle = "#ffe58f"; ctx.fillRect(120, 184, 10, 11);
+      ctx.fillStyle = "#fff8d6"; ctx.fillRect(121, 183, 8, 3);
+    }
+    // 2. Touring Band Encore Poster pinned on East Wall Timber Pillar (when Stage built or Band hosted)
+    if (S.stageBuilt && (S.bookedBand || (META.achievements && META.achievements.band_night))) {
+      ctx.fillStyle = "#f2dfb8"; ctx.strokeStyle = "#5c3314"; ctx.lineWidth = 1.2;
+      ctx.fillRect(746, 152, 22, 28); ctx.strokeRect(746, 152, 22, 28);
+      ctx.fillStyle = "#8a222b"; ctx.fillRect(749, 156, 16, 6);
+      ctx.fillStyle = "#361e0e"; ctx.font = "bold 9px serif"; ctx.textAlign = "center";
+      ctx.fillText("♪", 757, 174);
+    }
+    // 3. Master Alchemist / 10x Streak Medallion on Back-Bar Arch Pillar
+    if (S.tapTier >= 3 || (S.stats && S.stats.bestStreak >= 10) || (META.achievements && META.achievements.streak_10)) {
+      ctx.fillStyle = "#193a47"; ctx.strokeStyle = "#66e0ff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(646, 158, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffe58f"; ctx.beginPath(); ctx.arc(646, 158, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    // 4. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
+    const totalWins = META && META.victories ? Object.values(META.victories).reduce((a, b) => a + (b || 0), 0) : 0;
+    if (totalWins > 0) {
+      ctx.fillStyle = "#1b3a78"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(426, 128); ctx.lineTo(446, 128); ctx.lineTo(446, 156);
+      ctx.lineTo(436, 164); ctx.lineTo(426, 156); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffd966"; ctx.font = "bold 10px serif"; ctx.textAlign = "center";
+      ctx.fillText("🌹", 436, 148);
+    }
+    ctx.restore();
+  }
+
   // Warm flickering hearth firelight overlay (bottom-left fireplace in Taproom_Level_1..5)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     const flick = 0.85 + Math.sin(now * 9.5) * 0.09 + Math.sin(now * 17.3) * 0.05;
@@ -529,8 +567,19 @@ function drawTaproomScene(ctx, dt) {
             ctx.fillText(it ? it.emoji : "🪣", p.x, bubY + 16);
           }
 
-          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner Crest for Regime Patrols!
+          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner / VIP Gold Crest!
           const pCol = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
+          if (p.vipId) {
+            const vPulse = 0.78 + 0.22 * Math.sin(now * 6);
+            ctx.save();
+            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
+            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.3;
+            ctx.fillRect(p.x - 19, bubY - 15, 38, 13);
+            ctx.strokeRect(p.x - 19, bubY - 15, 38, 13);
+            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("★ VIP", p.x, bubY - 5);
+            ctx.restore();
+          }
           if (p.isSoldier) {
             const pulse = 0.65 + 0.35 * Math.sin(now * 8);
             ctx.save();
@@ -641,6 +690,51 @@ function drawTaproomScene(ctx, dt) {
       ctx.fillStyle = `rgba(255, 228, 165, ${0.14 + Math.sin(now * 2 + dm.phase) * 0.08})`;
       ctx.fillRect(Math.round(dm.x), Math.round(my), 2, 2);
     });
+  }
+
+  // Live Last Call Banner (7:30 PM - 8:00 PM Final Wave Bonus!)
+  if (S && S.phase === "service" && S.lastCallRung) {
+    const pulse = 0.80 + 0.20 * Math.sin(now * 7);
+    ctx.save();
+    ctx.fillStyle = "rgba(68, 34, 8, 0.92)";
+    ctx.strokeStyle = `rgba(255, 224, 102, ${pulse.toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.fillRect(340, 10, 280, 24);
+    ctx.strokeRect(340, 10, 280, 24);
+    ctx.fillStyle = "#fff4be";
+    ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🔔 LAST CALL! +30% FINAL-WAVE TIPS!", 480, 26);
+    ctx.restore();
+  }
+
+  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Incident Badge!
+  if (S && S.phase === "service" && S.tavernIncident) {
+    const inc = S.tavernIncident;
+    const pulse = 0.72 + 0.28 * Math.sin(now * 10);
+    const ix = inc.x, iy = inc.y - 44;
+    const frac = Math.max(0, inc.timer / inc.maxTimer);
+    ctx.save();
+    ctx.fillStyle = `rgba(140, 18, 26, ${pulse.toFixed(2)})`;
+    ctx.strokeStyle = "#ffe27a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ix - 66, iy - 18, 132, 34, 8);
+    else ctx.rect(ix - 66, iy - 18, 132, 34);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`⚡ ${inc.title}!`, ix, iy - 3);
+    ctx.fillStyle = "#ffe58f";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(`TAP TO STOP (${Math.ceil(inc.timer)}s)`, ix, iy + 10);
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(ix - 56, iy + 18, 112, 4);
+    ctx.fillStyle = "#ffe27a";
+    ctx.fillRect(ix - 56, iy + 18, Math.round(112 * frac), 4);
+    ctx.restore();
   }
 
   // Live Glowing Pour Combo Streak Pill (top-right of Taproom during active service)
@@ -1108,6 +1202,13 @@ function renderGameCanvas(dt) {
 function findEntityAtCanvas(cx, cy) {
   if (!S) return null;
   if (S.room === "taproom") {
+    // Check interactive Rowdy Brawl / Pickpocket Incident FIRST so tapping it stops it immediately!
+    if (S.phase === "service" && S.tavernIncident) {
+      const inc = S.tavernIncident;
+      if (Math.abs(cx - inc.x) <= 72 && Math.abs(cy - (inc.y - 42)) <= 32) {
+        return { kind: "incident", id: "tavern_incident", data: inc };
+      }
+    }
     for (let i = S.patrons.length - 1; i >= 0; i--) {
       const p = S.patrons[i];
       if (Math.hypot(p.x - cx, (p.y - 26) - cy) < 32) {
@@ -1607,4 +1708,112 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     const readiness = Math.round(((cyc / 6.0) * 100));
     drawDemoPill(ctx, 240, 246, `Train 5 Lv.7+ Heroes & Gather 🕵️ Intel for Weeks 51–52 Coup (${readiness}%)`, "rgba(28,10,24,0.94)", "#d4a24c", "#ffe58f", 10);
   }
+}
+
+/* ============================================================================
+   INTERACTIVE HAND-STYLED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
+   ============================================================================ */
+function renderKingdomMapCanvas(ctx, selectedId) {
+  const W = 620, H = 340;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
+  bg.addColorStop(0, "#f2dfb6");
+  bg.addColorStop(0.7, "#dfc189");
+  bg.addColorStop(1, "#b48a52");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(92, 54, 22, 0.45)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(13, 13, W - 26, H - 26);
+
+  // River winding south-east to Harbor
+  ctx.strokeStyle = "rgba(66, 118, 148, 0.55)";
+  ctx.lineWidth = 14;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(22, 312);
+  ctx.bezierCurveTo(170, 290, 270, 232, 390, 272);
+  ctx.bezierCurveTo(470, 298, 540, 260, 608, 292);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(130, 186, 214, 0.45)";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Mountain peaks along Whisper Ridge & Citadel North
+  const peaks = [[275,66],[302,52],[338,62],[488,48],[522,42],[562,54]];
+  ctx.fillStyle = "rgba(110, 78, 48, 0.42)";
+  ctx.strokeStyle = "rgba(74, 48, 26, 0.65)";
+  ctx.lineWidth = 1.4;
+  peaks.forEach(([px, py]) => {
+    ctx.beginPath(); ctx.moveTo(px - 22, py + 24); ctx.lineTo(px, py); ctx.lineTo(px + 22, py + 24); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  });
+
+  // Pine grove clusters near Outskirts & Millbrook
+  const pines = [[62,210],[82,196],[150,276],[186,154],[248,224],[144,126]];
+  ctx.fillStyle = "rgba(54, 92, 52, 0.48)";
+  pines.forEach(([tx, ty]) => {
+    ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(tx + 8, ty); ctx.lineTo(tx - 8, ty); ctx.closePath(); ctx.fill();
+  });
+
+  // Cobblestone road network connecting the 6 districts
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+  const roads = [[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]];
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = "rgba(96, 56, 24, 0.72)";
+  ctx.lineWidth = 2.4;
+  roads.forEach(([a, b]) => {
+    if (!districts[a] || !districts[b]) return;
+    ctx.beginPath();
+    ctx.moveTo(districts[a].x, districts[a].y);
+    ctx.lineTo(districts[b].x, districts[b].y);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Compass Rose
+  ctx.fillStyle = "rgba(82, 48, 22, 0.65)";
+  ctx.font = "bold 11px Georgia, serif"; ctx.textAlign = "center";
+  ctx.fillText("N", 56, 48);
+  ctx.strokeStyle = "rgba(82, 48, 22, 0.55)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(56, 68, 14, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(56, 52); ctx.lineTo(60, 68); ctx.lineTo(56, 84); ctx.lineTo(52, 68); ctx.closePath(); ctx.fill();
+
+  // Draw all 6 District Medallions colored by live rebellion control!
+  const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
+  districts.forEach(d => {
+    const status = d.statusFn ? d.statusFn(st) : "regime";
+    const isSel = selectedId === d.id;
+    const fillCol = status === "liberated" ? "#2655a8" : (status === "contested" ? "#c97b1e" : "#9c1f28");
+    const rimCol  = isSel ? "#fff2a8" : (status === "liberated" ? "#f3c852" : (status === "contested" ? "#ffe099" : "#ff8888"));
+    const icon    = status === "liberated" ? "🌹" : (status === "contested" ? "⚔️" : "🚩");
+
+    if (isSel || d.id === "outskirts") {
+      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.25)" : "rgba(243, 200, 82, 0.28)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, 24, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = fillCol;
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = isSel ? 3 : 2;
+    ctx.beginPath(); ctx.arc(d.x, d.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(icon, d.x, d.y + 1);
+
+    ctx.font = "bold 10.5px Georgia, serif";
+    const tw = ctx.measureText(d.name).width;
+    ctx.fillStyle = "rgba(32, 18, 9, 0.88)";
+    ctx.strokeStyle = rimCol; ctx.lineWidth = 1;
+    const px = Math.max(18, Math.min(W - tw - 28, d.x - tw / 2 - 6));
+    const py = d.y + 20;
+    ctx.fillRect(px, py, tw + 12, 17);
+    ctx.strokeRect(px, py, tw + 12, 17);
+    ctx.fillStyle = "#fff3d1";
+    ctx.textAlign = "left";
+    ctx.fillText(d.name, px + 6, py + 9.5);
+  });
+  ctx.restore();
 }

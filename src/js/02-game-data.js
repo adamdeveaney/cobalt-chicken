@@ -631,3 +631,101 @@ const TAVERN_QUIPS = {
     Cavalier:   ["Wind's shifting east — fine weather for riding.", "My mount's rested and eager for the next run."]
   }
 };
+
+/* --- 6 RECURRING VIP REGULARS (LOYALTY ARCS & GIFTS) --- */
+const VIP_REGULARS = [
+  {
+    id: "vip_rowan", name: "Old Miller Rowan", title: "Millbrook Grain Miller",
+    assetKey: "Patron_1_Male", tier: 1, reqTapLv: 1, favItem: "cobalt_ale",
+    greet: "Evening, barkeep! Pour me my usual Cobalt Ale!",
+    giftLv3: { kind: "pantry", ing: "hops", qty: 3, msg: "Rowan dropped off 3 free sacks of Millbrook Hops!" },
+    giftLv5: { kind: "susp", amt: -2, msg: "Rowan rallied the millers — local rumors cooled (-2 Suspicion)!" }
+  },
+  {
+    id: "vip_pip", name: "Dockhand Pip", title: "River Barge Runner",
+    assetKey: "Patron_2_Male", tier: 2, reqTapLv: 1, favItem: "woods_ale",
+    greet: "Fresh off the river barge — anything cold on tap?",
+    giftLv3: { kind: "intel", amt: 2, msg: "Pip slipped you river-barge patrol schedules (+2 🕵️ Intel)!" },
+    giftLv5: { kind: "gold", amt: 95, msg: "Pip tipped off his whole dock crew — a purse of +95g!" }
+  },
+  {
+    id: "vip_mira", name: "Lady Mira", title: "Discreet Merchant Heiress",
+    assetKey: "Patron_4_Female", tier: 4, reqTapLv: 2, favItem: "berry_cider",
+    greet: "Ah, my favorite sanctuary outside the walls...",
+    giftLv3: { kind: "gold", amt: 80, msg: "Lady Mira left an anonymous patronage purse (+80g)!" },
+    giftLv5: { kind: "intel", amt: 3, msg: "Lady Mira whispered Varek's court gossip (+3 🕵️ Intel)!" }
+  },
+  {
+    id: "vip_torin", name: "Forgehand Torin", title: "Outskirts Farrier",
+    assetKey: "Patron_3_Male", tier: 3, reqTapLv: 2, favItem: "hearth_stew",
+    greet: "Nothing beats a hot bowl after ten hours at the bellows!",
+    giftLv3: { kind: "pantry", ing: "herbs", qty: 3, msg: "Torin traded fresh highland Herbs for your hospitality (+3 Herbs)!" },
+    giftLv5: { kind: "gold", amt: 120, msg: "Torin repaired your cellar barrels & left +120g!" }
+  },
+  {
+    id: "vip_alistair", name: "Scribe Alistair", title: "Ex-Treasury Clerk",
+    assetKey: "Patron_5_Male", tier: 5, reqTapLv: 3, favItem: "spiced_mead",
+    greet: "Quiet table, warm mead — and no Red Banners, I trust?",
+    giftLv3: { kind: "intel", amt: 3, msg: "Alistair decoded a Regime tax manifest (+3 🕵️ Intel)!" },
+    giftLv5: { kind: "susp", amt: -2, msg: "Alistair quietly misplaced your tavern's audit file (-2 Suspicion)!" }
+  },
+  {
+    id: "vip_hargrove", name: "Capt. Hargrove", title: "Retired Border Captain",
+    assetKey: "Patron_5_Female", tier: 5, reqTapLv: 4, favItem: "honey_roast",
+    greet: "Fine establishment! Keep your chin up, barkeep.",
+    giftLv3: { kind: "intel", amt: 3, msg: "Hargrove sketched old citadel watch blind spots (+3 🕵️ Intel)!" },
+    giftLv5: { kind: "gold", amt: 180, msg: "Hargrove funded your underground war chest (+180g)!" }
+  }
+];
+
+/* --- INTERACTIVE KINGDOM REBELLION MAP DISTRICTS --- */
+const KINGDOM_DISTRICTS = [
+  {
+    id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 112, y: 248,
+    desc: "Your roadside stronghold — safe haven for the Guild and Petal & Thorn.",
+    statusFn: () => "liberated"
+  },
+  {
+    id: "millbrook", name: "Millbrook Crossroads", x: 224, y: 182,
+    desc: "Farming hamlets supplying hops & grain. Won over by building Guild presence & Taproom Lv.2+.",
+    statusFn: (s) => (s.taproomLv >= 3 || s.week >= 12) ? "liberated" : ((s.guildUnlocked || s.taproomLv >= 2) ? "contested" : "regime")
+  },
+  {
+    id: "whisper_ridge", name: "Whisper Ridge Watch", x: 318, y: 92,
+    desc: "Northern lookout posts & signal beacons. Weakened by Week 30 Recon & Stables/Forge expansion.",
+    statusFn: (s) => (s.endgame && s.endgame.recon30Done) ? "liberated" : ((s.week >= 20 || s.blacksmithLv >= 1) ? "contested" : "regime")
+  },
+  {
+    id: "harbor", name: "Harbor Customhouse", x: 382, y: 254,
+    desc: "River trade & smuggling routes. Swayed by thriving tavern cover, Stage bands & Taproom Lv.4+.",
+    statusFn: (s) => (s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "liberated" : ((s.stageBuilt || s.taproomLv >= 3) ? "contested" : "regime")
+  },
+  {
+    id: "garrison", name: "Garrison Quarter", x: 472, y: 162,
+    desc: "Red Banner barracks ringing the inner walls. Infiltrated via Week 40 Capitol Recon & Lv.7+ Council.",
+    statusFn: (s) => (s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "liberated" : ((s.endgame && s.endgame.recon30Done) || s.week >= 35 ? "contested" : "regime")
+  },
+  {
+    id: "citadel", name: "Citadel of Varek", x: 548, y: 84,
+    desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
+    statusFn: (s) => (s.phase === "victory") ? "liberated" : (s.week >= 51 ? "contested" : "regime")
+  }
+];
+
+/* --- 14 PERMANENT TAVERN MEDALLION ACHIEVEMENTS (PERSIST IN META) --- */
+const ACHIEVEMENTS = [
+  { id: "first_shift",   ico: "🍺", name: "Open for Business",    desc: "Complete your very first 90-second service shift." },
+  { id: "streak_5",      ico: "🔥", name: "Steady Hand",          desc: "Chain a 5× Good/Perfect pour streak in one shift." },
+  { id: "streak_10",     ico: "⚡", name: "Not a Drop Spilled",   desc: "Chain a blazing 10× pour streak in a single shift." },
+  { id: "gold_1000",     ico: "💰", name: "Prosperous Innkeep",   desc: "Earn 1,000 lifetime gold across a campaign." },
+  { id: "vip_friend",    ico: "⭐", name: "Friend of the Valley", desc: "Reach Loyalty 3 with any named VIP Regular." },
+  { id: "bouncer",       ico: "🥊", name: "Keep the Peace",       desc: "Stop a rowdy tavern brawl or pickpocket mid-shift." },
+  { id: "last_call",     ico: "🔔", name: "Last Call Legend",     desc: "Serve 3+ guests during a Last Call bonus surge." },
+  { id: "full_guild",    ico: "🛡️", name: "Founders of the Guild",desc: "Have 5 or more hired operatives on your Guild roster." },
+  { id: "band_night",    ico: "🎸", name: "Raise the Roof",       desc: "Host a live Weekend Band on your taproom stage." },
+  { id: "horse_gen2",    ico: "🐎", name: "Pedigree Breeder",     desc: "Breed a Generation 2 or higher warhorse at the Stables." },
+  { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Taproom Lv.3)." },
+  { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Upgrade The Cobalt Chicken all the way to Taproom Lv.5." },
+  { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 20 without ever exceeding 3 Suspicion." },
+  { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 52 Coup Finale!" }
+];

@@ -1260,6 +1260,83 @@ canvas#game-canvas {
   cursor: pointer;
 }
 
+/* Gilded Achievement Medallion Toast */
+.achievement-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 240;
+  pointer-events: none;
+  background: linear-gradient(180deg, #3c220c 0%, #1d0f06 100%);
+  color: #fff3d0;
+  border: 2px solid #f3c852;
+  border-radius: 10px;
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.82), 0 0 18px rgba(243, 200, 82, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.achievement-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.ach-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 92, 46, 0.35);
+  background: rgba(24, 14, 8, 0.25);
+  font-size: 11px;
+  opacity: 0.55;
+}
+.ach-card.unlocked {
+  opacity: 1;
+  border-color: #c88f28;
+  background: linear-gradient(180deg, rgba(243, 200, 82, 0.22) 0%, rgba(168, 108, 22, 0.14) 100%);
+}
+.ach-ico { font-size: 18px; line-height: 1; flex-shrink: 0; }
+
+/* EOD Shift MVP & 7-Day Profit Sparkline */
+.eod-mvp-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.eod-mvp-tile {
+  background: rgba(34, 20, 10, 0.12);
+  border: 1.5px solid #96652c;
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.eod-mvp-tile b { display: block; font-size: 12.5px; color: #5c2a08; }
+.eod-mvp-tile span { font-size: 10px; color: #5e442c; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Kingdom Rebellion Map Modal */
+.map-modal { max-width: 720px !important; width: min(94vw, 720px) !important; }
+#kingdom-map-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid #7d4e1f;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
 /* Band booking card concept art thumbnail */
 .band-book-thumb {
   width: 100%;

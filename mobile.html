@@ -1278,6 +1278,83 @@ canvas#game-canvas {
   cursor: pointer;
 }
 
+/* Gilded Achievement Medallion Toast */
+.achievement-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 240;
+  pointer-events: none;
+  background: linear-gradient(180deg, #3c220c 0%, #1d0f06 100%);
+  color: #fff3d0;
+  border: 2px solid #f3c852;
+  border-radius: 10px;
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.82), 0 0 18px rgba(243, 200, 82, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.achievement-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.ach-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 92, 46, 0.35);
+  background: rgba(24, 14, 8, 0.25);
+  font-size: 11px;
+  opacity: 0.55;
+}
+.ach-card.unlocked {
+  opacity: 1;
+  border-color: #c88f28;
+  background: linear-gradient(180deg, rgba(243, 200, 82, 0.22) 0%, rgba(168, 108, 22, 0.14) 100%);
+}
+.ach-ico { font-size: 18px; line-height: 1; flex-shrink: 0; }
+
+/* EOD Shift MVP & 7-Day Profit Sparkline */
+.eod-mvp-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.eod-mvp-tile {
+  background: rgba(34, 20, 10, 0.12);
+  border: 1.5px solid #96652c;
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.eod-mvp-tile b { display: block; font-size: 12.5px; color: #5c2a08; }
+.eod-mvp-tile span { font-size: 10px; color: #5e442c; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Kingdom Rebellion Map Modal */
+.map-modal { max-width: 720px !important; width: min(94vw, 720px) !important; }
+#kingdom-map-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid #7d4e1f;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
 /* Band booking card concept art thumbnail */
 .band-book-thumb {
   width: 100%;
@@ -1790,6 +1867,13 @@ canvas#game-canvas {
   font-size: 10.5px !important;
   padding: 4px 11px !important;
 }
+.achievement-toast {
+  bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  padding: 6px 12px !important;
+  font-size: 11px !important;
+}
+.map-modal { max-width: min(95vw, 680px) !important; }
+.ach-grid { grid-template-columns: repeat(2, 1fr) !important; }
 
 </style>
 </head>
@@ -1878,6 +1962,7 @@ canvas#game-canvas {
       <button class="btn sm" id="btn-audio" data-action="toggle-audio" title="Toggle Audio">🔊 Audio</button>
       <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]">🛡️ Guild (<span id="btn-guild-cnt">1/3</span>)</button>
       <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board">📜 Missions (<span id="btn-msn-cnt">0</span>)</button>
+      <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]">🗺️ Map</button>
       <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]">🌹 Society (<span id="btn-soc-cnt">0/5</span>)</button>
       <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]">🍺 Chalkboard</button>
       <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]">🔨 Upgrades</button>
@@ -2230,8 +2315,22 @@ canvas#game-canvas {
   </div>
 </div>
 
+<!-- 11c. INTERACTIVE KINGDOM REBELLION MAP MODAL -->
+<div class="modal-backdrop" id="modal-map">
+  <div class="modal skin-parchment map-modal">
+    <h2>
+      <span>🗺️ Kingdom Rebellion Map — Province of the Cobalt Rose</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div id="map-modal-body"></div>
+  </div>
+</div>
+
 <!-- Subtle "Now Playing" Music Ticker Pill -->
 <div class="now-playing-pill" id="now-playing-pill" aria-live="polite"></div>
+
+<!-- Gilded Achievement Medallion Unlock Banner -->
+<div class="achievement-toast" id="achievement-toast" aria-live="polite"></div>
 
 <!-- 1-Tap Mid-Shift Overprice Alert Banner -->
 <button class="overprice-alert" id="overprice-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to lower price"></button>
@@ -3309,6 +3408,104 @@ const TAVERN_QUIPS = {
   }
 };
 
+/* --- 6 RECURRING VIP REGULARS (LOYALTY ARCS & GIFTS) --- */
+const VIP_REGULARS = [
+  {
+    id: "vip_rowan", name: "Old Miller Rowan", title: "Millbrook Grain Miller",
+    assetKey: "Patron_1_Male", tier: 1, reqTapLv: 1, favItem: "cobalt_ale",
+    greet: "Evening, barkeep! Pour me my usual Cobalt Ale!",
+    giftLv3: { kind: "pantry", ing: "hops", qty: 3, msg: "Rowan dropped off 3 free sacks of Millbrook Hops!" },
+    giftLv5: { kind: "susp", amt: -2, msg: "Rowan rallied the millers — local rumors cooled (-2 Suspicion)!" }
+  },
+  {
+    id: "vip_pip", name: "Dockhand Pip", title: "River Barge Runner",
+    assetKey: "Patron_2_Male", tier: 2, reqTapLv: 1, favItem: "woods_ale",
+    greet: "Fresh off the river barge — anything cold on tap?",
+    giftLv3: { kind: "intel", amt: 2, msg: "Pip slipped you river-barge patrol schedules (+2 🕵️ Intel)!" },
+    giftLv5: { kind: "gold", amt: 95, msg: "Pip tipped off his whole dock crew — a purse of +95g!" }
+  },
+  {
+    id: "vip_mira", name: "Lady Mira", title: "Discreet Merchant Heiress",
+    assetKey: "Patron_4_Female", tier: 4, reqTapLv: 2, favItem: "berry_cider",
+    greet: "Ah, my favorite sanctuary outside the walls...",
+    giftLv3: { kind: "gold", amt: 80, msg: "Lady Mira left an anonymous patronage purse (+80g)!" },
+    giftLv5: { kind: "intel", amt: 3, msg: "Lady Mira whispered Varek's court gossip (+3 🕵️ Intel)!" }
+  },
+  {
+    id: "vip_torin", name: "Forgehand Torin", title: "Outskirts Farrier",
+    assetKey: "Patron_3_Male", tier: 3, reqTapLv: 2, favItem: "hearth_stew",
+    greet: "Nothing beats a hot bowl after ten hours at the bellows!",
+    giftLv3: { kind: "pantry", ing: "herbs", qty: 3, msg: "Torin traded fresh highland Herbs for your hospitality (+3 Herbs)!" },
+    giftLv5: { kind: "gold", amt: 120, msg: "Torin repaired your cellar barrels & left +120g!" }
+  },
+  {
+    id: "vip_alistair", name: "Scribe Alistair", title: "Ex-Treasury Clerk",
+    assetKey: "Patron_5_Male", tier: 5, reqTapLv: 3, favItem: "spiced_mead",
+    greet: "Quiet table, warm mead — and no Red Banners, I trust?",
+    giftLv3: { kind: "intel", amt: 3, msg: "Alistair decoded a Regime tax manifest (+3 🕵️ Intel)!" },
+    giftLv5: { kind: "susp", amt: -2, msg: "Alistair quietly misplaced your tavern's audit file (-2 Suspicion)!" }
+  },
+  {
+    id: "vip_hargrove", name: "Capt. Hargrove", title: "Retired Border Captain",
+    assetKey: "Patron_5_Female", tier: 5, reqTapLv: 4, favItem: "honey_roast",
+    greet: "Fine establishment! Keep your chin up, barkeep.",
+    giftLv3: { kind: "intel", amt: 3, msg: "Hargrove sketched old citadel watch blind spots (+3 🕵️ Intel)!" },
+    giftLv5: { kind: "gold", amt: 180, msg: "Hargrove funded your underground war chest (+180g)!" }
+  }
+];
+
+/* --- INTERACTIVE KINGDOM REBELLION MAP DISTRICTS --- */
+const KINGDOM_DISTRICTS = [
+  {
+    id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 112, y: 248,
+    desc: "Your roadside stronghold — safe haven for the Guild and Petal & Thorn.",
+    statusFn: () => "liberated"
+  },
+  {
+    id: "millbrook", name: "Millbrook Crossroads", x: 224, y: 182,
+    desc: "Farming hamlets supplying hops & grain. Won over by building Guild presence & Taproom Lv.2+.",
+    statusFn: (s) => (s.taproomLv >= 3 || s.week >= 12) ? "liberated" : ((s.guildUnlocked || s.taproomLv >= 2) ? "contested" : "regime")
+  },
+  {
+    id: "whisper_ridge", name: "Whisper Ridge Watch", x: 318, y: 92,
+    desc: "Northern lookout posts & signal beacons. Weakened by Week 30 Recon & Stables/Forge expansion.",
+    statusFn: (s) => (s.endgame && s.endgame.recon30Done) ? "liberated" : ((s.week >= 20 || s.blacksmithLv >= 1) ? "contested" : "regime")
+  },
+  {
+    id: "harbor", name: "Harbor Customhouse", x: 382, y: 254,
+    desc: "River trade & smuggling routes. Swayed by thriving tavern cover, Stage bands & Taproom Lv.4+.",
+    statusFn: (s) => (s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "liberated" : ((s.stageBuilt || s.taproomLv >= 3) ? "contested" : "regime")
+  },
+  {
+    id: "garrison", name: "Garrison Quarter", x: 472, y: 162,
+    desc: "Red Banner barracks ringing the inner walls. Infiltrated via Week 40 Capitol Recon & Lv.7+ Council.",
+    statusFn: (s) => (s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "liberated" : ((s.endgame && s.endgame.recon30Done) || s.week >= 35 ? "contested" : "regime")
+  },
+  {
+    id: "citadel", name: "Citadel of Varek", x: 548, y: 84,
+    desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
+    statusFn: (s) => (s.phase === "victory") ? "liberated" : (s.week >= 51 ? "contested" : "regime")
+  }
+];
+
+/* --- 14 PERMANENT TAVERN MEDALLION ACHIEVEMENTS (PERSIST IN META) --- */
+const ACHIEVEMENTS = [
+  { id: "first_shift",   ico: "🍺", name: "Open for Business",    desc: "Complete your very first 90-second service shift." },
+  { id: "streak_5",      ico: "🔥", name: "Steady Hand",          desc: "Chain a 5× Good/Perfect pour streak in one shift." },
+  { id: "streak_10",     ico: "⚡", name: "Not a Drop Spilled",   desc: "Chain a blazing 10× pour streak in a single shift." },
+  { id: "gold_1000",     ico: "💰", name: "Prosperous Innkeep",   desc: "Earn 1,000 lifetime gold across a campaign." },
+  { id: "vip_friend",    ico: "⭐", name: "Friend of the Valley", desc: "Reach Loyalty 3 with any named VIP Regular." },
+  { id: "bouncer",       ico: "🥊", name: "Keep the Peace",       desc: "Stop a rowdy tavern brawl or pickpocket mid-shift." },
+  { id: "last_call",     ico: "🔔", name: "Last Call Legend",     desc: "Serve 3+ guests during a Last Call bonus surge." },
+  { id: "full_guild",    ico: "🛡️", name: "Founders of the Guild",desc: "Have 5 or more hired operatives on your Guild roster." },
+  { id: "band_night",    ico: "🎸", name: "Raise the Roof",       desc: "Host a live Weekend Band on your taproom stage." },
+  { id: "horse_gen2",    ico: "🐎", name: "Pedigree Breeder",     desc: "Breed a Generation 2 or higher warhorse at the Stables." },
+  { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Taproom Lv.3)." },
+  { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Upgrade The Cobalt Chicken all the way to Taproom Lv.5." },
+  { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 20 without ever exceeding 3 Suspicion." },
+  { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 52 Coup Finale!" }
+];
+
 
 // >>> SOURCE: src/js/03-storage-assets-audio.js
 /* ============================================================================
@@ -3345,7 +3542,8 @@ let META = {
   reducedEffects: false,
   onboardingDismissed: false,
   musicVol: 0.78,
-  sfxVol: 0.85
+  sfxVol: 0.85,
+  achievements: {}
 };
 
 function loadMetaProfile() {
@@ -3361,9 +3559,22 @@ function loadMetaProfile() {
       META.onboardingDismissed = !!p.onboardingDismissed;
       if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
       if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
+      if (p.achievements && typeof p.achievements === "object") META.achievements = Object.assign({}, p.achievements);
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
     }
   } catch (e) {}
+}
+function unlockAchievement(achId) {
+  if (!achId || !META) return false;
+  if (!META.achievements) META.achievements = {};
+  if (META.achievements[achId]) return false;
+  const def = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.find(a => a.id === achId) : null;
+  if (!def) return false;
+  META.achievements[achId] = Date.now();
+  saveMetaProfile();
+  if (typeof SoundEngine !== "undefined" && SoundEngine.playSFX) SoundEngine.playSFX("achievement");
+  if (typeof showAchievementToast === "function") showAchievementToast(def);
+  return true;
 }
 function saveMetaProfile() {
   safeSetStorage("cobalt_chicken_meta_profile", JSON.stringify(META));
@@ -3972,6 +4183,27 @@ const SoundEngine = {
       case "victory":
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
           this.tone(n, 0.30, "triangle", 0.08, null, i * 0.09);
+        });
+        break;
+      case "last_call_bell":
+        // Bright brass tavern last-call bell (double ring!)
+        [0, 0.24].forEach(d => {
+          this.tone(1046.5, 0.45, "sine", 0.068, null, d);
+          this.tone(2093.0, 0.30, "sine", 0.036, null, d);
+          this.tone(1567.98, 0.36, "triangle", 0.028, null, d + 0.01);
+        });
+        break;
+      case "brawl_stop":
+        // Heavy thump + crisp heroic chime
+        this.noise(0.09, 260, 1.1, 0.065);
+        this.tone(392.0, 0.12, "triangle", 0.07, 523.25, 0.04);
+        this.tone(659.25, 0.20, "sine", 0.065, null, 0.10);
+        break;
+      case "achievement":
+        // Shimmering royal medallion fanfare
+        [587.33, 739.99, 880.0, 1174.66].forEach((n, i) => {
+          this.tone(n, 0.32, "triangle", 0.065, null, i * 0.08);
+          this.tone(n * 2, 0.18, "sine", 0.025, null, i * 0.08 + 0.02);
         });
         break;
       case "defeat":
@@ -5062,6 +5294,13 @@ function createNewCampaignState(diffId) {
     knownReactions,
     chalkboard: ["cobalt_ale", "", "", ""],
     patrons: [],
+    vipLoyalty: {},
+    dailyHistory: [],
+    peakSuspicion: 0,
+    lastCallRung: false,
+    lastCallServed: 0,
+    tavernIncident: null,
+    incidentDoneToday: false,
     vesperaArrived: false,
     guildUnlocked: false,
     guild: [],
@@ -5457,6 +5696,7 @@ function adjustSuspicion(delta, reason = "") {
   if (!S || S.week >= 51 || S.phase === "gameover") return;
   const old = S.suspicion;
   S.suspicion = Math.max(0, Math.min(10, S.suspicion + delta));
+  if (S.suspicion > (S.peakSuspicion || 0)) S.peakSuspicion = S.suspicion;
   if (S.suspicion !== old && reason) {
     addLog(`${reason} (${delta > 0 ? "+" : ""}${delta} Suspicion → ${S.suspicion}/10)`, delta > 0 ? "#ff8a8a" : "#72e698");
   }
@@ -5535,7 +5775,7 @@ function spawnPatron(forceType = null) {
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
   const gender = Math.random() < 0.5 ? "Male" : "Female";
 
-  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman";
+  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman", vipDef = null;
   if (isSoldier) {
     const isOfficer = S.taproomLv >= 3 && Math.random() < 0.32;
     assetKey = `${isOfficer ? "Regime_Officer" : "Regime_Soldier"}_${gender}`;
@@ -5546,20 +5786,35 @@ function spawnPatron(forceType = null) {
     if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
     if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
   } else {
-    const weights = [];
-    for (let t = 1; t <= S.taproomLv; t++) {
-      let w = 10;
-      if (t === 4 && (S.blacksmithLv >= 1 || S.stablesBuilt)) w += 6;
-      if (t === 5 && (S.stageBuilt || S.horses.some(h => h.stars >= 3.0))) w += 8;
-      if (isWeekendBandActive() && (S.bookedBand === "glassharbor" || S.bookedBand === "silverline") && t >= 4) w += 8;
-      for (let i = 0; i < w; i++) weights.push(t);
+    // 16% chance to welcome a named recurring VIP Regular (max 1 VIP seated at a time!)
+    const hasVipNow = S.patrons.some(p => p.vipId && p.state !== "leaving");
+    const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
+      ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
+      : [];
+    if (eligVips.length && Math.random() < 0.16) {
+      vipDef = eligVips[Math.floor(Math.random() * eligVips.length)];
+      tier = vipDef.tier;
+      assetKey = vipDef.assetKey;
+      roleLabel = `★ ${vipDef.name}`;
+      basePatience = (PATRON_TIERS[tier] ? PATRON_TIERS[tier].patience : 24) + 5;
+      baseSpeed = 1.06;
+      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
+    } else {
+      const weights = [];
+      for (let t = 1; t <= S.taproomLv; t++) {
+        let w = 10;
+        if (t === 4 && (S.blacksmithLv >= 1 || S.stablesBuilt)) w += 6;
+        if (t === 5 && (S.stageBuilt || S.horses.some(h => h.stars >= 3.0))) w += 8;
+        if (isWeekendBandActive() && (S.bookedBand === "glassharbor" || S.bookedBand === "silverline") && t >= 4) w += 8;
+        for (let i = 0; i < w; i++) weights.push(t);
+      }
+      tier = weights[Math.floor(Math.random() * weights.length)] || 1;
+      assetKey = `Patron_${tier}_${gender}`;
+      roleLabel = PATRON_TIERS[tier].name;
+      basePatience = PATRON_TIERS[tier].patience;
+      baseSpeed = PATRON_TIERS[tier].speed;
+      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
     }
-    tier = weights[Math.floor(Math.random() * weights.length)] || 1;
-    assetKey = `Patron_${tier}_${gender}`;
-    roleLabel = PATRON_TIERS[tier].name;
-    basePatience = PATRON_TIERS[tier].patience;
-    baseSpeed = PATRON_TIERS[tier].speed;
-    if (S.room === "taproom") SoundEngine.playSFX("door_bell");
   }
 
   const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
@@ -5570,6 +5825,9 @@ function spawnPatron(forceType = null) {
   S.patrons.push({
     id: nextUid("pat"),
     isSoldier, tier, gender, roleLabel, assetKey,
+    vipId: vipDef ? vipDef.id : null,
+    vipFav: vipDef ? vipDef.favItem : null,
+    vipGreet: vipDef ? vipDef.greet : null,
     seatId: seat.id, seatClock: seat.clock || 6,
     x: MAP_COORDS.door.x, y: MAP_COORDS.door.y,
     clock: 12, speed: walkSpeed, path,
@@ -5579,6 +5837,38 @@ function spawnPatron(forceType = null) {
     drinkTimer: 0, bubbleText: ""
   });
   return true;
+}
+
+function resolveTavernIncident() {
+  if (!S || !S.tavernIncident) return false;
+  const inc = S.tavernIncident;
+  S.tavernIncident = null;
+  S.gold += 12;
+  if (S.suspicion > 0) adjustSuspicion(-1, `${inc.title} swiftly quelled`);
+  if (S.dailyStats) S.dailyStats.incidentsStopped = (S.dailyStats.incidentsStopped || 0) + 1;
+  SoundEngine.playSFX("brawl_stop");
+  if (typeof triggerHaptic === "function") triggerHaptic([16, 20, 24]);
+  spawnServeParticles(inc.x, inc.y - 16, "perfect");
+  addFloatText(inc.x, inc.y - 42, "🥊 Peace Kept! +12g · -1 Susp!", "#72e698");
+  addLog(`Your staff swiftly broke up a ${inc.title}! (+12g, -1 Suspicion)`, "#72e698");
+  if (typeof unlockAchievement === "function") unlockAchievement("bouncer");
+  saveActiveRun();
+  return true;
+}
+
+function checkAllAchievements() {
+  if (!S || typeof unlockAchievement !== "function") return;
+  if (S.pourStreak >= 5) unlockAchievement("streak_5");
+  if (S.pourStreak >= 10) unlockAchievement("streak_10");
+  if (S.stats && S.stats.totalGoldEarned >= 1000) unlockAchievement("gold_1000");
+  if (S.guild && S.guild.length >= 5) unlockAchievement("full_guild");
+  if (isWeekendBandActive()) unlockAchievement("band_night");
+  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2)) unlockAchievement("horse_gen2");
+  if (S.taproomLv >= 3) unlockAchievement("sanctum_open");
+  if (S.taproomLv >= 5) unlockAchievement("royal_tavern");
+  if (S.week >= 20 && (S.peakSuspicion || 0) <= 3) unlockAchievement("ghost_cover");
+  if (S.lastCallServed >= 3) unlockAchievement("last_call");
+  if (S.vipLoyalty && Object.values(S.vipLoyalty).some(v => v >= 3)) unlockAchievement("vip_friend");
 }
 
 function startServiceShift() {
@@ -5598,14 +5888,19 @@ function startServiceShift() {
   S.shiftElapsed = 0;
   S.spawnTimer = 0.7;
   S.patrons = [];
-  S.dailyStats = { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 };
+  S.dailyStats = { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0, itemCounts: {}, bestStreakToday: 0, vipsServed: 0, incidentsStopped: 0 };
   S.pourStreak = 0;
+  S.lastCallRung = false;
+  S.lastCallServed = 0;
+  S.tavernIncident = null;
+  S.incidentDoneToday = false;
   S.stipendClaimedToday = false;
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   manualPaused = false;
   holdState.active = false;
   holdState.latched = false;
-  addLog(`Doors opened at 8:00 AM! Menu prices locked for the 90s shift.`, "#f3c852");
+  addLog(`Doors opened at 8:00 AM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  checkAllAchievements();
   saveActiveRun();
 }
 
@@ -5773,11 +6068,14 @@ function completeServePatron(patron, quality) {
   // Update Pour Combo Streak (Good / Perfect pours build Tavern Momentum!)
   if (quality === "perfect" || quality === "good") {
     S.pourStreak = (S.pourStreak || 0) + 1;
+    if (S.dailyStats && S.pourStreak > (S.dailyStats.bestStreakToday || 0)) S.dailyStats.bestStreakToday = S.pourStreak;
     if (S.stats && S.pourStreak > (S.stats.bestStreak || 0)) S.stats.bestStreak = S.pourStreak;
   } else {
     S.pourStreak = 0;
   }
   const streakBonus = S.pourStreak >= 8 ? 0.35 : (S.pourStreak >= 5 ? 0.20 : (S.pourStreak >= 3 ? 0.10 : 0));
+  const lastCallBonus = S.lastCallRung ? 0.30 : 0;
+  const vipBonus = (patron.vipId && (reaction === "fair" || reaction === "cheap")) ? 0.50 : 0;
 
   const baseEarned = Math.max(1, Math.round(price * diff.payoutMult));
   let tipGold = 0;
@@ -5814,7 +6112,7 @@ function completeServePatron(patron, quality) {
           if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.40;
           if (S.bookedBand === "silverline") bandItemMult += 0.45;
         }
-        const rawTip = price * (sweetBonus + pourBonus + streakBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
+        const rawTip = price * (sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -5839,6 +6137,30 @@ function completeServePatron(patron, quality) {
   S.dailyStats.served += 1;
   S.dailyStats.salesGold += baseEarned;
   S.dailyStats.tipGold += tipGold;
+  if (!S.dailyStats.itemCounts) S.dailyStats.itemCounts = {};
+  if (item) S.dailyStats.itemCounts[item.id] = (S.dailyStats.itemCounts[item.id] || 0) + 1;
+  if (S.lastCallRung) S.lastCallServed = (S.lastCallServed || 0) + 1;
+  // VIP Regular Loyalty Progression & Special Gifts at Loyalty 3 and 5!
+  if (patron.vipId && (reaction === "fair" || reaction === "cheap")) {
+    if (!S.vipLoyalty) S.vipLoyalty = {};
+    const newLoy = (S.vipLoyalty[patron.vipId] || 0) + 1;
+    S.vipLoyalty[patron.vipId] = newLoy;
+    S.dailyStats.vipsServed = (S.dailyStats.vipsServed || 0) + 1;
+    const vDef = (typeof VIP_REGULARS !== "undefined") ? VIP_REGULARS.find(v => v.id === patron.vipId) : null;
+    if (vDef) {
+      addFloatText(patron.x, patron.y - 64, `★ ${vDef.name} Loyalty ${newLoy}!`, "#ffe58f");
+      const gift = newLoy === 3 ? vDef.giftLv3 : (newLoy === 5 ? vDef.giftLv5 : null);
+      if (gift) {
+        if (gift.kind === "pantry") S.pantry[gift.ing] = (S.pantry[gift.ing] || 0) + gift.qty;
+        else if (gift.kind === "gold") S.gold += gift.amt;
+        else if (gift.kind === "intel") S.intel += gift.amt;
+        else if (gift.kind === "susp" && S.suspicion > 0) adjustSuspicion(gift.amt, `${vDef.name} cooled rumors`);
+        addLog(`★ VIP Gift (${vDef.name}): ${gift.msg}`, "#ffe58f");
+        if (typeof spawnTavernQuip === "function") spawnTavernQuip(patron.x, patron.y - 78, gift.msg);
+      }
+    }
+  }
+  if (typeof checkAllAchievements === "function") checkAllAchievements();
   if (S.stats) {
     S.stats.totalServed += 1;
     S.stats.totalGoldEarned += totalGold;
@@ -5903,6 +6225,41 @@ function updateServiceShift(rawDt) {
   if (S.phase !== "service") return;
   S.shiftElapsed += dt;
 
+  // 7:30 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
+  if (!S.lastCallRung && S.shiftElapsed >= SHIFT_DURATION - 15) {
+    S.lastCallRung = true;
+    SoundEngine.playSFX("last_call_bell");
+    addLog("🔔 LAST CALL (7:30 PM)! Clear the final wave for +30% Bonus Tips!", "#ffe58f");
+    addFloatText(480, 120, "🔔 LAST CALL! +30% BONUS TIPS!", "#ffe58f");
+  }
+
+  // Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Mini-Event (Lv.2+, max 1/shift)
+  if (S.tavernIncident) {
+    S.tavernIncident.timer -= dt;
+    if (S.tavernIncident.timer <= 0) {
+      const inc = S.tavernIncident;
+      S.tavernIncident = null;
+      addFloatText(inc.x, inc.y - 40, `⚠️ ${inc.title} escalated! +1 Susp`, "#ff6b6b");
+      adjustSuspicion(1, `Unchecked ${inc.title} drew patrol attention`);
+      if (S.phase === "gameover") return;
+    }
+  } else if (!S.incidentDoneToday && S.taproomLv >= 2 && S.shiftElapsed >= 24 && S.shiftElapsed <= 66) {
+    const seatedCivs = S.patrons.filter(p => (p.state === "waiting" || p.state === "drinking") && !p.isSoldier && !p.vipId);
+    if (seatedCivs.length >= 2 && Math.random() < dt * 0.045) {
+      S.incidentDoneToday = true;
+      const targetP = seatedCivs[Math.floor(Math.random() * seatedCivs.length)];
+      const isBrawl = Math.random() < 0.55;
+      S.tavernIncident = {
+        x: targetP.x, y: targetP.y, seatId: targetP.seatId,
+        kind: isBrawl ? "brawl" : "pickpocket",
+        title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
+        timer: 10.5, maxTimer: 10.5
+      };
+      SoundEngine.playSFX("soldier_alert");
+      addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+    }
+  }
+
   // Periodic ambient living tavern chatter from idle heroes in the Taproom!
   if (S.room === "taproom" && S.guild && S.guild.length) {
     quipCooldown -= rawDt;
@@ -5958,8 +6315,18 @@ function updateServiceShift(rawDt) {
           sendPatronOut(p, "💸");
         } else {
           p.state = "waiting";
-          p.orderId = ord.itemId;
-          p.isSwill = !!ord.isSwill;
+          // VIP Regular prefers their favorite item if currently on the Chalkboard!
+          if (p.vipFav && S.chalkboard.includes(p.vipFav)) {
+            p.orderId = p.vipFav;
+            p.isSwill = false;
+          } else {
+            p.orderId = ord.itemId;
+            p.isSwill = !!ord.isSwill;
+          }
+          if (p.vipGreet && typeof spawnTavernQuip === "function") {
+            spawnTavernQuip(p.x, p.y - 68, p.vipGreet);
+            p.vipGreet = null;
+          }
           if (holdState.latched && !holdState.active) beginHoldServe(p.id);
         }
       }
@@ -6818,6 +7185,19 @@ function endShiftAt8PM() {
   }
 
   S.eodSummary = lines;
+  // Record rolling 7-day Profit & Suspicion history for the EOD Sparkline Chart
+  if (!Array.isArray(S.dailyHistory)) S.dailyHistory = [];
+  const todayGold = (S.dailyStats ? (S.dailyStats.salesGold || 0) + (S.dailyStats.tipGold || 0) : 0);
+  S.dailyHistory.push({
+    tag: `W${S.week} ${DAYS_OF_WEEK[S.dayIdx]}`,
+    gold: todayGold,
+    susp: S.suspicion,
+    served: S.dailyStats ? (S.dailyStats.served || 0) : 0
+  });
+  if (S.dailyHistory.length > 7) S.dailyHistory.shift();
+  S.tavernIncident = null;
+  if (typeof unlockAchievement === "function") unlockAchievement("first_shift");
+  if (typeof checkAllAchievements === "function") checkAllAchievements();
   saveActiveRun(); // Checkpoint BEFORE any optional ad/stipend
   if (typeof openModal === "function") openModal("modal-eod");
 }
@@ -6865,6 +7245,7 @@ function triggerCampaignEnd(won, title, detail) {
   if (won) {
     META.victories[S.diffId] = (META.victories[S.diffId] || 0) + 1;
     if (S.diffId === "hard" || S.diffId === "reallife") META.realLifeUnlocked = true;
+    if (typeof unlockAchievement === "function") unlockAchievement("liberator");
     saveMetaProfile();
     SoundEngine.playSFX("victory");
   } else {
@@ -7368,6 +7749,44 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillRect(0, 155, 960, 295);
   }
 
+  // Living Taproom Trophy Wall (physical wall mementos unlocked by campaign & meta milestones!)
+  if (S) {
+    ctx.save();
+    // 1. Golden Tankard Plaque on Hearth Chimney Mantle (1,000g+ lifetime gold)
+    if ((S.stats && S.stats.totalGoldEarned >= 1000) || (META.achievements && META.achievements.gold_1000)) {
+      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.5;
+      ctx.fillRect(114, 178, 22, 24); ctx.strokeRect(114, 178, 22, 24);
+      ctx.fillStyle = "#ffe58f"; ctx.fillRect(120, 184, 10, 11);
+      ctx.fillStyle = "#fff8d6"; ctx.fillRect(121, 183, 8, 3);
+    }
+    // 2. Touring Band Encore Poster pinned on East Wall Timber Pillar (when Stage built or Band hosted)
+    if (S.stageBuilt && (S.bookedBand || (META.achievements && META.achievements.band_night))) {
+      ctx.fillStyle = "#f2dfb8"; ctx.strokeStyle = "#5c3314"; ctx.lineWidth = 1.2;
+      ctx.fillRect(746, 152, 22, 28); ctx.strokeRect(746, 152, 22, 28);
+      ctx.fillStyle = "#8a222b"; ctx.fillRect(749, 156, 16, 6);
+      ctx.fillStyle = "#361e0e"; ctx.font = "bold 9px serif"; ctx.textAlign = "center";
+      ctx.fillText("♪", 757, 174);
+    }
+    // 3. Master Alchemist / 10x Streak Medallion on Back-Bar Arch Pillar
+    if (S.tapTier >= 3 || (S.stats && S.stats.bestStreak >= 10) || (META.achievements && META.achievements.streak_10)) {
+      ctx.fillStyle = "#193a47"; ctx.strokeStyle = "#66e0ff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(646, 158, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffe58f"; ctx.beginPath(); ctx.arc(646, 158, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    // 4. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
+    const totalWins = META && META.victories ? Object.values(META.victories).reduce((a, b) => a + (b || 0), 0) : 0;
+    if (totalWins > 0) {
+      ctx.fillStyle = "#1b3a78"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(426, 128); ctx.lineTo(446, 128); ctx.lineTo(446, 156);
+      ctx.lineTo(436, 164); ctx.lineTo(426, 156); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffd966"; ctx.font = "bold 10px serif"; ctx.textAlign = "center";
+      ctx.fillText("🌹", 436, 148);
+    }
+    ctx.restore();
+  }
+
   // Warm flickering hearth firelight overlay (bottom-left fireplace in Taproom_Level_1..5)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     const flick = 0.85 + Math.sin(now * 9.5) * 0.09 + Math.sin(now * 17.3) * 0.05;
@@ -7689,8 +8108,19 @@ function drawTaproomScene(ctx, dt) {
             ctx.fillText(it ? it.emoji : "🪣", p.x, bubY + 16);
           }
 
-          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner Crest for Regime Patrols!
+          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner / VIP Gold Crest!
           const pCol = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
+          if (p.vipId) {
+            const vPulse = 0.78 + 0.22 * Math.sin(now * 6);
+            ctx.save();
+            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
+            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.3;
+            ctx.fillRect(p.x - 19, bubY - 15, 38, 13);
+            ctx.strokeRect(p.x - 19, bubY - 15, 38, 13);
+            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("★ VIP", p.x, bubY - 5);
+            ctx.restore();
+          }
           if (p.isSoldier) {
             const pulse = 0.65 + 0.35 * Math.sin(now * 8);
             ctx.save();
@@ -7801,6 +8231,51 @@ function drawTaproomScene(ctx, dt) {
       ctx.fillStyle = `rgba(255, 228, 165, ${0.14 + Math.sin(now * 2 + dm.phase) * 0.08})`;
       ctx.fillRect(Math.round(dm.x), Math.round(my), 2, 2);
     });
+  }
+
+  // Live Last Call Banner (7:30 PM - 8:00 PM Final Wave Bonus!)
+  if (S && S.phase === "service" && S.lastCallRung) {
+    const pulse = 0.80 + 0.20 * Math.sin(now * 7);
+    ctx.save();
+    ctx.fillStyle = "rgba(68, 34, 8, 0.92)";
+    ctx.strokeStyle = `rgba(255, 224, 102, ${pulse.toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.fillRect(340, 10, 280, 24);
+    ctx.strokeRect(340, 10, 280, 24);
+    ctx.fillStyle = "#fff4be";
+    ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🔔 LAST CALL! +30% FINAL-WAVE TIPS!", 480, 26);
+    ctx.restore();
+  }
+
+  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Incident Badge!
+  if (S && S.phase === "service" && S.tavernIncident) {
+    const inc = S.tavernIncident;
+    const pulse = 0.72 + 0.28 * Math.sin(now * 10);
+    const ix = inc.x, iy = inc.y - 44;
+    const frac = Math.max(0, inc.timer / inc.maxTimer);
+    ctx.save();
+    ctx.fillStyle = `rgba(140, 18, 26, ${pulse.toFixed(2)})`;
+    ctx.strokeStyle = "#ffe27a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ix - 66, iy - 18, 132, 34, 8);
+    else ctx.rect(ix - 66, iy - 18, 132, 34);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`⚡ ${inc.title}!`, ix, iy - 3);
+    ctx.fillStyle = "#ffe58f";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(`TAP TO STOP (${Math.ceil(inc.timer)}s)`, ix, iy + 10);
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(ix - 56, iy + 18, 112, 4);
+    ctx.fillStyle = "#ffe27a";
+    ctx.fillRect(ix - 56, iy + 18, Math.round(112 * frac), 4);
+    ctx.restore();
   }
 
   // Live Glowing Pour Combo Streak Pill (top-right of Taproom during active service)
@@ -8268,6 +8743,13 @@ function renderGameCanvas(dt) {
 function findEntityAtCanvas(cx, cy) {
   if (!S) return null;
   if (S.room === "taproom") {
+    // Check interactive Rowdy Brawl / Pickpocket Incident FIRST so tapping it stops it immediately!
+    if (S.phase === "service" && S.tavernIncident) {
+      const inc = S.tavernIncident;
+      if (Math.abs(cx - inc.x) <= 72 && Math.abs(cy - (inc.y - 42)) <= 32) {
+        return { kind: "incident", id: "tavern_incident", data: inc };
+      }
+    }
     for (let i = S.patrons.length - 1; i >= 0; i--) {
       const p = S.patrons[i];
       if (Math.hypot(p.x - cx, (p.y - 26) - cy) < 32) {
@@ -8769,6 +9251,114 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 }
 
+/* ============================================================================
+   INTERACTIVE HAND-STYLED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
+   ============================================================================ */
+function renderKingdomMapCanvas(ctx, selectedId) {
+  const W = 620, H = 340;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
+  bg.addColorStop(0, "#f2dfb6");
+  bg.addColorStop(0.7, "#dfc189");
+  bg.addColorStop(1, "#b48a52");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(92, 54, 22, 0.45)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(13, 13, W - 26, H - 26);
+
+  // River winding south-east to Harbor
+  ctx.strokeStyle = "rgba(66, 118, 148, 0.55)";
+  ctx.lineWidth = 14;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(22, 312);
+  ctx.bezierCurveTo(170, 290, 270, 232, 390, 272);
+  ctx.bezierCurveTo(470, 298, 540, 260, 608, 292);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(130, 186, 214, 0.45)";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Mountain peaks along Whisper Ridge & Citadel North
+  const peaks = [[275,66],[302,52],[338,62],[488,48],[522,42],[562,54]];
+  ctx.fillStyle = "rgba(110, 78, 48, 0.42)";
+  ctx.strokeStyle = "rgba(74, 48, 26, 0.65)";
+  ctx.lineWidth = 1.4;
+  peaks.forEach(([px, py]) => {
+    ctx.beginPath(); ctx.moveTo(px - 22, py + 24); ctx.lineTo(px, py); ctx.lineTo(px + 22, py + 24); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  });
+
+  // Pine grove clusters near Outskirts & Millbrook
+  const pines = [[62,210],[82,196],[150,276],[186,154],[248,224],[144,126]];
+  ctx.fillStyle = "rgba(54, 92, 52, 0.48)";
+  pines.forEach(([tx, ty]) => {
+    ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(tx + 8, ty); ctx.lineTo(tx - 8, ty); ctx.closePath(); ctx.fill();
+  });
+
+  // Cobblestone road network connecting the 6 districts
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+  const roads = [[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]];
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = "rgba(96, 56, 24, 0.72)";
+  ctx.lineWidth = 2.4;
+  roads.forEach(([a, b]) => {
+    if (!districts[a] || !districts[b]) return;
+    ctx.beginPath();
+    ctx.moveTo(districts[a].x, districts[a].y);
+    ctx.lineTo(districts[b].x, districts[b].y);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Compass Rose
+  ctx.fillStyle = "rgba(82, 48, 22, 0.65)";
+  ctx.font = "bold 11px Georgia, serif"; ctx.textAlign = "center";
+  ctx.fillText("N", 56, 48);
+  ctx.strokeStyle = "rgba(82, 48, 22, 0.55)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(56, 68, 14, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(56, 52); ctx.lineTo(60, 68); ctx.lineTo(56, 84); ctx.lineTo(52, 68); ctx.closePath(); ctx.fill();
+
+  // Draw all 6 District Medallions colored by live rebellion control!
+  const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
+  districts.forEach(d => {
+    const status = d.statusFn ? d.statusFn(st) : "regime";
+    const isSel = selectedId === d.id;
+    const fillCol = status === "liberated" ? "#2655a8" : (status === "contested" ? "#c97b1e" : "#9c1f28");
+    const rimCol  = isSel ? "#fff2a8" : (status === "liberated" ? "#f3c852" : (status === "contested" ? "#ffe099" : "#ff8888"));
+    const icon    = status === "liberated" ? "🌹" : (status === "contested" ? "⚔️" : "🚩");
+
+    if (isSel || d.id === "outskirts") {
+      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.25)" : "rgba(243, 200, 82, 0.28)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, 24, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = fillCol;
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = isSel ? 3 : 2;
+    ctx.beginPath(); ctx.arc(d.x, d.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(icon, d.x, d.y + 1);
+
+    ctx.font = "bold 10.5px Georgia, serif";
+    const tw = ctx.measureText(d.name).width;
+    ctx.fillStyle = "rgba(32, 18, 9, 0.88)";
+    ctx.strokeStyle = rimCol; ctx.lineWidth = 1;
+    const px = Math.max(18, Math.min(W - tw - 28, d.x - tw / 2 - 6));
+    const py = d.y + 20;
+    ctx.fillRect(px, py, tw + 12, 17);
+    ctx.strokeRect(px, py, tw + 12, 17);
+    ctx.fillStyle = "#fff3d1";
+    ctx.textAlign = "left";
+    ctx.fillText(d.name, px + 6, py + 9.5);
+  });
+  ctx.restore();
+}
+
 
 // >>> SOURCE: src/js/06-ui-modals-input.js
 /* ============================================================================
@@ -9127,6 +9717,16 @@ function showOverpriceAlert(itemName, price) {
   overpriceAlertTimer = setTimeout(() => { el.classList.remove("show"); }, 5500);
 }
 
+let achToastTimer = null;
+function showAchievementToast(def) {
+  const el = document.getElementById("achievement-toast");
+  if (!el || !def) return;
+  el.innerHTML = `<span style="font-size:22px;">${def.ico}</span><div><div style="font-size:10px;color:#f3c852;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">🏆 MEDALLION UNLOCKED</div><div style="font-weight:800;font-size:13px;">${def.name}</div><div style="font-size:10.5px;color:#dcc7a2;">${def.desc}</div></div>`;
+  el.classList.add("show");
+  if (achToastTimer) clearTimeout(achToastTimer);
+  achToastTimer = setTimeout(() => { el.classList.remove("show"); }, 4800);
+}
+
 function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -9155,6 +9755,7 @@ function openModal(modalId) {
     if (S && S.week === 1 && S.dayIdx === 0) showTutorialPopup("first_eod");
   }
   else if (modalId === "modal-compendium") renderCompendiumModal();
+  else if (modalId === "modal-map") renderKingdomMapModal("outskirts");
   else if (modalId === "modal-assets") renderAssetModalGrid();
   else if (modalId === "modal-dev") renderDevModal();
   renderHUD(true);
@@ -9561,10 +10162,12 @@ function renderHUD(force = false) {
   const gCap = TAPROOM_TIERS[S.taproomLv].guildCap;
   const btnGuild = document.getElementById("btn-guild");
   const btnMissions = document.getElementById("btn-missions");
+  const btnMap = document.getElementById("btn-map");
   const btnUpgrades = document.getElementById("btn-upgrades");
   const upgUnlocked = S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt;
   if (btnGuild) btnGuild.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnMissions) btnMissions.style.display = S.guildUnlocked ? "inline-flex" : "none";
+  if (btnMap) btnMap.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnUpgrades) btnUpgrades.style.display = upgUnlocked ? "inline-flex" : "none";
   if (upgUnlocked && S.phase === "setup" && isTitleHidden() && !modalPaused) showTutorialPopup("upgrades_ready");
   if (nextP && S.phase === "service" && isTitleHidden() && !modalPaused) showTutorialPopup("first_patron");
@@ -10263,7 +10866,57 @@ function renderEODModal() {
     stipendHTML = `<div class="menu-card p-green" style="border-color:#2b7a40;margin-bottom:10px;font-weight:700;">✔ Tonight's Guildmaster's Charter Bonus claimed!</div>`;
   }
 
+  // Build "Shift MVP" highlight & 7-Day Profit/Suspicion Sparkline SVG!
+  const ds = S.dailyStats || {};
+  let topItemStr = "Quiet Night";
+  const ic = ds.itemCounts || {};
+  const topPair = Object.entries(ic).sort((a, b) => b[1] - a[1])[0];
+  if (topPair) {
+    const mDef = MENU_ITEMS.find(m => m.id === topPair[0]);
+    topItemStr = `${mDef ? mDef.name : topPair[0]} (×${topPair[1]})`;
+  }
+  const mvpHtml = S.week <= 50 ? `
+    <div class="eod-mvp-strip">
+      <div class="eod-mvp-tile"><span>⭐ Top Seller</span><b>${topItemStr}</b></div>
+      <div class="eod-mvp-tile"><span>🔥 Best Streak</span><b>×${ds.bestStreakToday || 0}</b></div>
+      <div class="eod-mvp-tile"><span>★ VIPs Served</span><b>${ds.vipsServed || 0}</b></div>
+      <div class="eod-mvp-tile"><span>🥊 Peace Kept</span><b>${ds.incidentsStopped || 0}</b></div>
+    </div>` : "";
+
+  const hist = (S.dailyHistory || []).slice(-7);
+  let sparkHtml = "";
+  if (hist.length >= 2) {
+    const maxG = Math.max(25, ...hist.map(h => h.gold || 0));
+    const sw = 420, sh = 68;
+    const stepX = sw / hist.length;
+    const bars = hist.map((h, i) => {
+      const bh = Math.max(4, Math.round(((h.gold || 0) / maxG) * 44));
+      const x = Math.round(i * stepX + stepX * 0.2);
+      const bw = Math.max(12, Math.round(stepX * 0.56));
+      return `<rect x="${x}" y="${50 - bh}" width="${bw}" height="${bh}" rx="2" fill="#c88c24" stroke="#6c3f0e" stroke-width="1"/>` +
+             `<text x="${x + bw / 2}" y="62" font-size="8.5" text-anchor="middle" fill="#4f331b">${h.tag}</text>` +
+             `<text x="${x + bw / 2}" y="${Math.max(9, 47 - bh)}" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#4b2606">${h.gold}g</text>`;
+    }).join("");
+    const suspPts = hist.map((h, i) => {
+      const cx = Math.round(i * stepX + stepX * 0.48);
+      const cy = Math.round(48 - ((h.susp || 0) / 10) * 40);
+      return `${cx},${cy}`;
+    }).join(" ");
+    sparkHtml = `
+      <div class="menu-card" style="margin-bottom:8px;padding:7px 10px;">
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;">
+          <b class="p-gold">📈 7-Day Earnings &amp; Suspicion Trend</b>
+          <span class="p-muted"><span style="color:#b87a16;">■ Gold</span> · <span style="color:#c92a2a;">━ Suspicion</span></span>
+        </div>
+        <svg viewBox="0 0 ${sw} ${sh}" style="width:100%;height:74px;display:block;background:rgba(48,28,12,0.08);border-radius:4px;">
+          ${bars}
+          <polyline fill="none" stroke="#c92a2a" stroke-width="2" points="${suspPts}"/>
+        </svg>
+      </div>`;
+  }
+
   body.innerHTML = `
+    ${mvpHtml}${sparkHtml}
     <div class="menu-card" style="margin-bottom:10px;line-height:1.58;">
       ${S.eodSummary.map(line => `<div style="margin-bottom:3px;">• ${line}</div>`).join("")}
     </div>
@@ -10273,6 +10926,58 @@ function renderEODModal() {
         ${S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
       </button>
     </div>`;
+}
+
+let selectedMapDistrict = "outskirts";
+function renderKingdomMapModal(selId) {
+  if (selId) selectedMapDistrict = selId;
+  const body = document.getElementById("map-modal-body");
+  if (!body || !S) return;
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+  let libCnt = 0, conCnt = 0;
+  districts.forEach(d => {
+    const st = d.statusFn ? d.statusFn(S) : "regime";
+    if (st === "liberated") libCnt++;
+    else if (st === "contested") conCnt++;
+  });
+  const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
+  const selStatus = sel && sel.statusFn ? sel.statusFn(S) : "regime";
+  const statusLabel = selStatus === "liberated"
+    ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">🌹 LIBERATED / ALLIED</span>`
+    : (selStatus === "contested"
+      ? `<span class="badge" style="background:#8f500e;color:#fff0bd;border-color:#f3c852;">⚔️ CONTESTED</span>`
+      : `<span class="badge" style="background:#7a161c;color:#ffc4c4;border-color:#ff7878;">🚩 REGIME OCCUPIED</span>`);
+
+  const pct = Math.round(((libCnt + conCnt * 0.45) / Math.max(1, districts.length)) * 100);
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">
+      <span><b>Rebellion Reach:</b> ${libCnt}/${districts.length} Allied · ${conCnt} Contested (${pct}%)</span>
+      <span style="font-size:11px;color:#5c3a1a;">🌹 Allied · ⚔️ Contested · 🚩 Regime — Click any district</span>
+    </div>
+    <canvas id="kingdom-map-canvas" width="620" height="340"></canvas>
+    ${sel ? `
+      <div class="menu-card" style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b class="p-gold" style="font-size:13.5px;">${sel.name}</b>
+          ${statusLabel}
+        </div>
+        <div class="p-muted" style="margin-top:4px;line-height:1.42;">${sel.desc}</div>
+      </div>` : ""}`;
+
+  const cvs = document.getElementById("kingdom-map-canvas");
+  if (cvs && typeof renderKingdomMapCanvas === "function") {
+    renderKingdomMapCanvas(cvs.getContext("2d"), selectedMapDistrict);
+    cvs.onclick = (e) => {
+      const r = cvs.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * (620 / r.width);
+      const my = (e.clientY - r.top) * (340 / r.height);
+      const hit = districts.find(d => Math.hypot(d.x - mx, d.y - my) <= 26);
+      if (hit) {
+        SoundEngine.playSFX("ui_click");
+        renderKingdomMapModal(hit.id);
+      }
+    };
+  }
 }
 
 function renderCompendiumModal() {
@@ -10320,6 +11025,27 @@ function renderCompendiumModal() {
         </div>
       </div>
     </div>
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🏆 Tavern Medallion Shelf (${(typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.filter(a => META.achievements && META.achievements[a.id]).length : 0)}/${typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : 14} Unlocked)</b>
+      <div class="ach-grid">
+        ${(typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : []).map(a => {
+          const ok = !!(META.achievements && META.achievements[a.id]);
+          return `<div class="ach-card ${ok ? "unlocked" : ""}"><span class="ach-ico">${ok ? a.ico : "🔒"}</span><div><b>${a.name}</b><div style="font-size:10px;color:#5d4128;">${a.desc}</div></div></div>`;
+        }).join("")}
+      </div>
+    </div>
+    ${S && typeof VIP_REGULARS !== "undefined" ? `
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">★ VIP Regulars &amp; Valley Loyalty</b>
+      <div class="ach-grid">
+        ${VIP_REGULARS.map(v => {
+          const loy = Math.min(5, (S.vipLoyalty && S.vipLoyalty[v.id]) || 0);
+          const stars = "★".repeat(loy) + "☆".repeat(5 - loy);
+          const fav = MENU_ITEMS.find(m => m.id === v.favItem);
+          return `<div class="ach-card ${loy > 0 ? "unlocked" : ""}"><span class="ach-ico">⭐</span><div><b>${v.name}</b> <span style="color:#9e620d;">${stars}</span><div style="font-size:10px;color:#5d4128;">${v.title} · Fav: ${fav ? fav.name : v.favItem}</div></div></div>`;
+        }).join("")}
+      </div>
+    </div>` : ""}
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🗡️ Revealed Adventurer Classes (${unlockedCls.length}/10):</b>
       <div class="p-muted" style="margin-top:4px;">${unlockedCls.map(c => `<b>${c.name}</b> (${c.traits.join("+")})`).join(" • ")}</div>
@@ -10813,6 +11539,10 @@ function bindAllEvents() {
       const hit = findEntityAtCanvas(cx, cy);
 
       if (S.phase === "service" && S.room === "taproom") {
+        if (hit && hit.kind === "incident" && typeof resolveTavernIncident === "function") {
+          resolveTavernIncident();
+          return;
+        }
         if (hit && hit.kind === "patron" && hit.data.state === "waiting") {
           inspectedEntity = hit; renderInspectCard();
           beginHoldServe(hit.id);
@@ -10871,6 +11601,7 @@ function bindAllEvents() {
     else if (k === "2" && (S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt)) { S.room = "courtyard"; inspectedEntity = null; renderAllUI(); }
     else if (k === "3" && (S.taproomLv >= 3 || S.week >= 51)) { S.room = "sanctum"; inspectedEntity = null; renderAllUI(); }
     else if (k === "m") openModal("modal-menu");
+    else if (k === "k" && S.guildUnlocked) openModal("modal-map");
     else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openModal("modal-guild"); }
     else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openModal("modal-upgrade");
     else if (k === "s" && (S.taproomLv >= 3 || S.week >= 51)) openModal("modal-society");

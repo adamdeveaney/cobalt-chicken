@@ -236,6 +236,13 @@ function createNewCampaignState(diffId) {
     knownReactions,
     chalkboard: ["cobalt_ale", "", "", ""],
     patrons: [],
+    vipLoyalty: {},
+    dailyHistory: [],
+    peakSuspicion: 0,
+    lastCallRung: false,
+    lastCallServed: 0,
+    tavernIncident: null,
+    incidentDoneToday: false,
     vesperaArrived: false,
     guildUnlocked: false,
     guild: [],
@@ -631,6 +638,7 @@ function adjustSuspicion(delta, reason = "") {
   if (!S || S.week >= 51 || S.phase === "gameover") return;
   const old = S.suspicion;
   S.suspicion = Math.max(0, Math.min(10, S.suspicion + delta));
+  if (S.suspicion > (S.peakSuspicion || 0)) S.peakSuspicion = S.suspicion;
   if (S.suspicion !== old && reason) {
     addLog(`${reason} (${delta > 0 ? "+" : ""}${delta} Suspicion → ${S.suspicion}/10)`, delta > 0 ? "#ff8a8a" : "#72e698");
   }
@@ -709,7 +717,7 @@ function spawnPatron(forceType = null) {
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
   const gender = Math.random() < 0.5 ? "Male" : "Female";
 
-  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman";
+  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman", vipDef = null;
   if (isSoldier) {
     const isOfficer = S.taproomLv >= 3 && Math.random() < 0.32;
     assetKey = `${isOfficer ? "Regime_Officer" : "Regime_Soldier"}_${gender}`;
@@ -720,20 +728,35 @@ function spawnPatron(forceType = null) {
     if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
     if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
   } else {
-    const weights = [];
-    for (let t = 1; t <= S.taproomLv; t++) {
-      let w = 10;
-      if (t === 4 && (S.blacksmithLv >= 1 || S.stablesBuilt)) w += 6;
-      if (t === 5 && (S.stageBuilt || S.horses.some(h => h.stars >= 3.0))) w += 8;
-      if (isWeekendBandActive() && (S.bookedBand === "glassharbor" || S.bookedBand === "silverline") && t >= 4) w += 8;
-      for (let i = 0; i < w; i++) weights.push(t);
+    // 16% chance to welcome a named recurring VIP Regular (max 1 VIP seated at a time!)
+    const hasVipNow = S.patrons.some(p => p.vipId && p.state !== "leaving");
+    const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
+      ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
+      : [];
+    if (eligVips.length && Math.random() < 0.16) {
+      vipDef = eligVips[Math.floor(Math.random() * eligVips.length)];
+      tier = vipDef.tier;
+      assetKey = vipDef.assetKey;
+      roleLabel = `★ ${vipDef.name}`;
+      basePatience = (PATRON_TIERS[tier] ? PATRON_TIERS[tier].patience : 24) + 5;
+      baseSpeed = 1.06;
+      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
+    } else {
+      const weights = [];
+      for (let t = 1; t <= S.taproomLv; t++) {
+        let w = 10;
+        if (t === 4 && (S.blacksmithLv >= 1 || S.stablesBuilt)) w += 6;
+        if (t === 5 && (S.stageBuilt || S.horses.some(h => h.stars >= 3.0))) w += 8;
+        if (isWeekendBandActive() && (S.bookedBand === "glassharbor" || S.bookedBand === "silverline") && t >= 4) w += 8;
+        for (let i = 0; i < w; i++) weights.push(t);
+      }
+      tier = weights[Math.floor(Math.random() * weights.length)] || 1;
+      assetKey = `Patron_${tier}_${gender}`;
+      roleLabel = PATRON_TIERS[tier].name;
+      basePatience = PATRON_TIERS[tier].patience;
+      baseSpeed = PATRON_TIERS[tier].speed;
+      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
     }
-    tier = weights[Math.floor(Math.random() * weights.length)] || 1;
-    assetKey = `Patron_${tier}_${gender}`;
-    roleLabel = PATRON_TIERS[tier].name;
-    basePatience = PATRON_TIERS[tier].patience;
-    baseSpeed = PATRON_TIERS[tier].speed;
-    if (S.room === "taproom") SoundEngine.playSFX("door_bell");
   }
 
   const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
@@ -744,6 +767,9 @@ function spawnPatron(forceType = null) {
   S.patrons.push({
     id: nextUid("pat"),
     isSoldier, tier, gender, roleLabel, assetKey,
+    vipId: vipDef ? vipDef.id : null,
+    vipFav: vipDef ? vipDef.favItem : null,
+    vipGreet: vipDef ? vipDef.greet : null,
     seatId: seat.id, seatClock: seat.clock || 6,
     x: MAP_COORDS.door.x, y: MAP_COORDS.door.y,
     clock: 12, speed: walkSpeed, path,
@@ -753,6 +779,38 @@ function spawnPatron(forceType = null) {
     drinkTimer: 0, bubbleText: ""
   });
   return true;
+}
+
+function resolveTavernIncident() {
+  if (!S || !S.tavernIncident) return false;
+  const inc = S.tavernIncident;
+  S.tavernIncident = null;
+  S.gold += 12;
+  if (S.suspicion > 0) adjustSuspicion(-1, `${inc.title} swiftly quelled`);
+  if (S.dailyStats) S.dailyStats.incidentsStopped = (S.dailyStats.incidentsStopped || 0) + 1;
+  SoundEngine.playSFX("brawl_stop");
+  if (typeof triggerHaptic === "function") triggerHaptic([16, 20, 24]);
+  spawnServeParticles(inc.x, inc.y - 16, "perfect");
+  addFloatText(inc.x, inc.y - 42, "🥊 Peace Kept! +12g · -1 Susp!", "#72e698");
+  addLog(`Your staff swiftly broke up a ${inc.title}! (+12g, -1 Suspicion)`, "#72e698");
+  if (typeof unlockAchievement === "function") unlockAchievement("bouncer");
+  saveActiveRun();
+  return true;
+}
+
+function checkAllAchievements() {
+  if (!S || typeof unlockAchievement !== "function") return;
+  if (S.pourStreak >= 5) unlockAchievement("streak_5");
+  if (S.pourStreak >= 10) unlockAchievement("streak_10");
+  if (S.stats && S.stats.totalGoldEarned >= 1000) unlockAchievement("gold_1000");
+  if (S.guild && S.guild.length >= 5) unlockAchievement("full_guild");
+  if (isWeekendBandActive()) unlockAchievement("band_night");
+  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2)) unlockAchievement("horse_gen2");
+  if (S.taproomLv >= 3) unlockAchievement("sanctum_open");
+  if (S.taproomLv >= 5) unlockAchievement("royal_tavern");
+  if (S.week >= 20 && (S.peakSuspicion || 0) <= 3) unlockAchievement("ghost_cover");
+  if (S.lastCallServed >= 3) unlockAchievement("last_call");
+  if (S.vipLoyalty && Object.values(S.vipLoyalty).some(v => v >= 3)) unlockAchievement("vip_friend");
 }
 
 function startServiceShift() {
@@ -772,14 +830,19 @@ function startServiceShift() {
   S.shiftElapsed = 0;
   S.spawnTimer = 0.7;
   S.patrons = [];
-  S.dailyStats = { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 };
+  S.dailyStats = { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0, itemCounts: {}, bestStreakToday: 0, vipsServed: 0, incidentsStopped: 0 };
   S.pourStreak = 0;
+  S.lastCallRung = false;
+  S.lastCallServed = 0;
+  S.tavernIncident = null;
+  S.incidentDoneToday = false;
   S.stipendClaimedToday = false;
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   manualPaused = false;
   holdState.active = false;
   holdState.latched = false;
-  addLog(`Doors opened at 8:00 AM! Menu prices locked for the 90s shift.`, "#f3c852");
+  addLog(`Doors opened at 8:00 AM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  checkAllAchievements();
   saveActiveRun();
 }
 
@@ -947,11 +1010,14 @@ function completeServePatron(patron, quality) {
   // Update Pour Combo Streak (Good / Perfect pours build Tavern Momentum!)
   if (quality === "perfect" || quality === "good") {
     S.pourStreak = (S.pourStreak || 0) + 1;
+    if (S.dailyStats && S.pourStreak > (S.dailyStats.bestStreakToday || 0)) S.dailyStats.bestStreakToday = S.pourStreak;
     if (S.stats && S.pourStreak > (S.stats.bestStreak || 0)) S.stats.bestStreak = S.pourStreak;
   } else {
     S.pourStreak = 0;
   }
   const streakBonus = S.pourStreak >= 8 ? 0.35 : (S.pourStreak >= 5 ? 0.20 : (S.pourStreak >= 3 ? 0.10 : 0));
+  const lastCallBonus = S.lastCallRung ? 0.30 : 0;
+  const vipBonus = (patron.vipId && (reaction === "fair" || reaction === "cheap")) ? 0.50 : 0;
 
   const baseEarned = Math.max(1, Math.round(price * diff.payoutMult));
   let tipGold = 0;
@@ -988,7 +1054,7 @@ function completeServePatron(patron, quality) {
           if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.40;
           if (S.bookedBand === "silverline") bandItemMult += 0.45;
         }
-        const rawTip = price * (sweetBonus + pourBonus + streakBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
+        const rawTip = price * (sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -1013,6 +1079,30 @@ function completeServePatron(patron, quality) {
   S.dailyStats.served += 1;
   S.dailyStats.salesGold += baseEarned;
   S.dailyStats.tipGold += tipGold;
+  if (!S.dailyStats.itemCounts) S.dailyStats.itemCounts = {};
+  if (item) S.dailyStats.itemCounts[item.id] = (S.dailyStats.itemCounts[item.id] || 0) + 1;
+  if (S.lastCallRung) S.lastCallServed = (S.lastCallServed || 0) + 1;
+  // VIP Regular Loyalty Progression & Special Gifts at Loyalty 3 and 5!
+  if (patron.vipId && (reaction === "fair" || reaction === "cheap")) {
+    if (!S.vipLoyalty) S.vipLoyalty = {};
+    const newLoy = (S.vipLoyalty[patron.vipId] || 0) + 1;
+    S.vipLoyalty[patron.vipId] = newLoy;
+    S.dailyStats.vipsServed = (S.dailyStats.vipsServed || 0) + 1;
+    const vDef = (typeof VIP_REGULARS !== "undefined") ? VIP_REGULARS.find(v => v.id === patron.vipId) : null;
+    if (vDef) {
+      addFloatText(patron.x, patron.y - 64, `★ ${vDef.name} Loyalty ${newLoy}!`, "#ffe58f");
+      const gift = newLoy === 3 ? vDef.giftLv3 : (newLoy === 5 ? vDef.giftLv5 : null);
+      if (gift) {
+        if (gift.kind === "pantry") S.pantry[gift.ing] = (S.pantry[gift.ing] || 0) + gift.qty;
+        else if (gift.kind === "gold") S.gold += gift.amt;
+        else if (gift.kind === "intel") S.intel += gift.amt;
+        else if (gift.kind === "susp" && S.suspicion > 0) adjustSuspicion(gift.amt, `${vDef.name} cooled rumors`);
+        addLog(`★ VIP Gift (${vDef.name}): ${gift.msg}`, "#ffe58f");
+        if (typeof spawnTavernQuip === "function") spawnTavernQuip(patron.x, patron.y - 78, gift.msg);
+      }
+    }
+  }
+  if (typeof checkAllAchievements === "function") checkAllAchievements();
   if (S.stats) {
     S.stats.totalServed += 1;
     S.stats.totalGoldEarned += totalGold;
@@ -1077,6 +1167,41 @@ function updateServiceShift(rawDt) {
   if (S.phase !== "service") return;
   S.shiftElapsed += dt;
 
+  // 7:30 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
+  if (!S.lastCallRung && S.shiftElapsed >= SHIFT_DURATION - 15) {
+    S.lastCallRung = true;
+    SoundEngine.playSFX("last_call_bell");
+    addLog("🔔 LAST CALL (7:30 PM)! Clear the final wave for +30% Bonus Tips!", "#ffe58f");
+    addFloatText(480, 120, "🔔 LAST CALL! +30% BONUS TIPS!", "#ffe58f");
+  }
+
+  // Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Mini-Event (Lv.2+, max 1/shift)
+  if (S.tavernIncident) {
+    S.tavernIncident.timer -= dt;
+    if (S.tavernIncident.timer <= 0) {
+      const inc = S.tavernIncident;
+      S.tavernIncident = null;
+      addFloatText(inc.x, inc.y - 40, `⚠️ ${inc.title} escalated! +1 Susp`, "#ff6b6b");
+      adjustSuspicion(1, `Unchecked ${inc.title} drew patrol attention`);
+      if (S.phase === "gameover") return;
+    }
+  } else if (!S.incidentDoneToday && S.taproomLv >= 2 && S.shiftElapsed >= 24 && S.shiftElapsed <= 66) {
+    const seatedCivs = S.patrons.filter(p => (p.state === "waiting" || p.state === "drinking") && !p.isSoldier && !p.vipId);
+    if (seatedCivs.length >= 2 && Math.random() < dt * 0.045) {
+      S.incidentDoneToday = true;
+      const targetP = seatedCivs[Math.floor(Math.random() * seatedCivs.length)];
+      const isBrawl = Math.random() < 0.55;
+      S.tavernIncident = {
+        x: targetP.x, y: targetP.y, seatId: targetP.seatId,
+        kind: isBrawl ? "brawl" : "pickpocket",
+        title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
+        timer: 10.5, maxTimer: 10.5
+      };
+      SoundEngine.playSFX("soldier_alert");
+      addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+    }
+  }
+
   // Periodic ambient living tavern chatter from idle heroes in the Taproom!
   if (S.room === "taproom" && S.guild && S.guild.length) {
     quipCooldown -= rawDt;
@@ -1132,8 +1257,18 @@ function updateServiceShift(rawDt) {
           sendPatronOut(p, "💸");
         } else {
           p.state = "waiting";
-          p.orderId = ord.itemId;
-          p.isSwill = !!ord.isSwill;
+          // VIP Regular prefers their favorite item if currently on the Chalkboard!
+          if (p.vipFav && S.chalkboard.includes(p.vipFav)) {
+            p.orderId = p.vipFav;
+            p.isSwill = false;
+          } else {
+            p.orderId = ord.itemId;
+            p.isSwill = !!ord.isSwill;
+          }
+          if (p.vipGreet && typeof spawnTavernQuip === "function") {
+            spawnTavernQuip(p.x, p.y - 68, p.vipGreet);
+            p.vipGreet = null;
+          }
           if (holdState.latched && !holdState.active) beginHoldServe(p.id);
         }
       }
@@ -1992,6 +2127,19 @@ function endShiftAt8PM() {
   }
 
   S.eodSummary = lines;
+  // Record rolling 7-day Profit & Suspicion history for the EOD Sparkline Chart
+  if (!Array.isArray(S.dailyHistory)) S.dailyHistory = [];
+  const todayGold = (S.dailyStats ? (S.dailyStats.salesGold || 0) + (S.dailyStats.tipGold || 0) : 0);
+  S.dailyHistory.push({
+    tag: `W${S.week} ${DAYS_OF_WEEK[S.dayIdx]}`,
+    gold: todayGold,
+    susp: S.suspicion,
+    served: S.dailyStats ? (S.dailyStats.served || 0) : 0
+  });
+  if (S.dailyHistory.length > 7) S.dailyHistory.shift();
+  S.tavernIncident = null;
+  if (typeof unlockAchievement === "function") unlockAchievement("first_shift");
+  if (typeof checkAllAchievements === "function") checkAllAchievements();
   saveActiveRun(); // Checkpoint BEFORE any optional ad/stipend
   if (typeof openModal === "function") openModal("modal-eod");
 }
@@ -2039,6 +2187,7 @@ function triggerCampaignEnd(won, title, detail) {
   if (won) {
     META.victories[S.diffId] = (META.victories[S.diffId] || 0) + 1;
     if (S.diffId === "hard" || S.diffId === "reallife") META.realLifeUnlocked = true;
+    if (typeof unlockAchievement === "function") unlockAchievement("liberator");
     saveMetaProfile();
     SoundEngine.playSFX("victory");
   } else {
