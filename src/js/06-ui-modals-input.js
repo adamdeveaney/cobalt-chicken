@@ -633,13 +633,14 @@ function renderHUD(force = false) {
     if (hc) hc.textContent = `${S.horses.length}/6`;
   }
 
+  const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
   const suf = S.stageBuilt ? "b" : "a";
   const tTap = document.getElementById("tab-room-taproom");
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
-  if (tTap) { tTap.textContent = `🍺 Taproom (${S.taproomLv}${suf})`; tTap.classList.toggle("active", S.room === "taproom"); }
-  if (tCourt) { tCourt.style.display = courtUnlocked ? "inline-block" : "none"; tCourt.classList.toggle("active", S.room === "courtyard"); }
-  if (tabSanctum) tabSanctum.classList.toggle("active", S.room === "sanctum");
+  if (tTap) { tTap.textContent = isMob ? `🍺 Tap (${S.taproomLv}${suf})` : `🍺 Taproom (${S.taproomLv}${suf})`; tTap.classList.toggle("active", S.room === "taproom"); }
+  if (tCourt) { tCourt.textContent = isMob ? "🌲 Yard" : "🌲 Courtyard"; tCourt.style.display = courtUnlocked ? "inline-block" : "none"; tCourt.classList.toggle("active", S.room === "courtyard"); }
+  if (tabSanctum) { tabSanctum.textContent = isMob ? "🌹 Sanctum" : "🌹 Upstairs Sanctum"; tabSanctum.classList.toggle("active", S.room === "sanctum"); }
 
   const bandBadge = document.getElementById("stage-band-badge");
   if (bandBadge) {
@@ -664,20 +665,22 @@ function renderHUD(force = false) {
     if (S.week >= 51) {
       if (S.phase === "setup") {
         const assigned = S.endgame.finaleMissionsToday.filter(m => m.heroId).length;
-        btnPhase.textContent = `⚔️ Launch Coup Ops (${assigned}/2 Assigned)`;
+        btnPhase.textContent = isMob ? `⚔️ Ops (${assigned}/2)` : `⚔️ Launch Coup Ops (${assigned}/2 Assigned)`;
         btnPhase.className = "btn society";
       } else {
-        btnPhase.textContent = `⏩ Resolve Ops Now (8:00 PM)`;
+        btnPhase.textContent = isMob ? `⏩ Resolve` : `⏩ Resolve Ops Now (8:00 PM)`;
         btnPhase.className = "btn warn";
       }
     } else if (S.phase === "setup") {
-      btnPhase.textContent = `🚪 Open Tavern (90s Shift)`;
+      btnPhase.textContent = isMob ? `🚪 Open` : `🚪 Open Tavern (90s Shift)`;
       btnPhase.className = "btn primary";
     } else {
-      btnPhase.textContent = `🔔 End Shift Early (8:00 PM)`;
+      btnPhase.textContent = isMob ? `🔔 End` : `🔔 End Shift Early (8:00 PM)`;
       btnPhase.className = "btn warn";
     }
   }
+  const holdBtn = document.getElementById("btn-hold-serve");
+  if (holdBtn) holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
 
   const zones = getPourZones();
   const zG = document.getElementById("pour-zone-good");

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cobalt Chicken">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="__MANIFEST_HREF__">
 <link rel="apple-touch-icon" href="src/ui/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="src/ui/icon-192.png">
 <title>The Guild: The Cobalt Chicken</title>
@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bitter:ital,wght@0,600;0,700;0,800;1,500&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* __INLINE_CSS__ */
+/* __MOBILE_CSS__ */
 </style>
 </head>
 <body>
@@ -40,7 +41,8 @@
           <button class="btn cyan" data-action="open-modal" data-modal="modal-compendium">📖 Compendium & Settings</button>
           <div style="display:flex;gap:5px;" id="title-mobile-row">
             <button class="btn sm" id="btn-title-fullscreen" data-action="toggle-fullscreen" style="flex:1;">⛶ Fullscreen</button>
-            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;display:none;">📲 Install App</button>
+            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;display:none;">📲 Install</button>
+            <a class="btn sm" href="__ALT_EDITION_HREF__" style="flex:1;text-decoration:none;">__ALT_EDITION_LABEL__</a>
           </div>
         </div>
       </div>
@@ -66,12 +68,16 @@
   </div>
 </div>
 
-<!-- Mobile Portrait Tip Banner (shown only on narrow vertical phones) -->
-<div class="mobile-rotate-tip" id="mobile-rotate-tip">
-  <span>📱 Rotate phone to <b>Landscape</b> for the best fullscreen tavern view</span>
-  <div style="display:flex;gap:5px;align-items:center;">
-    <button class="btn sm gold" data-action="toggle-fullscreen">⛶ Fullscreen</button>
-    <button class="btn sm" data-action="dismiss-rotate-tip">✕</button>
+<!-- Mobile Portrait Gate (Active ONLY in mobile.html when held vertically) -->
+<div class="mobile-portrait-gate" id="mobile-rotate-tip">
+  <div class="portrait-gate-card">
+    <div style="font-size:34px;margin-bottom:6px;">📱 ↻</div>
+    <h2 style="font-family:'Cinzel',Georgia,serif;color:var(--gold);margin:0 0 6px 0;font-size:18px;">Rotate to Landscape</h2>
+    <p style="font-size:13px;color:var(--text);line-height:1.45;margin:0 0 14px 0;">The Cobalt Chicken Mobile Edition fits the entire tavern, pour meter &amp; controls onto one zero-scroll widescreen canvas in <b>Landscape</b>.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn gold" data-action="toggle-fullscreen">⛶ Lock Landscape &amp; Fullscreen</button>
+      <button class="btn sm" data-action="dismiss-rotate-tip">Continue in Portrait Anyway</button>
+    </div>
   </div>
 </div>
 
