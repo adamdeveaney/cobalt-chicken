@@ -274,11 +274,13 @@ function drawTaproomScene(ctx, dt) {
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
   }
 
-  // 3. Ensure active tier chair depth layers are loaded (rendered individually in Y-sorted queue below!)
-  if (lv === 5 && typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded("Level_5_Chairs");
-    ensureAssetLoaded("Level_5_ChairSeats");
-    ensureAssetLoaded("Level_5_ChairBacks");
+  // 3. Ensure active tier furniture depth layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
+  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
+  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(`${furnTier}_Chairs`);
+    ensureAssetLoaded(`${furnTier}_ChairSeats`);
+    ensureAssetLoaded(`${furnTier}_ChairBacks`);
+    ensureAssetLoaded(`${furnTier}_Tables`);
   }
 
   // 4. Right-Wall Live Music Stage (1b-5b) + Animated 3-Piece Weekend Band
@@ -343,9 +345,9 @@ function drawTaproomScene(ctx, dt) {
   // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + 22 Depth-Split Chairs/Stools/Backrests + Guild Floor Heroes + Patrons
   const renderQueue = [];
   const chairLayerImgs = {
-    chairs: lv === 5 ? LOADED_ASSETS.Level_5_Chairs     : LOADED_ASSETS["Level_1-4_Chairs"],
-    seats:  lv === 5 ? LOADED_ASSETS.Level_5_ChairSeats : LOADED_ASSETS["Level_1-4_ChairSeats"],
-    backs:  lv === 5 ? LOADED_ASSETS.Level_5_ChairBacks : LOADED_ASSETS["Level_1-4_ChairBacks"]
+    chairs: LOADED_ASSETS[`${furnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"],
+    seats:  LOADED_ASSETS[`${furnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"],
+    backs:  LOADED_ASSETS[`${furnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"]
   };
   if (typeof CHAIR_SLICES !== "undefined") {
     CHAIR_SLICES.forEach(cs => {
@@ -376,7 +378,7 @@ function drawTaproomScene(ctx, dt) {
       });
     });
   }
-  const tablesImg = lv === 5 ? LOADED_ASSETS.Level_5_Tables : LOADED_ASSETS["Level_1-4_Tables"];
+  const tablesImg = LOADED_ASSETS[`${furnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
   if (tablesImg) {
     const tw = tablesImg.width || tablesImg.naturalWidth;
     const th = tablesImg.height || tablesImg.naturalHeight;
