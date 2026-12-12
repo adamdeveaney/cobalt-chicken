@@ -3,6 +3,21 @@
    ============================================================================ */
 
 const MEM_STORE = {};
+let STORAGE_WRITE_OK = true;
+
+function isLocalStorageAvailable() {
+  try {
+    const k = "__cc_storage_probe__";
+    window.localStorage.setItem(k, "1");
+    const ok = window.localStorage.getItem(k) === "1";
+    window.localStorage.removeItem(k);
+    STORAGE_WRITE_OK = ok;
+    return ok;
+  } catch (e) {
+    STORAGE_WRITE_OK = false;
+    return false;
+  }
+}
 
 function safeGetStorage(key) {
   try {
@@ -14,7 +29,15 @@ function safeGetStorage(key) {
 }
 function safeSetStorage(key, val) {
   MEM_STORE[key] = val;
-  try { window.localStorage.setItem(key, val); } catch (e) {}
+  try {
+    window.localStorage.setItem(key, val);
+    STORAGE_WRITE_OK = true;
+    return true;
+  } catch (e) {
+    STORAGE_WRITE_OK = false;
+    console.warn("localStorage write failed for", key, e);
+    return false;
+  }
 }
 function safeRemoveStorage(key) {
   delete MEM_STORE[key];

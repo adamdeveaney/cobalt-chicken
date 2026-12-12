@@ -686,7 +686,14 @@ function renderTitleScreenUI() {
       try {
         const sv = JSON.parse(savedRaw);
         contBtn.disabled = false;
-        contBtn.textContent = `▶ Continue (Wk ${sv.week || 1} ${DAYS_OF_WEEK[sv.dayIdx || 0]} • ${sv.gold ?? 0}g)`;
+        let phaseTag = "";
+        if (sv.phase === "service" || sv.phase === "ops") {
+          const left = Math.max(1, Math.ceil((sv.phase === "ops" ? OPS_DURATION : SHIFT_DURATION) - (sv.shiftElapsed || 0)));
+          phaseTag = ` • Mid-Shift ${left}s`;
+        } else if (sv.phase === "eod") {
+          phaseTag = " • End of Day";
+        }
+        contBtn.textContent = `▶ Continue (Wk ${sv.week || 1} ${DAYS_OF_WEEK[sv.dayIdx || 0]} • ${sv.gold ?? 0}g${phaseTag})`;
       } catch (e) { contBtn.disabled = true; }
     } else {
       contBtn.disabled = true;
@@ -1706,9 +1713,14 @@ function renderCompendiumModal() {
         </div>
       </div>
       <div class="menu-card">
-        <b class="p-gold">📱 Cross-Device Save Transfer (PC ↔ Phone)</b>
-        <div class="p-muted" style="margin:3px 0 6px 0;">Copy a short Save Code on one device and paste it on another to continue your exact campaign!</div>
+        <b class="p-gold">💾 Local Save &amp; Cross-Device Transfer (PC ↔ Phone)</b>
+        <div class="p-muted" style="margin:3px 0 6px 0;">
+          ${STORAGE_WRITE_OK
+            ? `Auto-saves automatically on every action, mid-shift &amp; app switch.${S && S.savedAt ? ` Last saved: <b>${new Date(S.savedAt).toLocaleTimeString()}</b>` : ""}`
+            : `<span style="color:#ff8080;font-weight:700;">⚠️ Browser storage is blocked (Private Mode?) — use Copy Save Code below to keep progress!</span>`}
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn good sm" data-action="manual-save">💾 Save Now</button>
           <button class="btn cyan sm" data-action="copy-save-code">📋 Copy Save Code</button>
           <button class="btn gold sm" data-action="import-save-code">📥 Paste Save Code</button>
         </div>
@@ -1810,11 +1822,27 @@ function bindAllEvents() {
       case "continue-run": {
         const raw = safeGetStorage("cobalt_chicken_active_run");
         if (!raw) return;
-        try { S = migrateAndNormalizeState(JSON.parse(raw)); } catch (err) { return; }
+        try {
+          const restored = migrateAndNormalizeState(JSON.parse(raw));
+          if (!restored) return;
+          S = restored;
+          hasLiveCampaign = true;
+          midShiftSaveAccum = 0;
+          manualPaused = false;
+          holdState.active = false;
+          holdState.latched = false;
+          barkeepAnim.x = MAP_COORDS.barkeepHome.x;
+          barkeepAnim.targetX = MAP_COORDS.barkeepHome.x;
+          barkeepAnim.y = MAP_COORDS.barkeepHome.y;
+        } catch (err) { return; }
         document.getElementById("title-screen").classList.add("hidden");
         if (S.phase === "eod") openModal("modal-eod");
         else closeAllModals(true);
         renderAllUI();
+        if (S.phase === "service" || S.phase === "ops") {
+          const left = Math.max(1, Math.ceil((S.phase === "ops" ? OPS_DURATION : SHIFT_DURATION) - (S.shiftElapsed || 0)));
+          addLog(`▶ Resumed Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} mid-shift (${left}s remaining).`, "#72e698");
+        }
         break;
       }
       case "return-title": {
@@ -2012,6 +2040,20 @@ function bindAllEvents() {
       case "event-choice":
         resolveTavernEventChoice(parseInt(btn.getAttribute("data-idx"), 10));
         break;
+      case "manual-save": {
+        if (!S) break;
+        hasLiveCampaign = true;
+        const ok = saveActiveRun(true);
+        const msg = document.getElementById("save-transfer-msg");
+        if (msg) {
+          msg.style.color = ok ? "#2f6b2f" : "#b82222";
+          msg.textContent = ok
+            ? `✅ Campaign saved to device! (Wk ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} • ${S.gold}g at ${new Date().toLocaleTimeString()})`
+            : "⚠️ Browser blocked localStorage (Private Mode?). Use 'Copy Save Code' to back up!";
+        }
+        renderTitleScreenUI();
+        break;
+      }
       case "copy-save-code": {
         if (!S) break;
         try {
@@ -2038,8 +2080,12 @@ function bindAllEvents() {
           const b64 = trimmed.startsWith("CC1:") ? trimmed.slice(4) : trimmed;
           const json = decodeURIComponent(escape(atob(b64)));
           const parsed = JSON.parse(json);
-          S = migrateAndNormalizeState(parsed);
-          saveActiveRun();
+          const imported = migrateAndNormalizeState(parsed);
+          if (!imported) throw new Error("Empty state");
+          S = imported;
+          hasLiveCampaign = true;
+          saveActiveRun(true);
+          saveMorningCheckpoint();
           closeAllModals(true);
           document.getElementById("title-screen").classList.add("hidden");
           renderAllUI();
@@ -2066,7 +2112,9 @@ function bindAllEvents() {
         addLog("Copied active campaign JSON to clipboard.", "#72e698");
         break;
       case "wipe-save":
+        hasLiveCampaign = false;
         safeRemoveStorage("cobalt_chicken_active_run");
+        safeRemoveStorage("cobalt_chicken_morning_ckpt");
         closeAllModals(true);
         document.getElementById("title-screen").classList.remove("hidden");
         renderTitleScreenUI();
@@ -2253,12 +2301,24 @@ function bindAllEvents() {
 
   document.addEventListener("visibilitychange", () => {
     tabPaused = document.hidden;
-    if (tabPaused && (holdState.active || holdState.latched)) releaseHoldServe();
+    if (tabPaused) {
+      if (holdState.active || holdState.latched) releaseHoldServe();
+      // CRITICAL for mobile (iOS Safari / Android Chrome / PWA): persist exact state the instant app goes background!
+      saveActiveRun();
+    }
     renderHUD(true);
+  });
+  window.addEventListener("pagehide", () => {
+    if (holdState.active || holdState.latched) releaseHoldServe();
+    saveActiveRun();
+  });
+  window.addEventListener("beforeunload", () => {
+    saveActiveRun();
   });
   window.addEventListener("blur", () => {
     tabPaused = true;
     if (holdState.active || holdState.latched) releaseHoldServe();
+    saveActiveRun();
     if (typeof SoundEngine !== "undefined" && SoundEngine.pauseAllStreams) SoundEngine.pauseAllStreams();
     renderHUD(true);
   });
@@ -2298,6 +2358,7 @@ function mainLoop(now) {
 
 function boot() {
   try {
+    isLocalStorageAvailable();
     loadMetaProfile();
     loadSavedCoords();
     bindAllEvents();
@@ -2307,15 +2368,24 @@ function boot() {
 
     const savedRaw = safeGetStorage("cobalt_chicken_active_run");
     if (savedRaw) {
-      S = migrateAndNormalizeState(JSON.parse(savedRaw));
+      const parsed = migrateAndNormalizeState(JSON.parse(savedRaw));
+      if (parsed) {
+        S = parsed;
+        hasLiveCampaign = true;
+      } else {
+        S = buildDefaultCampaignState("normal");
+        hasLiveCampaign = false;
+      }
     } else {
-      S = createNewCampaignState("normal");
-      safeRemoveStorage("cobalt_chicken_active_run");
+      // Pure in-memory default for title preview — NEVER writes or overwrites localStorage!
+      S = buildDefaultCampaignState("normal");
+      hasLiveCampaign = false;
     }
     renderAllUI();
   } catch (err) {
     console.error("Boot recovery:", err);
-    S = createNewCampaignState("normal");
+    S = buildDefaultCampaignState("normal");
+    hasLiveCampaign = false;
   }
   requestAnimationFrame(mainLoop);
 }

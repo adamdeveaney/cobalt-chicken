@@ -3,6 +3,8 @@
    ============================================================================ */
 
 let S = null;
+let hasLiveCampaign = false;
+let midShiftSaveAccum = 0;
 let selectedDiffId = "normal";
 let activeGuildTab = "roster";
 let manualPaused = false;
@@ -196,7 +198,7 @@ function rollHero(clsId, level = 1, forceVespera = false) {
   };
 }
 
-function createNewCampaignState(diffId) {
+function buildDefaultCampaignState(diffId) {
   const diff = DIFFICULTIES[diffId] || DIFFICULTIES.normal;
   const eg = rollEndgameTraits();
   const prices = {};
@@ -209,7 +211,7 @@ function createNewCampaignState(diffId) {
   });
   const pantry = { hops: 3, herbs: 0, berries: 0, spice: 0, honey: 0 };
 
-  const state = {
+  return {
     version: 5,
     diffId: diff.id,
     week: 1,
@@ -275,7 +277,7 @@ function createNewCampaignState(diffId) {
       finaleLog: [],
       week46WarnedWeek: 0
     },
-    dailyStats: { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 },
+    dailyStats: { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0, itemCounts: {}, bestStreakToday: 0, vipsServed: 0, incidentsStopped: 0 },
     stats: { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 },
     pourStreak: 0,
     shiftSpeed: 1,
@@ -289,10 +291,17 @@ function createNewCampaignState(diffId) {
     seenTutorials: {},
     seenRegimePatrol: false,
     eodSummary: [],
-    logs: []
+    logs: [],
+    savedAt: 0,
+    uidCounter: 1000
   };
+}
 
+function createNewCampaignState(diffId) {
+  const state = buildDefaultCampaignState(diffId);
   S = state;
+  hasLiveCampaign = true;
+  midShiftSaveAccum = 0;
   barkeepAnim.x = MAP_COORDS.barkeepHome.x;
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x;
   barkeepAnim.y = MAP_COORDS.barkeepHome.y;
@@ -324,7 +333,8 @@ function unlockVesperaAndGuild(showStory = true) {
 function migrateAndNormalizeState(raw) {
   if (!raw || typeof raw !== "object") return null;
   const dId = DIFFICULTIES[raw.diffId] ? raw.diffId : "normal";
-  const base = createNewCampaignState(dId);
+  // CRITICAL: Pure side-effect-free base object — NEVER overwrites S or localStorage!
+  const base = buildDefaultCampaignState(dId);
   const m = Object.assign(base, raw);
 
   if (m.phase === "closed" || m.phase === "prep") m.phase = "setup";
@@ -404,26 +414,52 @@ function migrateAndNormalizeState(raw) {
   m.endgame = Object.assign(base.endgame, raw.endgame || {});
   if (!Array.isArray(m.endgame.finaleMissionsToday)) m.endgame.finaleMissionsToday = [];
   if (!Array.isArray(m.endgame.finaleLog)) m.endgame.finaleLog = [];
-  m.dailyStats = Object.assign({ served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 }, raw.dailyStats || {});
+  m.dailyStats = Object.assign({ served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0, itemCounts: {}, bestStreakToday: 0, vipsServed: 0, incidentsStopped: 0 }, raw.dailyStats || {});
+  if (!m.dailyStats.itemCounts || typeof m.dailyStats.itemCounts !== "object") m.dailyStats.itemCounts = {};
   m.stats = Object.assign({ totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 }, raw.stats || {});
+  m.vipLoyalty = (raw.vipLoyalty && typeof raw.vipLoyalty === "object") ? Object.assign({}, raw.vipLoyalty) : {};
+  m.dailyHistory = Array.isArray(raw.dailyHistory) ? raw.dailyHistory : [];
+  if (m.peakSuspicion === undefined) m.peakSuspicion = m.suspicion || 0;
+  m.lastCallRung = !!raw.lastCallRung;
+  m.lastCallServed = raw.lastCallServed || 0;
+  m.incidentDoneToday = !!raw.incidentDoneToday;
+  m.tavernIncident = (raw.tavernIncident && typeof raw.tavernIncident === "object") ? raw.tavernIncident : null;
   if (m.pourStreak === undefined) m.pourStreak = 0;
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
   if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
+  // Advance uidCounter past saved value so resumed campaigns never collide IDs
+  if (typeof raw.uidCounter === "number" && raw.uidCounter > uidCounter) {
+    uidCounter = raw.uidCounter + 10;
+  } else {
+    uidCounter += 250;
+  }
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(m);
 
   return m;
 }
 
-function saveActiveRun() {
-  if (!S) return;
-  safeSetStorage("cobalt_chicken_active_run", JSON.stringify(S));
+function saveActiveRun(force = false) {
+  if (!S || (!hasLiveCampaign && !force)) return false;
+  if (S.phase === "gameover") return false;
+  S.savedAt = Date.now();
+  S.uidCounter = uidCounter;
+  try {
+    return safeSetStorage("cobalt_chicken_active_run", JSON.stringify(S));
+  } catch (e) {
+    console.error("saveActiveRun serialization error:", e);
+    return false;
+  }
 }
 function saveMorningCheckpoint() {
-  if (!S) return;
-  safeSetStorage("cobalt_chicken_morning_ckpt", JSON.stringify(S));
+  if (!S || !hasLiveCampaign) return false;
+  try {
+    return safeSetStorage("cobalt_chicken_morning_ckpt", JSON.stringify(S));
+  } catch (e) {
+    return false;
+  }
 }
 
 /* --- CLOCK ANGLE & WAYPOINT GRAPH PATHFINDING --- */
@@ -1124,6 +1160,7 @@ function completeServePatron(patron, quality) {
   addFloatText(patron.x, patron.y - 46, `${reactEmoji} +${baseEarned}g${tipGold ? ` (+${tipGold}g tip)` : ""} [${qTag}]${streakTag}`, quality === "perfect" ? "#ffe58f" : "#72e698");
   SoundEngine.playSFX(quality === "perfect" ? "serve_perfect" : (quality === "good" ? "serve_good" : "fair"));
   if (tipGold > 0) SoundEngine.playSFX("coin");
+  saveActiveRun();
   if (typeof renderDeck === "function") renderDeck();
 }
 
@@ -1166,6 +1203,12 @@ function updateServiceShift(rawDt) {
   }
   if (S.phase !== "service") return;
   S.shiftElapsed += dt;
+  // Periodic mid-shift auto-save every 4s so mobile screen-lock / app switch never loses shift progress
+  midShiftSaveAccum += rawDt;
+  if (midShiftSaveAccum >= 4.0) {
+    midShiftSaveAccum = 0;
+    saveActiveRun();
+  }
 
   // 7:30 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
   if (!S.lastCallRung && S.shiftElapsed >= SHIFT_DURATION - 15) {
@@ -2193,6 +2236,7 @@ function triggerCampaignEnd(won, title, detail) {
   } else {
     SoundEngine.playSFX("defeat");
   }
+  hasLiveCampaign = false;
   safeRemoveStorage("cobalt_chicken_active_run");
   if (typeof showGameOverModal === "function") showGameOverModal(won, title, detail);
 }
