@@ -1865,9 +1865,18 @@ function bindAllEvents() {
   window.addEventListener("blur", () => {
     tabPaused = true;
     if (holdState.active || holdState.latched) releaseHoldServe();
+    if (typeof SoundEngine !== "undefined" && SoundEngine.pauseAllStreams) SoundEngine.pauseAllStreams();
     renderHUD(true);
   });
-  window.addEventListener("focus", () => { tabPaused = false; renderHUD(true); });
+  window.addEventListener("focus", () => {
+    tabPaused = false;
+    if (typeof SoundEngine !== "undefined" && SoundEngine.resumeActiveStream) SoundEngine.resumeActiveStream();
+    renderHUD(true);
+  });
+  // Unlock mastered acoustic title music seamlessly on first user gesture anywhere
+  const unlockOnce = () => { SoundEngine.resume(); };
+  document.addEventListener("pointerdown", unlockOnce, { passive: true });
+  document.addEventListener("keydown", unlockOnce, { passive: true });
 }
 
 let lastFrameTime = performance.now();
@@ -1878,11 +1887,12 @@ function mainLoop(now) {
   try {
     if (!isTitleHidden()) {
       renderTitleCanvas(dt);
+      SoundEngine.stepMusic(dt);
     } else if (S) {
       if (!isSimulationPaused()) {
         updateServiceShift(dt);
-        SoundEngine.stepMusic(dt);
       }
+      SoundEngine.stepMusic(dt);
       renderGameCanvas(dt);
       renderHUD(false); // Dirty-checked: updates DOM only when displayed values change!
     }

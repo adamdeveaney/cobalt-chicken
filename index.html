@@ -2817,11 +2817,18 @@ const SoundEngine = {
   ctx: null,
   masterGain: null,
   muted: false,
+  audioUnlocked: false,
   beatTimer: 0,
   stepIdx: 0,
   hearthTimer: 0,
+  breezeTimer: 0,
   extAudio: null,
   extKey: null,
+  bgmPlayers: {},
+  bgmFailed: {},
+  bgmActiveKey: null,
+  bgmVol: {},
+  bgmTargetVol: 0.44,
 
   init() {
     if (this.ctx) return;
@@ -2836,17 +2843,41 @@ const SoundEngine = {
     }
   },
   resume() {
+    this.audioUnlocked = true;
     this.init();
     if (this.ctx && this.ctx.state === "suspended") {
       try { this.ctx.resume(); } catch (e) {}
     }
+    if (!this.muted && this.bgmActiveKey && this.bgmPlayers[this.bgmActiveKey]) {
+      const a = this.bgmPlayers[this.bgmActiveKey];
+      if (a.paused) a.play().catch(() => {});
+    }
   },
   toggleMute() {
     this.muted = !this.muted;
+    Object.values(this.bgmPlayers).forEach(a => {
+      if (this.muted) a.pause();
+    });
     if (this.muted && this.extAudio) this.extAudio.pause();
-    else if (!this.muted && this.extAudio) this.extAudio.play().catch(() => {});
+    else if (!this.muted) {
+      if (this.extAudio) this.extAudio.play().catch(() => {});
+      if (this.bgmActiveKey && this.bgmPlayers[this.bgmActiveKey]) {
+        this.bgmPlayers[this.bgmActiveKey].play().catch(() => {});
+      }
+    }
     const b = document.getElementById("btn-audio");
     if (b) b.textContent = this.muted ? "🔇 Muted" : "🔊 Audio";
+  },
+  pauseAllStreams() {
+    Object.values(this.bgmPlayers).forEach(a => { if (!a.paused) a.pause(); });
+    if (this.extAudio && !this.extAudio.paused) this.extAudio.pause();
+  },
+  resumeActiveStream() {
+    if (this.muted || !this.audioUnlocked) return;
+    if (this.extAudio) { this.extAudio.play().catch(() => {}); return; }
+    if (this.bgmActiveKey && this.bgmPlayers[this.bgmActiveKey]) {
+      this.bgmPlayers[this.bgmActiveKey].play().catch(() => {});
+    }
   },
   tone(freq, dur, type = "triangle", gainVal = 0.06, slideTo = null, delay = 0) {
     if (this.muted) return;
@@ -3216,35 +3247,140 @@ SoundEngine.playBandStep = function(bandId, stepIdx) {
   return song.stepSec;
 };
 
-// Re-wire SoundEngine.stepMusic to play each booked band's unique 10-band soundtrack when live on stage!
+// Mastered Acoustic SoundFont MP3 Soundtrack Registry (4 Scene Themes + 10 Unique Weekend Bands)
+const SOUNDTRACK_FILES = {
+  title:            "Audio/theme_title.mp3",
+  taproom:          "Audio/theme_taproom.mp3",
+  courtyard:        "Audio/theme_courtyard.mp3",
+  sanctum:          "Audio/theme_sanctum.mp3",
+  band_caitlin:     "Audio/band_caitlin.mp3",
+  band_velvet:      "Audio/band_velvet.mp3",
+  band_crows:       "Audio/band_crows.mp3",
+  band_lateshift:   "Audio/band_lateshift.mp3",
+  band_lowtide:     "Audio/band_lowtide.mp3",
+  band_heavyhearts: "Audio/band_heavyhearts.mp3",
+  band_coldfront:   "Audio/band_coldfront.mp3",
+  band_highwater:   "Audio/band_highwater.mp3",
+  band_glassharbor: "Audio/band_glassharbor.mp3",
+  band_silverline:  "Audio/band_silverline.mp3"
+};
+
+SoundEngine.getOrCreateBgm = function(trackKey) {
+  if (this.bgmFailed[trackKey] || !SOUNDTRACK_FILES[trackKey]) return null;
+  if (window.location.protocol === "blob:") return null;
+  if (!this.bgmPlayers[trackKey]) {
+    const a = new Audio(SOUNDTRACK_FILES[trackKey]);
+    a.loop = true;
+    a.preload = "auto";
+    a.volume = 0;
+    a.addEventListener("error", () => {
+      this.bgmFailed[trackKey] = true;
+      delete this.bgmPlayers[trackKey];
+      if (this.bgmActiveKey === trackKey) this.bgmActiveKey = null;
+    });
+    this.bgmPlayers[trackKey] = a;
+    this.bgmVol[trackKey] = 0;
+  }
+  return this.bgmPlayers[trackKey];
+};
+
+// Crossfade smoothly between mastered acoustic MP3 themes (+ subtle live hearth/courtyard ambience + Web Audio fallback!)
 SoundEngine.stepMusic = function(dt) {
-  if (this.muted || !S || !isTitleHidden() || isSimulationPaused()) return;
-  const roomKey = S.room === "sanctum" ? "sanctum_theme" : (S.room === "courtyard" ? "courtyard_theme" : "taproom_theme");
-  if (AUDIO_OVERRIDES[roomKey]) {
-    if (this.extKey !== roomKey) {
-      if (this.extAudio) this.extAudio.pause();
-      this.extAudio = new Audio(AUDIO_OVERRIDES[roomKey]);
-      this.extAudio.loop = true;
-      this.extAudio.volume = 0.35;
-      this.extAudio.play().catch(() => {});
-      this.extKey = roomKey;
+  if (this.muted || (typeof tabPaused !== "undefined" && tabPaused)) return;
+
+  const onTitle = (typeof isTitleHidden === "function") ? !isTitleHidden() : false;
+  const paused = !onTitle && (typeof isSimulationPaused === "function") && isSimulationPaused();
+
+  // Check user-uploaded custom audio overrides first (when in-game)
+  if (!onTitle && S) {
+    const roomKey = S.room === "sanctum" ? "sanctum_theme" : (S.room === "courtyard" ? "courtyard_theme" : "taproom_theme");
+    if (AUDIO_OVERRIDES[roomKey]) {
+      Object.values(this.bgmPlayers).forEach(a => { if (!a.paused) a.pause(); });
+      if (this.extKey !== roomKey) {
+        if (this.extAudio) this.extAudio.pause();
+        this.extAudio = new Audio(AUDIO_OVERRIDES[roomKey]);
+        this.extAudio.loop = true;
+        this.extAudio.volume = 0.35;
+        this.extAudio.play().catch(() => {});
+        this.extKey = roomKey;
+      }
+      return;
     }
+  }
+
+  // Subtle live ambient foley layered beneath mastered music (Taproom hearth crackle / Courtyard breeze)
+  if (!onTitle && !paused && S && this.ctx && this.ctx.state === "running") {
+    if (S.room === "taproom") {
+      this.hearthTimer -= dt;
+      if (this.hearthTimer <= 0) {
+        this.hearthTimer = 0.55 + Math.random() * 1.25;
+        this.noise(0.032, 1750 + Math.random() * 1300, 4.6, 0.007);
+      }
+    } else if (S.room === "courtyard") {
+      this.breezeTimer -= dt;
+      if (this.breezeTimer <= 0) {
+        this.breezeTimer = 2.4 + Math.random() * 2.8;
+        this.noise(0.55, 520 + Math.random() * 240, 1.2, 0.0045);
+      }
+    }
+  }
+
+  // Determine desired mastered soundtrack key
+  let desiredKey = "title";
+  let targetVol = 0.42;
+  if (!onTitle && S) {
+    if (S.room === "taproom" && typeof isWeekendBandActive === "function" && isWeekendBandActive() && S.bookedBand && SOUNDTRACK_FILES["band_" + S.bookedBand]) {
+      desiredKey = "band_" + S.bookedBand;
+      targetVol = paused ? 0.22 : 0.48;
+    } else if (S.room === "sanctum" || S.week >= 51) {
+      desiredKey = "sanctum";
+      targetVol = paused ? 0.20 : 0.44;
+    } else if (S.room === "courtyard") {
+      desiredKey = "courtyard";
+      targetVol = paused ? 0.20 : 0.42;
+    } else {
+      desiredKey = "taproom";
+      targetVol = paused ? 0.20 : 0.42;
+    }
+  }
+
+  // Stream & crossfade mastered MP3 tracks once user has interacted (respecting browser autoplay rules!)
+  const desiredPlayer = this.audioUnlocked ? this.getOrCreateBgm(desiredKey) : null;
+  if (desiredPlayer) {
+    if (this.bgmActiveKey !== desiredKey) {
+      this.bgmActiveKey = desiredKey;
+      if (desiredPlayer.paused) {
+        desiredPlayer.play().catch(() => {});
+      }
+    } else if (desiredPlayer.paused && this.audioUnlocked) {
+      desiredPlayer.play().catch(() => {});
+    }
+
+    // Smooth ~1.1s crossfade across all active/fading audio tracks
+    const fadeSpeed = 0.42; // volume units per second
+    Object.keys(this.bgmPlayers).forEach(k => {
+      const a = this.bgmPlayers[k];
+      if (!a) return;
+      const goal = (k === desiredKey) ? targetVol : 0;
+      let cur = this.bgmVol[k] || 0;
+      if (cur < goal) cur = Math.min(goal, cur + fadeSpeed * dt);
+      else if (cur > goal) cur = Math.max(goal, cur - fadeSpeed * 1.15 * dt);
+      this.bgmVol[k] = cur;
+      try { a.volume = Math.max(0, Math.min(1, cur)); } catch (e) {}
+      if (goal === 0 && cur <= 0.002 && !a.paused) {
+        a.pause();
+        try { a.currentTime = 0; } catch (e) {}
+      }
+    });
     return;
   }
 
-  // Subtle hearth crackle in Taproom
-  if (S.room === "taproom" && this.ctx && this.ctx.state === "running") {
-    this.hearthTimer -= dt;
-    if (this.hearthTimer <= 0) {
-      this.hearthTimer = 0.45 + Math.random() * 1.1;
-      this.noise(0.035, 1800 + Math.random() * 1400, 4.5, 0.009);
-    }
-  }
+  // Automatic Web Audio fallback ONLY if MP3 track failed to load (e.g. offline) and actively unpaused in-game
+  if (onTitle || paused || !S || !this.bgmFailed[desiredKey]) return;
 
   this.beatTimer -= dt;
   if (this.beatTimer > 0) return;
 
-  // Live Weekend Band playing in the Taproom -> play that specific band's custom composition!
   if (S.room === "taproom" && isWeekendBandActive() && S.bookedBand && BAND_SONGS[S.bookedBand]) {
     const stepSec = this.playBandStep(S.bookedBand, this.stepIdx);
     this.beatTimer = stepSec;
@@ -3252,30 +3388,24 @@ SoundEngine.stepMusic = function(dt) {
     return;
   }
 
-  // Default ambient room soundtracks (Taproom / Courtyard / Sanctum)
   let tempo = 0.44;
-  let melody = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33]; // Warm D-major folk tavern lute
+  let melody = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
   let bass   = [146.83, 146.83, 110.00, 110.00, 123.47, 98.00, 110.00, 146.83];
-
   if (S.room === "sanctum" || S.week >= 51) {
     tempo = 0.56;
-    melody = [220.00, 261.63, 293.66, 329.63, 349.23, 440.00]; // A-minor covert chamber
+    melody = [220.00, 261.63, 293.66, 329.63, 349.23, 440.00];
     bass   = [110.00, 110.00, 87.31, 87.31, 98.00, 98.00, 82.41, 110.00];
   } else if (S.room === "courtyard") {
     tempo = 0.52;
-    melody = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // Open forest C-major pastoral
+    melody = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
     bass   = [130.81, 130.81, 98.00, 98.00, 110.00, 87.31, 98.00, 130.81];
   }
-
   this.beatTimer = tempo;
   if (!this.ctx || this.ctx.state !== "running") return;
-
   const pat = [0, 2, 3, 5, 3, 4, 2, 1, 0, 3, 4, 5, 4, 2, 1, 0];
   const idx = this.stepIdx % pat.length;
   this.pluck(melody[pat[idx]], tempo * 1.15, 0.022);
-  if (idx % 2 === 0) {
-    this.tone(bass[(idx / 2) % bass.length], tempo * 1.6, "triangle", 0.022);
-  }
+  if (idx % 2 === 0) this.tone(bass[(idx / 2) % bass.length], tempo * 1.6, "triangle", 0.022);
   this.stepIdx++;
 };
 
@@ -8932,9 +9062,18 @@ function bindAllEvents() {
   window.addEventListener("blur", () => {
     tabPaused = true;
     if (holdState.active || holdState.latched) releaseHoldServe();
+    if (typeof SoundEngine !== "undefined" && SoundEngine.pauseAllStreams) SoundEngine.pauseAllStreams();
     renderHUD(true);
   });
-  window.addEventListener("focus", () => { tabPaused = false; renderHUD(true); });
+  window.addEventListener("focus", () => {
+    tabPaused = false;
+    if (typeof SoundEngine !== "undefined" && SoundEngine.resumeActiveStream) SoundEngine.resumeActiveStream();
+    renderHUD(true);
+  });
+  // Unlock mastered acoustic title music seamlessly on first user gesture anywhere
+  const unlockOnce = () => { SoundEngine.resume(); };
+  document.addEventListener("pointerdown", unlockOnce, { passive: true });
+  document.addEventListener("keydown", unlockOnce, { passive: true });
 }
 
 let lastFrameTime = performance.now();
@@ -8945,11 +9084,12 @@ function mainLoop(now) {
   try {
     if (!isTitleHidden()) {
       renderTitleCanvas(dt);
+      SoundEngine.stepMusic(dt);
     } else if (S) {
       if (!isSimulationPaused()) {
         updateServiceShift(dt);
-        SoundEngine.stepMusic(dt);
       }
+      SoundEngine.stepMusic(dt);
       renderGameCanvas(dt);
       renderHUD(false); // Dirty-checked: updates DOM only when displayed values change!
     }

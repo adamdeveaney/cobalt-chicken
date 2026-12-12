@@ -275,6 +275,29 @@
   let animPaused = false;
   let subCounter = 0;
   let stepAccum = 0;
+  let bandAudio = null;
+  let bandAudioId = null;
+  let bandAudioOk = false;
+
+  function syncBandAudio() {
+    if (!playingMusic) {
+      if (bandAudio) { bandAudio.pause(); bandAudio.currentTime = 0; }
+      return;
+    }
+    if (bandAudio && bandAudioId === activeBandId) {
+      if (bandAudio.paused) bandAudio.play().catch(() => {});
+      return;
+    }
+    if (bandAudio) { bandAudio.pause(); bandAudio = null; }
+    bandAudioId = activeBandId;
+    bandAudioOk = true;
+    const a = new Audio(`Audio/band_${activeBandId}.mp3`);
+    a.loop = true;
+    a.volume = 0.65;
+    a.addEventListener("error", () => { bandAudioOk = false; });
+    bandAudio = a;
+    a.play().catch(() => { bandAudioOk = false; });
+  }
 
   function selectBand(id, startMusic = false) {
     activeBandId = id;
@@ -283,7 +306,7 @@
     const b = BANDS.find(x => x.id === id) || BANDS[0];
     const song = BAND_SONGS[id] || BAND_SONGS.caitlin;
     document.getElementById("th-name").textContent = b.name;
-    document.getElementById("th-song").textContent = `♪ "${song.title}" · ${song.bpm} BPM · ${(song.stepSec * 32).toFixed(1)}s phrase`;
+    document.getElementById("th-song").textContent = `♪ "${song.title}" · ${song.bpm} BPM · Acoustic SoundFont Mastered`;
     document.getElementById("th-desc").textContent = `${b.desc} (${b.fee}g / weekend · ${b.tag})`;
     document.getElementById("th-sheet-label").textContent = `${META[id].sheet} (3072×768 · 3×12 · 8:00 Front-Left)`;
     document.querySelectorAll(".card").forEach(el => el.classList.toggle("selected", el.dataset.id === id));
@@ -294,6 +317,7 @@
       updateMusicBtn();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    syncBandAudio();
   }
 
   function updateMusicBtn() {
@@ -305,6 +329,7 @@
   document.getElementById("btn-play-music").addEventListener("click", () => {
     playingMusic = !playingMusic;
     if (playingMusic) { SoundEngine.muted = false; SoundEngine.resume(); }
+    syncBandAudio();
     updateMusicBtn();
   });
   document.getElementById("btn-pause-anim").addEventListener("click", e => {
@@ -385,7 +410,7 @@
       if (stepAccum >= subSec) {
         stepAccum -= subSec;
         subCounter = (subCounter + 1) % 64;
-        if (playingMusic && subCounter % 2 === 0) {
+        if (playingMusic && !bandAudioOk && subCounter % 2 === 0) {
           SoundEngine.playBandStep(activeBandId, Math.floor(subCounter / 2));
         }
       }
