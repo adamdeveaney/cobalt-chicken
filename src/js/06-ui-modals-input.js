@@ -44,112 +44,112 @@ const TUTORIAL_ORDER = [
 
 const TUTORIAL_POPUPS = {
   day1_setup: {
-    kicker: "🍺 DAY 1 · MORNING SETUP",
+    kicker: "DAY 1 · MORNING SETUP",
     title: "Prepare Your Chalkboard & Pantry",
-    caption: "Live Demo: Open Chalkboard, dial your Cobalt Ale price, stock Hops, and open the doors!",
-    body: "Each morning at <b>8:00 AM</b> is your calm Setup Phase before the shift begins. Set your menu, check stock, and open when ready.",
+    caption: "Live Demo: Open Chalkboard, dial in Cobalt Ale's price, restock Hops, and hit Open Tavern!",
+    body: "Each morning at <b>8:00 AM</b> is your calm Setup Phase before the shift begins. Set your menu, check stock, and open the doors when ready.",
     steps: [
-      "Open <b>🍺 Chalkboard [M]</b> to check active drinks/food and adjust menu prices.",
-      "Tap <b>📦 Restock Low Pantry</b> (or buy Hops) so you never run dry mid-rush.",
-      "Click <b>🚪 Open Tavern</b> when ready to begin your 90-second service shift."
+      "Open <b>Chalkboard [M]</b> (inside <b>☰ Menu</b> on mobile) to review active drinks and adjust menu prices with <b>[-5] [-1] [+1] [+5]</b>.",
+      "Tap <b>Restock Low Pantry</b> (or buy Hops) so your kegs never run dry mid-rush.",
+      "Press the green <b>Open Tavern (90s Shift)</b> button to begin your daily service shift."
     ],
-    tip: "<b>Pro Tip:</b> You can still open <b>🍺 Chalkboard</b> mid-shift to adjust prices live — the shift pauses automatically while the ledger is open!"
+    tip: "<b>Pro Tip:</b> You can still open <b>Chalkboard [M]</b> mid-shift to lower overpriced items live — the shift pauses automatically while the ledger is open!"
   },
   first_patron: {
-    kicker: "🎯 LIVE POURING GUIDE",
+    kicker: "LIVE POURING GUIDE",
     title: "Hold to Pour — Hit the Gold Zone!",
-    caption: "Live Demo: Hold SPACE (or press & hold the guest) and release inside Green or Gold!",
-    body: "A patron has taken a seat and raised their order bubble! Serve them accurately before their patience ring runs out.",
+    caption: "Live Demo: Hold SPACE (or press & hold the guest / HOLD TO SERVE) and release in Green or Gold!",
+    body: "A patron has taken a seat and raised their circular order medallion! Serve them before the outer patience rim drains.",
     steps: [
-      "Hold <b>SPACE</b> — or press &amp; hold directly on the seated guest or <b>Hold to Serve</b> button.",
-      "Watch the gauge fill and <b>release in Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "Hold <b>SPACE</b> — or press &amp; hold directly on the seated guest or the gold <b>HOLD TO SERVE</b> button.",
+      "Watch the carved tap gauge fill and <b>release in Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
       "Chain <b>3+ Good/Perfect</b> pours in a row to ignite <b>🔥 Rush-Hour Streak</b> tip multipliers!"
     ],
-    tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your streak."
+    tip: "<b>Pro Tip:</b> Releasing early gives an OK pour; holding past 92% overflows the mug and resets your streak."
   },
   first_eod: {
-    kicker: "🌙 PRICE DISCOVERY LEDGER",
+    kicker: "PRICE DISCOVERY LEDGER",
     title: "Dial In Every Sweet-Spot Price",
-    caption: "Live Demo: Read guest reaction icons after serving — aim for 😊 Fair Sweet Spot!",
-    body: "Every recipe has a hidden fair market value. Watch the face icon that floats above each guest the moment you serve them.",
+    caption: "Live Demo: Watch guest reaction badges after serving — aim for 😊 Fair Sweet Spot!",
+    body: "Every recipe has a hidden fair market value. Watch the reaction badge that floats above each guest the moment you serve them.",
     steps: [
-      "<b>🤩 Cheap:</b> Sells fast, but you're leaving gold on the table — nudge price up.",
+      "<b>🤩 Cheap:</b> Sells fast, but leaves gold on the table — nudge your price up.",
       "<b>😊 Fair (Sweet Spot):</b> Best profit + <b>+25% Bonus Tip chance</b>!",
-      "<b>😒 Pricey / 😡 Outrageous:</b> Cuts tips or adds <b>+1 ⚠️ Suspicion</b> — tap <b>[-5] / [-]</b> immediately!"
+      "<b>😒 Pricey / 😡 Outrageous:</b> Cuts tips or adds <b>+1 Suspicion</b> — open <b>Chalkboard [M]</b> and tap <b>[-5] / [-1]</b> right away!"
     ],
-    tip: "<b>Pro Tip:</b> Every tested price is recorded automatically in your <b>🍺 Chalkboard Ledger</b> so you never have to memorize it."
+    tip: "<b>Pro Tip:</b> Every tested price is pinned automatically on your <b>Chalkboard Price Discovery Bar</b> so you never have to memorize it."
   },
   day2_guild: {
-    kicker: "🛡️ GUILD & COURTYARD UNLOCKED",
+    kicker: "GUILD & COURTYARD UNLOCKED",
     title: "Recruit Operatives & Run Missions",
-    caption: "Live Demo: Vespera runs your Guild Booth while hired heroes work & forage in the Courtyard!",
-    body: "Vespera has opened <b>The Adventurers Guild</b> inside your tavern — your key to free ingredients, extra gold, and levelling up your future rebellion.",
+    caption: "Live Demo: Vespera holds court in your Guild Booth while hired heroes run Missions & work the Courtyard!",
+    body: "Vespera has opened <b>The Adventurers Guild</b> in your back booth — your key to free Pantry stock, extra gold, and levelling operatives for the rebellion.",
     steps: [
-      "Open <b>🛡️ Guild [G]</b> → <b>Sunday Recruits</b> to hire bespoke heroes across 10 unique classes.",
-      "Send idle heroes on <b>📜 Daily/Weekly Missions</b> to earn free Pantry stock, Gold, Intel &amp; XP.",
-      "Switch to <b>🌿 Courtyard [2]</b> or assign <b>Idle Stations</b> (Garden, Forge, Stables) for passive perks."
+      "Open the blue <b>Guild [G]</b> button → <b>Sunday Recruits</b> to hire bespoke heroes across 10 classes.",
+      "Open <b>Missions</b> to pick a hero with the portrait switcher and dispatch them for free Pantry stock, Gold, Intel &amp; XP.",
+      "Switch to the <b>Courtyard [2]</b> tab or assign <b>Idle Stations</b> (Garden, Forge, Stables) for passive perks."
     ],
-    tip: "<b>Pro Tip:</b> Every hero class has 3 distinct hand-crafted pixel looks — check the Sunday Recruit board each week!"
+    tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>Two-Stage Chain Ops</b> on the Mission Board for bonus Intel and rare rewards!"
   },
   first_regime: {
-    kicker: "⚠️ REGIME PATROL ALERT",
+    kicker: "REGIME PATROL ALERT",
     title: "Keep Your Cover Clean!",
-    caption: "Live Demo: Spot the pulsing Red Shield Crest & serve soldiers before their ring runs out!",
-    body: "A uniformed <b>Red Banner Regime Soldier</b> has entered the tavern! Treat patrols with utmost care so they never suspect your hidden guild.",
+    caption: "Live Demo: Spot the pulsing Red Shield Crest atop a guest's medallion & serve soldiers first!",
+    body: "A uniformed <b>Red Banner Regime Soldier</b> has entered the tavern! Treat patrols carefully so the Ruby Eye never turns toward your hidden guild.",
     steps: [
-      "Look for the pulsing <b>🛡️ Red Shield Crest</b> and circular <b>Patience Ring</b> above patrols.",
-      "<b>Prioritize serving them first</b> — letting a soldier walk out adds <b>+1 ⚠️ Suspicion</b>.",
-      "Never price-gouge a soldier (Outrageous pricing also triggers <b>+1 ⚠️ Suspicion</b>)."
+      "Spot the pulsing <b>Red Shield Crest</b> perched above the soldier's circular order medallion.",
+      "<b>Prioritize serving patrols first</b> — letting a soldier walk out fills <b>+1 Ruby Suspicion</b>.",
+      "Never price-gouge a soldier (Outrageous pricing also adds <b>+1 Ruby Suspicion</b>)."
     ],
-    tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid! Keep prices fair and patrols happy."
+    tip: "<b>Warning:</b> Filling all <b>10/10 Ruby Eye slots</b> triggers a Garrison Raid! Keep prices fair and patrols served promptly."
   },
   upgrades_ready: {
-    kicker: "🔨 CAMPUS UPGRADES UNLOCKED",
+    kicker: "CAMPUS UPGRADES UNLOCKED",
     title: "Expand The Cobalt Chicken",
-    caption: "Live Demo: Upgrade Taproom tiers (Oak → Mahogany → Royal Velvet) & install precision taps!",
-    body: "Your tavern profits can transform this roadside inn into a legendary stronghold — unlocking richer clientele, gourmet dishes, and covert rooms.",
+    caption: "Live Demo: Renovate Taproom tiers (Oak → Mahogany → Royal Velvet), upgrade your Barkeep outfit & install precision taps!",
+    body: "Tavern profits transform this roadside inn into a legendary stronghold — upgrading furniture, your innkeeper's attire, recipes, and covert rooms.",
     steps: [
-      "Open <b>🔨 Upgrades [U]</b> during 8:00 AM Setup to upgrade your <b>Taproom Level (1 → 5)</b>.",
-      "Install the <b>⚙️ Brass Tap</b> (guaranteed GOOD) and <b>⚗️ Alchemist Tap</b> (Auto-PERFECT!).",
-      "Build the <b>🎸 Music Stage</b>, <b>⚒️ Blacksmith</b>, and <b>🐎 Warhorse Stables</b> as they unlock."
+      "Open the gold <b>Upgrades [U]</b> button during 8:00 AM Setup to upgrade your <b>Taproom Level (1 → 5)</b>.",
+      "Install the <b>Brass Tap</b> (auto-GOOD floor) and <b>Alchemist Tap</b> (Auto-PERFECT!).",
+      "Build the <b>Music Stage</b>, <b>Blacksmith</b>, and <b>Warhorse Stables</b> as each tier unlocks."
     ],
-    tip: "<b>Pro Tip:</b> Upgrading to <b>Taproom Level 3</b> unbolts the secret door upstairs and unlocks the true endgame!"
+    tip: "<b>Pro Tip:</b> Reaching <b>Taproom Level 3</b> unbolts the secret door upstairs and unlocks the true endgame!"
   },
   stage_ready: {
-    kicker: "🎸 LIVE MUSIC STAGE BUILT",
+    kicker: "LIVE MUSIC STAGE BUILT",
     title: "Book Weekend Tavern Bands",
-    caption: "Live Demo: Booked bands perform live on stage Thu–Sat with unique acoustic music & buffs!",
-    body: "Your brand-new right-wall stage is ready for live performances! Every week brings 3 touring medieval bands you can audition and book.",
+    caption: "Live Demo: Booked bands perform live Thu–Sat with mastered acoustic soundtracks & unique buffs!",
+    body: "Your right-wall Music Stage is ready! Every week brings 3 touring bands you can audition and book for the weekend rush.",
     steps: [
-      "Open <b>🔨 Upgrades [U]</b> before Thursday to preview &amp; <b>🔊 Audition</b> this week's bands.",
+      "Open <b>Upgrades [U]</b> before Thursday to preview &amp; <b>Audition</b> this week's touring bands.",
       "Book a band to perform live every <b>Thursday, Friday &amp; Saturday</b> shift.",
-      "Each band brings its own <b>mastered soundtrack</b> plus a unique buff (tips, Intel, or price tolerance!)."
+      "Each band plays its own <b>original soundtrack</b> and grants a unique shift buff (tips, Intel, or price tolerance)."
     ],
-    tip: "<b>Pro Tip:</b> Visit the <b>Band Gallery</b> anytime to watch all 10 animated 3-piece bands and hear their full songs."
+    tip: "<b>Pro Tip:</b> Use the bottom-right <b>Now Playing</b> pill during weekend shifts to see the live band's active buff!"
   },
   stables_ready: {
-    kicker: "🐎 WARHORSE STABLES BUILT",
+    kicker: "WARHORSE STABLES BUILT",
     title: "Buy & Breed Elite Warhorses",
-    caption: "Live Demo: Courtyard Stables speed up Guild Missions and unlock 3-Generation horse breeding!",
-    body: "Your 6-stall Courtyard Stables are open! Warhorses let your operatives ride faster, carry bigger hauls, and survive perilous endgame strikes.",
+    caption: "Live Demo: Courtyard Stables speed up Guild Missions and unlock 3-Generation warhorse pedigrees!",
+    body: "Your 6-stall Courtyard Stables are open! Warhorses let operatives ride faster, boost mission odds, and survive perilous endgame strikes.",
     steps: [
-      "Open <b>🐎 Stables [H]</b> to purchase Gen 1 mounts from the weekly Horse Market.",
-      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with stronger stat bonuses.",
-      "Switch to <b>🌿 Courtyard [2]</b> to see your horses in their stalls and assign a hero to tend them!"
+      "Open the <b>Stables</b> tab above the canvas (or inside <b>☰ Menu</b> on mobile) to buy Gen 1 mounts.",
+      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with stronger speed &amp; success bonuses.",
+      "Switch to <b>Courtyard [2]</b> to see your horses in their stalls and assign a hero to tend them!"
     ],
     tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
   society_ready: {
-    kicker: "🌹 UPSTAIRS SANCTUM UNLOCKED",
+    kicker: "UPSTAIRS SANCTUM UNLOCKED",
     title: "Petal & Thorn — Prepare the Coup",
-    caption: "Live Demo: Switch to Sanctum [3] to see your sworn Lv.7+ Council around the Rose War Table!",
+    caption: "Live Demo: Switch to Upstairs Sanctum [3] to see your sworn Council around the Rose War Table!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must forge an Inner Circle capable of toppling the regime.",
     steps: [
-      "Switch to <b>🌹 Sanctum [3]</b> or open <b>🌹 Society [S]</b> to manage your sworn Inner Circle.",
-      "Train at least <b>5 operatives to Lv.7+</b> and stockpile <b>🕵️ Intel</b> for Week 30 &amp; 40 Recon.",
+      "Switch to the crimson <b>Upstairs Sanctum [3]</b> tab or open <b>Society [S]</b> to swear in your Inner Circle.",
+      "Train at least <b>5 operatives to Lv.7+</b> and gather <b>Intel</b> for Week 30 &amp; Week 40 Recon strikes.",
       "In <b>Weeks 51–52</b>, launch the <b>Night of the Cobalt Rose</b> finale to liberate the kingdom!"
     ],
-    tip: "<b>Pro Tip:</b> Any hero who falls in covert operations is honored with a clickable memorial candle in the Sanctum."
+    tip: "<b>Pro Tip:</b> Any hero who falls in covert operations is honored with a clickable memorial candle along the Sanctum bench."
   }
 };
 
