@@ -173,33 +173,47 @@ canvas#game-canvas {
   object-fit: contain;
 }
 
-/* ==================== FLOATING TRANSLUCENT TOP HUD RIBBON ==================== */
+/* ==================== EDGE-HUGGED MOBILE LANDSCAPE HUD (WIDE-OPEN BAR CANVAS!) ==================== */
 .hud-bar {
   position: fixed !important;
-  top: max(3px, env(safe-area-inset-top));
-  left: max(6px, env(safe-area-inset-left));
-  right: max(6px, env(safe-area-inset-right));
+  top: max(4px, env(safe-area-inset-top));
+  left: max(4px, env(safe-area-inset-left));
+  right: max(4px, env(safe-area-inset-right));
   z-index: 45;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
   flex-wrap: nowrap !important;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
   border-image: none !important;
-  background: rgba(18, 10, 6, 0.84);
+  box-shadow: none !important;
+  padding: 0 !important;
+  pointer-events: none;
+  filter: none !important;
+}
+.hud-row-status {
+  pointer-events: auto;
+  background: rgba(16, 9, 5, 0.78);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  border: 1px solid rgba(212, 166, 68, 0.62);
+  border: 1px solid rgba(212, 166, 68, 0.55);
   border-radius: 7px;
   padding: 2px 5px;
-  gap: 5px;
-  filter: none !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
 }
-.hud-bar::-webkit-scrollbar { display: none; }
+.hud-row-actions {
+  pointer-events: auto;
+  background: rgba(16, 9, 5, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(212, 166, 68, 0.55);
+  border-radius: 7px;
+  padding: 2px 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+}
 .hud-group {
   display: flex;
   align-items: center;
@@ -209,18 +223,18 @@ canvas#game-canvas {
 }
 .stat-pill {
   border-image: none !important;
-  border: 1px solid rgba(176, 124, 58, 0.65);
-  background: rgba(12, 7, 4, 0.86);
+  border: none !important;
+  background: transparent !important;
   border-radius: 4px;
-  padding: 1px 5px;
-  min-height: 22px;
-  font-size: 10.5px;
-  gap: 3px;
+  padding: 1px 4px;
+  min-height: 20px;
+  font-size: 10px;
+  gap: 2px;
   filter: none !important;
   white-space: nowrap;
 }
-.susp-track-art { width: 80px; height: 19px; }
-.susp-count-tag { font-size: 9.5px; min-width: 20px; }
+.susp-track-art { width: 58px; height: 17px; }
+.susp-count-tag { font-size: 9px; min-width: 18px; }
 
 /* Slim crisp mobile HUD & Room buttons (no thick desktop border-image chrome) */
 .hud-bar .btn, .room-bar .btn, .banner-strip .btn {
@@ -240,55 +254,71 @@ canvas#game-canvas {
 .hud-bar .btn.warn, .room-bar .btn.warn { border-color: #e35d64; background: linear-gradient(180deg, #6e1f24 0%, #3d0f12 100%); }
 .room-bar .btn.primary { border-color: #7ee89b; background: linear-gradient(180deg, #2d7a44 0%, #154222 100%); }
 
-/* ==================== FLOATING BOTTOM-LEFT ROOM & PHASE BAR ==================== */
+/* ==================== FAR-LEFT VERTICAL EDGE ROOM RAIL ==================== */
 .room-bar {
   position: fixed !important;
   bottom: max(5px, env(safe-area-inset-bottom));
-  left: max(6px, env(safe-area-inset-left));
+  left: max(4px, env(safe-area-inset-left));
   width: auto !important;
-  max-width: 55vw !important;
+  max-width: 112px !important;
   z-index: 45;
-  padding: 3px 4px !important;
+  padding: 3px !important;
   gap: 3px !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
   flex-wrap: nowrap !important;
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: rgba(18, 10, 6, 0.84);
+  background: rgba(16, 9, 5, 0.78);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  border: 1px solid rgba(212, 166, 68, 0.62);
+  border: 1px solid rgba(212, 166, 68, 0.52);
   border-radius: 7px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.72);
 }
-.room-bar::-webkit-scrollbar { display: none; }
-.room-tabs { flex-wrap: nowrap !important; gap: 3px !important; }
-.room-bar .btn { min-height: 26px !important; padding: 2px 6px !important; font-size: 10px !important; }
+.room-tabs {
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 3px !important;
+  width: 100%;
+}
+.room-bar > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+.room-bar .btn {
+  min-height: 24px !important;
+  padding: 2px 6px !important;
+  font-size: 9.5px !important;
+  width: 100%;
+  justify-content: flex-start;
+}
 #stage-band-badge { display: none; }
 
-/* ==================== FLOATING BOTTOM-RIGHT THUMB POUR DOCK ==================== */
+/* ==================== COMPACT BOTTOM-RIGHT THUMB POUR DOCK ==================== */
 .banner-strip {
   position: fixed !important;
   bottom: max(5px, env(safe-area-inset-bottom));
-  right: max(6px, env(safe-area-inset-right));
+  right: max(5px, env(safe-area-inset-right));
   width: auto !important;
-  max-width: 47vw !important;
+  max-width: 235px !important;
   z-index: 45;
-  padding: 3px 6px !important;
-  gap: 6px !important;
+  padding: 3px 5px !important;
+  gap: 3px !important;
   flex-direction: column;
   align-items: flex-end;
-  background: rgba(18, 10, 6, 0.86);
+  background: rgba(16, 9, 5, 0.80);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  border: 1px solid rgba(212, 166, 68, 0.68);
+  border: 1px solid rgba(212, 166, 68, 0.58);
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.76);
 }
 #serve-status-text {
-  max-width: 280px;
+  max-width: 218px;
   min-width: 0 !important;
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: 9.5px;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -297,18 +327,18 @@ canvas#game-canvas {
 .serve-dock {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: nowrap;
 }
 #tap-tier-badge { display: none; }
 .pour-meter-wrap {
-  width: 132px !important;
-  height: 24px !important;
+  width: 106px !important;
+  height: 22px !important;
 }
 .hold-serve-btn {
-  min-height: 36px !important;
-  padding: 4px 12px !important;
-  font-size: 11.5px !important;
+  min-height: 32px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em;
 }
@@ -434,7 +464,12 @@ canvas#game-canvas {
   justify-content: flex-start !important;
   gap: 3px !important;
 }
-/* Hide secondary desktop buttons in the mobile top ribbon; accessible via 1-tap ☰ More drawer! */
+/* Hide ALL secondary HUD buttons behind the 1-touch ☰ Menu drawer so the bar artwork stays 92%+ unobstructed! */
+.mobile-edition .hud-row-status [data-action="return-title"],
+.mobile-edition #btn-pause,
+.mobile-edition #btn-audio,
+.mobile-edition #btn-guild,
+.mobile-edition #btn-missions,
 .mobile-edition #btn-map,
 .mobile-edition #btn-society,
 .mobile-edition #btn-chalkboard,
@@ -442,20 +477,27 @@ canvas#game-canvas {
 .mobile-edition #btn-mobile-deck,
 .mobile-edition #btn-fullscreen,
 .mobile-edition #btn-settings { display: none !important; }
-.mobile-edition #btn-mobile-more { display: inline-flex !important; }
+.mobile-edition #btn-mobile-more {
+  display: inline-flex !important;
+  min-height: 24px !important;
+  padding: 2px 9px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
 .mobile-edition .mobile-more-drawer {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
   position: fixed;
-  top: max(36px, calc(env(safe-area-inset-top) + 34px));
-  right: max(8px, env(safe-area-inset-right));
+  top: max(36px, calc(env(safe-area-inset-top) + 32px));
+  right: max(6px, env(safe-area-inset-right));
+  max-width: min(350px, 92vw);
   z-index: 95;
   background: linear-gradient(180deg, rgba(30, 18, 11, 0.97) 0%, rgba(16, 9, 5, 0.98) 100%);
   border: 1.5px solid #d4a24c;
   border-radius: 9px;
   padding: 8px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88);
 }
 .mobile-edition .mobile-more-drawer.hidden { display: none !important; }
 .mobile-edition .mobile-more-drawer .btn {

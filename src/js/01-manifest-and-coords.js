@@ -182,6 +182,7 @@ const ASSET_MANIFEST = {
   "Level_4-5_Stage":    { file: "Level_4-5_Stage.png",      fallbacks: ["Level_4-5_Stage.jfif"],      keyMode: "global", category: "layer" },
   Secret_Society_Room:  { file: "Secret_Society_Room.png", fallbacks: ["Secret_Society_Room.jfif"], keyMode: "skip", category: "bg" },
   Sanctum_Table:        { file: "Sanctum_Table.png",        fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Sanctum_ChairBacks:   { file: "Sanctum_ChairBacks.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Courtyard_RoadFoliage:{ file: "Courtyard_RoadFoliage.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Road_Carriage:        { file: "Road_Carriage.png",        fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_Carriage_Wheel:  { file: "Road_Carriage_Wheel.png",  fallbacks: [],                            keyMode: "skip",   category: "prop" },
@@ -300,16 +301,16 @@ const CHAIR_SLICES = [
 
 const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
-  hipOffset: 14,
+  hipOffset: 15,
   stoolHipOffset: 20,
-  chairHipOffset: 14,
+  chairHipOffset: 18, // Tucks seated patrons cleanly between front chair armrests & backrests!
   reducedEffects: false,
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v7: 1.45x Taproom/Sanctum character scale + barstool leg occlusion)
+// Integrated hand-mapped coordinates (v8: Sanctum foreground chair backs + tucked front chair seats)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 7,
+  coordsVersion: 8,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -423,13 +424,13 @@ const DEFAULT_MAP_COORDS = {
       { id: "HORSE_6", x: 868, y: 392, clock: 9  }
     ]
   },
-  // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (upscaled ~1.42x to fill the grand Sanctum chairs!)
+  // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (front COUNCIL_4/5 tucked behind Sanctum_ChairBacks!)
   sanctumCouncil: [
     { id: "COUNCIL_1", x: 478, y: 318, clock: 6,  scale: 1.48 },
     { id: "COUNCIL_2", x: 350, y: 328, clock: 4,  scale: 1.50 },
     { id: "COUNCIL_3", x: 604, y: 328, clock: 8,  scale: 1.50 },
-    { id: "COUNCIL_4", x: 318, y: 418, clock: 2,  scale: 1.60 },
-    { id: "COUNCIL_5", x: 632, y: 418, clock: 10, scale: 1.60 }
+    { id: "COUNCIL_4", x: 318, y: 416, clock: 2,  scale: 1.56 },
+    { id: "COUNCIL_5", x: 632, y: 416, clock: 10, scale: 1.56 }
   ],
   fallenCandles: [
     { id: "CANDLE_01", x: 678, y: 240 },

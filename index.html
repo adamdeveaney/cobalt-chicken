@@ -1880,19 +1880,24 @@ table.sim-table th {
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck">📋 Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
       <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
-      <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="More Tavern Menus">☰ More</button>
+      <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="Tavern Menu">☰ Menu</button>
     </div>
   </div>
-  <!-- Mobile Quick-Menu Popover (keeps Mobile Landscape top bar 100% unclipped!) -->
+  <!-- 1-Touch Mobile Quick-Menu Popover (keeps the entire Mobile Landscape bar artwork unobstructed!) -->
   <div id="mobile-more-drawer" class="mobile-more-drawer hidden">
     <button class="btn sm" data-action="open-modal" data-modal="modal-menu">🍺 Chalkboard</button>
+    <button class="btn cyan sm" data-action="open-guild" data-tab="roster" id="mob-more-guild">🛡️ Guild</button>
+    <button class="btn cyan sm" data-action="open-guild" data-tab="missions" id="mob-more-msn">📜 Missions</button>
     <button class="btn gold sm" data-action="open-modal" data-modal="modal-upgrade">🔨 Upgrades</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-map" id="mob-more-map">🗺️ Kingdom Map</button>
     <button class="btn society sm" data-action="open-society" id="mob-more-soc">🌹 Society</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-stables" id="mob-more-stables">🐎 Stables</button>
     <button class="btn sm" data-action="toggle-mobile-deck">📋 Ledger Deck</button>
+    <button class="btn sm" data-action="toggle-pause">⏸ Pause / Play</button>
+    <button class="btn sm" data-action="toggle-audio">🔊 Audio</button>
     <button class="btn sm" data-action="toggle-fullscreen">⛶ Fullscreen</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-compendium">⚙️ Settings</button>
+    <button class="btn sm" data-action="return-title" style="grid-column:1 / -1;justify-content:center;">🏠 Save &amp; Title Screen</button>
   </div>
 
   <!-- 16:9 DIORAMA STAGE & ROOM SWITCHER -->
@@ -2444,6 +2449,7 @@ const ASSET_MANIFEST = {
   "Level_4-5_Stage":    { file: "Level_4-5_Stage.png",      fallbacks: ["Level_4-5_Stage.jfif"],      keyMode: "global", category: "layer" },
   Secret_Society_Room:  { file: "Secret_Society_Room.png", fallbacks: ["Secret_Society_Room.jfif"], keyMode: "skip", category: "bg" },
   Sanctum_Table:        { file: "Sanctum_Table.png",        fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Sanctum_ChairBacks:   { file: "Sanctum_ChairBacks.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Courtyard_RoadFoliage:{ file: "Courtyard_RoadFoliage.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Road_Carriage:        { file: "Road_Carriage.png",        fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_Carriage_Wheel:  { file: "Road_Carriage_Wheel.png",  fallbacks: [],                            keyMode: "skip",   category: "prop" },
@@ -2562,16 +2568,16 @@ const CHAIR_SLICES = [
 
 const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
-  hipOffset: 14,
+  hipOffset: 15,
   stoolHipOffset: 20,
-  chairHipOffset: 14,
+  chairHipOffset: 18, // Tucks seated patrons cleanly between front chair armrests & backrests!
   reducedEffects: false,
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v7: 1.45x Taproom/Sanctum character scale + barstool leg occlusion)
+// Integrated hand-mapped coordinates (v8: Sanctum foreground chair backs + tucked front chair seats)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 7,
+  coordsVersion: 8,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -2685,13 +2691,13 @@ const DEFAULT_MAP_COORDS = {
       { id: "HORSE_6", x: 868, y: 392, clock: 9  }
     ]
   },
-  // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (upscaled ~1.42x to fill the grand Sanctum chairs!)
+  // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (front COUNCIL_4/5 tucked behind Sanctum_ChairBacks!)
   sanctumCouncil: [
     { id: "COUNCIL_1", x: 478, y: 318, clock: 6,  scale: 1.48 },
     { id: "COUNCIL_2", x: 350, y: 328, clock: 4,  scale: 1.50 },
     { id: "COUNCIL_3", x: 604, y: 328, clock: 8,  scale: 1.50 },
-    { id: "COUNCIL_4", x: 318, y: 418, clock: 2,  scale: 1.60 },
-    { id: "COUNCIL_5", x: 632, y: 418, clock: 10, scale: 1.60 }
+    { id: "COUNCIL_4", x: 318, y: 416, clock: 2,  scale: 1.56 },
+    { id: "COUNCIL_5", x: 632, y: 416, clock: 10, scale: 1.56 }
   ],
   fallenCandles: [
     { id: "CANDLE_01", x: 678, y: 240 },
@@ -9437,6 +9443,7 @@ function drawSanctumScene(ctx) {
   if (typeof ensureAssetLoaded === "function") {
     ensureAssetLoaded("Secret_Society_Room");
     ensureAssetLoaded("Sanctum_Table");
+    ensureAssetLoaded("Sanctum_ChairBacks");
     // Ensure ALL seated Inner Circle Council hero sprite sheets load immediately (zero fallback boxes!)
     if (S && S.society && Array.isArray(S.society.active)) {
       S.society.active.forEach(h => {
@@ -9497,6 +9504,16 @@ function drawSanctumScene(ctx) {
       draw: () => {
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(LOADED_ASSETS.Sanctum_Table, 0, 0, 960, 450);
+      }
+    });
+  }
+  // Foreground Sanctum Chair Backrests & Outer Legs (drawn IN FRONT OF COUNCIL_4 & COUNCIL_5 so they sit inside the chairs!)
+  if (LOADED_ASSETS.Sanctum_ChairBacks) {
+    q.push({
+      footY: 432,
+      draw: () => {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(LOADED_ASSETS.Sanctum_ChairBacks, 0, 0, 960, 450);
       }
     });
   }
@@ -11300,11 +11317,15 @@ function renderHUD(force = false) {
     const hc = document.getElementById("hud-horse-cnt");
     if (hc) hc.textContent = `${S.horses.length}/6`;
   }
+  const mmGuild = document.getElementById("mob-more-guild");
+  const mmMsn = document.getElementById("mob-more-msn");
   const mmMap = document.getElementById("mob-more-map");
   const mmSoc = document.getElementById("mob-more-soc");
   const mmStb = document.getElementById("mob-more-stables");
+  if (mmGuild) { mmGuild.style.display = S.guildUnlocked ? "" : "none"; mmGuild.textContent = `🛡️ Guild (${S.guild.length}/${gCap})`; }
+  if (mmMsn) { mmMsn.style.display = S.guildUnlocked ? "" : "none"; mmMsn.textContent = `📜 Missions (${S.activeMissions.length})`; }
   if (mmMap) mmMap.style.display = S.guildUnlocked ? "" : "none";
-  if (mmSoc) mmSoc.style.display = socUnlocked ? "" : "none";
+  if (mmSoc) { mmSoc.style.display = socUnlocked ? "" : "none"; mmSoc.textContent = `🌹 Society (${S.society.active.length}/5)`; }
   if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);

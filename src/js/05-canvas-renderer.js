@@ -1046,6 +1046,7 @@ function drawSanctumScene(ctx) {
   if (typeof ensureAssetLoaded === "function") {
     ensureAssetLoaded("Secret_Society_Room");
     ensureAssetLoaded("Sanctum_Table");
+    ensureAssetLoaded("Sanctum_ChairBacks");
     // Ensure ALL seated Inner Circle Council hero sprite sheets load immediately (zero fallback boxes!)
     if (S && S.society && Array.isArray(S.society.active)) {
       S.society.active.forEach(h => {
@@ -1106,6 +1107,16 @@ function drawSanctumScene(ctx) {
       draw: () => {
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(LOADED_ASSETS.Sanctum_Table, 0, 0, 960, 450);
+      }
+    });
+  }
+  // Foreground Sanctum Chair Backrests & Outer Legs (drawn IN FRONT OF COUNCIL_4 & COUNCIL_5 so they sit inside the chairs!)
+  if (LOADED_ASSETS.Sanctum_ChairBacks) {
+    q.push({
+      footY: 432,
+      draw: () => {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(LOADED_ASSETS.Sanctum_ChairBacks, 0, 0, 960, 450);
       }
     });
   }

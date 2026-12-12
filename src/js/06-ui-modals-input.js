@@ -883,11 +883,15 @@ function renderHUD(force = false) {
     const hc = document.getElementById("hud-horse-cnt");
     if (hc) hc.textContent = `${S.horses.length}/6`;
   }
+  const mmGuild = document.getElementById("mob-more-guild");
+  const mmMsn = document.getElementById("mob-more-msn");
   const mmMap = document.getElementById("mob-more-map");
   const mmSoc = document.getElementById("mob-more-soc");
   const mmStb = document.getElementById("mob-more-stables");
+  if (mmGuild) { mmGuild.style.display = S.guildUnlocked ? "" : "none"; mmGuild.textContent = `🛡️ Guild (${S.guild.length}/${gCap})`; }
+  if (mmMsn) { mmMsn.style.display = S.guildUnlocked ? "" : "none"; mmMsn.textContent = `📜 Missions (${S.activeMissions.length})`; }
   if (mmMap) mmMap.style.display = S.guildUnlocked ? "" : "none";
-  if (mmSoc) mmSoc.style.display = socUnlocked ? "" : "none";
+  if (mmSoc) { mmSoc.style.display = socUnlocked ? "" : "none"; mmSoc.textContent = `🌹 Society (${S.society.active.length}/5)`; }
   if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);

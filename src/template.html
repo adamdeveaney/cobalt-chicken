@@ -124,19 +124,24 @@
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck">📋 Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
       <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
-      <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="More Tavern Menus">☰ More</button>
+      <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="Tavern Menu">☰ Menu</button>
     </div>
   </div>
-  <!-- Mobile Quick-Menu Popover (keeps Mobile Landscape top bar 100% unclipped!) -->
+  <!-- 1-Touch Mobile Quick-Menu Popover (keeps the entire Mobile Landscape bar artwork unobstructed!) -->
   <div id="mobile-more-drawer" class="mobile-more-drawer hidden">
     <button class="btn sm" data-action="open-modal" data-modal="modal-menu">🍺 Chalkboard</button>
+    <button class="btn cyan sm" data-action="open-guild" data-tab="roster" id="mob-more-guild">🛡️ Guild</button>
+    <button class="btn cyan sm" data-action="open-guild" data-tab="missions" id="mob-more-msn">📜 Missions</button>
     <button class="btn gold sm" data-action="open-modal" data-modal="modal-upgrade">🔨 Upgrades</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-map" id="mob-more-map">🗺️ Kingdom Map</button>
     <button class="btn society sm" data-action="open-society" id="mob-more-soc">🌹 Society</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-stables" id="mob-more-stables">🐎 Stables</button>
     <button class="btn sm" data-action="toggle-mobile-deck">📋 Ledger Deck</button>
+    <button class="btn sm" data-action="toggle-pause">⏸ Pause / Play</button>
+    <button class="btn sm" data-action="toggle-audio">🔊 Audio</button>
     <button class="btn sm" data-action="toggle-fullscreen">⛶ Fullscreen</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-compendium">⚙️ Settings</button>
+    <button class="btn sm" data-action="return-title" style="grid-column:1 / -1;justify-content:center;">🏠 Save &amp; Title Screen</button>
   </div>
 
   <!-- 16:9 DIORAMA STAGE & ROOM SWITCHER -->
