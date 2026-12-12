@@ -392,8 +392,8 @@ function drawTaproomScene(ctx, dt) {
         ordered.forEach(({ pos, rIdx }) => {
           const f12 = PHRASES_12[rIdx % 3][subStep];
           const col = cols === 12 ? f12 : (cols === 6 ? Math.floor(f12 / 2) : (phraseStep % 4));
-          // Full foreground character scale matching standing heroes & patrons beside the stage!
-          const dh = 78;
+          // Full foreground character scale matching upscaled standing heroes & patrons beside the stage!
+          const dh = 108;
           const dw = dh * (sw / sh);
           ctx.fillStyle = "rgba(0,0,0,0.34)";
           ctx.beginPath();
@@ -451,6 +451,25 @@ function drawTaproomScene(ctx, dt) {
           ctx.restore();
         }
       });
+      // Barstool Foreground Rim + Legs Occlusion: draws front cushion lip & wooden stool legs IN FRONT OF seated patron's dangling legs (never floating!)
+      if (cs.stoolFrontDrop) {
+        const drop = cs.stoolFrontDrop;
+        const fy = cs.y + drop;
+        const fh = Math.max(4, cs.h - drop);
+        renderQueue.push({
+          footY: cs.footY + 4,
+          draw: () => {
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+              img,
+              (cs.x / 960) * cw, (fy / 450) * ch, (cs.w / 960) * cw, (fh / 450) * ch,
+              cs.x, fy, cs.w, fh
+            );
+            ctx.restore();
+          }
+        });
+      }
     });
   }
   const tablesImg = LOADED_ASSETS[`${furnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
@@ -501,6 +520,7 @@ function drawTaproomScene(ctx, dt) {
     renderQueue.push({
       footY: slot.y,
       draw: () => {
+        // Keep balcony silhouettes properly scaled in the background & booth heroes grounded!
         drawCharacterSprite(ctx, h.assetKey, slot.x, slot.y, clk, pose, idx + 1, scale, isSel, h);
         if (isSel) {
           ctx.font = "bold 10px sans-serif";
@@ -1165,7 +1185,7 @@ function drawSanctumScene(ctx) {
 }
 
 const TAVERN_WALL_SIGN_IMG = new Image();
-TAVERN_WALL_SIGN_IMG.src = "src/ui/tavern_wall_sign.png";
+TAVERN_WALL_SIGN_IMG.src = "src/ui/tavern_wall_sign.png?v=3";
 
 function renderTitleCanvas(dt = 0.016) {
   const c = document.getElementById("title-canvas");

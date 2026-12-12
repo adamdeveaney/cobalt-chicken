@@ -614,7 +614,7 @@ function spawnRoadTraveler(forceDir = null, startX = null) {
     assetKey, dir,
     x: startX !== null ? startX : (dir > 0 ? -42 : 1002),
     laneOffset: farSide ? (-20 - Math.random() * 6) : (14 + Math.random() * 5),
-    scale: farSide ? 1.20 : 1.32, // 1.5x enlarged to match carriages & tavern doorway!
+    scale: farSide ? 0.85 : 0.94, // Balanced against renderHeight=96 to preserve exact 1.5x Courtyard doorway scale!
     speed: 28 + Math.random() * 10,
     pauseX: willPause ? (365 + Math.random() * 95) : -999,
     pauseTimer: 0,
