@@ -248,7 +248,7 @@ const CORE_BOOT_ASSETS = new Set([
   "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
   "Items_UI", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist",
-  "Taproom_Level_1", "Level_1-4_Chairs", "Level_1-4_Bar", "Level_1-4_Tables", "Railing",
+  "Taproom_Level_1", "Level_1-4_Chairs", "Level_1-4_ChairSeats", "Level_1-4_ChairBacks", "Level_1-4_Bar", "Level_1-4_Tables", "Railing",
   "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
   "Courtyard_BS0-S0"
 ]);
@@ -289,7 +289,8 @@ function preloadCampaignAssets(st) {
   const lv = st.taproomLv || 1;
   ensureAssetLoaded(`Taproom_Level_${lv}`);
   if (lv >= 5) {
-    ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
+    ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_ChairSeats"); ensureAssetLoaded("Level_5_ChairBacks");
+    ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
   }
   if (st.stageBuilt) {
     ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");

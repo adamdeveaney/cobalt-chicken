@@ -2036,7 +2036,11 @@ const ASSET_MANIFEST = {
   Taproom_Level_4:      { file: "Taproom_Level_4.jfif",     fallbacks: ["Taproom_Level_4.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_5:      { file: "Taproom_Level_5.jfif",     fallbacks: ["Taproom_Level_5.png"],       keyMode: "skip",   category: "bg" },
   "Level_1-4_Chairs":   { file: "Level_1-4_Chairs.png",     fallbacks: ["Level_1-4_Chairs.jfif"],     keyMode: "global", category: "layer" },
+  "Level_1-4_ChairSeats":{ file: "Level_1-4_ChairSeats.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  "Level_1-4_ChairBacks":{ file: "Level_1-4_ChairBacks.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Level_5_Chairs:       { file: "Level_5_Chairs.png",       fallbacks: ["Level_5_Chairs.jfif"],       keyMode: "global", category: "layer" },
+  Level_5_ChairSeats:   { file: "Level_5_ChairSeats.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Level_5_ChairBacks:   { file: "Level_5_ChairBacks.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
   "Level_1-4_Bar":      { file: "Level_1-4_Bar.png",        fallbacks: ["Level_1-4_Bar.jpeg"],        keyMode: "global", category: "layer" },
   Level_5_Bar:          { file: "Level_5_Bar.png",          fallbacks: ["Level_5_Bar.jfif"],          keyMode: "global", category: "layer" },
   "Level_1-4_Tables":   { file: "Level_1-4_Tables.png",     fallbacks: ["Level_1-4_Tables.jpeg"],     keyMode: "global", category: "layer" },
@@ -2110,11 +2114,50 @@ const UI_SLICE_DEFAULTS = {
 };
 
 // Pixel-verified 4 table regions in Level_1-4_Tables.png & Level_5_Tables.png (960x450 canvas space)
+// Each table footY sits cleanly BETWEEN its back-row chairs and front-row chairs!
 const TABLE_SLICES = [
   { id: "BOOTH", x: 782, y: 202, w: 70, h: 50, footY: 244, reqLv: 1 },
-  { id: "T2",    x: 274, y: 269, w: 86, h: 62, footY: 312, reqLv: 1 },
-  { id: "T3",    x: 417, y: 316, w: 96, h: 68, footY: 356, reqLv: 1 },
-  { id: "T1",    x: 172, y: 324, w: 94, h: 68, footY: 364, reqLv: 1 }
+  { id: "T2",    x: 274, y: 269, w: 86, h: 62, footY: 301, reqLv: 1 },
+  { id: "T3",    x: 417, y: 316, w: 96, h: 68, footY: 348, reqLv: 1 },
+  { id: "T1",    x: 172, y: 324, w: 94, h: 68, footY: 358, reqLv: 1 }
+];
+
+// Pixel-verified Y-sorted chair & barstool slices across 3 clean depth layers (960x450 canvas space):
+//  - "chairs": 6 back-row chairs + 5 barstools (drawn behind their seated patron, in front of walking patrons behind them)
+//  - "seats":  5 front-row chair seat cushions + front barstool S17 (drawn behind their seated patron, in front of tables/S6)
+//  - "backs":  5 front-row chair tall backrests & foreground armrests (drawn IN FRONT OF their seated patron!)
+const CHAIR_SLICES = [
+  // Barstools (S1-S4, S6 in Chairs; S17 front barstool in ChairSeats so it properly overlaps S6!)
+  { id: "S1",    layer: "chairs", x: 431, y: 251, w: 32, h: 40, footY: 256 },
+  { id: "S2",    layer: "chairs", x: 489, y: 255, w: 35, h: 40, footY: 260 },
+  { id: "S3",    layer: "chairs", x: 550, y: 261, w: 32, h: 41, footY: 268 },
+  { id: "S4",    layer: "chairs", x: 613, y: 267, w: 31, h: 41, footY: 272 },
+  { id: "S6",    layer: "chairs", x: 708, y: 239, w: 27, h: 46, footY: 245 },
+  { id: "S17",   layer: "seats",  x: 694, y: 254, w: 25, h: 41, footY: 260 },
+
+  // Back-row table chairs (facing toward camera/table — backrest behind patron, whole chair Y-sorted against walkers)
+  { id: "T2_TR", layer: "chairs", x: 321, y: 246, w: 49, h: 65, footY: 284 },
+  { id: "T2_TL", layer: "chairs", x: 251, y: 250, w: 53, h: 73, footY: 286,
+    clipPoly: [[251,250],[304,250],[304,323],[281,323],[280.5,314.6],[273.5,311.7],[270,304.7],[265.8,304.1],[259.9,305.9],[251,305.9]] },
+  { id: "T3_TR", layer: "chairs", x: 470, y: 294, w: 49, h: 67, footY: 329 },
+  { id: "T3_TL", layer: "chairs", x: 397, y: 299, w: 51, h: 69, footY: 330 },
+  { id: "T1_TR", layer: "chairs", x: 234, y: 297, w: 54, h: 71, footY: 343,
+    clipPoly: [[234,305.9],[259.9,305.9],[265.8,304.1],[270,304.7],[273.5,311.7],[280.5,314.6],[288,314.6],[288,368],[234,368]] },
+  { id: "T1_TL", layer: "chairs", x: 155, y: 308, w: 51, h: 66, footY: 349 },
+
+  // Front-row table chair seat cushions (IN FRONT OF table, BEHIND patron sitting on them)
+  { id: "T2_BR", layer: "seats",  x: 340, y: 290, w: 38, h: 45, footY: 305 },
+  { id: "T3_BR", layer: "seats",  x: 493, y: 344, w: 41, h: 44, footY: 358 },
+  { id: "T3_BL", layer: "seats",  x: 405, y: 335, w: 43, h: 62, footY: 360 },
+  { id: "T1_BR", layer: "seats",  x: 234, y: 336, w: 44, h: 62, footY: 364 },
+  { id: "C17",   layer: "seats",  x: 157, y: 340, w: 43, h: 59, footY: 369 },
+
+  // Front-row table chair tall backrests & armrests (IN FRONT OF patron sitting on them!)
+  { id: "T2_BR", layer: "backs",  x: 339, y: 274, w: 49, h: 64, footY: 311 },
+  { id: "T3_BR", layer: "backs",  x: 491, y: 327, w: 52, h: 66, footY: 364 },
+  { id: "T3_BL", layer: "backs",  x: 398, y: 332, w: 50, h: 67, footY: 366 },
+  { id: "T1_BR", layer: "backs",  x: 234, y: 332, w: 52, h: 68, footY: 370 },
+  { id: "C17",   layer: "backs",  x: 150, y: 338, w: 50, h: 68, footY: 375 }
 ];
 
 const SPRITE_RENDER_CFG = {
@@ -3054,7 +3097,7 @@ const CORE_BOOT_ASSETS = new Set([
   "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
   "Items_UI", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist",
-  "Taproom_Level_1", "Level_1-4_Chairs", "Level_1-4_Bar", "Level_1-4_Tables", "Railing",
+  "Taproom_Level_1", "Level_1-4_Chairs", "Level_1-4_ChairSeats", "Level_1-4_ChairBacks", "Level_1-4_Bar", "Level_1-4_Tables", "Railing",
   "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
   "Courtyard_BS0-S0"
 ]);
@@ -3095,7 +3138,8 @@ function preloadCampaignAssets(st) {
   const lv = st.taproomLv || 1;
   ensureAssetLoaded(`Taproom_Level_${lv}`);
   if (lv >= 5) {
-    ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
+    ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_ChairSeats"); ensureAssetLoaded("Level_5_ChairBacks");
+    ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
   }
   if (st.stageBuilt) {
     ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
@@ -6664,11 +6708,11 @@ function drawTaproomScene(ctx, dt) {
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
   }
 
-  // 3. Chairs & Barstools Layer (IN FRONT OF the Bar Counter, BEHIND seated patrons/heroes!)
-  const chairsImg = lv === 5 ? LOADED_ASSETS.Level_5_Chairs : LOADED_ASSETS["Level_1-4_Chairs"];
-  if (chairsImg) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(chairsImg, 0, 0, 960, 450);
+  // 3. Ensure active tier chair depth layers are loaded (rendered individually in Y-sorted queue below!)
+  if (lv === 5 && typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded("Level_5_Chairs");
+    ensureAssetLoaded("Level_5_ChairSeats");
+    ensureAssetLoaded("Level_5_ChairBacks");
   }
 
   // 4. Right-Wall Live Music Stage (1b-5b) + Animated 3-Piece Weekend Band
@@ -6730,8 +6774,42 @@ function drawTaproomScene(ctx, dt) {
     }
   }
 
-  // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + Guild Floor Heroes + Patrons
+  // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + 22 Depth-Split Chairs/Stools/Backrests + Guild Floor Heroes + Patrons
   const renderQueue = [];
+  const chairLayerImgs = {
+    chairs: lv === 5 ? LOADED_ASSETS.Level_5_Chairs     : LOADED_ASSETS["Level_1-4_Chairs"],
+    seats:  lv === 5 ? LOADED_ASSETS.Level_5_ChairSeats : LOADED_ASSETS["Level_1-4_ChairSeats"],
+    backs:  lv === 5 ? LOADED_ASSETS.Level_5_ChairBacks : LOADED_ASSETS["Level_1-4_ChairBacks"]
+  };
+  if (typeof CHAIR_SLICES !== "undefined") {
+    CHAIR_SLICES.forEach(cs => {
+      const img = chairLayerImgs[cs.layer];
+      if (!img) return;
+      const cw = img.width || img.naturalWidth;
+      const ch = img.height || img.naturalHeight;
+      if (!cw || !ch) return;
+      renderQueue.push({
+        footY: cs.footY,
+        draw: () => {
+          ctx.save();
+          if (cs.clipPoly && cs.clipPoly.length >= 3) {
+            ctx.beginPath();
+            ctx.moveTo(cs.clipPoly[0][0], cs.clipPoly[0][1]);
+            for (let i = 1; i < cs.clipPoly.length; i++) ctx.lineTo(cs.clipPoly[i][0], cs.clipPoly[i][1]);
+            ctx.closePath();
+            ctx.clip();
+          }
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            img,
+            (cs.x / 960) * cw, (cs.y / 450) * ch, (cs.w / 960) * cw, (cs.h / 450) * ch,
+            cs.x, cs.y, cs.w, cs.h
+          );
+          ctx.restore();
+        }
+      });
+    });
+  }
   const tablesImg = lv === 5 ? LOADED_ASSETS.Level_5_Tables : LOADED_ASSETS["Level_1-4_Tables"];
   if (tablesImg) {
     const tw = tablesImg.width || tablesImg.naturalWidth;

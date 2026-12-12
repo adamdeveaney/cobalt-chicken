@@ -274,11 +274,11 @@ function drawTaproomScene(ctx, dt) {
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
   }
 
-  // 3. Chairs & Barstools Layer (IN FRONT OF the Bar Counter, BEHIND seated patrons/heroes!)
-  const chairsImg = lv === 5 ? LOADED_ASSETS.Level_5_Chairs : LOADED_ASSETS["Level_1-4_Chairs"];
-  if (chairsImg) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(chairsImg, 0, 0, 960, 450);
+  // 3. Ensure active tier chair depth layers are loaded (rendered individually in Y-sorted queue below!)
+  if (lv === 5 && typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded("Level_5_Chairs");
+    ensureAssetLoaded("Level_5_ChairSeats");
+    ensureAssetLoaded("Level_5_ChairBacks");
   }
 
   // 4. Right-Wall Live Music Stage (1b-5b) + Animated 3-Piece Weekend Band
@@ -340,8 +340,42 @@ function drawTaproomScene(ctx, dt) {
     }
   }
 
-  // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + Guild Floor Heroes + Patrons
+  // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + 22 Depth-Split Chairs/Stools/Backrests + Guild Floor Heroes + Patrons
   const renderQueue = [];
+  const chairLayerImgs = {
+    chairs: lv === 5 ? LOADED_ASSETS.Level_5_Chairs     : LOADED_ASSETS["Level_1-4_Chairs"],
+    seats:  lv === 5 ? LOADED_ASSETS.Level_5_ChairSeats : LOADED_ASSETS["Level_1-4_ChairSeats"],
+    backs:  lv === 5 ? LOADED_ASSETS.Level_5_ChairBacks : LOADED_ASSETS["Level_1-4_ChairBacks"]
+  };
+  if (typeof CHAIR_SLICES !== "undefined") {
+    CHAIR_SLICES.forEach(cs => {
+      const img = chairLayerImgs[cs.layer];
+      if (!img) return;
+      const cw = img.width || img.naturalWidth;
+      const ch = img.height || img.naturalHeight;
+      if (!cw || !ch) return;
+      renderQueue.push({
+        footY: cs.footY,
+        draw: () => {
+          ctx.save();
+          if (cs.clipPoly && cs.clipPoly.length >= 3) {
+            ctx.beginPath();
+            ctx.moveTo(cs.clipPoly[0][0], cs.clipPoly[0][1]);
+            for (let i = 1; i < cs.clipPoly.length; i++) ctx.lineTo(cs.clipPoly[i][0], cs.clipPoly[i][1]);
+            ctx.closePath();
+            ctx.clip();
+          }
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            img,
+            (cs.x / 960) * cw, (cs.y / 450) * ch, (cs.w / 960) * cw, (cs.h / 450) * ch,
+            cs.x, cs.y, cs.w, cs.h
+          );
+          ctx.restore();
+        }
+      });
+    });
+  }
   const tablesImg = lv === 5 ? LOADED_ASSETS.Level_5_Tables : LOADED_ASSETS["Level_1-4_Tables"];
   if (tablesImg) {
     const tw = tablesImg.width || tablesImg.naturalWidth;
