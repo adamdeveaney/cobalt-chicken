@@ -2967,8 +2967,8 @@ const MENU_ITEMS = [
   { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
   { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
   { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["berries","spice"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 4, sweet: 44, ing: ["herbs","honey"],   iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 2, sweet: 44, ing: ["hops","herbs"],    iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -3476,28 +3476,28 @@ const VIP_REGULARS = [
   },
   {
     id: "vip_mira", name: "Lady Mira", title: "Discreet Merchant Heiress",
-    assetKey: "Patron_4_Female", tier: 4, reqTapLv: 2, favItem: "berry_cider",
+    assetKey: "Patron_4_Female", tier: 4, reqTapLv: 2, favItem: "cider",
     greet: "Ah, my favorite sanctuary outside the walls...",
     giftLv3: { kind: "gold", amt: 80, msg: "Lady Mira left an anonymous patronage purse (+80g)!" },
     giftLv5: { kind: "intel", amt: 3, msg: "Lady Mira whispered Varek's court gossip (+3 🕵️ Intel)!" }
   },
   {
     id: "vip_torin", name: "Forgehand Torin", title: "Outskirts Farrier",
-    assetKey: "Patron_3_Male", tier: 3, reqTapLv: 2, favItem: "hearth_stew",
+    assetKey: "Patron_3_Male", tier: 3, reqTapLv: 2, favItem: "flatbread",
     greet: "Nothing beats a hot bowl after ten hours at the bellows!",
     giftLv3: { kind: "pantry", ing: "herbs", qty: 3, msg: "Torin traded fresh highland Herbs for your hospitality (+3 Herbs)!" },
     giftLv5: { kind: "gold", amt: 120, msg: "Torin repaired your cellar barrels & left +120g!" }
   },
   {
     id: "vip_alistair", name: "Scribe Alistair", title: "Ex-Treasury Clerk",
-    assetKey: "Patron_5_Male", tier: 5, reqTapLv: 3, favItem: "spiced_mead",
+    assetKey: "Patron_5_Male", tier: 5, reqTapLv: 3, favItem: "amber_reserve",
     greet: "Quiet table, warm mead — and no Red Banners, I trust?",
     giftLv3: { kind: "intel", amt: 3, msg: "Alistair decoded a Regime tax manifest (+3 🕵️ Intel)!" },
     giftLv5: { kind: "susp", amt: -2, msg: "Alistair quietly misplaced your tavern's audit file (-2 Suspicion)!" }
   },
   {
     id: "vip_hargrove", name: "Capt. Hargrove", title: "Retired Border Captain",
-    assetKey: "Patron_5_Female", tier: 5, reqTapLv: 4, favItem: "honey_roast",
+    assetKey: "Patron_5_Female", tier: 5, reqTapLv: 4, favItem: "berry_pie",
     greet: "Fine establishment! Keep your chin up, barkeep.",
     giftLv3: { kind: "intel", amt: 3, msg: "Hargrove sketched old citadel watch blind spots (+3 🕵️ Intel)!" },
     giftLv5: { kind: "gold", amt: 180, msg: "Hargrove funded your underground war chest (+180g)!" }
@@ -3918,8 +3918,19 @@ const HOODED_STRANGERS = [
     hintQuote: "Best ale on the King's Road deserves a mount to match.",
     revealMsg: "He tips his hat and ties a gleaming 4.5★ Royal Charger to your courtyard rail! (Free 4.5★ Warhorse + 80g if stables full!)",
     apply: (st) => {
-      if (st.stablesBuilt && st.horses.length < 6) {
-        st.horses.push({ id: "h_sec_" + Date.now(), name: "Cobalt Eclipse", stars: 4.5, gen: 3, sex: Math.random() < 0.5 ? "Stallion" : "Mare", speedBonus: 20, successBonus: 14 });
+      if (st.stablesBuilt && (st.horses.length + (st.breedingPairs ? st.breedingPairs.length : 0)) < 6) {
+        const val = (typeof getHorseVal === "function") ? getHorseVal(4.5) : { buy: 700, sell: 560 };
+        st.horses.push({
+          id: "h_sec_" + Date.now(),
+          name: "Cobalt Eclipse",
+          gender: Math.random() < 0.5 ? "Stallion" : "Mare",
+          stars: 4.5,
+          gen: 3,
+          buyPrice: val.buy,
+          sellPrice: val.sell,
+          breeding: false,
+          gen1: [], gen2: [], gen3: []
+        });
       } else {
         st.gold += 180;
       }
@@ -6645,14 +6656,14 @@ function evaluatePriceReaction(item, price) {
 function setMenuPrice(itemId, delta) {
   if (!S) return;
   const item = MENU_ITEMS.find(m => m.id === itemId);
-  if (!item || item.reqTapLv > S.taproomLv) return;
+  if (!item || !isRecipeUnlocked(item)) return;
   S.prices[itemId] = Math.max(1, Math.min(150, (S.prices[itemId] || item.sweet) + delta));
   saveActiveRun();
 }
 function toggleChalkboardItem(itemId) {
   if (!S || S.phase !== "setup") return;
   const item = MENU_ITEMS.find(m => m.id === itemId);
-  if (!item || item.reqTapLv > S.taproomLv) return;
+  if (!item || !isRecipeUnlocked(item)) return;
 
   const existingIdx = S.chalkboard.indexOf(itemId);
   if (existingIdx >= 0) {
@@ -8089,7 +8100,7 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
     if (hasRelic("breakers_gauntlets") && (msn.reqTraits || []).includes("Strength")) relicOdds += 15;
     if (hasRelic("eternal_alembic") && isFinaleOp && ((msn.reqTraits || []).includes("Survival") || (msn.reqTraits || []).includes("Education"))) relicOdds += 15;
     if (hasRelic("gilded_lute") && isFinaleOp && S.dayIdx <= 2) relicOdds += 10;
-    if (hasRelic("astral_spurs") && isFinaleOp) relicOdds += 12;
+    if (hasRelic("astral_spurs")) relicOdds += (isFinaleOp ? 12 : 5);
     if (hasRelic("wardens_ring") && isFinaleOp) relicOdds += 15;
     if (hasRelic("anvil_sledge") && isFinaleOp) relicOdds += 3; // +1 virtual level
     if (hasRelic("first_cobalt_rose") && isFinaleOp) relicOdds += 10;
@@ -8193,7 +8204,13 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
     const idx = S.guild.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.guild.splice(idx, 1);
   }
-  if (hero.isVespera) S.vesperaDead = true;
+  if (hero.isVespera) {
+    S.vesperaDead = true;
+    if (S.legendary && S.legendary.active && S.legendary.active.questId === "leg_vespera") {
+      if (!S.legendary.failed.includes("leg_vespera")) S.legendary.failed.push("leg_vespera");
+      S.legendary.active = null;
+    }
+  }
   if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesFallen", 1, true);
   const deathMsg = `🕯️ FALLEN: ${hero.name} (Lv.${hero.lv} ${hero.clsId}) perished on ${msn.title}!${fromSociety ? " A candle lights on the Bench of the Fallen." : ""}`;
   summaryLines.push(deathMsg); addLog(deathMsg, "#ff5c5c");
@@ -8262,6 +8279,7 @@ function resolveCompletedMissions(summaryLines) {
           if (classRelics.every(q => META.artifacts[q.artifactId])) unlockSecretMedal("master_of_relics");
           const msg = `🏆 LEGENDARY ARTIFACT CLAIMED: ${qDef.artifactIcon} ${qDef.artifactName}! (${qDef.passiveTag}) +200g, +4 Intel!`;
           summaryLines.push(msg); addLog(msg, "#ffe58f");
+          pushMissionReport(hero, m, "win", legOdds, `${qDef.artifactIcon} ${qDef.artifactName} (+200g, +4 Intel)`);
           if (typeof showSystemToast === "function") {
             showSystemToast("LEGENDARY ARTIFACT CLAIMED!", `${qDef.artifactIcon} ${qDef.artifactName}`, `${hero.name} completed <b>${qDef.title}</b>! ${qDef.passiveDesc}`);
           }
@@ -8274,10 +8292,12 @@ function resolveCompletedMissions(summaryLines) {
           const nextStg = qDef.stages[m.stageIdx + 1];
           const msg = `✨ ${hero.name} (${legOdds.chance}%) conquered ${m.title}! Unlocked ${nextStg ? nextStg.title : "next stage"} (+45 XP).`;
           summaryLines.push(msg); addLog(msg, "#ffe58f");
+          pushMissionReport(hero, m, "win", legOdds, `Unlocked ${nextStg ? nextStg.title : "next stage"} (+45 XP)`);
           SoundEngine.playSFX("serve_good");
         }
       } else if (qDef) {
         const cas = handleOperativeCasualty(hero, m.fromSociety, m, legOdds, summaryLines);
+        pushMissionReport(hero, m, cas === "none" ? "fail" : cas, legOdds, cas === "fallen" ? "Quest lost" : "Stage ready for retry");
         if (cas === "fallen" && m.stageIdx >= 4) {
           S.legendary.failed.push(qDef.id);
           S.legendary.active = null;
@@ -8831,7 +8851,8 @@ function endShiftAt8PM() {
     const nonActGold = S.society.nonActive.length * diff.nonActiveGold;
     let boardingGold = 0;
     if (S.stablesBuilt && diff.boardingPerStar > 0) {
-      S.horses.forEach(hr => { boardingGold += Math.max(2, Math.round(hr.stars * diff.boardingPerStar)); });
+      const spurBonus = hasRelic("astral_spurs") ? 1.0 : 0;
+      S.horses.forEach(hr => { boardingGold += Math.max(2, Math.round((hr.stars + spurBonus) * diff.boardingPerStar)); });
     }
     const totalPassive = campusGold + nonActGold + boardingGold;
     if (totalPassive > 0) {
@@ -8982,6 +9003,15 @@ function advanceToNextMorning() {
     S.eventsThisWeek = 0;
     S.society.initiatedThisWeek = false;
     if (S.week === 51) {
+      // Recall & force-resolve any active Week 50 missions/legendary stages so NO operative is locked out of Weeks 51-52!
+      if (S.activeMissions && S.activeMissions.length) {
+        const recallLines = [];
+        S.activeMissions.forEach(am => { am.daysLeft = 1; });
+        resolveCompletedMissions(recallLines);
+      }
+      [...(S.guild || []), ...(S.society && S.society.active ? S.society.active : [])].forEach(h => { if (h) h.missionId = null; });
+      if (S.legendary && S.legendary.active) S.legendary.active = null;
+
       const diff = getDiff();
       let startProb = diff.realLifeRules ? 20 : 25;
       if (!diff.realLifeRules) {
@@ -12710,7 +12740,7 @@ function renderMenuModal() {
     return `
       <div class="menu-card" style="border-color:${onBoard ? "var(--gold)" : "#472b1b"};">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <b style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span></b>
+          <b style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
           <button class="btn ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${locked ? "disabled" : ""}>
             ${onBoard ? "✓ On Board" : "+ Add to Board"}
           </button>
@@ -12750,7 +12780,7 @@ function renderUpgradeModal() {
     const nextLv = S.taproomLv + 1;
     const tDef = TAPROOM_TIERS[nextLv];
     const cost = getUpgradePrice(tDef.cost);
-    const newItems = MENU_ITEMS.filter(m => m.reqTapLv === nextLv).map(m => m.name).join(" & ");
+    const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
     cards.push(`
       <div class="menu-card">
         <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
@@ -13083,9 +13113,10 @@ function renderGuildModal() {
       const portrait = (hero && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(hero) : "";
       const winColor = !odds ? "#666" : (odds.chance >= 75 ? "#57d982" : (odds.chance >= 48 ? "#f0b93b" : "#e65c5c"));
       const needIntel = (m.intelCost || 0) + (prep.map ? 1 : 0);
+      const freeDraught = (typeof hasRelic === "function") && hasRelic("eternal_alembic");
       const canMap = m.baseRate < 100 && (S.intel >= (m.intelCost || 0) + 1 || prep.map);
-      const canDraught = (m.casBase > 0 || m.casClash > 0) && (draughtStock >= 1 || prep.draught);
-      const canDispatch = !!chosen && S.intel >= needIntel && (!prep.draught || draughtStock >= 1);
+      const canDraught = (m.casBase > 0 || m.casClash > 0) && (freeDraught || draughtStock >= 1 || prep.draught);
+      const canDispatch = !!chosen && S.intel >= needIntel && (!prep.draught || freeDraught || draughtStock >= 1);
 
       const traitPills = (m.reqTraits || []).map(t => {
         const matched = hero && hero.traits && hero.traits.includes(t);
@@ -13147,7 +13178,7 @@ function renderGuildModal() {
           <div class="msn-prep-row">
             <div class="msn-prep-group">
               ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +1 Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (1🕵️)</button>` : ""}
-              ${(m.casBase > 0 || m.casClash > 0) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="Spend 1 ${draughtIngObj.name} to halve Casualty Risk">🧪 Draught -50% Risk (1 ${draughtIngObj.name.split(" ").slice(-1)[0]})</button>` : ""}
+              ${(m.casBase > 0 || m.casClash > 0) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${freeDraught ? "Alembic of Eternal Foam brews free Healing Draughts!" : `Spend 1 ${draughtIngObj.name} to halve Casualty Risk`}">🧪 ${freeDraught ? "Free Draught (Alembic)" : `Draught -50% Risk (1 ${draughtIngObj.name.split(" ").slice(-1)[0]})`}</button>` : ""}
             </div>
             <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
           </div>
@@ -13878,10 +13909,10 @@ function bindAllEvents() {
         break;
       case "open-society": openModal("modal-society"); break;
       case "switch-room":
-        if (S) { S.room = btn.getAttribute("data-room") || "taproom"; inspectedEntity = null; saveActiveRun(); renderAllUI(); }
+        if (S) { S.room = btn.getAttribute("data-room") || "taproom"; inspectedEntity = null; if (typeof floatTexts !== "undefined") floatTexts.length = 0; saveActiveRun(); renderAllUI(); }
         break;
       case "switch-room-close":
-        if (S) { S.room = btn.getAttribute("data-room") || "sanctum"; inspectedEntity = null; closeAllModals(); }
+        if (S) { S.room = btn.getAttribute("data-room") || "sanctum"; inspectedEntity = null; if (typeof floatTexts !== "undefined") floatTexts.length = 0; closeAllModals(); }
         break;
       case "phase-btn":
         if (!S) break;
@@ -14134,6 +14165,8 @@ function bindAllEvents() {
             META.victories = Object.assign(META.victories, parsed.meta.victories || {});
             META.realLifeUnlocked = !!META.realLifeUnlocked || !!parsed.meta.realLifeUnlocked;
             META.achievements = Object.assign({}, META.achievements || {}, parsed.meta.achievements || {});
+            META.artifacts = Object.assign({}, META.artifacts || {}, parsed.meta.artifacts || {});
+            META.secretMedals = Object.assign({}, META.secretMedals || {}, parsed.meta.secretMedals || {});
             if (parsed.meta.lifetime) {
               META.lifetime = Object.assign(createDefaultLifetimeStats(), parsed.meta.lifetime);
             }

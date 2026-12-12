@@ -650,14 +650,14 @@ function evaluatePriceReaction(item, price) {
 function setMenuPrice(itemId, delta) {
   if (!S) return;
   const item = MENU_ITEMS.find(m => m.id === itemId);
-  if (!item || item.reqTapLv > S.taproomLv) return;
+  if (!item || !isRecipeUnlocked(item)) return;
   S.prices[itemId] = Math.max(1, Math.min(150, (S.prices[itemId] || item.sweet) + delta));
   saveActiveRun();
 }
 function toggleChalkboardItem(itemId) {
   if (!S || S.phase !== "setup") return;
   const item = MENU_ITEMS.find(m => m.id === itemId);
-  if (!item || item.reqTapLv > S.taproomLv) return;
+  if (!item || !isRecipeUnlocked(item)) return;
 
   const existingIdx = S.chalkboard.indexOf(itemId);
   if (existingIdx >= 0) {
@@ -2094,7 +2094,7 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
     if (hasRelic("breakers_gauntlets") && (msn.reqTraits || []).includes("Strength")) relicOdds += 15;
     if (hasRelic("eternal_alembic") && isFinaleOp && ((msn.reqTraits || []).includes("Survival") || (msn.reqTraits || []).includes("Education"))) relicOdds += 15;
     if (hasRelic("gilded_lute") && isFinaleOp && S.dayIdx <= 2) relicOdds += 10;
-    if (hasRelic("astral_spurs") && isFinaleOp) relicOdds += 12;
+    if (hasRelic("astral_spurs")) relicOdds += (isFinaleOp ? 12 : 5);
     if (hasRelic("wardens_ring") && isFinaleOp) relicOdds += 15;
     if (hasRelic("anvil_sledge") && isFinaleOp) relicOdds += 3; // +1 virtual level
     if (hasRelic("first_cobalt_rose") && isFinaleOp) relicOdds += 10;
@@ -2198,7 +2198,13 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
     const idx = S.guild.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.guild.splice(idx, 1);
   }
-  if (hero.isVespera) S.vesperaDead = true;
+  if (hero.isVespera) {
+    S.vesperaDead = true;
+    if (S.legendary && S.legendary.active && S.legendary.active.questId === "leg_vespera") {
+      if (!S.legendary.failed.includes("leg_vespera")) S.legendary.failed.push("leg_vespera");
+      S.legendary.active = null;
+    }
+  }
   if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesFallen", 1, true);
   const deathMsg = `🕯️ FALLEN: ${hero.name} (Lv.${hero.lv} ${hero.clsId}) perished on ${msn.title}!${fromSociety ? " A candle lights on the Bench of the Fallen." : ""}`;
   summaryLines.push(deathMsg); addLog(deathMsg, "#ff5c5c");
@@ -2267,6 +2273,7 @@ function resolveCompletedMissions(summaryLines) {
           if (classRelics.every(q => META.artifacts[q.artifactId])) unlockSecretMedal("master_of_relics");
           const msg = `🏆 LEGENDARY ARTIFACT CLAIMED: ${qDef.artifactIcon} ${qDef.artifactName}! (${qDef.passiveTag}) +200g, +4 Intel!`;
           summaryLines.push(msg); addLog(msg, "#ffe58f");
+          pushMissionReport(hero, m, "win", legOdds, `${qDef.artifactIcon} ${qDef.artifactName} (+200g, +4 Intel)`);
           if (typeof showSystemToast === "function") {
             showSystemToast("LEGENDARY ARTIFACT CLAIMED!", `${qDef.artifactIcon} ${qDef.artifactName}`, `${hero.name} completed <b>${qDef.title}</b>! ${qDef.passiveDesc}`);
           }
@@ -2279,10 +2286,12 @@ function resolveCompletedMissions(summaryLines) {
           const nextStg = qDef.stages[m.stageIdx + 1];
           const msg = `✨ ${hero.name} (${legOdds.chance}%) conquered ${m.title}! Unlocked ${nextStg ? nextStg.title : "next stage"} (+45 XP).`;
           summaryLines.push(msg); addLog(msg, "#ffe58f");
+          pushMissionReport(hero, m, "win", legOdds, `Unlocked ${nextStg ? nextStg.title : "next stage"} (+45 XP)`);
           SoundEngine.playSFX("serve_good");
         }
       } else if (qDef) {
         const cas = handleOperativeCasualty(hero, m.fromSociety, m, legOdds, summaryLines);
+        pushMissionReport(hero, m, cas === "none" ? "fail" : cas, legOdds, cas === "fallen" ? "Quest lost" : "Stage ready for retry");
         if (cas === "fallen" && m.stageIdx >= 4) {
           S.legendary.failed.push(qDef.id);
           S.legendary.active = null;
@@ -2836,7 +2845,8 @@ function endShiftAt8PM() {
     const nonActGold = S.society.nonActive.length * diff.nonActiveGold;
     let boardingGold = 0;
     if (S.stablesBuilt && diff.boardingPerStar > 0) {
-      S.horses.forEach(hr => { boardingGold += Math.max(2, Math.round(hr.stars * diff.boardingPerStar)); });
+      const spurBonus = hasRelic("astral_spurs") ? 1.0 : 0;
+      S.horses.forEach(hr => { boardingGold += Math.max(2, Math.round((hr.stars + spurBonus) * diff.boardingPerStar)); });
     }
     const totalPassive = campusGold + nonActGold + boardingGold;
     if (totalPassive > 0) {
@@ -2987,6 +2997,15 @@ function advanceToNextMorning() {
     S.eventsThisWeek = 0;
     S.society.initiatedThisWeek = false;
     if (S.week === 51) {
+      // Recall & force-resolve any active Week 50 missions/legendary stages so NO operative is locked out of Weeks 51-52!
+      if (S.activeMissions && S.activeMissions.length) {
+        const recallLines = [];
+        S.activeMissions.forEach(am => { am.daysLeft = 1; });
+        resolveCompletedMissions(recallLines);
+      }
+      [...(S.guild || []), ...(S.society && S.society.active ? S.society.active : [])].forEach(h => { if (h) h.missionId = null; });
+      if (S.legendary && S.legendary.active) S.legendary.active = null;
+
       const diff = getDiff();
       let startProb = diff.realLifeRules ? 20 : 25;
       if (!diff.realLifeRules) {

@@ -1137,7 +1137,7 @@ function renderMenuModal() {
     return `
       <div class="menu-card" style="border-color:${onBoard ? "var(--gold)" : "#472b1b"};">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <b style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span></b>
+          <b style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
           <button class="btn ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${locked ? "disabled" : ""}>
             ${onBoard ? "✓ On Board" : "+ Add to Board"}
           </button>
@@ -1177,7 +1177,7 @@ function renderUpgradeModal() {
     const nextLv = S.taproomLv + 1;
     const tDef = TAPROOM_TIERS[nextLv];
     const cost = getUpgradePrice(tDef.cost);
-    const newItems = MENU_ITEMS.filter(m => m.reqTapLv === nextLv).map(m => m.name).join(" & ");
+    const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
     cards.push(`
       <div class="menu-card">
         <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
@@ -1510,9 +1510,10 @@ function renderGuildModal() {
       const portrait = (hero && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(hero) : "";
       const winColor = !odds ? "#666" : (odds.chance >= 75 ? "#57d982" : (odds.chance >= 48 ? "#f0b93b" : "#e65c5c"));
       const needIntel = (m.intelCost || 0) + (prep.map ? 1 : 0);
+      const freeDraught = (typeof hasRelic === "function") && hasRelic("eternal_alembic");
       const canMap = m.baseRate < 100 && (S.intel >= (m.intelCost || 0) + 1 || prep.map);
-      const canDraught = (m.casBase > 0 || m.casClash > 0) && (draughtStock >= 1 || prep.draught);
-      const canDispatch = !!chosen && S.intel >= needIntel && (!prep.draught || draughtStock >= 1);
+      const canDraught = (m.casBase > 0 || m.casClash > 0) && (freeDraught || draughtStock >= 1 || prep.draught);
+      const canDispatch = !!chosen && S.intel >= needIntel && (!prep.draught || freeDraught || draughtStock >= 1);
 
       const traitPills = (m.reqTraits || []).map(t => {
         const matched = hero && hero.traits && hero.traits.includes(t);
@@ -1574,7 +1575,7 @@ function renderGuildModal() {
           <div class="msn-prep-row">
             <div class="msn-prep-group">
               ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +1 Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (1🕵️)</button>` : ""}
-              ${(m.casBase > 0 || m.casClash > 0) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="Spend 1 ${draughtIngObj.name} to halve Casualty Risk">🧪 Draught -50% Risk (1 ${draughtIngObj.name.split(" ").slice(-1)[0]})</button>` : ""}
+              ${(m.casBase > 0 || m.casClash > 0) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${freeDraught ? "Alembic of Eternal Foam brews free Healing Draughts!" : `Spend 1 ${draughtIngObj.name} to halve Casualty Risk`}">🧪 ${freeDraught ? "Free Draught (Alembic)" : `Draught -50% Risk (1 ${draughtIngObj.name.split(" ").slice(-1)[0]})`}</button>` : ""}
             </div>
             <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
           </div>
@@ -2305,10 +2306,10 @@ function bindAllEvents() {
         break;
       case "open-society": openModal("modal-society"); break;
       case "switch-room":
-        if (S) { S.room = btn.getAttribute("data-room") || "taproom"; inspectedEntity = null; saveActiveRun(); renderAllUI(); }
+        if (S) { S.room = btn.getAttribute("data-room") || "taproom"; inspectedEntity = null; if (typeof floatTexts !== "undefined") floatTexts.length = 0; saveActiveRun(); renderAllUI(); }
         break;
       case "switch-room-close":
-        if (S) { S.room = btn.getAttribute("data-room") || "sanctum"; inspectedEntity = null; closeAllModals(); }
+        if (S) { S.room = btn.getAttribute("data-room") || "sanctum"; inspectedEntity = null; if (typeof floatTexts !== "undefined") floatTexts.length = 0; closeAllModals(); }
         break;
       case "phase-btn":
         if (!S) break;
@@ -2561,6 +2562,8 @@ function bindAllEvents() {
             META.victories = Object.assign(META.victories, parsed.meta.victories || {});
             META.realLifeUnlocked = !!META.realLifeUnlocked || !!parsed.meta.realLifeUnlocked;
             META.achievements = Object.assign({}, META.achievements || {}, parsed.meta.achievements || {});
+            META.artifacts = Object.assign({}, META.artifacts || {}, parsed.meta.artifacts || {});
+            META.secretMedals = Object.assign({}, META.secretMedals || {}, parsed.meta.secretMedals || {});
             if (parsed.meta.lifetime) {
               META.lifetime = Object.assign(createDefaultLifetimeStats(), parsed.meta.lifetime);
             }

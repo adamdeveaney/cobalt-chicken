@@ -144,8 +144,8 @@ const MENU_ITEMS = [
   { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
   { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
   { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["berries","spice"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 4, sweet: 44, ing: ["herbs","honey"],   iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 2, sweet: 44, ing: ["hops","herbs"],    iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -653,28 +653,28 @@ const VIP_REGULARS = [
   },
   {
     id: "vip_mira", name: "Lady Mira", title: "Discreet Merchant Heiress",
-    assetKey: "Patron_4_Female", tier: 4, reqTapLv: 2, favItem: "berry_cider",
+    assetKey: "Patron_4_Female", tier: 4, reqTapLv: 2, favItem: "cider",
     greet: "Ah, my favorite sanctuary outside the walls...",
     giftLv3: { kind: "gold", amt: 80, msg: "Lady Mira left an anonymous patronage purse (+80g)!" },
     giftLv5: { kind: "intel", amt: 3, msg: "Lady Mira whispered Varek's court gossip (+3 🕵️ Intel)!" }
   },
   {
     id: "vip_torin", name: "Forgehand Torin", title: "Outskirts Farrier",
-    assetKey: "Patron_3_Male", tier: 3, reqTapLv: 2, favItem: "hearth_stew",
+    assetKey: "Patron_3_Male", tier: 3, reqTapLv: 2, favItem: "flatbread",
     greet: "Nothing beats a hot bowl after ten hours at the bellows!",
     giftLv3: { kind: "pantry", ing: "herbs", qty: 3, msg: "Torin traded fresh highland Herbs for your hospitality (+3 Herbs)!" },
     giftLv5: { kind: "gold", amt: 120, msg: "Torin repaired your cellar barrels & left +120g!" }
   },
   {
     id: "vip_alistair", name: "Scribe Alistair", title: "Ex-Treasury Clerk",
-    assetKey: "Patron_5_Male", tier: 5, reqTapLv: 3, favItem: "spiced_mead",
+    assetKey: "Patron_5_Male", tier: 5, reqTapLv: 3, favItem: "amber_reserve",
     greet: "Quiet table, warm mead — and no Red Banners, I trust?",
     giftLv3: { kind: "intel", amt: 3, msg: "Alistair decoded a Regime tax manifest (+3 🕵️ Intel)!" },
     giftLv5: { kind: "susp", amt: -2, msg: "Alistair quietly misplaced your tavern's audit file (-2 Suspicion)!" }
   },
   {
     id: "vip_hargrove", name: "Capt. Hargrove", title: "Retired Border Captain",
-    assetKey: "Patron_5_Female", tier: 5, reqTapLv: 4, favItem: "honey_roast",
+    assetKey: "Patron_5_Female", tier: 5, reqTapLv: 4, favItem: "berry_pie",
     greet: "Fine establishment! Keep your chin up, barkeep.",
     giftLv3: { kind: "intel", amt: 3, msg: "Hargrove sketched old citadel watch blind spots (+3 🕵️ Intel)!" },
     giftLv5: { kind: "gold", amt: 180, msg: "Hargrove funded your underground war chest (+180g)!" }
@@ -1095,8 +1095,19 @@ const HOODED_STRANGERS = [
     hintQuote: "Best ale on the King's Road deserves a mount to match.",
     revealMsg: "He tips his hat and ties a gleaming 4.5★ Royal Charger to your courtyard rail! (Free 4.5★ Warhorse + 80g if stables full!)",
     apply: (st) => {
-      if (st.stablesBuilt && st.horses.length < 6) {
-        st.horses.push({ id: "h_sec_" + Date.now(), name: "Cobalt Eclipse", stars: 4.5, gen: 3, sex: Math.random() < 0.5 ? "Stallion" : "Mare", speedBonus: 20, successBonus: 14 });
+      if (st.stablesBuilt && (st.horses.length + (st.breedingPairs ? st.breedingPairs.length : 0)) < 6) {
+        const val = (typeof getHorseVal === "function") ? getHorseVal(4.5) : { buy: 700, sell: 560 };
+        st.horses.push({
+          id: "h_sec_" + Date.now(),
+          name: "Cobalt Eclipse",
+          gender: Math.random() < 0.5 ? "Stallion" : "Mare",
+          stars: 4.5,
+          gen: 3,
+          buyPrice: val.buy,
+          sellPrice: val.sell,
+          breeding: false,
+          gen1: [], gen2: [], gen3: []
+        });
       } else {
         st.gold += 180;
       }
