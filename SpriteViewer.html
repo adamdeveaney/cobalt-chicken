@@ -269,14 +269,10 @@
     <label class="btn" style="cursor:pointer;">📂 Load Custom PNG<input type="file" id="inp-custom" accept="image/*" style="display:none;"></label>
   </div>
 
-  <div class="toolbar" style="margin-top:-4px;background:linear-gradient(180deg,#1d140f,#120b08);border-color:#5a3e24;">
-    <span style="color:var(--gold);font-weight:700;font-size:12px;">✨ Option B Variants:</span>
-    <label>Skin: <select id="sel-skin"></select></label>
-    <label>Hair: <select id="sel-hair"></select></label>
-    <label>Outfit Dye: <select id="sel-dye"></select></label>
-    <button class="btn cyan" id="btn-swap-alt" style="display:none;">🧬 Swap Classic ↔ Alt Heritage</button>
-    <button class="btn" id="btn-rand-var">🎲 Randomize</button>
-    <button class="btn" id="btn-reset-var">↺ Reset</button>
+  <div class="toolbar" id="bespoke-bar" style="margin-top:-4px;background:linear-gradient(180deg,#1d140f,#120b08);border-color:#5a3e24;">
+    <span style="color:var(--gold);font-weight:700;font-size:12px;">✨ 3 Bespoke Hero Looks:</span>
+    <div id="bespoke-look-btns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+    <button class="btn cyan" id="btn-rand-hero" style="margin-left:auto;">🎲 Random Bespoke Hero</button>
   </div>
 
   <div class="main-grid">
@@ -455,28 +451,30 @@
   }
 
   function getActiveImage() {
-    const base = customImg || imgCache[activeKey] || null;
-    if (!base || customImg) return base;
-    if (typeof getVariantSprite === "function") {
-      return getVariantSprite(activeKey, base, { skinId: activeSkin, hairId: activeHair, outfitId: activeDye });
-    }
-    return base;
+    return customImg || imgCache[activeKey] || null;
   }
 
-  function updateSwapAltBtn() {
-    const btn = document.getElementById("btn-swap-alt");
-    if (!btn) return;
-    const baseK = activeKey.replace(/_Alt$/, "");
-    const hasAlt = typeof HERO_ALT_SHEETS !== "undefined" && !!HERO_ALT_SHEETS[baseK];
-    btn.style.display = hasAlt ? "inline-block" : "none";
-    if (hasAlt) {
-      btn.textContent = /_Alt$/.test(activeKey) ? `🧬 Switch to Classic (${baseK})` : `🧬 Switch to Alt Heritage (${HERO_ALT_SHEETS[baseK].label})`;
+  function renderBespokeLookBtns() {
+    const wrap = document.getElementById("bespoke-look-btns");
+    if (!wrap || typeof HERO_BESPOKE_VARIANTS === "undefined") return;
+    const baseK = activeKey.replace(/_(Alt|V2|V3)$/, "");
+    const list = HERO_BESPOKE_VARIANTS[baseK];
+    if (!list) {
+      wrap.innerHTML = `<span style="font-size:11px;color:var(--muted);">Select any Guild Hero class (Knight, Fighter, Archer, Bard, Alchemist, Assassin, Cavalier, Nightwatch, Professor, Smith) to toggle its 3 bespoke outfits &amp; heritages.</span>`;
+      return;
     }
-    const isAlt = /_Alt$/.test(activeKey);
-    const sEl = document.getElementById("sel-skin");
-    const hEl = document.getElementById("sel-hair");
-    if (sEl) sEl.disabled = isAlt || activeKey === "Vespera_Botanist";
-    if (hEl) hEl.disabled = isAlt || activeKey === "Vespera_Botanist";
+    wrap.innerHTML = list.map((v, i) => `
+      <button class="btn ${v.key === activeKey ? "active" : ""}" data-vkey="${v.key}">Look ${i + 1}: ${v.label}</button>
+    `).join("");
+    wrap.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        activeKey = b.getAttribute("data-vkey");
+        sel.value = activeKey;
+        loadCharImage(activeKey);
+        renderBespokeLookBtns();
+        updateMeta();
+      });
+    });
   }
 
   function getFrameRect(img, layout, row, state, tick) {
@@ -731,54 +729,28 @@
   getCharKeys().forEach(k => {
     const opt = document.createElement("option");
     opt.value = k;
-    const isAlt = /_Alt$/.test(k);
-    const altTag = isAlt && HERO_ALT_SHEETS[k.replace(/_Alt$/, "")] ? ` ★ ${HERO_ALT_SHEETS[k.replace(/_Alt$/, "")].label}` : "";
-    opt.textContent = `${k}${altTag} (${ASSET_MANIFEST[k].layout || "hero_5x4"})`;
+    const vLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(k) : "";
+    const tag = vLbl ? ` — ${vLbl}` : "";
+    opt.textContent = `${k}${tag} (${ASSET_MANIFEST[k].layout || "hero_5x4"})`;
     sel.appendChild(opt);
   });
   sel.value = activeKey;
-  sel.addEventListener("change", () => { activeKey = sel.value; loadCharImage(activeKey); updateSwapAltBtn(); updateMeta(); });
+  sel.addEventListener("change", () => { activeKey = sel.value; loadCharImage(activeKey); renderBespokeLookBtns(); updateMeta(); });
 
-  // Populate Option B Variant selectors
-  const selSkin = document.getElementById("sel-skin");
-  const selHair = document.getElementById("sel-hair");
-  const selDye  = document.getElementById("sel-dye");
-  if (selSkin && typeof HERO_SKIN_TONES !== "undefined") {
-    HERO_SKIN_TONES.forEach(s => { const o = document.createElement("option"); o.value = s.id; o.textContent = s.name; selSkin.appendChild(o); });
-    selSkin.addEventListener("change", () => { activeSkin = selSkin.value; });
+  const randHeroBtn = document.getElementById("btn-rand-hero");
+  if (randHeroBtn && typeof HERO_BESPOKE_VARIANTS !== "undefined") {
+    randHeroBtn.addEventListener("click", () => {
+      const allV = Object.values(HERO_BESPOKE_VARIANTS).flat();
+      const pick = allV[Math.floor(Math.random() * allV.length)];
+      if (!pick) return;
+      activeKey = pick.key;
+      sel.value = activeKey;
+      loadCharImage(activeKey);
+      renderBespokeLookBtns();
+      updateMeta();
+    });
   }
-  if (selHair && typeof HERO_HAIR_SHADES !== "undefined") {
-    HERO_HAIR_SHADES.forEach(h => { const o = document.createElement("option"); o.value = h.id; o.textContent = h.name; selHair.appendChild(o); });
-    selHair.addEventListener("change", () => { activeHair = selHair.value; });
-  }
-  if (selDye && typeof HERO_OUTFIT_DYES !== "undefined") {
-    HERO_OUTFIT_DYES.forEach(d => { const o = document.createElement("option"); o.value = d.id; o.textContent = d.name; selDye.appendChild(o); });
-    selDye.addEventListener("change", () => { activeDye = selDye.value; });
-  }
-  document.getElementById("btn-swap-alt").addEventListener("click", () => {
-    const baseK = activeKey.replace(/_Alt$/, "");
-    activeKey = /_Alt$/.test(activeKey) ? baseK : (HERO_ALT_SHEETS[baseK] ? HERO_ALT_SHEETS[baseK].key : baseK);
-    sel.value = activeKey;
-    loadCharImage(activeKey);
-    updateSwapAltBtn();
-    updateMeta();
-  });
-  document.getElementById("btn-rand-var").addEventListener("click", () => {
-    const s = HERO_SKIN_TONES[Math.floor(Math.random() * HERO_SKIN_TONES.length)].id;
-    const h = HERO_HAIR_SHADES[Math.floor(Math.random() * HERO_HAIR_SHADES.length)].id;
-    const d = HERO_OUTFIT_DYES[Math.floor(Math.random() * HERO_OUTFIT_DYES.length)].id;
-    activeSkin = s; activeHair = h; activeDye = d;
-    if (selSkin) selSkin.value = s;
-    if (selHair) selHair.value = h;
-    if (selDye) selDye.value = d;
-  });
-  document.getElementById("btn-reset-var").addEventListener("click", () => {
-    activeSkin = "fair"; activeHair = "default"; activeDye = "default";
-    if (selSkin) selSkin.value = "fair";
-    if (selHair) selHair.value = "default";
-    if (selDye) selDye.value = "default";
-  });
-  updateSwapAltBtn();
+  renderBespokeLookBtns();
 
   document.querySelectorAll("#state-btns .btn").forEach(b => {
     b.addEventListener("click", () => {

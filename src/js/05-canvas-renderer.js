@@ -56,7 +56,7 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
-  const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : (assetKey || "").replace(/_Alt$/, "");
+  const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
   const rawImg = LOADED_ASSETS[resolvedKey];
   const img = (rawImg && variant && typeof getVariantSprite === "function") ? getVariantSprite(resolvedKey, rawImg, variant) : rawImg;
   const { row, flip } = clockToRowAndFlip(clock);

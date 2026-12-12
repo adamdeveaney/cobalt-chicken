@@ -337,188 +337,139 @@ function drawExteriorEnvironment(ctx, baseImg, cacheKey, seasonId, todId, nowSec
 }
 
 /* ============================================================================
-   DYNAMIC HERO OUTFIT DYE, SKIN TONES, HAIR SHADES & OPTION B HERITAGE SHEETS
-   - Hybrid Option B: 8 classes have dedicated 32-Bit Hi-Bit Alternate Heritage
-     & Hairstyle 5x5 sheets (locs, braids, fade, topknot, afro puff, crown updo)
-   - All 20 Classic sheets ALSO get randomized skin tones, upper-head hair shades,
-     and 7 medieval outfit dyes — cached per variant for locked 60 FPS!
+   BESPOKE 60-HERO VARIANT SYSTEM (OPTION 2 — 20 CLASSES × 3 HAND-CRAFTED SHEETS)
+   - Every Guild Hero class x gender has 3 completely bespoke 32-Bit Hi-Bit 5x5
+     sheets with curated medieval outfits AND diverse natural heritage/hairstyles.
+   - Zero runtime HSL tinting or pixel-bleed artifacts — 100% pure pixel art!
    ============================================================================ */
 
-const HERO_ALT_SHEETS = {
-  Knight_Male:      { key: "Knight_Male_Alt",      label: "Tapered Fade & Beard" },
-  Knight_Female:    { key: "Knight_Female_Alt",    label: "Braided Locs" },
-  Fighter_Male:     { key: "Fighter_Male_Alt",     label: "Warrior Topknot" },
-  Fighter_Female:   { key: "Fighter_Female_Alt",   label: "High Afro Puff" },
-  Archer_Male:      { key: "Archer_Male_Alt",      label: "Twisted Locs" },
-  Archer_Female:    { key: "Archer_Female_Alt",    label: "Sleek High Ponytail" },
-  Cavalier_Male:    { key: "Cavalier_Male_Alt",    label: "Wavy Dark & Beard" },
-  Professor_Female: { key: "Professor_Female_Alt", label: "Braided Crown Updo" }
+const HERO_BESPOKE_VARIANTS = {
+  Alchemist_Male: [
+    { key: "Alchemist_Male",      label: "Sage Apothecary" },
+    { key: "Alchemist_Male_V2",   label: "Amber Apothecary" },
+    { key: "Alchemist_Male_V3",   label: "Crimson Herbalist" }
+  ],
+  Alchemist_Female: [
+    { key: "Alchemist_Female",    label: "Teal Alchemist" },
+    { key: "Alchemist_Female_V2", label: "Plum Mystic" },
+    { key: "Alchemist_Female_V3", label: "Forest Botanist" }
+  ],
+  Archer_Male: [
+    { key: "Archer_Male",         label: "Pine Ranger" },
+    { key: "Archer_Male_Alt",     label: "Woodland Scout" },
+    { key: "Archer_Male_V3",      label: "Autumn Woodsman" }
+  ],
+  Archer_Female: [
+    { key: "Archer_Female",       label: "Pine Ranger" },
+    { key: "Archer_Female_Alt",   label: "Verdant Tracker" },
+    { key: "Archer_Female_V3",    label: "Cobalt Scout" }
+  ],
+  Assassin_Male: [
+    { key: "Assassin_Male",       label: "Slate Shadow" },
+    { key: "Assassin_Male_V2",    label: "Crimson Shadow" },
+    { key: "Assassin_Male_V3",    label: "Pine Nightstalker" }
+  ],
+  Assassin_Female: [
+    { key: "Assassin_Female",     label: "Slate Shadow" },
+    { key: "Assassin_Female_V2",  label: "Cobalt Veil" },
+    { key: "Assassin_Female_V3",  label: "Garnet Whisper" }
+  ],
+  Bard_Male: [
+    { key: "Bard_Male",           label: "Plum Minstrel" },
+    { key: "Bard_Male_V2",        label: "Cobalt Minstrel" },
+    { key: "Bard_Male_V3",        label: "Forest Troubadour" }
+  ],
+  Bard_Female: [
+    { key: "Bard_Female",         label: "Plum Balladeer" },
+    { key: "Bard_Female_V2",      label: "Crimson Balladeer" },
+    { key: "Bard_Female_V3",      label: "Teal Songstress" }
+  ],
+  Cavalier_Male: [
+    { key: "Cavalier_Male",       label: "Ochre Outrider" },
+    { key: "Cavalier_Male_Alt",   label: "Gilded Lancer" },
+    { key: "Cavalier_Male_V3",    label: "Garnet Noble" }
+  ],
+  Cavalier_Female: [
+    { key: "Cavalier_Female",     label: "Ochre Outrider" },
+    { key: "Cavalier_Female_V2",  label: "Crimson Outrider" },
+    { key: "Cavalier_Female_V3",  label: "Emerald Noble" }
+  ],
+  Fighter_Male: [
+    { key: "Fighter_Male",        label: "Russet Brawler" },
+    { key: "Fighter_Male_Alt",    label: "Iron Duelist" },
+    { key: "Fighter_Male_V3",     label: "Cobalt Mercenary" }
+  ],
+  Fighter_Female: [
+    { key: "Fighter_Female",      label: "Russet Brawler" },
+    { key: "Fighter_Female_Alt",  label: "Crimson Vanguard" },
+    { key: "Fighter_Female_V3",   label: "Forest Skirmisher" }
+  ],
+  Knight_Male: [
+    { key: "Knight_Male",         label: "Cobalt Paladin" },
+    { key: "Knight_Male_Alt",     label: "Azure Champion" },
+    { key: "Knight_Male_V3",      label: "Crimson Crusader" }
+  ],
+  Knight_Female: [
+    { key: "Knight_Female",       label: "Cobalt Paladin" },
+    { key: "Knight_Female_Alt",   label: "Azure Sentinel" },
+    { key: "Knight_Female_V3",    label: "Emerald Warden" }
+  ],
+  Nightwatch_Male: [
+    { key: "Nightwatch_Male",     label: "Midnight Watch" },
+    { key: "Nightwatch_Male_V2",  label: "Olive Watchman" },
+    { key: "Nightwatch_Male_V3",  label: "Garnet Watchman" }
+  ],
+  Nightwatch_Female: [
+    { key: "Nightwatch_Female",   label: "Midnight Watch" },
+    { key: "Nightwatch_Female_V2",label: "Forest Sentinel" },
+    { key: "Nightwatch_Female_V3",label: "Garnet Sentinel" }
+  ],
+  Professor_Male: [
+    { key: "Professor_Male",      label: "Burgundy Scholar" },
+    { key: "Professor_Male_V2",   label: "Cobalt Archivist" },
+    { key: "Professor_Male_V3",   label: "Forest Sage" }
+  ],
+  Professor_Female: [
+    { key: "Professor_Female",    label: "Burgundy Scholar" },
+    { key: "Professor_Female_Alt",label: "Garnet Dean" },
+    { key: "Professor_Female_V3", label: "Teal Scholar" }
+  ],
+  Smith_Male: [
+    { key: "Smith_Male",          label: "Olive Forger" },
+    { key: "Smith_Male_V2",       label: "Crimson Smith" },
+    { key: "Smith_Male_V3",       label: "Cobalt Smith" }
+  ],
+  Smith_Female: [
+    { key: "Smith_Female",        label: "Olive Forger" },
+    { key: "Smith_Female_V2",     label: "Garnet Artificer" },
+    { key: "Smith_Female_V3",     label: "Teal Artificer" }
+  ]
 };
 
-const HERO_SKIN_TONES = [
-  { id: "fair",   name: "Fair",        mulR: 1.00, mulG: 1.00, mulB: 1.00, lShift:  0.00 },
-  { id: "olive",  name: "Warm Olive",  mulR: 0.96, mulG: 0.91, mulB: 0.79, lShift: -0.05 },
-  { id: "tan",    name: "Golden Tan",  mulR: 0.91, mulG: 0.81, mulB: 0.66, lShift: -0.10 },
-  { id: "bronze", name: "Warm Bronze", mulR: 0.78, mulG: 0.62, mulB: 0.46, lShift: -0.18 },
-  { id: "umber",  name: "Rich Umber",  mulR: 0.61, mulG: 0.45, mulB: 0.34, lShift: -0.27 },
-  { id: "deep",   name: "Deep Ebony",  mulR: 0.48, mulG: 0.35, mulB: 0.27, lShift: -0.34 }
-];
-
-const HERO_HAIR_SHADES = [
-  { id: "default",  name: "Natural",       hue: null, satMul: 1.00, ligMul: 1.00, ligAdd:  0.00 },
-  { id: "obsidian", name: "Raven Black",   hue: 225,  satMul: 0.32, ligMul: 0.56, ligAdd: -0.02 },
-  { id: "chestnut", name: "Warm Chestnut", hue: 22,   satMul: 0.95, ligMul: 0.90, ligAdd:  0.00 },
-  { id: "auburn",   name: "Copper Auburn", hue: 14,   satMul: 1.32, ligMul: 1.06, ligAdd:  0.03 },
-  { id: "blonde",   name: "Honey Blonde",  hue: 40,   satMul: 1.15, ligMul: 1.38, ligAdd:  0.12 },
-  { id: "silver",   name: "Ash Silver",    hue: 215,  satMul: 0.16, ligMul: 1.42, ligAdd:  0.18 }
-];
-
-const HERO_OUTFIT_DYES = [
-  { id: "default", name: "Classic",       hue: null, satMul: 1.0,  ligShift: 0.00 },
-  { id: "crimson", name: "Garnet Cloak",  hue: 352,  satMul: 1.05, ligShift: -0.02 },
-  { id: "cobalt",  name: "Cobalt Guild",  hue: 218,  satMul: 1.08, ligShift:  0.00 },
-  { id: "forest",  name: "Pine Ranger",   hue: 138,  satMul: 0.96, ligShift: -0.02 },
-  { id: "ochre",   name: "Harvest Gold",  hue: 38,   satMul: 1.02, ligShift:  0.02 },
-  { id: "plum",    name: "Twilight Plum", hue: 282,  satMul: 0.92, ligShift: -0.01 },
-  { id: "teal",    name: "River Teal",    hue: 184,  satMul: 0.98, ligShift: -0.01 }
-];
-
-// Primary cloth hue bands per class so outfit dyeing ONLY recolors their tunic/cloak/surcoat (never skin/hair/armor!)
-const CLASS_CLOTH_BANDS = {
-  Archer:     { hMin: 82,  hMax: 165, sMin: 0.18 }, // Forest green cloak/tunic
-  Knight:     { hMin: 195, hMax: 255, sMin: 0.22 }, // Royal blue surcoat
-  Bard:       { hMin: 255, hMax: 345, sMin: 0.18 }, // Plum/magenta hat & doublet
-  Cavalier:   { hMin: 26,  hMax: 56,  sMin: 0.34 }, // Golden-ochre coat
-  Alchemist:  { hMin: 140, hMax: 205, sMin: 0.16 }, // Teal-sage coat
-  Professor:  { hMin: 325, hMax: 360, hMin2: 0, hMax2: 14, sMin: 0.20 }, // Burgundy academic coat
-  Nightwatch: { hMin: 198, hMax: 248, sMin: 0.14 }, // Midnight navy cloak
-  Assassin:   { hMin: 180, hMax: 270, sMin: 0.12 }, // Dark indigo/slate hood & scarf
-  Fighter:    { hMin: 342, hMax: 360, hMin2: 0, hMax2: 7, sMin: 0.46 }, // Bright crimson headband & straps ONLY (never skin/hair/brown leather!)
-  Smith:      { hMin: 60,  hMax: 145, sMin: 0.12 }  // Olive-moss work tunic (preserves brown apron)
-};
-
-// Classes whose bare head shows hair clearly for upper-cell dynamic hair-shade shifting
-const BARE_HEAD_CLASSES = new Set(["Alchemist", "Archer", "Bard", "Cavalier", "Fighter", "Knight", "Smith"]);
-
-const SPRITE_VARIANT_CACHE = {};
 const HERO_PORTRAIT_CACHE = {};
 
-function getVariantSprite(assetKey, baseImg, variant) {
-  if (!baseImg || !variant) return baseImg;
-  const isAltSheet = /_Alt$/.test(assetKey || "");
-  const skinId = isAltSheet ? (variant.forceAltSkin ? (variant.skinId || "native") : "native") : (variant.skinId || "fair");
-  const hairId = isAltSheet ? "native" : (variant.hairId || "default");
-  const outfitId = variant.outfitId || "default";
+// Pure bespoke art pass-through (runtime HSL dyeing retired in favor of 60 hand-crafted sheets!)
+function getVariantSprite(assetKey, baseImg) {
+  return baseImg;
+}
 
-  const needsSkin = !isAltSheet && skinId !== "fair" && skinId !== "native";
-  const needsHair = !isAltSheet && hairId !== "default" && hairId !== "native";
-  const needsDye  = outfitId !== "default";
-  if (assetKey === "Vespera_Botanist" || (!needsSkin && !needsHair && !needsDye)) return baseImg;
-
-  const key = `${assetKey}|${skinId}|${hairId}|${outfitId}`;
-  if (SPRITE_VARIANT_CACHE[key]) return SPRITE_VARIANT_CACHE[key];
-
-  const skin = HERO_SKIN_TONES.find(s => s.id === skinId) || HERO_SKIN_TONES[0];
-  const hair = HERO_HAIR_SHADES.find(h => h.id === hairId) || HERO_HAIR_SHADES[0];
-  const dye  = HERO_OUTFIT_DYES.find(d => d.id === outfitId) || HERO_OUTFIT_DYES[0];
-  const clsName = (assetKey || "").split("_")[0];
-  const band = CLASS_CLOTH_BANDS[clsName] || null;
-  const allowHairShift = needsHair && BARE_HEAD_CLASSES.has(clsName) && !(assetKey === "Alchemist_Female");
-
-  const w = baseImg.width || baseImg.naturalWidth;
-  const h = baseImg.height || baseImg.naturalHeight;
-  if (!w || !h) return baseImg;
-
-  const cellH = Math.max(1, Math.round(h / 5));
-
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  const ctx = c.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(baseImg, 0, 0, w, h);
-
-  try {
-    const id = ctx.getImageData(0, 0, w, h);
-    const d = id.data;
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] < 25) continue;
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      const [hue, sat, lig] = rgbToHsl(r, g, b);
-
-      // Skip crisp dark outlines & pure bright eye whites / specular gleams
-      if (lig < 0.13 || (sat < 0.08 && lig > 0.80)) continue;
-
-      // 1. Natural Skin-Tone Remap (targets warm peach/beige skin ramp strictly on Classic sheets)
-      const isSkin = (
-        needsSkin &&
-        hue >= 10 && hue <= 34 &&
-        sat >= 0.24 && sat <= 0.72 &&
-        lig >= 0.44 && lig <= 0.86 &&
-        r > g + 14 && g > b + 6 &&
-        !(clsName === "Cavalier" && hue >= 28 && sat > 0.52)
-      );
-      if (isSkin) {
-        d[i]     = Math.max(24, Math.min(255, Math.round(r * skin.mulR)));
-        d[i + 1] = Math.max(18, Math.min(255, Math.round(g * skin.mulG)));
-        d[i + 2] = Math.max(14, Math.min(255, Math.round(b * skin.mulB)));
-        continue;
-      }
-
-      // 2. Upper-Head Hair Shade Remap (strictly restricted to top 42% of each sprite cell so boots/leather/bows stay untouched!)
-      if (allowHairShift && hair.hue !== null) {
-        const pxIdx = i >> 2;
-        const py = Math.floor(pxIdx / w);
-        const cellRelY = (py % cellH) / cellH;
-        const isHeadHair = (
-          cellRelY <= 0.42 &&
-          hue >= 10 && hue <= 42 &&
-          sat >= 0.18 && sat <= 0.72 &&
-          lig >= 0.15 && lig <= 0.46 &&
-          !(clsName === "Bard" && hue > 250) &&
-          !(clsName === "Smith" && hue >= 30 && sat > 0.55) // Keep Smith_Female brass goggles gold!
-        );
-        if (isHeadHair) {
-          const ns = Math.min(0.72, Math.max(0.05, sat * hair.satMul));
-          const nl = Math.min(0.84, Math.max(0.11, lig * hair.ligMul + hair.ligAdd));
-          const [nr, ng, nb] = hslToRgb(hair.hue, ns, nl);
-          d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
-          continue;
-        }
-      }
-
-      // 3. Class Cloth Outfit Dye (works cleanly on BOTH Classic AND Alt Heritage sheets!)
-      // Guard: on Alt sheets whose native skin/hair wasn't remapped above, never let red/warm cloth bands dye skin or hair pixels!
-      const isAltWarmSkinOrHair = isAltSheet && hue >= 6 && hue <= 34 && sat < 0.56 && lig >= 0.16 && lig <= 0.65;
-      if (needsDye && !isAltWarmSkinOrHair && dye.hue !== null && band && sat >= band.sMin && lig >= 0.15 && lig <= 0.78) {
-        const inPrimary = (hue >= band.hMin && hue <= band.hMax) ||
-                          (band.hMin2 !== undefined && hue >= band.hMin2 && hue <= band.hMax2);
-        if (inPrimary) {
-          const ns = Math.min(0.68, Math.max(0.16, sat * dye.satMul));
-          const nl = Math.min(0.76, Math.max(0.14, lig + dye.ligShift));
-          const [nr, ng, nb] = hslToRgb(dye.hue, ns, nl);
-          d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
-        }
-      }
-    }
-    ctx.putImageData(id, 0, 0);
-    SPRITE_VARIANT_CACHE[key] = c;
-    return c;
-  } catch (e) {
-    SPRITE_VARIANT_CACHE[key] = baseImg;
-    return baseImg;
-  }
+function getHeroVariantLabel(assetKey) {
+  if (!assetKey || assetKey === "Vespera_Botanist") return "";
+  const baseKey = assetKey.replace(/_(Alt|V2|V3)$/, "");
+  const list = HERO_BESPOKE_VARIANTS[baseKey];
+  if (!list) return "";
+  const hit = list.find(v => v.key === assetKey);
+  return hit ? hit.label : "";
 }
 
 // Render a crisp 48x48 pixel portrait DataURL for Guild Roster & Recruit cards
 function getHeroPortraitDataUrl(hero) {
   if (!hero) return "";
   const aKey = hero.assetKey || (hero.isVespera ? "Vespera_Botanist" : `${hero.clsId}_${hero.gender || "Male"}`);
-  const rawImg = LOADED_ASSETS[aKey] || LOADED_ASSETS[aKey.replace(/_Alt$/, "")];
-  if (!rawImg) return "";
-  const key = `${aKey}|${hero.skinId || "fair"}|${hero.hairId || "default"}|${hero.outfitId || "default"}`;
-  if (HERO_PORTRAIT_CACHE[key]) return HERO_PORTRAIT_CACHE[key];
+  const src = LOADED_ASSETS[aKey] || LOADED_ASSETS[aKey.replace(/_(Alt|V2|V3)$/, "")];
+  if (!src) return "";
+  if (HERO_PORTRAIT_CACHE[aKey]) return HERO_PORTRAIT_CACHE[aKey];
   try {
-    const src = getVariantSprite(aKey, rawImg, hero);
     const iw = src.width || src.naturalWidth;
     const ih = src.height || src.naturalHeight;
     const cw = iw / 5, ch = ih / 5;
@@ -526,10 +477,9 @@ function getHeroPortraitDataUrl(hero) {
     c.width = 48; c.height = 48;
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-    // Crop tightly around upper torso + head of Row 4 Col 0 (Front-facing 6:00 idle)
     ctx.drawImage(src, cw * 0.14, ch * 4 + ch * 0.04, cw * 0.72, ch * 0.72, 0, 0, 48, 48);
     const url = c.toDataURL("image/png");
-    HERO_PORTRAIT_CACHE[key] = url;
+    HERO_PORTRAIT_CACHE[aKey] = url;
     return url;
   } catch (e) {
     return "";
@@ -538,39 +488,23 @@ function getHeroPortraitDataUrl(hero) {
 
 function rollHeroAppearance(isVespera, existingGuild, baseAssetKey = "") {
   if (isVespera) {
-    return { assetKey: "Vespera_Botanist", heritageStyle: "classic", skinId: "fair", hairId: "default", outfitId: "default" };
+    return { assetKey: "Vespera_Botanist", variantLabel: "Lavender Botanist", heritageStyle: "classic", skinId: "native", hairId: "native", outfitId: "default" };
   }
-  // Prefer outfit dyes not already heavily used on the roster so duplicate classes stand out!
-  const used = new Set((existingGuild || []).map(h => h.outfitId).filter(Boolean));
-  const freshDyes = HERO_OUTFIT_DYES.filter(d => !used.has(d.id));
-  const pool = freshDyes.length ? freshDyes : HERO_OUTFIT_DYES;
-  const outfit = pool[Math.floor(Math.random() * pool.length)].id;
-
-  // Option B Hybrid: 50% chance to roll dedicated Alternate-Heritage / Hairstyle sheet when available!
-  const altEntry = baseAssetKey ? HERO_ALT_SHEETS[baseAssetKey] : null;
-  if (altEntry && Math.random() < 0.50) {
-    return {
-      assetKey: altEntry.key,
-      heritageStyle: "alt",
-      skinId: "native",
-      hairId: "native",
-      outfitId: outfit
-    };
+  const list = HERO_BESPOKE_VARIANTS[baseAssetKey];
+  if (!list || !list.length) {
+    return { assetKey: baseAssetKey, variantLabel: "", heritageStyle: "classic", skinId: "native", hairId: "native", outfitId: "default" };
   }
-
-  // Otherwise roll Classic sheet + natural skin tone + upper-head hair shade
-  const skin = HERO_SKIN_TONES[Math.floor(Math.random() * HERO_SKIN_TONES.length)].id;
-  // Slightly weight natural darker hair shades for deeper skin tones while allowing full fantasy variety
-  let hairPool = HERO_HAIR_SHADES;
-  if (skin === "umber" || skin === "deep") {
-    hairPool = [HERO_HAIR_SHADES[1], HERO_HAIR_SHADES[1], HERO_HAIR_SHADES[2], HERO_HAIR_SHADES[5]];
-  }
-  const hair = hairPool[Math.floor(Math.random() * hairPool.length)].id;
+  // Prefer bespoke sheets not already present on the active Guild roster (or recruits) so duplicates NEVER look identical!
+  const usedKeys = new Set((existingGuild || []).map(h => h.assetKey).filter(Boolean));
+  const fresh = list.filter(v => !usedKeys.has(v.key));
+  const pool = fresh.length ? fresh : list;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
   return {
-    assetKey: baseAssetKey,
-    heritageStyle: "classic",
-    skinId: skin,
-    hairId: hair,
-    outfitId: outfit
+    assetKey: pick.key,
+    variantLabel: pick.label,
+    heritageStyle: pick.key === baseAssetKey ? "classic" : "bespoke",
+    skinId: "native",
+    hairId: "native",
+    outfitId: "default"
   };
 }

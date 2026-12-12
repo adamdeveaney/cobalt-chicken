@@ -97,9 +97,10 @@ function rollHero(clsId, level = 1, forceVespera = false) {
   const baseName = forceVespera ? 'Vespera ("The Botanist")' : namePool[Math.floor(Math.random() * namePool.length)];
   const lv = Math.max(1, Math.min(10, level));
   const baseAssetKey = forceVespera ? "Vespera_Botanist" : `${cls.id}_${gender}`;
+  const existingPool = (S ? [...(S.guild || []), ...(S.recruits || []), ...((S.society && S.society.active) || [])] : []);
   const app = (typeof rollHeroAppearance === "function")
-    ? rollHeroAppearance(!!forceVespera, (S && S.guild) ? S.guild : [], baseAssetKey)
-    : { assetKey: baseAssetKey, heritageStyle: "classic", skinId: "fair", hairId: "default", outfitId: "default" };
+    ? rollHeroAppearance(!!forceVespera, existingPool, baseAssetKey)
+    : { assetKey: baseAssetKey, variantLabel: "", heritageStyle: "classic", skinId: "native", hairId: "native", outfitId: "default" };
   return {
     id: forceVespera ? "hero_vespera" : nextUid("hero"),
     name: baseName,
@@ -107,9 +108,10 @@ function rollHero(clsId, level = 1, forceVespera = false) {
     gender,
     baseAssetKey,
     assetKey: app.assetKey || baseAssetKey,
+    variantLabel: app.variantLabel || "",
     heritageStyle: app.heritageStyle || "classic",
     skinId: app.skinId,
-    hairId: app.hairId || "default",
+    hairId: app.hairId || "native",
     outfitId: app.outfitId,
     lv,
     xp: XP_THRESHOLDS[lv] || 0,

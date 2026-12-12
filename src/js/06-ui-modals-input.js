@@ -863,14 +863,14 @@ function renderGuildModal() {
         ${S.guild.map(h => {
           const nextXP = h.lv < 10 ? XP_THRESHOLDS[h.lv + 1] : XP_THRESHOLDS[10];
           const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && !S.society.initiatedThisWeek && S.society.active.length < 5;
-          const dyeObj = (typeof HERO_OUTFIT_DYES !== "undefined" && h.outfitId && h.outfitId !== "default") ? HERO_OUTFIT_DYES.find(d => d.id === h.outfitId) : null;
+          const varLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(h.assetKey) : "";
           const portrait = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
           return `
             <div class="menu-card">
               <div style="display:flex;gap:8px;align-items:center;">
                 ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:pixelated;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${dyeObj ? ` <span class="badge" style="opacity:0.85;">${dyeObj.name}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                 </div>
               </div>
@@ -892,13 +892,13 @@ function renderGuildModal() {
       <div class="menu-grid">
         ${S.recruits.map(r => {
           const portrait = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(r) : "";
-          const dyeObj = (typeof HERO_OUTFIT_DYES !== "undefined" && r.outfitId && r.outfitId !== "default") ? HERO_OUTFIT_DYES.find(d => d.id === r.outfitId) : null;
+          const varLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(r.assetKey) : "";
           return `
           <div class="menu-card">
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
               ${portrait ? `<img src="${portrait}" alt="${r.name}" style="width:44px;height:44px;image-rendering:pixelated;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
               <div style="flex:1;min-width:0;">
-                <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${r.lv} ${r.name} <span class="badge">${r.clsId}</span>${dyeObj ? ` <span class="badge" style="opacity:0.85;">${dyeObj.name}</span>` : ""}</b><b style="color:var(--gold);">${r.cost}g</b></div>
+                <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${r.lv} ${r.name} <span class="badge">${r.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><b style="color:var(--gold);">${r.cost}g</b></div>
                 <div style="margin:4px 0 0;">${r.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${r.weakness}</span></div>
               </div>
             </div>
