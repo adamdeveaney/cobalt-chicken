@@ -509,7 +509,7 @@ function evaluatePriceReaction(item, price) {
   return "outrageous";
 }
 function setMenuPrice(itemId, delta) {
-  if (!S || S.phase !== "setup") return;
+  if (!S) return;
   const item = MENU_ITEMS.find(m => m.id === itemId);
   if (!item || item.reqTapLv > S.taproomLv) return;
   S.prices[itemId] = Math.max(1, Math.min(150, (S.prices[itemId] || item.sweet) + delta));

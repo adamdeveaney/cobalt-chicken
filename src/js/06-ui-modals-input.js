@@ -827,7 +827,7 @@ function renderMenuModal() {
   const locked = S.phase !== "setup";
   if (lockBanner) {
     lockBanner.innerHTML = locked
-      ? `<span style="color:#ff9494;">🔒 Doors are open — Chalkboard slots and menu prices lock until tomorrow's 8:00 AM Setup Phase.</span>`
+      ? `<span style="color:var(--gold);">🔔 Doors are open — Chalkboard menu items are locked until tomorrow, but you can adjust prices live anytime (shift pauses while open).</span>`
       : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. Each ingredient batch yields <b>4 servings</b>.`;
   }
   const slotsBox = document.getElementById("chalkboard-slots-box");
@@ -869,9 +869,11 @@ function renderMenuModal() {
         <div style="font-size:10.5px;color:var(--cyan);margin-bottom:6px;">📖 ${ledgerHint}</div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="display:flex;align-items:center;gap:4px;">
-            <button class="btn" data-action="price-adj" data-item="${m.id}" data-delta="-1" ${locked ? "disabled" : ""}>-</button>
-            <b style="color:var(--gold);min-width:36px;text-align:center;">${price}g</b>
-            <button class="btn" data-action="price-adj" data-item="${m.id}" data-delta="1" ${locked ? "disabled" : ""}>+</button>
+            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" title="Decrease by 5g">-5</button>
+            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-1" title="Decrease by 1g">-</button>
+            <b style="color:var(--gold);min-width:34px;text-align:center;">${price}g</b>
+            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="1" title="Increase by 1g">+</button>
+            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="5" title="Increase by 5g">+5</button>
           </div>
           <button class="btn" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>Brew/Prep +4</button>
         </div>
