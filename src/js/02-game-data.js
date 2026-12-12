@@ -212,3 +212,324 @@ const HORSE_TIERS = [
 const HERO_NAMES_M = ["Garrick","Thorne","Kaelen","Bram","Corvus","Alden","Vane","Rowan","Dorian","Malrik","Soren","Lucian","Baird","Caspian","Oswin","Roderick"];
 const HERO_NAMES_F = ["Lyra","Sera","Mireille","Astrid","Freya","Isolde","Talia","Sylvi","Nadia","Brienne","Evelyn","Clara","Maeve","Verona","Linnea","Sabine"];
 const HORSE_NAMES  = ["Cobalt Star","Bramble","Cinder","Nightwind","Ironhoof","Sunspire","Whisper","Oakheart","Silvermane","Stormcrest","Thornfoot","Amberjack","Duskrunner","Valiant"];
+
+// FTL-Style Weekly Random Tavern Events (12 Branching Narrative Encounters)
+const TAVERN_EVENTS = [
+  {
+    id: "starving_courier",
+    kicker: "WEEKLY ENCOUNTER · THE TRADE ROAD",
+    title: "The Starving Capital Courier",
+    body: "Before sunrise, a hollow-eyed courier stumbles onto your porch clutching a torn satchel. \"Varek's patrols confiscated my rations at the bridge,\" she whispers. \"Spare a hot meal and I'll tell you which garrison gates are undermanned.\"",
+    choices: [
+      {
+        label: "Feed her a warm meal (-1 Hops or Herbs → +2 🕵️ Intel)",
+        apply: (S) => {
+          if ((S.pantry.herbs || 0) > 0) S.pantry.herbs--;
+          else if ((S.pantry.hops || 0) > 0) S.pantry.hops--;
+          S.intel += 2;
+          return "She devours the meal and sketches Varek's northern guard posts on a napkin. (+2 🕵️ Whispered Intel)";
+        }
+      },
+      {
+        label: "Slip her 15g for the road (-15g → +2 🕵️ Intel, +15 XP to Guild)",
+        can: (S) => S.gold >= 15,
+        apply: (S) => {
+          S.gold -= 15; S.intel += 2;
+          (S.guild || []).forEach(h => grantHeroXP(h, 15));
+          return "Moved by your kindness, your operatives redouble their vigilance—and the courier leaves vital dispatches. (+2 🕵️ Intel, +15 XP to Guild)";
+        }
+      },
+      {
+        label: "Turn her away—too risky with patrols nearby (Safe)",
+        apply: () => "She slips back into the mist before any scouts pass the clearing. Nothing gained, nothing risked."
+      }
+    ]
+  },
+  {
+    id: "tax_inspector",
+    kicker: "WEEKLY ENCOUNTER · RED BANNER",
+    title: "High Marshal Varek's Tax Inspector",
+    body: "A red-cloaked clerk taps the ledger on your bar counter with a gloved knuckle. \"Outskirts taverns owe an 'Emergency Garrison Assessment.' Pay promptly, or I'll note your establishment for an audit.\"",
+    choices: [
+      {
+        label: "Pay the loyalty assessment (-35g → -1 Suspicion)",
+        can: (S) => S.gold >= 35,
+        apply: (S) => {
+          S.gold -= 35;
+          if (S.suspicion > 0) adjustSuspicion(-1, "Paid Tax Inspector assessment");
+          return "He pockets the coin and stamps your charter CLEAN. (-35g, -1 Suspicion)";
+        }
+      },
+      {
+        label: "Pour him your finest house mug & charm him (65% → +2 🕵️ Intel & -1 Susp)",
+        apply: (S) => {
+          if (Math.random() < 0.65) {
+            S.intel += 2;
+            if (S.suspicion > 0) adjustSuspicion(-1, "Charmed Tax Inspector");
+            return "Two mugs in, he loosens his collar and boasts about supply convoys before waving off the fee! (+2 🕵️ Intel, -1 Suspicion)";
+          }
+          adjustSuspicion(1, "Tax Inspector left suspicious");
+          return "He narrows his eyes at the unmarked kegs and scribbles a sharp note in his ledger. (+1 Suspicion)";
+        }
+      },
+      {
+        label: "Refuse the shakedown (+1 Suspicion, keep your gold)",
+        apply: () => {
+          adjustSuspicion(1, "Refused Varek's tax inspector");
+          return "He snaps his ledger shut and marches out into the courtyard. (+1 Suspicion)";
+        }
+      }
+    ]
+  },
+  {
+    id: "midnight_storm",
+    kicker: "WEEKLY ENCOUNTER · WEATHER FRONT",
+    title: "Tempest Over the Forest Road",
+    body: "Thunder rolls across the pines as heavy rain batters the shutters. Dozens of drenched merchants and travelers are looking for a dry roof and a hot hearth tonight.",
+    choices: [
+      {
+        label: "Light extra lanterns & throw the doors wide (+35% walk-ins today!)",
+        apply: (S) => {
+          S.eventRushMult = 0.72;
+          return "Warm light spills across the muddy road—expect a packed house all shift long! (+35% customer traffic today)";
+        }
+      },
+      {
+        label: "Welcome stranded woodsmen for a modest cover (+25g flat)",
+        apply: (S) => {
+          S.gold += 25;
+          return "Travelers gladly pay dry-hearth coin before settling by the fire. (+25g)";
+        }
+      }
+    ]
+  },
+  {
+    id: "spice_smuggler",
+    kicker: "WEEKLY ENCOUNTER · BACK ALLEY",
+    title: "The Lantern-Lit Smuggler's Cart",
+    body: "A hooded teamster backs a mud-caked wagon beside your woodshed. \"Capital customs missed this crate. Take the whole lot off my hands cheap before dawn!\"",
+    choices: [
+      {
+        label: "Buy the bulk crate (-25g → +3 unlocked ingredients)",
+        can: (S) => S.gold >= 25,
+        apply: (S) => {
+          S.gold -= 25;
+          const unlocked = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
+          const got = [];
+          for (let i = 0; i < 3; i++) {
+            const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || INGREDIENTS[0];
+            S.pantry[pick.id] = (S.pantry[pick.id] || 0) + 1;
+            got.push(pick.name);
+          }
+          return `You stash the contraband before sunrise: gained ${got.join(", ")}! (-25g)`;
+        }
+      },
+      {
+        label: "Trade rumors instead of gold (+1 🕵️ Intel)",
+        apply: (S) => {
+          S.intel += 1;
+          return "He tips his hat and shares the latest capital checkpoint passcodes before rolling away. (+1 🕵️ Intel)";
+        }
+      }
+    ]
+  },
+  {
+    id: "aged_cellar_cask",
+    kicker: "WEEKLY ENCOUNTER · TAVERN CELLAR",
+    title: "Forgotten Reserve Cask",
+    body: "While shifting firewood behind the cellar stairs, you uncover an oak-sealed barrel from before Varek's coup—crystal clear, rich, and aged to perfection.",
+    choices: [
+      {
+        label: "Tap it for tonight's crowd (+25% Tips all shift!)",
+        apply: (S) => {
+          S.eventTipBonus = 0.25;
+          return "Word spreads down the bar fast—patrons will tip generously all shift! (+25% Tip Bonus today)";
+        }
+      },
+      {
+        label: "Sell the unopened cask to a passing vintner (+45g)",
+        apply: (S) => {
+          S.gold += 45;
+          return "The vintner weeps at the bouquet and counts out heavy gold coins on the spot. (+45g)";
+        }
+      }
+    ]
+  },
+  {
+    id: "deserter_shelter",
+    kicker: "WEEKLY ENCOUNTER · COVERT RESISTANCE",
+    title: "A Red Banner Deserter",
+    body: "A young infantryman in a mud-stained scarlet cloak knocks softly at the kitchen door. \"I won't burn another village for Varek,\" he trembles. \"Hide me until nightfall and I'll give you his patrol cipher.\"",
+    choices: [
+      {
+        label: "Hide him in the cellar (+3 🕵️ Intel, +1 Suspicion)",
+        apply: (S) => {
+          S.intel += 3;
+          adjustSuspicion(1, "Sheltered Red Banner deserter");
+          return "He spends the day sketching troop rotations before slipping north at dusk. (+3 🕵️ Intel, +1 Suspicion)";
+        }
+      },
+      {
+        label: "Give him plain clothes & 20g to flee cleanly (-20g → +2 🕵️ Intel)",
+        can: (S) => S.gold >= 20,
+        apply: (S) => {
+          S.gold -= 20; S.intel += 2;
+          return "Disguised as a miller's hand, he vanishes without drawing a single patrol—and leaves his cipher book behind. (-20g, +2 🕵️ Intel)";
+        }
+      },
+      {
+        label: "Point him toward the forest trail (Safe, no change)",
+        apply: () => "He nods grimly and disappears into the pines before sunrise."
+      }
+    ]
+  },
+  {
+    id: "village_baker",
+    kicker: "WEEKLY ENCOUNTER · NEIGHBORHOOD",
+    title: "Surplus Harvest from Millbrook",
+    body: "Old Miller Rowan arrives with a handcart overflowing with fresh hops and wild mountain herbs. \"Rather see the Cobalt Chicken pour it than watch Varek's soldiers seize it.\"",
+    choices: [
+      {
+        label: "Buy his full handcart at cost (-12g → +2 Hops, +1 Herbs)",
+        can: (S) => S.gold >= 12,
+        apply: (S) => {
+          S.gold -= 12;
+          S.pantry.hops = (S.pantry.hops || 0) + 2;
+          S.pantry.herbs = (S.pantry.herbs || 0) + 1;
+          return "Your pantry smells like fresh grain and sage! (-12g, +2 Hops, +1 Herbs)";
+        }
+      },
+      {
+        label: "Pour him a free ale & share news (+1 Hops, -1 Suspicion)",
+        apply: (S) => {
+          S.pantry.hops = (S.pantry.hops || 0) + 1;
+          if (S.suspicion > 0) adjustSuspicion(-1, "Local goodwill cooled rumors");
+          return "Rowan leaves a sack of hops by the door and tells half the valley you're just an honest country inn. (+1 Hops, -1 Suspicion)";
+        }
+      }
+    ]
+  },
+  {
+    id: "corner_informant",
+    kicker: "WEEKLY ENCOUNTER · COUNTER-ESPIONAGE",
+    title: "Loose-Tongued Garrison Informant",
+    body: "Vespera flags a shifty traveler lingering near your notice board, copying down the names of your regular patrons.",
+    choices: [
+      {
+        label: "Buy him rounds until he forgets his notes (-18g → -2 Suspicion)",
+        can: (S) => S.gold >= 18,
+        apply: (S) => {
+          S.gold -= 18;
+          if (S.suspicion > 0) adjustSuspicion(-2, "Distracted garrison informant");
+          return "By noon he's snoring peacefully over a clean slate—and leaves your tavern off the watch list. (-18g, -2 Suspicion)";
+        }
+      },
+      {
+        label: "Have your Guild pickpocket his ledger (+2 🕵️ Intel)",
+        can: (S) => (S.guild || []).length > 0,
+        apply: (S) => {
+          S.intel += 2;
+          return "A subtle brush past his chair lifts his entire informant notebook without a sound! (+2 🕵️ Intel)";
+        }
+      },
+      {
+        label: "Keep quiet and act like an ordinary inn (-1 Suspicion)",
+        apply: (S) => {
+          if (S.suspicion > 0) adjustSuspicion(-1, "Maintained spotless tavern cover");
+          return "Seeing nothing but honest ale and sawdust, he pockets his quill and moves on. (-1 Suspicion)";
+        }
+      }
+    ]
+  },
+  {
+    id: "wandering_minstrel",
+    kicker: "WEEKLY ENCOUNTER · ACOUSTIC NIGHT",
+    title: "The Wayfarer's Broken Lute",
+    body: "A silver-haired bard sits on your porch trying to knot a snapped lute string. \"Loan me a spool of brass wire and I'll play the common room for free all afternoon!\"",
+    choices: [
+      {
+        label: "Mend his lute (-10g → +20% Tips & +25% Crowd today)",
+        can: (S) => S.gold >= 10,
+        apply: (S) => {
+          S.gold -= 10; S.eventTipBonus = 0.20; S.eventRushMult = 0.80;
+          return "His melodies drift out onto the trade road—expect lively tables and heavy tip jars today! (-10g, +20% Tips, +25% traffic)";
+        }
+      },
+      {
+        label: "Swap tavern ballads for capital gossip (+1 🕵️ Intel)",
+        apply: (S) => {
+          S.intel += 1;
+          return "Minstrels hear everything in the capital squares—he leaves you a coded verse on garrison morale. (+1 🕵️ Intel)";
+        }
+      }
+    ]
+  },
+  {
+    id: "outlawed_guild_cache",
+    kicker: "WEEKLY ENCOUNTER · OLD CHARTER",
+    title: "Cache of an Outlawed Guild",
+    body: "A scarred veteran recognizes the cobalt banner above your door and hands over a rusted key. \"Our old guildhall was burned last winter. What's left in the strongbox belongs to whoever keeps the flame alive.\"",
+    choices: [
+      {
+        label: "Claim the veteran's reserve (+40g)",
+        apply: (S) => {
+          S.gold += 40;
+          return "You recover a neat stack of pre-coup silver and gold coins. (+40g)";
+        }
+      },
+      {
+        label: "Distribute the manuals to train your Guild (+35 XP to all Guild heroes)",
+        can: (S) => (S.guild || []).length > 0,
+        apply: (S) => {
+          (S.guild || []).forEach(h => grantHeroXP(h, 35));
+          return "Your operatives study the old tactical manuals late into the morning! (+35 XP to every Guild hero)";
+        }
+      }
+    ]
+  },
+  {
+    id: "stray_charger",
+    kicker: "WEEKLY ENCOUNTER · COURTYARD GATE",
+    title: "Wandering Cavalry Mount",
+    body: "A lathered riding horse with broken saddle leather trots into your courtyard clearing, spooked from a skirmish down the road.",
+    choices: [
+      {
+        label: "Soothe it & return to a grateful merchant (+35g, -1 Suspicion)",
+        apply: (S) => {
+          S.gold += 35;
+          if (S.suspicion > 0) adjustSuspicion(-1, "Returned lost merchant horse");
+          return "The merchant rewards your honesty handsomely and praises the tavern at the roadhouse. (+35g, -1 Suspicion)";
+        }
+      },
+      {
+        label: "Search the saddlebags for dispatches (+2 🕵️ Intel)",
+        apply: (S) => {
+          S.intel += 2;
+          return "Beneath the saddle blanket you discover sealed officer orders from the eastern garrison! (+2 🕵️ Intel)";
+        }
+      }
+    ]
+  },
+  {
+    id: "garrison_rumor",
+    kicker: "WEEKLY ENCOUNTER · WHISPERS IN THE PINES",
+    title: "Garrison Rotation at Dawn",
+    body: "Smoke rises from the ridge camp—Varek's patrols are rotating companies along the highway. This is a rare window to act.",
+    choices: [
+      {
+        label: "Lay low & scrub all traces (-2 Suspicion)",
+        apply: (S) => {
+          if (S.suspicion > 0) adjustSuspicion(-2, "Scrubbed cover during garrison rotation");
+          return "The fresh regiment marches past with zero notes on The Cobalt Chicken. (-2 Suspicion)";
+        }
+      },
+      {
+        label: "Shadow the departing baggage train (+2 🕵️ Intel, +20g)",
+        apply: (S) => {
+          S.intel += 2; S.gold += 20;
+          return "Your scouts count every wagon and recover loose supply coin from the roadside! (+2 🕵️ Intel, +20g)";
+        }
+      }
+    ]
+  }
+];

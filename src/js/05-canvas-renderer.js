@@ -56,6 +56,7 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
+  if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
   const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
   const rawImg = LOADED_ASSETS[resolvedKey];
   const img = (rawImg && variant && typeof getVariantSprite === "function") ? getVariantSprite(resolvedKey, rawImg, variant) : rawImg;
@@ -184,7 +185,17 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
 
 function drawTaproomScene(ctx, dt) {
   const lv = S.taproomLv;
-  const bgImg = LOADED_ASSETS[`Taproom_Level_${lv}`];
+  const tapKey = `Taproom_Level_${lv}`;
+  if (typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(tapKey);
+    if (lv >= 5) { ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables"); }
+    if (S.stageBuilt) {
+      ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
+      if (S.bookedBand) ensureAssetLoaded(`Band_${S.bookedBand}`);
+      else ensureAssetLoaded("Stage_Band");
+    }
+  }
+  const bgImg = LOADED_ASSETS[tapKey] || LOADED_ASSETS.Taproom_Level_1;
   const now = performance.now() * 0.001;
 
   if (bgImg) {
@@ -427,10 +438,44 @@ function drawTaproomScene(ctx, dt) {
             ctx.fillText(it ? it.emoji : "🪣", p.x, bubY + 16);
           }
 
+          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner Crest for Regime Patrols!
+          const pCol = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
+          if (p.isSoldier) {
+            const pulse = 0.65 + 0.35 * Math.sin(now * 8);
+            ctx.save();
+            ctx.fillStyle = `rgba(220, 32, 48, ${pulse.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(p.x, bubY - 12);
+            ctx.lineTo(p.x + 7, bubY - 8);
+            ctx.lineTo(p.x + 5, bubY - 1);
+            ctx.lineTo(p.x, bubY + 2);
+            ctx.lineTo(p.x - 5, bubY - 1);
+            ctx.lineTo(p.x - 7, bubY - 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#ffe08a";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Mini circular patience ring beside the bar for instant peripheral scanning
+          ctx.save();
+          ctx.strokeStyle = "rgba(10,5,3,0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bx - 7, by + 2, 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bx - 7, by + 2, 5.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.stroke();
+          ctx.restore();
+
           // Patience bar
           ctx.fillStyle = "rgba(10, 5, 3, 0.92)";
           ctx.fillRect(bx - 1, by - 1, barW + 2, 6);
-          ctx.fillStyle = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
+          ctx.fillStyle = pCol;
           ctx.fillRect(bx, by, Math.round(barW * ratio), 4);
         } else if (p.bubbleText) {
           ctx.font = "bold 11px sans-serif";
@@ -447,15 +492,16 @@ function drawTaproomScene(ctx, dt) {
   renderQueue.sort((a, b) => a.footY - b.footY);
   renderQueue.forEach(item => item.draw());
 
-  // Ambient hearth embers & golden dust motes
+  // Ambient hearth embers & golden dust motes (intensify during Pour Combo Fever!)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
+    const fever = (S && S.pourStreak >= 5) ? 1.65 : 1.0;
     ambientEmbers.forEach(em => {
-      em.y -= em.vy * dt;
+      em.y -= em.vy * fever * dt;
       em.x += (em.vx + Math.sin(now * 4 + em.phase) * 8) * dt;
       if (em.y < 210) { em.y = 315 + Math.random() * 14; em.x = 115 + Math.random() * 44; }
-      const alpha = Math.max(0, Math.min(0.85, (em.y - 210) / 95));
+      const alpha = Math.max(0, Math.min(0.92, (em.y - 210) / 95));
       ctx.fillStyle = `rgba(255, ${145 + Math.floor(alpha * 90)}, 40, ${alpha})`;
-      ctx.fillRect(Math.round(em.x), Math.round(em.y), em.size, em.size);
+      ctx.fillRect(Math.round(em.x), Math.round(em.y), em.size * (fever > 1 ? 1.25 : 1), em.size * (fever > 1 ? 1.25 : 1));
     });
     dustMotes.forEach(dm => {
       dm.x += dm.vx * dt;
@@ -465,6 +511,28 @@ function drawTaproomScene(ctx, dt) {
       ctx.fillRect(Math.round(dm.x), Math.round(my), 2, 2);
     });
   }
+
+  // Live Glowing Pour Combo Streak Pill (top-right of Taproom during active service)
+  if (S && S.phase === "service" && (S.pourStreak || 0) >= 3) {
+    const st = S.pourStreak;
+    const isFever = st >= 8;
+    const bonusPct = isFever ? 35 : (st >= 5 ? 20 : 10);
+    const label = isFever ? `🔥 FEVER ×${st} (+${bonusPct}% TIPS!)` : `🔥 STREAK ×${st} (+${bonusPct}% TIPS)`;
+    ctx.save();
+    const w = isFever ? 210 : 188;
+    const x = 12, y = 414;
+    const pulse = 0.82 + 0.18 * Math.sin(now * 8);
+    ctx.fillStyle = isFever ? "rgba(92, 22, 10, 0.92)" : "rgba(42, 22, 8, 0.90)";
+    ctx.strokeStyle = isFever ? `rgba(255, 224, 96, ${pulse})` : "#e5a93c";
+    ctx.lineWidth = isFever ? 2.2 : 1.5;
+    ctx.fillRect(x, y, w, 24);
+    ctx.strokeRect(x, y, w, 24);
+    ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = isFever ? "#fff2a8" : "#ffd670";
+    ctx.fillText(label, x + w / 2, y + 16);
+    ctx.restore();
+  }
 }
 
 function drawCourtyardScene(ctx, dt = 0.016) {
@@ -473,7 +541,11 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   const key = isUpgradedExterior
     ? `Courtyard_BS${bs}-${S.stablesBuilt ? "S2-5" : "S0-5"}`
     : `Courtyard_BS${bs}-${S.stablesBuilt ? (S.taproomLv >= 4 ? "S2-5" : "S1") : "S0"}`;
-  const bg = LOADED_ASSETS[key] || LOADED_ASSETS[`Courtyard_BS${bs}-S0`];
+  if (typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(key);
+    if (S.stablesBuilt) ensureAssetLoaded("Horses");
+  }
+  const bg = LOADED_ASSETS[key] || LOADED_ASSETS[`Courtyard_BS${bs}-S0`] || LOADED_ASSETS["Courtyard_BS0-S0"];
   const now = performance.now() * 0.001;
   const cy = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
   const seasonId = typeof getGameSeasonId === "function" ? getGameSeasonId(S.week) : "summer";
@@ -589,6 +661,10 @@ function drawCourtyardScene(ctx, dt = 0.016) {
 }
 
 function drawSanctumScene(ctx) {
+  if (typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Sanctum_Table");
+  }
   const bg = LOADED_ASSETS.Secret_Society_Room;
   const now = performance.now() * 0.001;
 
@@ -599,12 +675,21 @@ function drawSanctumScene(ctx) {
     ctx.fillStyle = "#12080d"; ctx.fillRect(0, 0, 960, 450);
   }
 
-  // Memorial Candles on the Bench of the Fallen (mapped CANDLE_01..10 using Props_Taps_Memorials.png!)
+  // Memorial Candles on the Bench of the Fallen (clickable memorial plaques!)
   const candles = MAP_COORDS.fallenCandles || DEFAULT_MAP_COORDS.fallenCandles;
   const propsImg = LOADED_ASSETS.Props_Taps_Memorials;
   const fallenList = S.society.fallen || [];
   fallenList.forEach((f, i) => {
     const pos = candles[i % candles.length];
+    const isHov = (hoveredEntity && hoveredEntity.kind === "fallen" && hoveredEntity.id === f.id) ||
+                  (inspectedEntity && inspectedEntity.kind === "fallen" && inspectedEntity.id === f.id);
+    if (isHov) {
+      ctx.save();
+      ctx.strokeStyle = "#ffe58f";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y - 12, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     if (propsImg) {
       const cRect = UI_SLICE_DEFAULTS.props.candles[i % 3];
       const ch = 28;
@@ -793,6 +878,28 @@ function renderGameCanvas(dt) {
     ctx.restore();
   }
 
+  // Floating Gold Coin Arcs soaring from served patrons toward the Gold counter!
+  if (typeof coinArcs !== "undefined") {
+    for (let i = coinArcs.length - 1; i >= 0; i--) {
+      const ca = coinArcs[i];
+      ca.t += dt / ca.dur;
+      if (ca.t >= 1) { coinArcs.splice(i, 1); continue; }
+      const u = ca.t;
+      const omt = 1 - u;
+      const px = omt * omt * ca.x0 + 2 * omt * u * ca.cx + u * u * ca.x1;
+      const py = omt * omt * ca.y0 + 2 * omt * u * ca.cy + u * u * ca.y1;
+      ctx.save();
+      ctx.globalAlpha = u > 0.8 ? (1 - u) * 5 : 1;
+      ctx.fillStyle = "#2b1605";
+      ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffd85a";
+      ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 3.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff7c2";
+      ctx.fillRect(Math.round(px) - 1, Math.round(py) - 2, 1.5, 1.5);
+      ctx.restore();
+    }
+  }
+
   // Smooth 60 FPS Pour Needle update (only touches 2 style properties, zero DOM rebuild!)
   const fill = document.getElementById("pour-fill");
   const needle = document.getElementById("pour-needle");
@@ -848,6 +955,14 @@ function findEntityAtCanvas(cx, cy) {
       const h = S.society.active[i];
       if (h && !h.missionId && Math.hypot(seats[i].x - cx, (seats[i].y - 26) - cy) < 30) {
         return { kind: "society", id: h.id, data: h };
+      }
+    }
+    const candles = MAP_COORDS.fallenCandles || DEFAULT_MAP_COORDS.fallenCandles;
+    const fallenList = S.society.fallen || [];
+    for (let i = 0; i < fallenList.length; i++) {
+      const pos = candles[i % candles.length];
+      if (pos && Math.hypot(pos.x - cx, (pos.y - 12) - cy) < 22) {
+        return { kind: "fallen", id: fallenList[i].id, data: fallenList[i] };
       }
     }
   }

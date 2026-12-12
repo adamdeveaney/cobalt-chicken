@@ -975,8 +975,8 @@ canvas#game-canvas {
 .tutorial-toast {
   position: fixed;
   right: 18px;
-  bottom: 18px;
-  max-width: 350px;
+  bottom: 78px;
+  max-width: 340px;
   z-index: 120;
   background: linear-gradient(180deg, #f5e6c8 0%, #e4cd9e 100%);
   color: #211209;
@@ -1341,6 +1341,7 @@ table.sim-table th {
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
           <div style="font-size:10px;color:var(--cyan);margin-bottom:2px;letter-spacing:0.06em;text-transform:uppercase;" id="title-time-badge">Local Lighting: Dusk</div>
+          <div id="title-victory-crest" style="display:none;font-size:10px;font-weight:800;color:#ffe58f;background:linear-gradient(90deg,rgba(140,34,46,0.85),rgba(176,120,24,0.85));border:1px solid #ffe28a;border-radius:12px;padding:1px 9px;margin:2px auto;width:fit-content;">🏆 Liberator of the Realm</div>
           <h1 class="crest-title gold-emboss">THE GUILD</h1>
           <div class="crest-sub">The Cobalt Chicken • Outskirts of the Realm</div>
           <div class="ornament-rule" style="margin:6px 14px 2px 14px;"><span>✦</span></div>
@@ -1430,6 +1431,7 @@ table.sim-table th {
         <span id="stage-band-badge" style="font-size:11px;color:var(--gold);margin-left:4px;"></span>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn sm" id="btn-speed" data-action="cycle-speed" title="Toggle Shift Speed (1x / 1.5x / 2x)" style="display:none;">⏩ 1×</button>
         <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (90s Shift)</button>
       </div>
     </div>
@@ -1704,6 +1706,11 @@ table.sim-table th {
 <!-- 11. FTL-STYLE STORY PROLOGUE & MILESTONE DISPATCH MODAL -->
 <div class="modal-backdrop" id="modal-story">
   <div class="modal skin-parchment story-modal" id="story-modal-inner"></div>
+</div>
+
+<!-- 11b. WEEKLY RANDOM TAVERN EVENT MODAL (FTL-Style Branching Encounter) -->
+<div class="modal-backdrop" id="modal-event">
+  <div class="modal skin-parchment story-modal" id="event-modal-inner"></div>
 </div>
 
 <!-- 12. CONTEXTUAL TUTORIAL CALLOUT TOAST -->
@@ -2323,6 +2330,327 @@ const HERO_NAMES_M = ["Garrick","Thorne","Kaelen","Bram","Corvus","Alden","Vane"
 const HERO_NAMES_F = ["Lyra","Sera","Mireille","Astrid","Freya","Isolde","Talia","Sylvi","Nadia","Brienne","Evelyn","Clara","Maeve","Verona","Linnea","Sabine"];
 const HORSE_NAMES  = ["Cobalt Star","Bramble","Cinder","Nightwind","Ironhoof","Sunspire","Whisper","Oakheart","Silvermane","Stormcrest","Thornfoot","Amberjack","Duskrunner","Valiant"];
 
+// FTL-Style Weekly Random Tavern Events (12 Branching Narrative Encounters)
+const TAVERN_EVENTS = [
+  {
+    id: "starving_courier",
+    kicker: "WEEKLY ENCOUNTER · THE TRADE ROAD",
+    title: "The Starving Capital Courier",
+    body: "Before sunrise, a hollow-eyed courier stumbles onto your porch clutching a torn satchel. \"Varek's patrols confiscated my rations at the bridge,\" she whispers. \"Spare a hot meal and I'll tell you which garrison gates are undermanned.\"",
+    choices: [
+      {
+        label: "Feed her a warm meal (-1 Hops or Herbs → +2 🕵️ Intel)",
+        apply: (S) => {
+          if ((S.pantry.herbs || 0) > 0) S.pantry.herbs--;
+          else if ((S.pantry.hops || 0) > 0) S.pantry.hops--;
+          S.intel += 2;
+          return "She devours the meal and sketches Varek's northern guard posts on a napkin. (+2 🕵️ Whispered Intel)";
+        }
+      },
+      {
+        label: "Slip her 15g for the road (-15g → +2 🕵️ Intel, +15 XP to Guild)",
+        can: (S) => S.gold >= 15,
+        apply: (S) => {
+          S.gold -= 15; S.intel += 2;
+          (S.guild || []).forEach(h => grantHeroXP(h, 15));
+          return "Moved by your kindness, your operatives redouble their vigilance—and the courier leaves vital dispatches. (+2 🕵️ Intel, +15 XP to Guild)";
+        }
+      },
+      {
+        label: "Turn her away—too risky with patrols nearby (Safe)",
+        apply: () => "She slips back into the mist before any scouts pass the clearing. Nothing gained, nothing risked."
+      }
+    ]
+  },
+  {
+    id: "tax_inspector",
+    kicker: "WEEKLY ENCOUNTER · RED BANNER",
+    title: "High Marshal Varek's Tax Inspector",
+    body: "A red-cloaked clerk taps the ledger on your bar counter with a gloved knuckle. \"Outskirts taverns owe an 'Emergency Garrison Assessment.' Pay promptly, or I'll note your establishment for an audit.\"",
+    choices: [
+      {
+        label: "Pay the loyalty assessment (-35g → -1 Suspicion)",
+        can: (S) => S.gold >= 35,
+        apply: (S) => {
+          S.gold -= 35;
+          if (S.suspicion > 0) adjustSuspicion(-1, "Paid Tax Inspector assessment");
+          return "He pockets the coin and stamps your charter CLEAN. (-35g, -1 Suspicion)";
+        }
+      },
+      {
+        label: "Pour him your finest house mug & charm him (65% → +2 🕵️ Intel & -1 Susp)",
+        apply: (S) => {
+          if (Math.random() < 0.65) {
+            S.intel += 2;
+            if (S.suspicion > 0) adjustSuspicion(-1, "Charmed Tax Inspector");
+            return "Two mugs in, he loosens his collar and boasts about supply convoys before waving off the fee! (+2 🕵️ Intel, -1 Suspicion)";
+          }
+          adjustSuspicion(1, "Tax Inspector left suspicious");
+          return "He narrows his eyes at the unmarked kegs and scribbles a sharp note in his ledger. (+1 Suspicion)";
+        }
+      },
+      {
+        label: "Refuse the shakedown (+1 Suspicion, keep your gold)",
+        apply: () => {
+          adjustSuspicion(1, "Refused Varek's tax inspector");
+          return "He snaps his ledger shut and marches out into the courtyard. (+1 Suspicion)";
+        }
+      }
+    ]
+  },
+  {
+    id: "midnight_storm",
+    kicker: "WEEKLY ENCOUNTER · WEATHER FRONT",
+    title: "Tempest Over the Forest Road",
+    body: "Thunder rolls across the pines as heavy rain batters the shutters. Dozens of drenched merchants and travelers are looking for a dry roof and a hot hearth tonight.",
+    choices: [
+      {
+        label: "Light extra lanterns & throw the doors wide (+35% walk-ins today!)",
+        apply: (S) => {
+          S.eventRushMult = 0.72;
+          return "Warm light spills across the muddy road—expect a packed house all shift long! (+35% customer traffic today)";
+        }
+      },
+      {
+        label: "Welcome stranded woodsmen for a modest cover (+25g flat)",
+        apply: (S) => {
+          S.gold += 25;
+          return "Travelers gladly pay dry-hearth coin before settling by the fire. (+25g)";
+        }
+      }
+    ]
+  },
+  {
+    id: "spice_smuggler",
+    kicker: "WEEKLY ENCOUNTER · BACK ALLEY",
+    title: "The Lantern-Lit Smuggler's Cart",
+    body: "A hooded teamster backs a mud-caked wagon beside your woodshed. \"Capital customs missed this crate. Take the whole lot off my hands cheap before dawn!\"",
+    choices: [
+      {
+        label: "Buy the bulk crate (-25g → +3 unlocked ingredients)",
+        can: (S) => S.gold >= 25,
+        apply: (S) => {
+          S.gold -= 25;
+          const unlocked = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
+          const got = [];
+          for (let i = 0; i < 3; i++) {
+            const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || INGREDIENTS[0];
+            S.pantry[pick.id] = (S.pantry[pick.id] || 0) + 1;
+            got.push(pick.name);
+          }
+          return `You stash the contraband before sunrise: gained ${got.join(", ")}! (-25g)`;
+        }
+      },
+      {
+        label: "Trade rumors instead of gold (+1 🕵️ Intel)",
+        apply: (S) => {
+          S.intel += 1;
+          return "He tips his hat and shares the latest capital checkpoint passcodes before rolling away. (+1 🕵️ Intel)";
+        }
+      }
+    ]
+  },
+  {
+    id: "aged_cellar_cask",
+    kicker: "WEEKLY ENCOUNTER · TAVERN CELLAR",
+    title: "Forgotten Reserve Cask",
+    body: "While shifting firewood behind the cellar stairs, you uncover an oak-sealed barrel from before Varek's coup—crystal clear, rich, and aged to perfection.",
+    choices: [
+      {
+        label: "Tap it for tonight's crowd (+25% Tips all shift!)",
+        apply: (S) => {
+          S.eventTipBonus = 0.25;
+          return "Word spreads down the bar fast—patrons will tip generously all shift! (+25% Tip Bonus today)";
+        }
+      },
+      {
+        label: "Sell the unopened cask to a passing vintner (+45g)",
+        apply: (S) => {
+          S.gold += 45;
+          return "The vintner weeps at the bouquet and counts out heavy gold coins on the spot. (+45g)";
+        }
+      }
+    ]
+  },
+  {
+    id: "deserter_shelter",
+    kicker: "WEEKLY ENCOUNTER · COVERT RESISTANCE",
+    title: "A Red Banner Deserter",
+    body: "A young infantryman in a mud-stained scarlet cloak knocks softly at the kitchen door. \"I won't burn another village for Varek,\" he trembles. \"Hide me until nightfall and I'll give you his patrol cipher.\"",
+    choices: [
+      {
+        label: "Hide him in the cellar (+3 🕵️ Intel, +1 Suspicion)",
+        apply: (S) => {
+          S.intel += 3;
+          adjustSuspicion(1, "Sheltered Red Banner deserter");
+          return "He spends the day sketching troop rotations before slipping north at dusk. (+3 🕵️ Intel, +1 Suspicion)";
+        }
+      },
+      {
+        label: "Give him plain clothes & 20g to flee cleanly (-20g → +2 🕵️ Intel)",
+        can: (S) => S.gold >= 20,
+        apply: (S) => {
+          S.gold -= 20; S.intel += 2;
+          return "Disguised as a miller's hand, he vanishes without drawing a single patrol—and leaves his cipher book behind. (-20g, +2 🕵️ Intel)";
+        }
+      },
+      {
+        label: "Point him toward the forest trail (Safe, no change)",
+        apply: () => "He nods grimly and disappears into the pines before sunrise."
+      }
+    ]
+  },
+  {
+    id: "village_baker",
+    kicker: "WEEKLY ENCOUNTER · NEIGHBORHOOD",
+    title: "Surplus Harvest from Millbrook",
+    body: "Old Miller Rowan arrives with a handcart overflowing with fresh hops and wild mountain herbs. \"Rather see the Cobalt Chicken pour it than watch Varek's soldiers seize it.\"",
+    choices: [
+      {
+        label: "Buy his full handcart at cost (-12g → +2 Hops, +1 Herbs)",
+        can: (S) => S.gold >= 12,
+        apply: (S) => {
+          S.gold -= 12;
+          S.pantry.hops = (S.pantry.hops || 0) + 2;
+          S.pantry.herbs = (S.pantry.herbs || 0) + 1;
+          return "Your pantry smells like fresh grain and sage! (-12g, +2 Hops, +1 Herbs)";
+        }
+      },
+      {
+        label: "Pour him a free ale & share news (+1 Hops, -1 Suspicion)",
+        apply: (S) => {
+          S.pantry.hops = (S.pantry.hops || 0) + 1;
+          if (S.suspicion > 0) adjustSuspicion(-1, "Local goodwill cooled rumors");
+          return "Rowan leaves a sack of hops by the door and tells half the valley you're just an honest country inn. (+1 Hops, -1 Suspicion)";
+        }
+      }
+    ]
+  },
+  {
+    id: "corner_informant",
+    kicker: "WEEKLY ENCOUNTER · COUNTER-ESPIONAGE",
+    title: "Loose-Tongued Garrison Informant",
+    body: "Vespera flags a shifty traveler lingering near your notice board, copying down the names of your regular patrons.",
+    choices: [
+      {
+        label: "Buy him rounds until he forgets his notes (-18g → -2 Suspicion)",
+        can: (S) => S.gold >= 18,
+        apply: (S) => {
+          S.gold -= 18;
+          if (S.suspicion > 0) adjustSuspicion(-2, "Distracted garrison informant");
+          return "By noon he's snoring peacefully over a clean slate—and leaves your tavern off the watch list. (-18g, -2 Suspicion)";
+        }
+      },
+      {
+        label: "Have your Guild pickpocket his ledger (+2 🕵️ Intel)",
+        can: (S) => (S.guild || []).length > 0,
+        apply: (S) => {
+          S.intel += 2;
+          return "A subtle brush past his chair lifts his entire informant notebook without a sound! (+2 🕵️ Intel)";
+        }
+      },
+      {
+        label: "Keep quiet and act like an ordinary inn (-1 Suspicion)",
+        apply: (S) => {
+          if (S.suspicion > 0) adjustSuspicion(-1, "Maintained spotless tavern cover");
+          return "Seeing nothing but honest ale and sawdust, he pockets his quill and moves on. (-1 Suspicion)";
+        }
+      }
+    ]
+  },
+  {
+    id: "wandering_minstrel",
+    kicker: "WEEKLY ENCOUNTER · ACOUSTIC NIGHT",
+    title: "The Wayfarer's Broken Lute",
+    body: "A silver-haired bard sits on your porch trying to knot a snapped lute string. \"Loan me a spool of brass wire and I'll play the common room for free all afternoon!\"",
+    choices: [
+      {
+        label: "Mend his lute (-10g → +20% Tips & +25% Crowd today)",
+        can: (S) => S.gold >= 10,
+        apply: (S) => {
+          S.gold -= 10; S.eventTipBonus = 0.20; S.eventRushMult = 0.80;
+          return "His melodies drift out onto the trade road—expect lively tables and heavy tip jars today! (-10g, +20% Tips, +25% traffic)";
+        }
+      },
+      {
+        label: "Swap tavern ballads for capital gossip (+1 🕵️ Intel)",
+        apply: (S) => {
+          S.intel += 1;
+          return "Minstrels hear everything in the capital squares—he leaves you a coded verse on garrison morale. (+1 🕵️ Intel)";
+        }
+      }
+    ]
+  },
+  {
+    id: "outlawed_guild_cache",
+    kicker: "WEEKLY ENCOUNTER · OLD CHARTER",
+    title: "Cache of an Outlawed Guild",
+    body: "A scarred veteran recognizes the cobalt banner above your door and hands over a rusted key. \"Our old guildhall was burned last winter. What's left in the strongbox belongs to whoever keeps the flame alive.\"",
+    choices: [
+      {
+        label: "Claim the veteran's reserve (+40g)",
+        apply: (S) => {
+          S.gold += 40;
+          return "You recover a neat stack of pre-coup silver and gold coins. (+40g)";
+        }
+      },
+      {
+        label: "Distribute the manuals to train your Guild (+35 XP to all Guild heroes)",
+        can: (S) => (S.guild || []).length > 0,
+        apply: (S) => {
+          (S.guild || []).forEach(h => grantHeroXP(h, 35));
+          return "Your operatives study the old tactical manuals late into the morning! (+35 XP to every Guild hero)";
+        }
+      }
+    ]
+  },
+  {
+    id: "stray_charger",
+    kicker: "WEEKLY ENCOUNTER · COURTYARD GATE",
+    title: "Wandering Cavalry Mount",
+    body: "A lathered riding horse with broken saddle leather trots into your courtyard clearing, spooked from a skirmish down the road.",
+    choices: [
+      {
+        label: "Soothe it & return to a grateful merchant (+35g, -1 Suspicion)",
+        apply: (S) => {
+          S.gold += 35;
+          if (S.suspicion > 0) adjustSuspicion(-1, "Returned lost merchant horse");
+          return "The merchant rewards your honesty handsomely and praises the tavern at the roadhouse. (+35g, -1 Suspicion)";
+        }
+      },
+      {
+        label: "Search the saddlebags for dispatches (+2 🕵️ Intel)",
+        apply: (S) => {
+          S.intel += 2;
+          return "Beneath the saddle blanket you discover sealed officer orders from the eastern garrison! (+2 🕵️ Intel)";
+        }
+      }
+    ]
+  },
+  {
+    id: "garrison_rumor",
+    kicker: "WEEKLY ENCOUNTER · WHISPERS IN THE PINES",
+    title: "Garrison Rotation at Dawn",
+    body: "Smoke rises from the ridge camp—Varek's patrols are rotating companies along the highway. This is a rare window to act.",
+    choices: [
+      {
+        label: "Lay low & scrub all traces (-2 Suspicion)",
+        apply: (S) => {
+          if (S.suspicion > 0) adjustSuspicion(-2, "Scrubbed cover during garrison rotation");
+          return "The fresh regiment marches past with zero notes on The Cobalt Chicken. (-2 Suspicion)";
+        }
+      },
+      {
+        label: "Shadow the departing baggage train (+2 🕵️ Intel, +20g)",
+        apply: (S) => {
+          S.intel += 2; S.gold += 20;
+          return "Your scouts count every wagon and recover loose supply coin from the roadside! (+2 🕵️ Intel, +20g)";
+        }
+      }
+    ]
+  }
+];
+
 
 // >>> SOURCE: src/js/03-storage-assets-audio.js
 /* ============================================================================
@@ -2568,28 +2896,106 @@ function handleLocalFilesUpload(fileList) {
   });
 }
 
+const ASSET_LOADING = {};
+
+// Core Day-1 / Title essentials loaded immediately on boot (~6x smaller & faster on mobile cellular!)
+const CORE_BOOT_ASSETS = new Set([
+  "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
+  "Items_UI", "Props_Taps_Memorials",
+  "Master_Barkeep", "Vespera_Botanist",
+  "Taproom_Level_1", "Level_1-4_Chairs", "Level_1-4_Bar", "Level_1-4_Tables", "Railing",
+  "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
+  "Courtyard_BS0-S0"
+]);
+
+function ensureAssetLoaded(key) {
+  if (!key || LOADED_ASSETS[key] || ASSET_LOADING[key]) return LOADED_ASSETS[key] || null;
+  if (window.location.protocol === "blob:") return null;
+  const def = ASSET_MANIFEST[key];
+  if (!def) return null;
+  ASSET_LOADING[key] = true;
+  const candidates = [def.file].concat(def.fallbacks || []);
+  let idx = 0;
+  const tryNext = () => {
+    if (idx >= candidates.length || LOADED_ASSETS[key]) { delete ASSET_LOADING[key]; return; }
+    const path = candidates[idx++];
+    const img = new Image();
+    img.onload = () => {
+      delete ASSET_LOADING[key];
+      LOADED_ASSETS[key] = processChromaKey(img, def.keyMode, path);
+      ASSET_URLS[key] = path;
+      ASSET_STATUS[key] = path;
+      updateAssetBadges();
+      if (key === "Items_UI" && typeof renderDeck === "function") renderDeck();
+      if ((def.category === "hero" || def.category === "hero_alt") && typeof renderGuildModal === "function") {
+        const gm = document.getElementById("modal-guild");
+        if (gm && gm.classList.contains("open")) renderGuildModal();
+      }
+    };
+    img.onerror = tryNext;
+    img.src = path;
+  };
+  tryNext();
+  return null;
+}
+
+function preloadCampaignAssets(st) {
+  if (!st) return;
+  const lv = st.taproomLv || 1;
+  ensureAssetLoaded(`Taproom_Level_${lv}`);
+  if (lv >= 5) {
+    ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
+  }
+  if (st.stageBuilt) {
+    ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
+    if (st.bookedBand) ensureAssetLoaded(`Band_${st.bookedBand}`);
+    else ensureAssetLoaded("Stage_Band");
+  }
+  if (st.stablesBuilt) ensureAssetLoaded("Horses");
+  if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
+    const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
+    ensureAssetLoaded(`Courtyard_BS${st.blacksmithLv || 0}-${sKey}`);
+  }
+  if (lv >= 3 || st.week >= 51) {
+    ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Sanctum_Table");
+  }
+  // Load Patrons & Regime tiers reachable at this Taproom level
+  for (let t = 1; t <= Math.min(5, lv + 1); t++) {
+    ensureAssetLoaded(`Patron_${t}_Male`);
+    ensureAssetLoaded(`Patron_${t}_Female`);
+  }
+  if (st.week >= 1) {
+    ensureAssetLoaded("Regime_Soldier_Male"); ensureAssetLoaded("Regime_Soldier_Female");
+    ensureAssetLoaded("Regime_Officer_Male"); ensureAssetLoaded("Regime_Officer_Female");
+  }
+  // Preload active Guild, Recruits, and Society hero sheets (+ fallback base keys)
+  const heroes = [
+    ...(st.guild || []),
+    ...(st.recruits || []),
+    ...((st.society && st.society.active) || []),
+    ...((st.society && st.society.fallen) || [])
+  ];
+  heroes.forEach(h => {
+    if (h && h.assetKey) {
+      ensureAssetLoaded(h.assetKey);
+      ensureAssetLoaded(h.assetKey.replace(/_(Alt|V2|V3)$/, ""));
+    }
+  });
+}
+
 function tryAutoLoadManifest() {
   if (window.location.protocol === "blob:") return;
-  Object.keys(ASSET_MANIFEST).forEach(key => {
-    const def = ASSET_MANIFEST[key];
-    const candidates = [def.file].concat(def.fallbacks || []);
-    let idx = 0;
-    const tryNext = () => {
-      if (idx >= candidates.length || LOADED_ASSETS[key]) return;
-      const path = candidates[idx++];
-      const img = new Image();
-      img.onload = () => {
-        LOADED_ASSETS[key] = processChromaKey(img, def.keyMode, path);
-        ASSET_URLS[key] = path;
-        ASSET_STATUS[key] = path;
-        updateAssetBadges();
-        if (key === "Items_UI" && typeof renderDeck === "function") renderDeck();
-      };
-      img.onerror = tryNext;
-      img.src = path;
-    };
-    tryNext();
-  });
+  CORE_BOOT_ASSETS.forEach(key => ensureAssetLoaded(key));
+}
+
+// Gentle mobile haptic pulse helper (safe no-op on iOS / desktop)
+function triggerHaptic(pattern) {
+  try {
+    if (!SPRITE_RENDER_CFG.reducedEffects && navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (e) {}
 }
 
 /* ============================================================================
@@ -3531,6 +3937,7 @@ function getHeroVariantLabel(assetKey) {
 function getHeroPortraitDataUrl(hero) {
   if (!hero) return "";
   const aKey = hero.assetKey || (hero.isVespera ? "Vespera_Botanist" : `${hero.clsId}_${hero.gender || "Male"}`);
+  if (typeof ensureAssetLoaded === "function" && !LOADED_ASSETS[aKey]) ensureAssetLoaded(aKey);
   const src = LOADED_ASSETS[aKey] || LOADED_ASSETS[aKey.replace(/_(Alt|V2|V3)$/, "")];
   if (!src) return "";
   if (HERO_PORTRAIT_CACHE[aKey]) return HERO_PORTRAIT_CACHE[aKey];
@@ -3635,6 +4042,22 @@ function addLog(msg, color = null) {
 function addFloatText(x, y, text, color = "#f3c852") {
   floatTexts.push({ x, y, text, color, life: 1.45, maxLife: 1.45 });
 }
+const coinArcs = [];
+function spawnCoinArcs(x, y, count = 3) {
+  if (SPRITE_RENDER_CFG.reducedEffects) return;
+  for (let i = 0; i < count; i++) {
+    coinArcs.push({
+      x0: x + (Math.random() - 0.5) * 18,
+      y0: y + (Math.random() - 0.5) * 10,
+      cx: (x + 250) * 0.5 + (Math.random() - 0.5) * 70,
+      cy: Math.min(y, 120) - 55 - Math.random() * 45,
+      x1: 255 + (Math.random() - 0.5) * 18,
+      y1: 12,
+      t: -i * 0.08,
+      dur: 0.62 + Math.random() * 0.16
+    });
+  }
+}
 function spawnServeParticles(x, y, quality) {
   if (SPRITE_RENDER_CFG.reducedEffects) return;
   const count = quality === "perfect" ? 14 : (quality === "good" ? 8 : 4);
@@ -3698,6 +4121,7 @@ function rollHero(clsId, level = 1, forceVespera = false) {
     isVespera: !!forceVespera,
     station: "floor",
     missionId: null,
+    missionsCompleted: 0,
     injuredDays: 0,
     restDays: 0
   };
@@ -3776,6 +4200,14 @@ function createNewCampaignState(diffId) {
       week46WarnedWeek: 0
     },
     dailyStats: { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 },
+    stats: { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 },
+    pourStreak: 0,
+    shiftSpeed: 1,
+    eventRushMult: 1.0,
+    eventTipBonus: 0.0,
+    lastEventId: null,
+    lastEventWeek: 0,
+    eventsThisWeek: 0,
     stipendClaimedToday: false,
     seenDispatches: {},
     seenTutorials: {},
@@ -3789,6 +4221,7 @@ function createNewCampaignState(diffId) {
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x;
   barkeepAnim.y = MAP_COORDS.barkeepHome.y;
   refreshBandOffers();
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(state);
   addLog(`Sunday morning at The Cobalt Chicken. Check your Chalkboard prices, stock Hops, and open the doors for your first shift!`, "#f3c852");
   saveActiveRun();
   saveMorningCheckpoint();
@@ -3896,7 +4329,14 @@ function migrateAndNormalizeState(raw) {
   if (!Array.isArray(m.endgame.finaleMissionsToday)) m.endgame.finaleMissionsToday = [];
   if (!Array.isArray(m.endgame.finaleLog)) m.endgame.finaleLog = [];
   m.dailyStats = Object.assign({ served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 }, raw.dailyStats || {});
+  m.stats = Object.assign({ totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 }, raw.stats || {});
+  if (m.pourStreak === undefined) m.pourStreak = 0;
+  if (!m.shiftSpeed) m.shiftSpeed = 1;
+  if (!m.eventRushMult) m.eventRushMult = 1.0;
+  if (!m.eventTipBonus) m.eventTipBonus = 0.0;
+  if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(m);
 
   return m;
 }
@@ -4208,6 +4648,7 @@ function spawnPatron(forceType = null) {
     basePatience = 15;
     S.seenRegimePatrol = true;
     SoundEngine.playSFX("soldier_alert");
+    if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
     if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
   } else {
     const weights = [];
@@ -4262,7 +4703,9 @@ function startServiceShift() {
   S.spawnTimer = 0.7;
   S.patrons = [];
   S.dailyStats = { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 };
+  S.pourStreak = 0;
   S.stipendClaimedToday = false;
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   manualPaused = false;
   holdState.active = false;
   holdState.latched = false;
@@ -4317,6 +4760,7 @@ function beginHoldServe(targetPatronId = null) {
   holdState.pct = 0;
   holdState.dir = 1;
   holdState.tickAccum = 0;
+  if (typeof triggerHaptic === "function") triggerHaptic(12);
   barkeepAnim.pose = "pouring";
   // Glide Barkeep behind the bar counter toward the draft tap or the served barstool patron!
   barkeepAnim.targetX = Math.max(452, Math.min(624, target.y < 292 ? target.x : (MAP_COORDS.barTap ? MAP_COORDS.barTap.x : 565)));
@@ -4376,8 +4820,10 @@ function completeServePatron(patron, quality) {
   const diff = getDiff();
   if (patron.isSwill || patron.orderId === "swill") {
     S.gold += 1;
+    S.pourStreak = 0;
     S.dailyStats.served += 1;
     S.dailyStats.salesGold += 1;
+    if (S.stats) { S.stats.totalServed += 1; S.stats.totalGoldEarned += 1; }
     patron.state = "drinking";
     patron.drinkTimer = 2.6;
     patron.bubbleText = "Swill... +1g";
@@ -4409,6 +4855,8 @@ function completeServePatron(patron, quality) {
 
   if (reaction === "outrageous") {
     S.dailyStats.walkouts += 1;
+    S.pourStreak = 0;
+    if (typeof triggerHaptic === "function") triggerHaptic([35, 30, 35]);
     SoundEngine.playSFX("outrageous");
     addFloatText(patron.x, patron.y - 46, "😡 Outrageous!", "#ff6b6b");
     if (patron.isSoldier) {
@@ -4424,6 +4872,15 @@ function completeServePatron(patron, quality) {
     sendPatronOut(patron, "😡");
     return;
   }
+
+  // Update Pour Combo Streak (Good / Perfect pours build Tavern Momentum!)
+  if (quality === "perfect" || quality === "good") {
+    S.pourStreak = (S.pourStreak || 0) + 1;
+    if (S.stats && S.pourStreak > (S.stats.bestStreak || 0)) S.stats.bestStreak = S.pourStreak;
+  } else {
+    S.pourStreak = 0;
+  }
+  const streakBonus = S.pourStreak >= 8 ? 0.35 : (S.pourStreak >= 5 ? 0.20 : (S.pourStreak >= 3 ? 0.10 : 0));
 
   const baseEarned = Math.max(1, Math.round(price * diff.payoutMult));
   let tipGold = 0;
@@ -4460,7 +4917,7 @@ function completeServePatron(patron, quality) {
           if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.40;
           if (S.bookedBand === "silverline") bandItemMult += 0.45;
         }
-        const rawTip = price * (sweetBonus + pourBonus) * stageSizeMult * bandItemMult * diff.payoutMult;
+        const rawTip = price * (sweetBonus + pourBonus + streakBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -4485,14 +4942,22 @@ function completeServePatron(patron, quality) {
   S.dailyStats.served += 1;
   S.dailyStats.salesGold += baseEarned;
   S.dailyStats.tipGold += tipGold;
+  if (S.stats) {
+    S.stats.totalServed += 1;
+    S.stats.totalGoldEarned += totalGold;
+    if (quality === "perfect") S.stats.totalPerfects += 1;
+  }
 
   patron.state = "drinking";
   patron.drinkTimer = 3.2;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
+  if (typeof spawnCoinArcs === "function") spawnCoinArcs(patron.x, patron.y - 34, Math.min(6, Math.max(2, Math.ceil(totalGold / 8))));
+  if (typeof triggerHaptic === "function") triggerHaptic(quality === "perfect" ? 24 : (quality === "good" ? 10 : 0));
 
   const qTag = quality === "perfect" ? "PERFECT!" : (quality === "good" ? "GOOD" : "OK");
-  addFloatText(patron.x, patron.y - 46, `${reactEmoji} +${baseEarned}g${tipGold ? ` (+${tipGold}g tip)` : ""} [${qTag}]`, quality === "perfect" ? "#ffe58f" : "#72e698");
+  const streakTag = S.pourStreak >= 3 ? ` 🔥×${S.pourStreak}` : "";
+  addFloatText(patron.x, patron.y - 46, `${reactEmoji} +${baseEarned}g${tipGold ? ` (+${tipGold}g tip)` : ""} [${qTag}]${streakTag}`, quality === "perfect" ? "#ffe58f" : "#72e698");
   SoundEngine.playSFX(quality === "perfect" ? "serve_perfect" : (quality === "good" ? "serve_good" : "fair"));
   if (tipGold > 0) SoundEngine.playSFX("coin");
   if (typeof renderDeck === "function") renderDeck();
@@ -4526,8 +4991,10 @@ function stepPatronMovement(p, dt) {
   return p.path.length === 0;
 }
 
-function updateServiceShift(dt) {
+function updateServiceShift(rawDt) {
   if (!S) return;
+  const spd = S.shiftSpeed || 1;
+  const dt = rawDt * spd;
   if (S.phase === "ops") {
     S.shiftElapsed += dt;
     if (S.shiftElapsed >= OPS_DURATION) endShiftAt8PM();
@@ -4542,16 +5009,17 @@ function updateServiceShift(dt) {
       spawnPatron();
       const baseByLv = [0, 8.6, 7.0, 5.7, 4.6, 3.7][S.taproomLv] || 8.0;
       const jitter = 0.82 + Math.random() * 0.36;
-      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * jitter;
+      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * (S.eventRushMult || 1.0) * jitter;
     }
   }
 
+  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 1.5x or 2x!
   if (holdState.active) {
     const sweepSpeed = 84;
-    holdState.pct += holdState.dir * sweepSpeed * dt;
+    holdState.pct += holdState.dir * sweepSpeed * rawDt;
     if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
     if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
-    holdState.tickAccum += dt;
+    holdState.tickAccum += rawDt;
     if (holdState.tickAccum >= 0.10) {
       holdState.tickAccum = 0;
       SoundEngine.playSFX("pour_tick");
@@ -4581,6 +5049,8 @@ function updateServiceShift(dt) {
       if (!pouringThis) p.patience -= dt * drainMult;
       if (p.patience <= 0) {
         S.dailyStats.walkouts += 1;
+        S.pourStreak = 0;
+        if (typeof triggerHaptic === "function") triggerHaptic([35, 30, 35]);
         if (p.isSoldier) {
           addFloatText(p.x, p.y - 46, "⚠️ Soldier Unserved! +1 Susp", "#ff4d4d");
           adjustSuspicion(1, "Unserved Regime Soldier stormed out");
@@ -4892,7 +5362,16 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   if (fromSociety) {
     const idx = S.society.active.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.society.active.splice(idx, 1);
-    S.society.fallen.push({ id: hero.id, name: hero.name, clsId: hero.clsId, lv: hero.lv, weekDied: S.week });
+    S.society.fallen.push({
+      id: hero.id,
+      name: hero.name,
+      clsId: hero.clsId,
+      assetKey: hero.assetKey,
+      lv: hero.lv,
+      missionsCompleted: hero.missionsCompleted || 0,
+      finalOp: (msn && msn.title) ? msn.title : "Covert Operation",
+      weekDied: S.week
+    });
   } else {
     const idx = S.guild.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.guild.splice(idx, 1);
@@ -4921,6 +5400,8 @@ function resolveCompletedMissions(summaryLines) {
     const win = (Math.random() * 100) < odds.chance;
 
     if (win) {
+      hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+      if (S.stats) S.stats.missionsWon += 1;
       let rewardTxt = "";
       if (m.kind === "forage") {
         const qty = odds.matches >= 2 ? 2 : 1;
@@ -5051,6 +5532,7 @@ function buyUpgrade(upgKey) {
     SoundEngine.playSFX("anvil");
     addLog(`Built Masterwork Foundry Stage 3 (+15% Global Mission Success)!`, "#ffe58f");
   }
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   saveActiveRun();
 }
 
@@ -5073,6 +5555,8 @@ function bookWeekendBand(bandId) {
   if (S.gold < fee) { addLog(`Need ${fee}g to book ${band.name}.`, "#ff9494"); return; }
   S.gold -= fee;
   S.bookedBand = band.id;
+  if (S.stats) S.stats.bandsHosted += 1;
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   SoundEngine.playSFX("coin");
   addLog(`Booked ${band.name} (${fee}g) for Thursday, Friday & Saturday!`, "#ffe58f");
   saveActiveRun();
@@ -5485,10 +5969,14 @@ function advanceToNextMorning() {
 
   S.phase = "setup";
   S.shiftElapsed = 0;
+  S.pourStreak = 0;
+  S.eventRushMult = 1.0;
+  S.eventTipBonus = 0.0;
   S.hiredToday = false;
   S.stipendClaimedToday = false;
 
   if (newWeek) {
+    S.eventsThisWeek = 0;
     S.society.initiatedThisWeek = false;
     if (S.week === 51) {
       const diff = getDiff();
@@ -5525,12 +6013,82 @@ function advanceToNextMorning() {
 
   saveActiveRun();
   saveMorningCheckpoint();
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
 
+  let dispatchedStory = false;
   if (newWeek && typeof openStoryDispatch === "function") {
-    if (S.week === 30) openStoryDispatch("week30_recon");
-    else if (S.week === 40) openStoryDispatch("week40_recon");
-    else if (S.week === 51) openStoryDispatch("week51_finale");
+    if (S.week === 30) { openStoryDispatch("week30_recon"); dispatchedStory = true; }
+    else if (S.week === 40) { openStoryDispatch("week40_recon"); dispatchedStory = true; }
+    else if (S.week === 51) { openStoryDispatch("week51_finale"); dispatchedStory = true; }
   }
+  // Roll 1-2 FTL-style Weekly Random Tavern Events (starting Week 1 Wednesday so Days 1-2 onboarding stays clean!)
+  if (!dispatchedStory && S.week <= 50 && (S.week > 1 || S.dayIdx >= 3) && (S.eventsThisWeek || 0) < 2) {
+    const evChance = (S.eventsThisWeek || 0) === 0 ? 0.34 : 0.16;
+    if (Math.random() < evChance && typeof openRandomTavernEvent === "function") {
+      openRandomTavernEvent();
+    }
+  }
+}
+
+function getLowPantryRestockPlan(targetUnits = 5) {
+  if (!S) return { items: [], totalCost: 0 };
+  const needed = new Set();
+  (S.chalkboard || []).filter(Boolean).forEach(id => {
+    const it = MENU_ITEMS.find(m => m.id === id);
+    if (it && Array.isArray(it.ing)) it.ing.forEach(ingId => needed.add(ingId));
+  });
+  const items = [];
+  let totalCost = 0;
+  const costs = getDiff().ingCosts || [8, 16, 24, 32, 40];
+  needed.forEach(ingId => {
+    const idx = INGREDIENTS.findIndex(x => x.id === ingId);
+    if (idx < 0) return;
+    const cur = S.pantry[ingId] || 0;
+    const buyQty = Math.max(0, targetUnits - cur);
+    if (buyQty > 0) {
+      const unitCost = costs[idx] || 8;
+      items.push({ ingId, name: INGREDIENTS[idx].name, qty: buyQty, unitCost, cost: buyQty * unitCost });
+      totalCost += buyQty * unitCost;
+    }
+  });
+  return { items, totalCost };
+}
+
+function restockLowPantry(targetUnits = 5) {
+  if (!S) return;
+  const plan = getLowPantryRestockPlan(targetUnits);
+  if (!plan.items.length) {
+    addLog("All active Chalkboard ingredients are already stocked to 5+!", "#72e698");
+    return;
+  }
+  let boughtAny = false;
+  let spent = 0;
+  const boughtNames = [];
+  plan.items.forEach(it => {
+    const affordable = Math.min(it.qty, Math.floor(S.gold / Math.max(1, it.unitCost)));
+    if (affordable > 0) {
+      S.gold -= affordable * it.unitCost;
+      S.pantry[it.ingId] = (S.pantry[it.ingId] || 0) + affordable;
+      spent += affordable * it.unitCost;
+      boughtNames.push(`+${affordable} ${it.name}`);
+      boughtAny = true;
+    }
+  });
+  if (boughtAny) {
+    SoundEngine.playSFX("coin");
+    addLog(`📦 Restocked Pantry (${boughtNames.join(", ")}) for ${spent}g.`, "#72e698");
+    saveActiveRun();
+  } else {
+    addLog("Not enough Gold to restock ingredients.", "#ff9494");
+  }
+}
+
+function cycleShiftSpeed() {
+  if (!S) return 1;
+  const steps = [1, 1.5, 2];
+  const idx = steps.indexOf(S.shiftSpeed || 1);
+  S.shiftSpeed = steps[(idx + 1) % steps.length];
+  return S.shiftSpeed;
 }
 
 /* ============================================================================
@@ -5737,6 +6295,7 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
+  if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
   const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
   const rawImg = LOADED_ASSETS[resolvedKey];
   const img = (rawImg && variant && typeof getVariantSprite === "function") ? getVariantSprite(resolvedKey, rawImg, variant) : rawImg;
@@ -5865,7 +6424,17 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
 
 function drawTaproomScene(ctx, dt) {
   const lv = S.taproomLv;
-  const bgImg = LOADED_ASSETS[`Taproom_Level_${lv}`];
+  const tapKey = `Taproom_Level_${lv}`;
+  if (typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(tapKey);
+    if (lv >= 5) { ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables"); }
+    if (S.stageBuilt) {
+      ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
+      if (S.bookedBand) ensureAssetLoaded(`Band_${S.bookedBand}`);
+      else ensureAssetLoaded("Stage_Band");
+    }
+  }
+  const bgImg = LOADED_ASSETS[tapKey] || LOADED_ASSETS.Taproom_Level_1;
   const now = performance.now() * 0.001;
 
   if (bgImg) {
@@ -6108,10 +6677,44 @@ function drawTaproomScene(ctx, dt) {
             ctx.fillText(it ? it.emoji : "🪣", p.x, bubY + 16);
           }
 
+          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner Crest for Regime Patrols!
+          const pCol = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
+          if (p.isSoldier) {
+            const pulse = 0.65 + 0.35 * Math.sin(now * 8);
+            ctx.save();
+            ctx.fillStyle = `rgba(220, 32, 48, ${pulse.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(p.x, bubY - 12);
+            ctx.lineTo(p.x + 7, bubY - 8);
+            ctx.lineTo(p.x + 5, bubY - 1);
+            ctx.lineTo(p.x, bubY + 2);
+            ctx.lineTo(p.x - 5, bubY - 1);
+            ctx.lineTo(p.x - 7, bubY - 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#ffe08a";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Mini circular patience ring beside the bar for instant peripheral scanning
+          ctx.save();
+          ctx.strokeStyle = "rgba(10,5,3,0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bx - 7, by + 2, 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bx - 7, by + 2, 5.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.stroke();
+          ctx.restore();
+
           // Patience bar
           ctx.fillStyle = "rgba(10, 5, 3, 0.92)";
           ctx.fillRect(bx - 1, by - 1, barW + 2, 6);
-          ctx.fillStyle = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
+          ctx.fillStyle = pCol;
           ctx.fillRect(bx, by, Math.round(barW * ratio), 4);
         } else if (p.bubbleText) {
           ctx.font = "bold 11px sans-serif";
@@ -6128,15 +6731,16 @@ function drawTaproomScene(ctx, dt) {
   renderQueue.sort((a, b) => a.footY - b.footY);
   renderQueue.forEach(item => item.draw());
 
-  // Ambient hearth embers & golden dust motes
+  // Ambient hearth embers & golden dust motes (intensify during Pour Combo Fever!)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
+    const fever = (S && S.pourStreak >= 5) ? 1.65 : 1.0;
     ambientEmbers.forEach(em => {
-      em.y -= em.vy * dt;
+      em.y -= em.vy * fever * dt;
       em.x += (em.vx + Math.sin(now * 4 + em.phase) * 8) * dt;
       if (em.y < 210) { em.y = 315 + Math.random() * 14; em.x = 115 + Math.random() * 44; }
-      const alpha = Math.max(0, Math.min(0.85, (em.y - 210) / 95));
+      const alpha = Math.max(0, Math.min(0.92, (em.y - 210) / 95));
       ctx.fillStyle = `rgba(255, ${145 + Math.floor(alpha * 90)}, 40, ${alpha})`;
-      ctx.fillRect(Math.round(em.x), Math.round(em.y), em.size, em.size);
+      ctx.fillRect(Math.round(em.x), Math.round(em.y), em.size * (fever > 1 ? 1.25 : 1), em.size * (fever > 1 ? 1.25 : 1));
     });
     dustMotes.forEach(dm => {
       dm.x += dm.vx * dt;
@@ -6146,6 +6750,28 @@ function drawTaproomScene(ctx, dt) {
       ctx.fillRect(Math.round(dm.x), Math.round(my), 2, 2);
     });
   }
+
+  // Live Glowing Pour Combo Streak Pill (top-right of Taproom during active service)
+  if (S && S.phase === "service" && (S.pourStreak || 0) >= 3) {
+    const st = S.pourStreak;
+    const isFever = st >= 8;
+    const bonusPct = isFever ? 35 : (st >= 5 ? 20 : 10);
+    const label = isFever ? `🔥 FEVER ×${st} (+${bonusPct}% TIPS!)` : `🔥 STREAK ×${st} (+${bonusPct}% TIPS)`;
+    ctx.save();
+    const w = isFever ? 210 : 188;
+    const x = 12, y = 414;
+    const pulse = 0.82 + 0.18 * Math.sin(now * 8);
+    ctx.fillStyle = isFever ? "rgba(92, 22, 10, 0.92)" : "rgba(42, 22, 8, 0.90)";
+    ctx.strokeStyle = isFever ? `rgba(255, 224, 96, ${pulse})` : "#e5a93c";
+    ctx.lineWidth = isFever ? 2.2 : 1.5;
+    ctx.fillRect(x, y, w, 24);
+    ctx.strokeRect(x, y, w, 24);
+    ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = isFever ? "#fff2a8" : "#ffd670";
+    ctx.fillText(label, x + w / 2, y + 16);
+    ctx.restore();
+  }
 }
 
 function drawCourtyardScene(ctx, dt = 0.016) {
@@ -6154,7 +6780,11 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   const key = isUpgradedExterior
     ? `Courtyard_BS${bs}-${S.stablesBuilt ? "S2-5" : "S0-5"}`
     : `Courtyard_BS${bs}-${S.stablesBuilt ? (S.taproomLv >= 4 ? "S2-5" : "S1") : "S0"}`;
-  const bg = LOADED_ASSETS[key] || LOADED_ASSETS[`Courtyard_BS${bs}-S0`];
+  if (typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded(key);
+    if (S.stablesBuilt) ensureAssetLoaded("Horses");
+  }
+  const bg = LOADED_ASSETS[key] || LOADED_ASSETS[`Courtyard_BS${bs}-S0`] || LOADED_ASSETS["Courtyard_BS0-S0"];
   const now = performance.now() * 0.001;
   const cy = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
   const seasonId = typeof getGameSeasonId === "function" ? getGameSeasonId(S.week) : "summer";
@@ -6270,6 +6900,10 @@ function drawCourtyardScene(ctx, dt = 0.016) {
 }
 
 function drawSanctumScene(ctx) {
+  if (typeof ensureAssetLoaded === "function") {
+    ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Sanctum_Table");
+  }
   const bg = LOADED_ASSETS.Secret_Society_Room;
   const now = performance.now() * 0.001;
 
@@ -6280,12 +6914,21 @@ function drawSanctumScene(ctx) {
     ctx.fillStyle = "#12080d"; ctx.fillRect(0, 0, 960, 450);
   }
 
-  // Memorial Candles on the Bench of the Fallen (mapped CANDLE_01..10 using Props_Taps_Memorials.png!)
+  // Memorial Candles on the Bench of the Fallen (clickable memorial plaques!)
   const candles = MAP_COORDS.fallenCandles || DEFAULT_MAP_COORDS.fallenCandles;
   const propsImg = LOADED_ASSETS.Props_Taps_Memorials;
   const fallenList = S.society.fallen || [];
   fallenList.forEach((f, i) => {
     const pos = candles[i % candles.length];
+    const isHov = (hoveredEntity && hoveredEntity.kind === "fallen" && hoveredEntity.id === f.id) ||
+                  (inspectedEntity && inspectedEntity.kind === "fallen" && inspectedEntity.id === f.id);
+    if (isHov) {
+      ctx.save();
+      ctx.strokeStyle = "#ffe58f";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y - 12, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     if (propsImg) {
       const cRect = UI_SLICE_DEFAULTS.props.candles[i % 3];
       const ch = 28;
@@ -6474,6 +7117,28 @@ function renderGameCanvas(dt) {
     ctx.restore();
   }
 
+  // Floating Gold Coin Arcs soaring from served patrons toward the Gold counter!
+  if (typeof coinArcs !== "undefined") {
+    for (let i = coinArcs.length - 1; i >= 0; i--) {
+      const ca = coinArcs[i];
+      ca.t += dt / ca.dur;
+      if (ca.t >= 1) { coinArcs.splice(i, 1); continue; }
+      const u = ca.t;
+      const omt = 1 - u;
+      const px = omt * omt * ca.x0 + 2 * omt * u * ca.cx + u * u * ca.x1;
+      const py = omt * omt * ca.y0 + 2 * omt * u * ca.cy + u * u * ca.y1;
+      ctx.save();
+      ctx.globalAlpha = u > 0.8 ? (1 - u) * 5 : 1;
+      ctx.fillStyle = "#2b1605";
+      ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffd85a";
+      ctx.beginPath(); ctx.arc(Math.round(px), Math.round(py), 3.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff7c2";
+      ctx.fillRect(Math.round(px) - 1, Math.round(py) - 2, 1.5, 1.5);
+      ctx.restore();
+    }
+  }
+
   // Smooth 60 FPS Pour Needle update (only touches 2 style properties, zero DOM rebuild!)
   const fill = document.getElementById("pour-fill");
   const needle = document.getElementById("pour-needle");
@@ -6529,6 +7194,14 @@ function findEntityAtCanvas(cx, cy) {
       const h = S.society.active[i];
       if (h && !h.missionId && Math.hypot(seats[i].x - cx, (seats[i].y - 26) - cy) < 30) {
         return { kind: "society", id: h.id, data: h };
+      }
+    }
+    const candles = MAP_COORDS.fallenCandles || DEFAULT_MAP_COORDS.fallenCandles;
+    const fallenList = S.society.fallen || [];
+    for (let i = 0; i < fallenList.length; i++) {
+      const pos = candles[i % candles.length];
+      if (pos && Math.hypot(pos.x - cx, (pos.y - 12) - cy) < 22) {
+        return { kind: "fallen", id: fallenList[i].id, data: fallenList[i] };
       }
     }
   }
@@ -6764,16 +7437,51 @@ function showGameOverModal(won, title, detail) {
   const t = document.getElementById("gameover-title");
   const b = document.getElementById("gameover-body");
   if (!m || !t || !b) return;
-  t.innerHTML = `<span style="color:${won ? "var(--gold)" : "#ff6b6b"};">${title}</span>`;
+  const st = (S && S.stats) ? S.stats : { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 };
+  const survivors = (S && S.society && S.society.active) ? S.society.active : [];
+  const fallen = (S && S.society && S.society.fallen) ? S.society.fallen : [];
+
+  t.innerHTML = `<span style="color:${won ? "var(--gold)" : "#ff6b6b"};">${won ? "📜 THE CAPITAL CHRONICLE — " : ""}${title}</span>`;
   const rlNote = (won && S && S.diffId === "hard")
     ? `<div class="menu-card" style="border-color:var(--gold);margin-top:8px;color:var(--gold);">🔥 <b>REAL LIFE DIFFICULTY UNLOCKED!</b> Select Ironman Real Life mode on the Title Screen.</div>`
     : "";
+
+  const circleHTML = survivors.length ? `
+    <div class="menu-card" style="margin-top:8px;">
+      <b style="color:#ff9ebb;">🌹 The Inner Circle of Petal &amp; Thorn (${survivors.length}/5 Survivors)</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        ${survivors.map(h => {
+          const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+          return `<div style="display:flex;align-items:center;gap:6px;background:rgba(15,8,12,0.75);border:1px solid #8a4468;border-radius:6px;padding:4px 8px;">
+            ${p ? `<img src="${p}" style="width:34px;height:34px;image-rendering:pixelated;border-radius:4px;border:1px solid #c89b3c;" />` : ""}
+            <div style="font-size:11px;line-height:1.25;"><b>${h.name}</b><br><span style="color:var(--muted);">Lv.${h.lv} ${h.clsId}</span></div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>` : "";
+
+  const fallenHTML = fallen.length ? `
+    <div class="menu-card" style="margin-top:8px;border-color:#78424a;">
+      <b style="color:#ffd8a8;">🕯️ In Memory — Bench of the Fallen (${fallen.length})</b>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
+        ${fallen.map(f => `• <b>${f.name}</b> (Lv.${f.lv} ${f.clsId}) — Fell Wk ${f.weekDied}${f.finalOp ? ` on <i>${f.finalOp}</i>` : ""}`).join("<br>")}
+      </div>
+    </div>` : "";
+
   b.innerHTML = `
-    <div class="menu-card society-card" style="font-size:13px;line-height:1.55;">
+    <div class="menu-card society-card" style="font-size:13px;line-height:1.58;">
       <p style="margin:0 0 8px 0;">${detail}</p>
-      <div><b>Difficulty:</b> ${getDiff().name} • <b>Final Week:</b> ${S ? S.week : 1} • <b>Gold:</b> ${S ? S.gold : 0}g</div>
-      <div><b>Active Inner Circle Survivors:</b> ${S ? S.society.active.length : 0}/5 • <b>Bench of the Fallen:</b> ${S ? S.society.fallen.length : 0}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px;font-size:11.5px;">
+        <div class="badge" style="justify-content:center;padding:5px;">⚔️ ${getDiff().name} · Wk ${S ? S.week : 1}</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🍺 ${st.totalServed} Served (${st.totalPerfects} Perf)</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🔥 Best Streak: ×${st.bestStreak}</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🪙 ${st.totalGoldEarned}g Earned</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🎸 ${st.bandsHosted} Bands Hosted</div>
+        <div class="badge" style="justify-content:center;padding:5px;">📜 ${st.missionsWon} Ops Won</div>
+      </div>
     </div>
+    ${circleHTML}
+    ${fallenHTML}
     ${rlNote}
     <div style="display:flex;justify-content:flex-end;margin-top:12px;">
       <button class="btn gold" data-action="gameover-return">Return to Title Screen</button>
@@ -6781,6 +7489,62 @@ function showGameOverModal(won, title, detail) {
   `;
   m.classList.add("open");
   modalPaused = true;
+}
+
+let activeTavernEvent = null;
+function openRandomTavernEvent() {
+  if (!S || typeof TAVERN_EVENTS === "undefined" || !TAVERN_EVENTS.length) return;
+  const pool = TAVERN_EVENTS.filter(ev => ev.id !== S.lastEventId);
+  const ev = pool[Math.floor(Math.random() * pool.length)] || TAVERN_EVENTS[0];
+  activeTavernEvent = ev;
+  S.lastEventId = ev.id;
+  S.lastEventWeek = S.week;
+  S.eventsThisWeek = (S.eventsThisWeek || 0) + 1;
+  saveActiveRun();
+
+  const modal = document.getElementById("modal-event");
+  const inner = document.getElementById("event-modal-inner");
+  if (!modal || !inner) return;
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  inner.innerHTML = `
+    <div class="story-kicker">${ev.kicker}</div>
+    <h2 class="story-headline" style="border:none;justify-content:center;padding:0;margin:4px 0 4px 0;">${ev.title}</h2>
+    <div class="ornament-rule"><span>✦ 🍺 ✦</span></div>
+    <div class="story-prose"><p>${ev.body}</p></div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+      ${ev.choices.map((ch, idx) => {
+        const ok = !ch.can || ch.can(S);
+        return `<button class="btn ${idx === 0 ? "gold" : "cyan"}" style="justify-content:flex-start;text-align:left;white-space:normal;min-height:36px;padding:6px 12px;" data-action="event-choice" data-idx="${idx}" ${ok ? "" : "disabled"}>${idx + 1}. ${ch.label}</button>`;
+      }).join("")}
+    </div>
+  `;
+  modal.classList.add("open");
+  modalPaused = true;
+  renderHUD(true);
+}
+
+function resolveTavernEventChoice(idx) {
+  if (!activeTavernEvent || !S) { closeAllModals(); return; }
+  const ch = activeTavernEvent.choices[idx];
+  if (!ch || (ch.can && !ch.can(S))) return;
+  const outcome = ch.apply(S);
+  addLog(`🎲 ${activeTavernEvent.title}: ${outcome}`, "#ffe58f");
+  saveActiveRun();
+
+  const inner = document.getElementById("event-modal-inner");
+  if (inner) {
+    inner.innerHTML = `
+      <div class="story-kicker">${activeTavernEvent.kicker} · RESOLVED</div>
+      <h2 class="story-headline" style="border:none;justify-content:center;padding:0;margin:4px 0 4px 0;">${activeTavernEvent.title}</h2>
+      <div class="ornament-rule"><span>✦</span></div>
+      <div class="story-prose"><p style="font-weight:700;">${outcome}</p></div>
+      <div style="display:flex;justify-content:center;margin-top:12px;">
+        <button class="btn primary" style="min-width:190px;" data-action="close-modals">Continue Setup →</button>
+      </div>
+    `;
+  }
+  activeTavernEvent = null;
+  renderAllUI();
 }
 
 function renderTraitBadge(t) {
@@ -6884,6 +7648,23 @@ function renderInspectCard() {
       <div style="color:var(--muted);">State: <b>${p.state}</b> • Order: <b>${p.isSwill ? "House Swill" : (it ? it.name : "Deciding")}</b></div>
       ${p.state === "waiting" ? `<div style="margin-top:3px;">Patience: <b style="color:var(--gold);">${p.patience.toFixed(1)}s / ${p.maxPatience}s</b></div>` : ""}
     `;
+  } else if (ent.kind === "fallen") {
+    const f = ent.data;
+    const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(f) : "";
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <b style="color:#ffd8a8;">🕯️ Memorial Plaque</b>
+        <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        ${p ? `<img src="${p}" style="width:42px;height:42px;image-rendering:pixelated;border-radius:5px;border:1px solid #c89b3c;filter:sepia(0.35);flex-shrink:0;" />` : ""}
+        <div style="line-height:1.35;">
+          <b style="color:#ffe5a8;">${f.name}</b><br>
+          <span style="color:var(--muted);">Lv.${f.lv} ${f.clsId} • Ops Won: ${f.missionsCompleted || 0}</span><br>
+          <span style="color:#ffb3b8;font-size:10.5px;">Fell Week ${f.weekDied} · ${f.finalOp || "Covert Strike"}</span>
+        </div>
+      </div>
+    `;
   } else {
     const h = ent.data;
     el.innerHTML = `
@@ -6931,6 +7712,11 @@ function renderTitleScreenUI() {
   const metaLine = document.getElementById("meta-status-line");
   if (metaLine) {
     metaLine.textContent = `Clears: ${totalWins} (E:${META.victories.easy} N:${META.victories.normal} H:${META.victories.hard} RL:${META.victories.reallife})`;
+  }
+  const vCrest = document.getElementById("title-victory-crest");
+  if (vCrest) {
+    vCrest.style.display = totalWins > 0 ? "block" : "none";
+    vCrest.textContent = META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`;
   }
   const stipBtn = document.getElementById("btn-title-stipend");
   if (stipBtn) {
@@ -7078,6 +7864,13 @@ function renderHUD(force = false) {
     } else bandBadge.textContent = "";
   }
 
+  const btnSpd = document.getElementById("btn-speed");
+  if (btnSpd) {
+    btnSpd.style.display = (S.phase === "service" || S.phase === "ops") ? "inline-flex" : "none";
+    btnSpd.textContent = `⏩ ${S.shiftSpeed || 1}×`;
+    btnSpd.classList.toggle("gold", (S.shiftSpeed || 1) > 1);
+  }
+
   const btnPhase = document.getElementById("btn-phase");
   if (btnPhase) {
     if (S.week >= 51) {
@@ -7171,7 +7964,11 @@ function renderDeck() {
   const pantryEl = document.getElementById("pantry-list");
   if (pantryEl) {
     const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
-    pantryEl.innerHTML = unlockedIngs.map(g => {
+    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
+    const restockBtn = plan.items.length
+      ? `<div style="margin-bottom:5px;"><button class="btn primary sm" style="width:100%;" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry to 5 (${plan.totalCost}g)</button></div>`
+      : "";
+    pantryEl.innerHTML = restockBtn + unlockedIngs.map(g => {
       const idx = INGREDIENTS.findIndex(x => x.id === g.id);
       const cost = getDiff().ingCosts[idx];
       const qty = S.pantry[g.id] || 0;
@@ -7245,9 +8042,14 @@ function renderMenuModal() {
   const slotsBox = document.getElementById("chalkboard-slots-box");
   if (slotsBox) {
     const active = S.chalkboard.filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
-    slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
+    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
+    const rBtn = plan.items.length
+      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry (${plan.totalCost}g)</button>`
+      : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
+    slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
       active.map(m => `<span class="badge" style="border-color:var(--gold);color:var(--gold);padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${S.prices[m.id]}g)</span>`).join("") +
-      `</div>`;
+      `</div>${rBtn}</div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
@@ -7749,8 +8551,13 @@ function renderCompendiumModal() {
         </div>
       </div>
       <div class="menu-card">
-        <b class="p-gold">👑 Guildmaster's Charter Perk</b>
-        <div class="${(META.adsRemoved || (S && S.taproomLv >= 2)) ? "p-green" : "p-muted"}" style="margin:4px 0;font-weight:600;">${(META.adsRemoved || (S && S.taproomLv >= 2)) ? "✅ Active! Claim a free nightly supply bonus at 8:00 PM." : "Reach Taproom Lv.2 or clear a campaign to unlock nightly supply bonuses."}</div>
+        <b class="p-gold">📱 Cross-Device Save Transfer (PC ↔ Phone)</b>
+        <div class="p-muted" style="margin:3px 0 6px 0;">Copy a short Save Code on one device and paste it on another to continue your exact campaign!</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn cyan sm" data-action="copy-save-code">📋 Copy Save Code</button>
+          <button class="btn gold sm" data-action="import-save-code">📥 Paste Save Code</button>
+        </div>
+        <div id="save-transfer-msg" style="font-size:11px;color:#2f6b2f;margin-top:4px;font-weight:700;"></div>
       </div>
     </div>
     <div class="menu-card">
@@ -8026,6 +8833,55 @@ function bindAllEvents() {
       case "toggle-mobile-deck": {
         const dg = document.getElementById("deck-grid");
         if (dg) dg.classList.toggle("mobile-deck-open");
+        break;
+      }
+      case "cycle-speed":
+        cycleShiftSpeed();
+        renderHUD(true);
+        break;
+      case "restock-low":
+        restockLowPantry(5);
+        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
+        renderAllUI();
+        break;
+      case "event-choice":
+        resolveTavernEventChoice(parseInt(btn.getAttribute("data-idx"), 10));
+        break;
+      case "copy-save-code": {
+        if (!S) break;
+        try {
+          const json = JSON.stringify(S);
+          const code = "CC1:" + btoa(unescape(encodeURIComponent(json)));
+          const msg = document.getElementById("save-transfer-msg");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              if (msg) msg.textContent = "✅ Save Code copied to clipboard! Paste it on your phone or PC.";
+            }).catch(() => prompt("Copy your Save Code:", code));
+          } else {
+            prompt("Copy your Save Code:", code);
+          }
+        } catch (err) {
+          addLog("Failed to generate Save Code.", "#ff9494");
+        }
+        break;
+      }
+      case "import-save-code": {
+        const rawCode = prompt("Paste your Cobalt Chicken Save Code (starts with CC1:):");
+        if (!rawCode) break;
+        try {
+          const trimmed = rawCode.trim();
+          const b64 = trimmed.startsWith("CC1:") ? trimmed.slice(4) : trimmed;
+          const json = decodeURIComponent(escape(atob(b64)));
+          const parsed = JSON.parse(json);
+          S = migrateAndNormalizeState(parsed);
+          saveActiveRun();
+          closeAllModals(true);
+          document.getElementById("title-screen").classList.add("hidden");
+          renderAllUI();
+          addLog(`📥 Imported Save Code! Resumed Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]}.`, "#72e698");
+        } catch (err) {
+          alert("Invalid Save Code — please make sure you copied the entire CC1:... string.");
+        }
         break;
       }
       case "dismiss-rotate-tip": {

@@ -29,6 +29,7 @@
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
           <div style="font-size:10px;color:var(--cyan);margin-bottom:2px;letter-spacing:0.06em;text-transform:uppercase;" id="title-time-badge">Local Lighting: Dusk</div>
+          <div id="title-victory-crest" style="display:none;font-size:10px;font-weight:800;color:#ffe58f;background:linear-gradient(90deg,rgba(140,34,46,0.85),rgba(176,120,24,0.85));border:1px solid #ffe28a;border-radius:12px;padding:1px 9px;margin:2px auto;width:fit-content;">🏆 Liberator of the Realm</div>
           <h1 class="crest-title gold-emboss">THE GUILD</h1>
           <div class="crest-sub">The Cobalt Chicken • Outskirts of the Realm</div>
           <div class="ornament-rule" style="margin:6px 14px 2px 14px;"><span>✦</span></div>
@@ -118,6 +119,7 @@
         <span id="stage-band-badge" style="font-size:11px;color:var(--gold);margin-left:4px;"></span>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn sm" id="btn-speed" data-action="cycle-speed" title="Toggle Shift Speed (1x / 1.5x / 2x)" style="display:none;">⏩ 1×</button>
         <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (90s Shift)</button>
       </div>
     </div>
@@ -392,6 +394,11 @@
 <!-- 11. FTL-STYLE STORY PROLOGUE & MILESTONE DISPATCH MODAL -->
 <div class="modal-backdrop" id="modal-story">
   <div class="modal skin-parchment story-modal" id="story-modal-inner"></div>
+</div>
+
+<!-- 11b. WEEKLY RANDOM TAVERN EVENT MODAL (FTL-Style Branching Encounter) -->
+<div class="modal-backdrop" id="modal-event">
+  <div class="modal skin-parchment story-modal" id="event-modal-inner"></div>
 </div>
 
 <!-- 12. CONTEXTUAL TUTORIAL CALLOUT TOAST -->

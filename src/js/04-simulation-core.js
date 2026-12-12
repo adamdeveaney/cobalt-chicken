@@ -57,6 +57,22 @@ function addLog(msg, color = null) {
 function addFloatText(x, y, text, color = "#f3c852") {
   floatTexts.push({ x, y, text, color, life: 1.45, maxLife: 1.45 });
 }
+const coinArcs = [];
+function spawnCoinArcs(x, y, count = 3) {
+  if (SPRITE_RENDER_CFG.reducedEffects) return;
+  for (let i = 0; i < count; i++) {
+    coinArcs.push({
+      x0: x + (Math.random() - 0.5) * 18,
+      y0: y + (Math.random() - 0.5) * 10,
+      cx: (x + 250) * 0.5 + (Math.random() - 0.5) * 70,
+      cy: Math.min(y, 120) - 55 - Math.random() * 45,
+      x1: 255 + (Math.random() - 0.5) * 18,
+      y1: 12,
+      t: -i * 0.08,
+      dur: 0.62 + Math.random() * 0.16
+    });
+  }
+}
 function spawnServeParticles(x, y, quality) {
   if (SPRITE_RENDER_CFG.reducedEffects) return;
   const count = quality === "perfect" ? 14 : (quality === "good" ? 8 : 4);
@@ -120,6 +136,7 @@ function rollHero(clsId, level = 1, forceVespera = false) {
     isVespera: !!forceVespera,
     station: "floor",
     missionId: null,
+    missionsCompleted: 0,
     injuredDays: 0,
     restDays: 0
   };
@@ -198,6 +215,14 @@ function createNewCampaignState(diffId) {
       week46WarnedWeek: 0
     },
     dailyStats: { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 },
+    stats: { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 },
+    pourStreak: 0,
+    shiftSpeed: 1,
+    eventRushMult: 1.0,
+    eventTipBonus: 0.0,
+    lastEventId: null,
+    lastEventWeek: 0,
+    eventsThisWeek: 0,
     stipendClaimedToday: false,
     seenDispatches: {},
     seenTutorials: {},
@@ -211,6 +236,7 @@ function createNewCampaignState(diffId) {
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x;
   barkeepAnim.y = MAP_COORDS.barkeepHome.y;
   refreshBandOffers();
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(state);
   addLog(`Sunday morning at The Cobalt Chicken. Check your Chalkboard prices, stock Hops, and open the doors for your first shift!`, "#f3c852");
   saveActiveRun();
   saveMorningCheckpoint();
@@ -318,7 +344,14 @@ function migrateAndNormalizeState(raw) {
   if (!Array.isArray(m.endgame.finaleMissionsToday)) m.endgame.finaleMissionsToday = [];
   if (!Array.isArray(m.endgame.finaleLog)) m.endgame.finaleLog = [];
   m.dailyStats = Object.assign({ served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 }, raw.dailyStats || {});
+  m.stats = Object.assign({ totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 }, raw.stats || {});
+  if (m.pourStreak === undefined) m.pourStreak = 0;
+  if (!m.shiftSpeed) m.shiftSpeed = 1;
+  if (!m.eventRushMult) m.eventRushMult = 1.0;
+  if (!m.eventTipBonus) m.eventTipBonus = 0.0;
+  if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(m);
 
   return m;
 }
@@ -630,6 +663,7 @@ function spawnPatron(forceType = null) {
     basePatience = 15;
     S.seenRegimePatrol = true;
     SoundEngine.playSFX("soldier_alert");
+    if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
     if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
   } else {
     const weights = [];
@@ -684,7 +718,9 @@ function startServiceShift() {
   S.spawnTimer = 0.7;
   S.patrons = [];
   S.dailyStats = { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0 };
+  S.pourStreak = 0;
   S.stipendClaimedToday = false;
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   manualPaused = false;
   holdState.active = false;
   holdState.latched = false;
@@ -739,6 +775,7 @@ function beginHoldServe(targetPatronId = null) {
   holdState.pct = 0;
   holdState.dir = 1;
   holdState.tickAccum = 0;
+  if (typeof triggerHaptic === "function") triggerHaptic(12);
   barkeepAnim.pose = "pouring";
   // Glide Barkeep behind the bar counter toward the draft tap or the served barstool patron!
   barkeepAnim.targetX = Math.max(452, Math.min(624, target.y < 292 ? target.x : (MAP_COORDS.barTap ? MAP_COORDS.barTap.x : 565)));
@@ -798,8 +835,10 @@ function completeServePatron(patron, quality) {
   const diff = getDiff();
   if (patron.isSwill || patron.orderId === "swill") {
     S.gold += 1;
+    S.pourStreak = 0;
     S.dailyStats.served += 1;
     S.dailyStats.salesGold += 1;
+    if (S.stats) { S.stats.totalServed += 1; S.stats.totalGoldEarned += 1; }
     patron.state = "drinking";
     patron.drinkTimer = 2.6;
     patron.bubbleText = "Swill... +1g";
@@ -831,6 +870,8 @@ function completeServePatron(patron, quality) {
 
   if (reaction === "outrageous") {
     S.dailyStats.walkouts += 1;
+    S.pourStreak = 0;
+    if (typeof triggerHaptic === "function") triggerHaptic([35, 30, 35]);
     SoundEngine.playSFX("outrageous");
     addFloatText(patron.x, patron.y - 46, "😡 Outrageous!", "#ff6b6b");
     if (patron.isSoldier) {
@@ -846,6 +887,15 @@ function completeServePatron(patron, quality) {
     sendPatronOut(patron, "😡");
     return;
   }
+
+  // Update Pour Combo Streak (Good / Perfect pours build Tavern Momentum!)
+  if (quality === "perfect" || quality === "good") {
+    S.pourStreak = (S.pourStreak || 0) + 1;
+    if (S.stats && S.pourStreak > (S.stats.bestStreak || 0)) S.stats.bestStreak = S.pourStreak;
+  } else {
+    S.pourStreak = 0;
+  }
+  const streakBonus = S.pourStreak >= 8 ? 0.35 : (S.pourStreak >= 5 ? 0.20 : (S.pourStreak >= 3 ? 0.10 : 0));
 
   const baseEarned = Math.max(1, Math.round(price * diff.payoutMult));
   let tipGold = 0;
@@ -882,7 +932,7 @@ function completeServePatron(patron, quality) {
           if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.40;
           if (S.bookedBand === "silverline") bandItemMult += 0.45;
         }
-        const rawTip = price * (sweetBonus + pourBonus) * stageSizeMult * bandItemMult * diff.payoutMult;
+        const rawTip = price * (sweetBonus + pourBonus + streakBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -907,14 +957,22 @@ function completeServePatron(patron, quality) {
   S.dailyStats.served += 1;
   S.dailyStats.salesGold += baseEarned;
   S.dailyStats.tipGold += tipGold;
+  if (S.stats) {
+    S.stats.totalServed += 1;
+    S.stats.totalGoldEarned += totalGold;
+    if (quality === "perfect") S.stats.totalPerfects += 1;
+  }
 
   patron.state = "drinking";
   patron.drinkTimer = 3.2;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
+  if (typeof spawnCoinArcs === "function") spawnCoinArcs(patron.x, patron.y - 34, Math.min(6, Math.max(2, Math.ceil(totalGold / 8))));
+  if (typeof triggerHaptic === "function") triggerHaptic(quality === "perfect" ? 24 : (quality === "good" ? 10 : 0));
 
   const qTag = quality === "perfect" ? "PERFECT!" : (quality === "good" ? "GOOD" : "OK");
-  addFloatText(patron.x, patron.y - 46, `${reactEmoji} +${baseEarned}g${tipGold ? ` (+${tipGold}g tip)` : ""} [${qTag}]`, quality === "perfect" ? "#ffe58f" : "#72e698");
+  const streakTag = S.pourStreak >= 3 ? ` 🔥×${S.pourStreak}` : "";
+  addFloatText(patron.x, patron.y - 46, `${reactEmoji} +${baseEarned}g${tipGold ? ` (+${tipGold}g tip)` : ""} [${qTag}]${streakTag}`, quality === "perfect" ? "#ffe58f" : "#72e698");
   SoundEngine.playSFX(quality === "perfect" ? "serve_perfect" : (quality === "good" ? "serve_good" : "fair"));
   if (tipGold > 0) SoundEngine.playSFX("coin");
   if (typeof renderDeck === "function") renderDeck();
@@ -948,8 +1006,10 @@ function stepPatronMovement(p, dt) {
   return p.path.length === 0;
 }
 
-function updateServiceShift(dt) {
+function updateServiceShift(rawDt) {
   if (!S) return;
+  const spd = S.shiftSpeed || 1;
+  const dt = rawDt * spd;
   if (S.phase === "ops") {
     S.shiftElapsed += dt;
     if (S.shiftElapsed >= OPS_DURATION) endShiftAt8PM();
@@ -964,16 +1024,17 @@ function updateServiceShift(dt) {
       spawnPatron();
       const baseByLv = [0, 8.6, 7.0, 5.7, 4.6, 3.7][S.taproomLv] || 8.0;
       const jitter = 0.82 + Math.random() * 0.36;
-      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * jitter;
+      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * (S.eventRushMult || 1.0) * jitter;
     }
   }
 
+  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 1.5x or 2x!
   if (holdState.active) {
     const sweepSpeed = 84;
-    holdState.pct += holdState.dir * sweepSpeed * dt;
+    holdState.pct += holdState.dir * sweepSpeed * rawDt;
     if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
     if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
-    holdState.tickAccum += dt;
+    holdState.tickAccum += rawDt;
     if (holdState.tickAccum >= 0.10) {
       holdState.tickAccum = 0;
       SoundEngine.playSFX("pour_tick");
@@ -1003,6 +1064,8 @@ function updateServiceShift(dt) {
       if (!pouringThis) p.patience -= dt * drainMult;
       if (p.patience <= 0) {
         S.dailyStats.walkouts += 1;
+        S.pourStreak = 0;
+        if (typeof triggerHaptic === "function") triggerHaptic([35, 30, 35]);
         if (p.isSoldier) {
           addFloatText(p.x, p.y - 46, "⚠️ Soldier Unserved! +1 Susp", "#ff4d4d");
           adjustSuspicion(1, "Unserved Regime Soldier stormed out");
@@ -1314,7 +1377,16 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   if (fromSociety) {
     const idx = S.society.active.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.society.active.splice(idx, 1);
-    S.society.fallen.push({ id: hero.id, name: hero.name, clsId: hero.clsId, lv: hero.lv, weekDied: S.week });
+    S.society.fallen.push({
+      id: hero.id,
+      name: hero.name,
+      clsId: hero.clsId,
+      assetKey: hero.assetKey,
+      lv: hero.lv,
+      missionsCompleted: hero.missionsCompleted || 0,
+      finalOp: (msn && msn.title) ? msn.title : "Covert Operation",
+      weekDied: S.week
+    });
   } else {
     const idx = S.guild.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.guild.splice(idx, 1);
@@ -1343,6 +1415,8 @@ function resolveCompletedMissions(summaryLines) {
     const win = (Math.random() * 100) < odds.chance;
 
     if (win) {
+      hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+      if (S.stats) S.stats.missionsWon += 1;
       let rewardTxt = "";
       if (m.kind === "forage") {
         const qty = odds.matches >= 2 ? 2 : 1;
@@ -1473,6 +1547,7 @@ function buyUpgrade(upgKey) {
     SoundEngine.playSFX("anvil");
     addLog(`Built Masterwork Foundry Stage 3 (+15% Global Mission Success)!`, "#ffe58f");
   }
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   saveActiveRun();
 }
 
@@ -1495,6 +1570,8 @@ function bookWeekendBand(bandId) {
   if (S.gold < fee) { addLog(`Need ${fee}g to book ${band.name}.`, "#ff9494"); return; }
   S.gold -= fee;
   S.bookedBand = band.id;
+  if (S.stats) S.stats.bandsHosted += 1;
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   SoundEngine.playSFX("coin");
   addLog(`Booked ${band.name} (${fee}g) for Thursday, Friday & Saturday!`, "#ffe58f");
   saveActiveRun();
@@ -1907,10 +1984,14 @@ function advanceToNextMorning() {
 
   S.phase = "setup";
   S.shiftElapsed = 0;
+  S.pourStreak = 0;
+  S.eventRushMult = 1.0;
+  S.eventTipBonus = 0.0;
   S.hiredToday = false;
   S.stipendClaimedToday = false;
 
   if (newWeek) {
+    S.eventsThisWeek = 0;
     S.society.initiatedThisWeek = false;
     if (S.week === 51) {
       const diff = getDiff();
@@ -1947,12 +2028,82 @@ function advanceToNextMorning() {
 
   saveActiveRun();
   saveMorningCheckpoint();
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
 
+  let dispatchedStory = false;
   if (newWeek && typeof openStoryDispatch === "function") {
-    if (S.week === 30) openStoryDispatch("week30_recon");
-    else if (S.week === 40) openStoryDispatch("week40_recon");
-    else if (S.week === 51) openStoryDispatch("week51_finale");
+    if (S.week === 30) { openStoryDispatch("week30_recon"); dispatchedStory = true; }
+    else if (S.week === 40) { openStoryDispatch("week40_recon"); dispatchedStory = true; }
+    else if (S.week === 51) { openStoryDispatch("week51_finale"); dispatchedStory = true; }
   }
+  // Roll 1-2 FTL-style Weekly Random Tavern Events (starting Week 1 Wednesday so Days 1-2 onboarding stays clean!)
+  if (!dispatchedStory && S.week <= 50 && (S.week > 1 || S.dayIdx >= 3) && (S.eventsThisWeek || 0) < 2) {
+    const evChance = (S.eventsThisWeek || 0) === 0 ? 0.34 : 0.16;
+    if (Math.random() < evChance && typeof openRandomTavernEvent === "function") {
+      openRandomTavernEvent();
+    }
+  }
+}
+
+function getLowPantryRestockPlan(targetUnits = 5) {
+  if (!S) return { items: [], totalCost: 0 };
+  const needed = new Set();
+  (S.chalkboard || []).filter(Boolean).forEach(id => {
+    const it = MENU_ITEMS.find(m => m.id === id);
+    if (it && Array.isArray(it.ing)) it.ing.forEach(ingId => needed.add(ingId));
+  });
+  const items = [];
+  let totalCost = 0;
+  const costs = getDiff().ingCosts || [8, 16, 24, 32, 40];
+  needed.forEach(ingId => {
+    const idx = INGREDIENTS.findIndex(x => x.id === ingId);
+    if (idx < 0) return;
+    const cur = S.pantry[ingId] || 0;
+    const buyQty = Math.max(0, targetUnits - cur);
+    if (buyQty > 0) {
+      const unitCost = costs[idx] || 8;
+      items.push({ ingId, name: INGREDIENTS[idx].name, qty: buyQty, unitCost, cost: buyQty * unitCost });
+      totalCost += buyQty * unitCost;
+    }
+  });
+  return { items, totalCost };
+}
+
+function restockLowPantry(targetUnits = 5) {
+  if (!S) return;
+  const plan = getLowPantryRestockPlan(targetUnits);
+  if (!plan.items.length) {
+    addLog("All active Chalkboard ingredients are already stocked to 5+!", "#72e698");
+    return;
+  }
+  let boughtAny = false;
+  let spent = 0;
+  const boughtNames = [];
+  plan.items.forEach(it => {
+    const affordable = Math.min(it.qty, Math.floor(S.gold / Math.max(1, it.unitCost)));
+    if (affordable > 0) {
+      S.gold -= affordable * it.unitCost;
+      S.pantry[it.ingId] = (S.pantry[it.ingId] || 0) + affordable;
+      spent += affordable * it.unitCost;
+      boughtNames.push(`+${affordable} ${it.name}`);
+      boughtAny = true;
+    }
+  });
+  if (boughtAny) {
+    SoundEngine.playSFX("coin");
+    addLog(`📦 Restocked Pantry (${boughtNames.join(", ")}) for ${spent}g.`, "#72e698");
+    saveActiveRun();
+  } else {
+    addLog("Not enough Gold to restock ingredients.", "#ff9494");
+  }
+}
+
+function cycleShiftSpeed() {
+  if (!S) return 1;
+  const steps = [1, 1.5, 2];
+  const idx = steps.indexOf(S.shiftSpeed || 1);
+  S.shiftSpeed = steps[(idx + 1) % steps.length];
+  return S.shiftSpeed;
 }
 
 /* ============================================================================

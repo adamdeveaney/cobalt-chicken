@@ -957,8 +957,8 @@ canvas#game-canvas {
 .tutorial-toast {
   position: fixed;
   right: 18px;
-  bottom: 18px;
-  max-width: 350px;
+  bottom: 78px;
+  max-width: 340px;
   z-index: 120;
   background: linear-gradient(180deg, #f5e6c8 0%, #e4cd9e 100%);
   color: #211209;

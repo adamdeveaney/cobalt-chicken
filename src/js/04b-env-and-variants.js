@@ -466,6 +466,7 @@ function getHeroVariantLabel(assetKey) {
 function getHeroPortraitDataUrl(hero) {
   if (!hero) return "";
   const aKey = hero.assetKey || (hero.isVespera ? "Vespera_Botanist" : `${hero.clsId}_${hero.gender || "Male"}`);
+  if (typeof ensureAssetLoaded === "function" && !LOADED_ASSETS[aKey]) ensureAssetLoaded(aKey);
   const src = LOADED_ASSETS[aKey] || LOADED_ASSETS[aKey.replace(/_(Alt|V2|V3)$/, "")];
   if (!src) return "";
   if (HERO_PORTRAIT_CACHE[aKey]) return HERO_PORTRAIT_CACHE[aKey];

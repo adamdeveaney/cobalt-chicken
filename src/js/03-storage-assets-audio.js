@@ -241,28 +241,106 @@ function handleLocalFilesUpload(fileList) {
   });
 }
 
+const ASSET_LOADING = {};
+
+// Core Day-1 / Title essentials loaded immediately on boot (~6x smaller & faster on mobile cellular!)
+const CORE_BOOT_ASSETS = new Set([
+  "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
+  "Items_UI", "Props_Taps_Memorials",
+  "Master_Barkeep", "Vespera_Botanist",
+  "Taproom_Level_1", "Level_1-4_Chairs", "Level_1-4_Bar", "Level_1-4_Tables", "Railing",
+  "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
+  "Courtyard_BS0-S0"
+]);
+
+function ensureAssetLoaded(key) {
+  if (!key || LOADED_ASSETS[key] || ASSET_LOADING[key]) return LOADED_ASSETS[key] || null;
+  if (window.location.protocol === "blob:") return null;
+  const def = ASSET_MANIFEST[key];
+  if (!def) return null;
+  ASSET_LOADING[key] = true;
+  const candidates = [def.file].concat(def.fallbacks || []);
+  let idx = 0;
+  const tryNext = () => {
+    if (idx >= candidates.length || LOADED_ASSETS[key]) { delete ASSET_LOADING[key]; return; }
+    const path = candidates[idx++];
+    const img = new Image();
+    img.onload = () => {
+      delete ASSET_LOADING[key];
+      LOADED_ASSETS[key] = processChromaKey(img, def.keyMode, path);
+      ASSET_URLS[key] = path;
+      ASSET_STATUS[key] = path;
+      updateAssetBadges();
+      if (key === "Items_UI" && typeof renderDeck === "function") renderDeck();
+      if ((def.category === "hero" || def.category === "hero_alt") && typeof renderGuildModal === "function") {
+        const gm = document.getElementById("modal-guild");
+        if (gm && gm.classList.contains("open")) renderGuildModal();
+      }
+    };
+    img.onerror = tryNext;
+    img.src = path;
+  };
+  tryNext();
+  return null;
+}
+
+function preloadCampaignAssets(st) {
+  if (!st) return;
+  const lv = st.taproomLv || 1;
+  ensureAssetLoaded(`Taproom_Level_${lv}`);
+  if (lv >= 5) {
+    ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
+  }
+  if (st.stageBuilt) {
+    ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
+    if (st.bookedBand) ensureAssetLoaded(`Band_${st.bookedBand}`);
+    else ensureAssetLoaded("Stage_Band");
+  }
+  if (st.stablesBuilt) ensureAssetLoaded("Horses");
+  if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
+    const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
+    ensureAssetLoaded(`Courtyard_BS${st.blacksmithLv || 0}-${sKey}`);
+  }
+  if (lv >= 3 || st.week >= 51) {
+    ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Sanctum_Table");
+  }
+  // Load Patrons & Regime tiers reachable at this Taproom level
+  for (let t = 1; t <= Math.min(5, lv + 1); t++) {
+    ensureAssetLoaded(`Patron_${t}_Male`);
+    ensureAssetLoaded(`Patron_${t}_Female`);
+  }
+  if (st.week >= 1) {
+    ensureAssetLoaded("Regime_Soldier_Male"); ensureAssetLoaded("Regime_Soldier_Female");
+    ensureAssetLoaded("Regime_Officer_Male"); ensureAssetLoaded("Regime_Officer_Female");
+  }
+  // Preload active Guild, Recruits, and Society hero sheets (+ fallback base keys)
+  const heroes = [
+    ...(st.guild || []),
+    ...(st.recruits || []),
+    ...((st.society && st.society.active) || []),
+    ...((st.society && st.society.fallen) || [])
+  ];
+  heroes.forEach(h => {
+    if (h && h.assetKey) {
+      ensureAssetLoaded(h.assetKey);
+      ensureAssetLoaded(h.assetKey.replace(/_(Alt|V2|V3)$/, ""));
+    }
+  });
+}
+
 function tryAutoLoadManifest() {
   if (window.location.protocol === "blob:") return;
-  Object.keys(ASSET_MANIFEST).forEach(key => {
-    const def = ASSET_MANIFEST[key];
-    const candidates = [def.file].concat(def.fallbacks || []);
-    let idx = 0;
-    const tryNext = () => {
-      if (idx >= candidates.length || LOADED_ASSETS[key]) return;
-      const path = candidates[idx++];
-      const img = new Image();
-      img.onload = () => {
-        LOADED_ASSETS[key] = processChromaKey(img, def.keyMode, path);
-        ASSET_URLS[key] = path;
-        ASSET_STATUS[key] = path;
-        updateAssetBadges();
-        if (key === "Items_UI" && typeof renderDeck === "function") renderDeck();
-      };
-      img.onerror = tryNext;
-      img.src = path;
-    };
-    tryNext();
-  });
+  CORE_BOOT_ASSETS.forEach(key => ensureAssetLoaded(key));
+}
+
+// Gentle mobile haptic pulse helper (safe no-op on iOS / desktop)
+function triggerHaptic(pattern) {
+  try {
+    if (!SPRITE_RENDER_CFG.reducedEffects && navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (e) {}
 }
 
 /* ============================================================================

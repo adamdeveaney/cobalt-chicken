@@ -225,16 +225,51 @@ function showGameOverModal(won, title, detail) {
   const t = document.getElementById("gameover-title");
   const b = document.getElementById("gameover-body");
   if (!m || !t || !b) return;
-  t.innerHTML = `<span style="color:${won ? "var(--gold)" : "#ff6b6b"};">${title}</span>`;
+  const st = (S && S.stats) ? S.stats : { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 };
+  const survivors = (S && S.society && S.society.active) ? S.society.active : [];
+  const fallen = (S && S.society && S.society.fallen) ? S.society.fallen : [];
+
+  t.innerHTML = `<span style="color:${won ? "var(--gold)" : "#ff6b6b"};">${won ? "📜 THE CAPITAL CHRONICLE — " : ""}${title}</span>`;
   const rlNote = (won && S && S.diffId === "hard")
     ? `<div class="menu-card" style="border-color:var(--gold);margin-top:8px;color:var(--gold);">🔥 <b>REAL LIFE DIFFICULTY UNLOCKED!</b> Select Ironman Real Life mode on the Title Screen.</div>`
     : "";
+
+  const circleHTML = survivors.length ? `
+    <div class="menu-card" style="margin-top:8px;">
+      <b style="color:#ff9ebb;">🌹 The Inner Circle of Petal &amp; Thorn (${survivors.length}/5 Survivors)</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        ${survivors.map(h => {
+          const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+          return `<div style="display:flex;align-items:center;gap:6px;background:rgba(15,8,12,0.75);border:1px solid #8a4468;border-radius:6px;padding:4px 8px;">
+            ${p ? `<img src="${p}" style="width:34px;height:34px;image-rendering:pixelated;border-radius:4px;border:1px solid #c89b3c;" />` : ""}
+            <div style="font-size:11px;line-height:1.25;"><b>${h.name}</b><br><span style="color:var(--muted);">Lv.${h.lv} ${h.clsId}</span></div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>` : "";
+
+  const fallenHTML = fallen.length ? `
+    <div class="menu-card" style="margin-top:8px;border-color:#78424a;">
+      <b style="color:#ffd8a8;">🕯️ In Memory — Bench of the Fallen (${fallen.length})</b>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
+        ${fallen.map(f => `• <b>${f.name}</b> (Lv.${f.lv} ${f.clsId}) — Fell Wk ${f.weekDied}${f.finalOp ? ` on <i>${f.finalOp}</i>` : ""}`).join("<br>")}
+      </div>
+    </div>` : "";
+
   b.innerHTML = `
-    <div class="menu-card society-card" style="font-size:13px;line-height:1.55;">
+    <div class="menu-card society-card" style="font-size:13px;line-height:1.58;">
       <p style="margin:0 0 8px 0;">${detail}</p>
-      <div><b>Difficulty:</b> ${getDiff().name} • <b>Final Week:</b> ${S ? S.week : 1} • <b>Gold:</b> ${S ? S.gold : 0}g</div>
-      <div><b>Active Inner Circle Survivors:</b> ${S ? S.society.active.length : 0}/5 • <b>Bench of the Fallen:</b> ${S ? S.society.fallen.length : 0}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px;font-size:11.5px;">
+        <div class="badge" style="justify-content:center;padding:5px;">⚔️ ${getDiff().name} · Wk ${S ? S.week : 1}</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🍺 ${st.totalServed} Served (${st.totalPerfects} Perf)</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🔥 Best Streak: ×${st.bestStreak}</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🪙 ${st.totalGoldEarned}g Earned</div>
+        <div class="badge" style="justify-content:center;padding:5px;">🎸 ${st.bandsHosted} Bands Hosted</div>
+        <div class="badge" style="justify-content:center;padding:5px;">📜 ${st.missionsWon} Ops Won</div>
+      </div>
     </div>
+    ${circleHTML}
+    ${fallenHTML}
     ${rlNote}
     <div style="display:flex;justify-content:flex-end;margin-top:12px;">
       <button class="btn gold" data-action="gameover-return">Return to Title Screen</button>
@@ -242,6 +277,62 @@ function showGameOverModal(won, title, detail) {
   `;
   m.classList.add("open");
   modalPaused = true;
+}
+
+let activeTavernEvent = null;
+function openRandomTavernEvent() {
+  if (!S || typeof TAVERN_EVENTS === "undefined" || !TAVERN_EVENTS.length) return;
+  const pool = TAVERN_EVENTS.filter(ev => ev.id !== S.lastEventId);
+  const ev = pool[Math.floor(Math.random() * pool.length)] || TAVERN_EVENTS[0];
+  activeTavernEvent = ev;
+  S.lastEventId = ev.id;
+  S.lastEventWeek = S.week;
+  S.eventsThisWeek = (S.eventsThisWeek || 0) + 1;
+  saveActiveRun();
+
+  const modal = document.getElementById("modal-event");
+  const inner = document.getElementById("event-modal-inner");
+  if (!modal || !inner) return;
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  inner.innerHTML = `
+    <div class="story-kicker">${ev.kicker}</div>
+    <h2 class="story-headline" style="border:none;justify-content:center;padding:0;margin:4px 0 4px 0;">${ev.title}</h2>
+    <div class="ornament-rule"><span>✦ 🍺 ✦</span></div>
+    <div class="story-prose"><p>${ev.body}</p></div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+      ${ev.choices.map((ch, idx) => {
+        const ok = !ch.can || ch.can(S);
+        return `<button class="btn ${idx === 0 ? "gold" : "cyan"}" style="justify-content:flex-start;text-align:left;white-space:normal;min-height:36px;padding:6px 12px;" data-action="event-choice" data-idx="${idx}" ${ok ? "" : "disabled"}>${idx + 1}. ${ch.label}</button>`;
+      }).join("")}
+    </div>
+  `;
+  modal.classList.add("open");
+  modalPaused = true;
+  renderHUD(true);
+}
+
+function resolveTavernEventChoice(idx) {
+  if (!activeTavernEvent || !S) { closeAllModals(); return; }
+  const ch = activeTavernEvent.choices[idx];
+  if (!ch || (ch.can && !ch.can(S))) return;
+  const outcome = ch.apply(S);
+  addLog(`🎲 ${activeTavernEvent.title}: ${outcome}`, "#ffe58f");
+  saveActiveRun();
+
+  const inner = document.getElementById("event-modal-inner");
+  if (inner) {
+    inner.innerHTML = `
+      <div class="story-kicker">${activeTavernEvent.kicker} · RESOLVED</div>
+      <h2 class="story-headline" style="border:none;justify-content:center;padding:0;margin:4px 0 4px 0;">${activeTavernEvent.title}</h2>
+      <div class="ornament-rule"><span>✦</span></div>
+      <div class="story-prose"><p style="font-weight:700;">${outcome}</p></div>
+      <div style="display:flex;justify-content:center;margin-top:12px;">
+        <button class="btn primary" style="min-width:190px;" data-action="close-modals">Continue Setup →</button>
+      </div>
+    `;
+  }
+  activeTavernEvent = null;
+  renderAllUI();
 }
 
 function renderTraitBadge(t) {
@@ -345,6 +436,23 @@ function renderInspectCard() {
       <div style="color:var(--muted);">State: <b>${p.state}</b> • Order: <b>${p.isSwill ? "House Swill" : (it ? it.name : "Deciding")}</b></div>
       ${p.state === "waiting" ? `<div style="margin-top:3px;">Patience: <b style="color:var(--gold);">${p.patience.toFixed(1)}s / ${p.maxPatience}s</b></div>` : ""}
     `;
+  } else if (ent.kind === "fallen") {
+    const f = ent.data;
+    const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(f) : "";
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <b style="color:#ffd8a8;">🕯️ Memorial Plaque</b>
+        <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        ${p ? `<img src="${p}" style="width:42px;height:42px;image-rendering:pixelated;border-radius:5px;border:1px solid #c89b3c;filter:sepia(0.35);flex-shrink:0;" />` : ""}
+        <div style="line-height:1.35;">
+          <b style="color:#ffe5a8;">${f.name}</b><br>
+          <span style="color:var(--muted);">Lv.${f.lv} ${f.clsId} • Ops Won: ${f.missionsCompleted || 0}</span><br>
+          <span style="color:#ffb3b8;font-size:10.5px;">Fell Week ${f.weekDied} · ${f.finalOp || "Covert Strike"}</span>
+        </div>
+      </div>
+    `;
   } else {
     const h = ent.data;
     el.innerHTML = `
@@ -392,6 +500,11 @@ function renderTitleScreenUI() {
   const metaLine = document.getElementById("meta-status-line");
   if (metaLine) {
     metaLine.textContent = `Clears: ${totalWins} (E:${META.victories.easy} N:${META.victories.normal} H:${META.victories.hard} RL:${META.victories.reallife})`;
+  }
+  const vCrest = document.getElementById("title-victory-crest");
+  if (vCrest) {
+    vCrest.style.display = totalWins > 0 ? "block" : "none";
+    vCrest.textContent = META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`;
   }
   const stipBtn = document.getElementById("btn-title-stipend");
   if (stipBtn) {
@@ -539,6 +652,13 @@ function renderHUD(force = false) {
     } else bandBadge.textContent = "";
   }
 
+  const btnSpd = document.getElementById("btn-speed");
+  if (btnSpd) {
+    btnSpd.style.display = (S.phase === "service" || S.phase === "ops") ? "inline-flex" : "none";
+    btnSpd.textContent = `⏩ ${S.shiftSpeed || 1}×`;
+    btnSpd.classList.toggle("gold", (S.shiftSpeed || 1) > 1);
+  }
+
   const btnPhase = document.getElementById("btn-phase");
   if (btnPhase) {
     if (S.week >= 51) {
@@ -632,7 +752,11 @@ function renderDeck() {
   const pantryEl = document.getElementById("pantry-list");
   if (pantryEl) {
     const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
-    pantryEl.innerHTML = unlockedIngs.map(g => {
+    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
+    const restockBtn = plan.items.length
+      ? `<div style="margin-bottom:5px;"><button class="btn primary sm" style="width:100%;" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry to 5 (${plan.totalCost}g)</button></div>`
+      : "";
+    pantryEl.innerHTML = restockBtn + unlockedIngs.map(g => {
       const idx = INGREDIENTS.findIndex(x => x.id === g.id);
       const cost = getDiff().ingCosts[idx];
       const qty = S.pantry[g.id] || 0;
@@ -706,9 +830,14 @@ function renderMenuModal() {
   const slotsBox = document.getElementById("chalkboard-slots-box");
   if (slotsBox) {
     const active = S.chalkboard.filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
-    slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
+    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
+    const rBtn = plan.items.length
+      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry (${plan.totalCost}g)</button>`
+      : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
+    slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
       active.map(m => `<span class="badge" style="border-color:var(--gold);color:var(--gold);padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${S.prices[m.id]}g)</span>`).join("") +
-      `</div>`;
+      `</div>${rBtn}</div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
@@ -1210,8 +1339,13 @@ function renderCompendiumModal() {
         </div>
       </div>
       <div class="menu-card">
-        <b class="p-gold">👑 Guildmaster's Charter Perk</b>
-        <div class="${(META.adsRemoved || (S && S.taproomLv >= 2)) ? "p-green" : "p-muted"}" style="margin:4px 0;font-weight:600;">${(META.adsRemoved || (S && S.taproomLv >= 2)) ? "✅ Active! Claim a free nightly supply bonus at 8:00 PM." : "Reach Taproom Lv.2 or clear a campaign to unlock nightly supply bonuses."}</div>
+        <b class="p-gold">📱 Cross-Device Save Transfer (PC ↔ Phone)</b>
+        <div class="p-muted" style="margin:3px 0 6px 0;">Copy a short Save Code on one device and paste it on another to continue your exact campaign!</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn cyan sm" data-action="copy-save-code">📋 Copy Save Code</button>
+          <button class="btn gold sm" data-action="import-save-code">📥 Paste Save Code</button>
+        </div>
+        <div id="save-transfer-msg" style="font-size:11px;color:#2f6b2f;margin-top:4px;font-weight:700;"></div>
       </div>
     </div>
     <div class="menu-card">
@@ -1487,6 +1621,55 @@ function bindAllEvents() {
       case "toggle-mobile-deck": {
         const dg = document.getElementById("deck-grid");
         if (dg) dg.classList.toggle("mobile-deck-open");
+        break;
+      }
+      case "cycle-speed":
+        cycleShiftSpeed();
+        renderHUD(true);
+        break;
+      case "restock-low":
+        restockLowPantry(5);
+        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
+        renderAllUI();
+        break;
+      case "event-choice":
+        resolveTavernEventChoice(parseInt(btn.getAttribute("data-idx"), 10));
+        break;
+      case "copy-save-code": {
+        if (!S) break;
+        try {
+          const json = JSON.stringify(S);
+          const code = "CC1:" + btoa(unescape(encodeURIComponent(json)));
+          const msg = document.getElementById("save-transfer-msg");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              if (msg) msg.textContent = "✅ Save Code copied to clipboard! Paste it on your phone or PC.";
+            }).catch(() => prompt("Copy your Save Code:", code));
+          } else {
+            prompt("Copy your Save Code:", code);
+          }
+        } catch (err) {
+          addLog("Failed to generate Save Code.", "#ff9494");
+        }
+        break;
+      }
+      case "import-save-code": {
+        const rawCode = prompt("Paste your Cobalt Chicken Save Code (starts with CC1:):");
+        if (!rawCode) break;
+        try {
+          const trimmed = rawCode.trim();
+          const b64 = trimmed.startsWith("CC1:") ? trimmed.slice(4) : trimmed;
+          const json = decodeURIComponent(escape(atob(b64)));
+          const parsed = JSON.parse(json);
+          S = migrateAndNormalizeState(parsed);
+          saveActiveRun();
+          closeAllModals(true);
+          document.getElementById("title-screen").classList.add("hidden");
+          renderAllUI();
+          addLog(`📥 Imported Save Code! Resumed Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]}.`, "#72e698");
+        } catch (err) {
+          alert("Invalid Save Code — please make sure you copied the entire CC1:... string.");
+        }
         break;
       }
       case "dismiss-rotate-tip": {
