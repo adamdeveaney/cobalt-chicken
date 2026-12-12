@@ -57,7 +57,12 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
   if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
-  const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+  const baseFallbackKey = (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+  if (typeof ensureAssetLoaded === "function") {
+    if (assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
+    if (baseFallbackKey && baseFallbackKey !== assetKey && !LOADED_ASSETS[baseFallbackKey]) ensureAssetLoaded(baseFallbackKey);
+  }
+  const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : baseFallbackKey;
   const rawImg = LOADED_ASSETS[resolvedKey];
   const img = (rawImg && variant && typeof getVariantSprite === "function") ? getVariantSprite(resolvedKey, rawImg, variant) : rawImg;
   const { row, flip } = clockToRowAndFlip(clock);
@@ -537,93 +542,128 @@ function drawTaproomScene(ctx, dt) {
           ctx.stroke();
           ctx.restore();
         }
-        drawCharacterSprite(ctx, p.assetKey, p.x, drawY, p.clock, p.state, idx + 40, 0.96, isSel);
+        const drinkBob = (p.state === "drinking") ? Math.sin(now * 6 + idx) * -1.2 : 0;
+        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, isSel);
         if (p.state === "waiting") {
-          const ratio = Math.max(0, p.patience / p.maxPatience);
-          const barW = 36;
-          const bx = Math.round(p.x - barW / 2);
-          const by = Math.round(drawY - SPRITE_RENDER_CFG.renderHeight - 10);
+          const ratio = Math.max(0, Math.min(1, p.patience / p.maxPatience));
+          const medR = p.isSoldier ? 16 : 14.5;
+          const bob = Math.sin(now * 3.8 + idx) * 1.3;
+          const mx = Math.round(p.x);
+          const my = Math.round(drawY - SPRITE_RENDER_CFG.renderHeight - 17 + bob);
+          const pCol = ratio >= 0.50 ? "#4ce07a" : (ratio >= 0.25 ? "#f5cb52" : "#ff4444");
 
-          // Parchment Order Bubble above head
-          const bubW = p.isSoldier ? 40 : 28;
-          const bubH = 24;
-          const bubX = Math.round(p.x - bubW / 2);
-          const bubY = by - bubH - 3;
-          ctx.fillStyle = p.isSoldier ? "rgba(62, 14, 18, 0.94)" : "rgba(248, 238, 214, 0.95)";
-          ctx.strokeStyle = p.isSoldier ? "#ff6b6b" : "#5c361d";
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(bubX, bubY, bubW, bubH);
-          ctx.strokeRect(bubX, bubY, bubW, bubH);
+          ctx.save();
+          // Grounded soft drop shadow + small pointer tail below medallion
+          ctx.fillStyle = "rgba(8, 4, 2, 0.55)";
+          ctx.beginPath();
+          ctx.arc(mx, my + 2, medR + 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = p.isSoldier ? "#4a1016" : (p.vipId ? "#3e2709" : "#5c361d");
+          ctx.beginPath();
+          ctx.moveTo(mx - 4, my + medR - 1);
+          ctx.lineTo(mx, my + medR + 5);
+          ctx.lineTo(mx + 4, my + medR - 1);
+          ctx.closePath();
+          ctx.fill();
 
+          // Medallion body (warm parchment gradient for guests, deep crimson for Regime Soldiers)
+          const bgG = ctx.createRadialGradient(mx - 3, my - 4, 2, mx, my, medR);
+          if (p.isSoldier) {
+            bgG.addColorStop(0, "#6e1b22");
+            bgG.addColorStop(1, "#2f090d");
+          } else if (p.vipId) {
+            bgG.addColorStop(0, "#fff8db");
+            bgG.addColorStop(1, "#e8c87a");
+          } else {
+            bgG.addColorStop(0, "#fdf5df");
+            bgG.addColorStop(1, "#dfc696");
+          }
+          ctx.fillStyle = bgG;
+          ctx.beginPath();
+          ctx.arc(mx, my, medR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Integrated Circular Patience Track & Color-Shifting Rim Arc!
+          ctx.strokeStyle = "rgba(18, 9, 4, 0.85)";
+          ctx.lineWidth = 3.6;
+          ctx.beginPath();
+          ctx.arc(mx, my, medR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(mx, my, medR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.stroke();
+
+          // Crisp Drink/Food Icon centered inside medallion
           const it = MENU_ITEMS.find(m => m.id === p.orderId);
           const icoIdx = p.isSwill ? UI_ICON_IDX.swill : (it ? it.iconIdx : UI_ICON_IDX.swill);
-          if (p.isSoldier) {
-            drawItemIconCanvas(ctx, UI_ICON_IDX.suspicion, p.x - 9, bubY + 12, 16);
-            drawItemIconCanvas(ctx, icoIdx, p.x + 9, bubY + 12, 17);
-          } else if (!drawItemIconCanvas(ctx, icoIdx, p.x, bubY + 12, 19)) {
+          if (!drawItemIconCanvas(ctx, icoIdx, mx, my + 0.5, 19)) {
             ctx.font = "bold 12px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillStyle = "#1b0f0a";
-            ctx.fillText(it ? it.emoji : "🪣", p.x, bubY + 16);
+            ctx.fillStyle = p.isSoldier ? "#ffe8a3" : "#1b0f0a";
+            ctx.fillText(it ? it.emoji : "🪣", mx, my + 4);
           }
 
-          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner / VIP Gold Crest!
-          const pCol = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
-          if (p.vipId) {
-            const vPulse = 0.78 + 0.22 * Math.sin(now * 6);
-            ctx.save();
-            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
-            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.3;
-            ctx.fillRect(p.x - 19, bubY - 15, 38, 13);
-            ctx.strokeRect(p.x - 19, bubY - 15, 38, 13);
-            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("★ VIP", p.x, bubY - 5);
-            ctx.restore();
+          // Gentle rising steam wisps above hot food & cider orders!
+          if (!SPRITE_RENDER_CFG.reducedEffects && it && (it.cat === "food" || it.id === "spiced_cider")) {
+            const stPhase = (now * 1.8 + idx) % 1;
+            ctx.strokeStyle = `rgba(255, 248, 232, ${((1 - stPhase) * 0.55).toFixed(2)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(mx - 3, my - medR - 1 - stPhase * 7);
+            ctx.quadraticCurveTo(mx - 5, my - medR - 5 - stPhase * 7, mx - 2, my - medR - 9 - stPhase * 7);
+            ctx.stroke();
           }
-          if (p.isSoldier) {
-            const pulse = 0.65 + 0.35 * Math.sin(now * 8);
-            ctx.save();
+
+          // Angry impatience puff when patience < 25%!
+          if (ratio < 0.25 && !SPRITE_RENDER_CFG.reducedEffects) {
+            const puffA = 0.55 + 0.45 * Math.sin(now * 12 + idx);
+            ctx.fillStyle = `rgba(255, 86, 86, ${puffA.toFixed(2)})`;
+            ctx.font = "bold 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("💢", mx + medR + 4, my - medR + 4);
+          }
+
+          // VIP Gold Crown Tag OR Pulsing Crimson Soldier Shield Crest perched cleanly on top rim
+          if (p.vipId) {
+            const vPulse = 0.82 + 0.18 * Math.sin(now * 6);
+            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
+            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - 17, my - medR - 13, 34, 12, 4);
+            else ctx.rect(mx - 17, my - medR - 13, 34, 12);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 8.5px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("★ VIP", mx, my - medR - 4);
+          } else if (p.isSoldier) {
+            const pulse = 0.70 + 0.30 * Math.sin(now * 8);
             ctx.fillStyle = `rgba(220, 32, 48, ${pulse.toFixed(2)})`;
             ctx.beginPath();
-            ctx.moveTo(p.x, bubY - 12);
-            ctx.lineTo(p.x + 7, bubY - 8);
-            ctx.lineTo(p.x + 5, bubY - 1);
-            ctx.lineTo(p.x, bubY + 2);
-            ctx.lineTo(p.x - 5, bubY - 1);
-            ctx.lineTo(p.x - 7, bubY - 8);
+            ctx.moveTo(mx, my - medR - 11);
+            ctx.lineTo(mx + 6.5, my - medR - 7);
+            ctx.lineTo(mx + 4.8, my - medR - 1);
+            ctx.lineTo(mx, my - medR + 2);
+            ctx.lineTo(mx - 4.8, my - medR - 1);
+            ctx.lineTo(mx - 6.5, my - medR - 7);
             ctx.closePath();
             ctx.fill();
             ctx.strokeStyle = "#ffe08a";
             ctx.lineWidth = 1;
             ctx.stroke();
-            ctx.restore();
           }
-          // Mini circular patience ring beside the bar for instant peripheral scanning
-          ctx.save();
-          ctx.strokeStyle = "rgba(10,5,3,0.85)";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(bx - 7, by + 2, 5.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = pCol;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(bx - 7, by + 2, 5.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-          ctx.stroke();
           ctx.restore();
-
-          // Patience bar
-          ctx.fillStyle = "rgba(10, 5, 3, 0.92)";
-          ctx.fillRect(bx - 1, by - 1, barW + 2, 6);
-          ctx.fillStyle = pCol;
-          ctx.fillRect(bx, by, Math.round(barW * ratio), 4);
         } else if (p.bubbleText) {
+          ctx.save();
           ctx.font = "bold 11px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillStyle = "rgba(0,0,0,0.8)";
+          ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - 5);
           ctx.fillStyle = "#ffe58f";
           ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - 6);
+          ctx.restore();
         }
       }
     });
@@ -669,6 +709,57 @@ function drawTaproomScene(ctx, dt) {
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = hGlow;
     ctx.fillRect(0, 0, 460, 450);
+
+    // Subtle warm wall-lantern bloom along upper sconces & back booth
+    [[378, 128, 65], [534, 124, 65], [812, 224, 72]].forEach(([lx, ly, lr], li) => {
+      const lp = 0.065 + 0.02 * Math.sin(now * 5.2 + li * 2.1) + dayFrac * 0.05;
+      const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, lr);
+      lg.addColorStop(0, `rgba(255, 210, 112, ${lp.toFixed(3)})`);
+      lg.addColorStop(1, "rgba(255, 150, 40, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // Dynamic Danger Crimson Vignette (Suspicion >= 7) or Warm Golden Last-Call Vignette!
+    const effSusp = (typeof getEffectiveSuspicion === "function") ? getEffectiveSuspicion() : (S.suspicion || 0);
+    if (effSusp >= 7) {
+      const dPulse = 0.14 + 0.09 * Math.sin(now * 5.5);
+      const vg = ctx.createRadialGradient(480, 225, 260, 480, 225, 560);
+      vg.addColorStop(0, "rgba(180, 14, 24, 0)");
+      vg.addColorStop(1, `rgba(185, 16, 28, ${dPulse.toFixed(3)})`);
+      ctx.save(); ctx.fillStyle = vg; ctx.fillRect(0, 0, 960, 450); ctx.restore();
+    } else if (S.phase === "service" && S.lastCallRung) {
+      const gPulse = 0.11 + 0.05 * Math.sin(now * 4.5);
+      const vg = ctx.createRadialGradient(480, 225, 280, 480, 225, 560);
+      vg.addColorStop(0, "rgba(255, 196, 62, 0)");
+      vg.addColorStop(1, `rgba(240, 162, 34, ${gPulse.toFixed(3)})`);
+      ctx.save(); ctx.fillStyle = vg; ctx.fillRect(0, 0, 960, 450); ctx.restore();
+    }
+  }
+
+  // Animated Shift-Start Cinematic Ribbon (sweeps cleanly across top of canvas on Open Tavern!)
+  if (typeof window._shiftBannerTimer === "number" && window._shiftBannerTimer > 0) {
+    window._shiftBannerTimer = Math.max(0, window._shiftBannerTimer - dt);
+    const t = window._shiftBannerTimer;
+    const alpha = t > 2.2 ? (2.6 - t) / 0.4 : (t < 0.55 ? t / 0.55 : 1);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    const bw = 420, bh = 34, bx = 270, by = 42;
+    const rg = ctx.createLinearGradient(bx, by, bx + bw, by);
+    rg.addColorStop(0, "rgba(24, 13, 7, 0)");
+    rg.addColorStop(0.15, "rgba(24, 13, 7, 0.90)");
+    rg.addColorStop(0.85, "rgba(24, 13, 7, 0.90)");
+    rg.addColorStop(1, "rgba(24, 13, 7, 0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = "rgba(243, 200, 82, 0.72)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(bx + 36, by); ctx.lineTo(bx + bw - 36, by); ctx.moveTo(bx + 36, by + bh); ctx.lineTo(bx + bw - 36, by + bh); ctx.stroke();
+    ctx.font = "bold 13px 'Cinzel', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe9a6";
+    ctx.fillText(window._shiftBannerText || "Doors Open — 8:00 AM", 480, by + 22);
     ctx.restore();
   }
 
@@ -877,6 +968,45 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     stepAndDrawCourtyardTraffic(ctx, dt, now, false, todId);
   }
 
+  // Living Courtyard Micro-Atmosphere: Rising Chimney Smoke, Blacksmith Forge Sparks & Dawn/Dusk Fireflies!
+  if (!SPRITE_RENDER_CFG.reducedEffects) {
+    ctx.save();
+    // 1. Soft Chimney Smoke Puffs drifting gently from the Cobalt Chicken stone chimney
+    for (let i = 0; i < 5; i++) {
+      const ph = ((now * 0.24) + i * 0.2) % 1;
+      const sx = 286 + ph * 34 + Math.sin(now * 1.4 + i * 2) * 5;
+      const sy = 86 - ph * 64;
+      const sr = 6 + ph * 14;
+      const sa = Math.sin(ph * Math.PI) * 0.22;
+      ctx.fillStyle = `rgba(224, 218, 206, ${sa.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    // 2. Flickering Blacksmith Forge Sparks when Blacksmith Lv.1+ is built
+    if (S.blacksmithLv >= 1) {
+      for (let i = 0; i < 6; i++) {
+        const sp = ((now * 1.15) + i * 0.17) % 1;
+        const fx = 668 + Math.sin(now * 4 + i * 3.1) * 14;
+        const fy = 264 - sp * 42;
+        const fa = (1 - sp) * 0.85;
+        ctx.fillStyle = `rgba(255, ${165 + Math.floor(sp * 65)}, 52, ${fa.toFixed(2)})`;
+        ctx.fillRect(Math.round(fx), Math.round(fy), 2, 2);
+      }
+    }
+    // 3. Soft Golden Fireflies hovering above the Courtyard grass & hedges at Golden/Dusk/Night/Dawn
+    if (todId === "dusk" || todId === "night" || todId === "dawn" || todId === "golden") {
+      for (let i = 0; i < 9; i++) {
+        const fx = 120 + ((i * 97) % 740) + Math.sin(now * 0.9 + i * 1.7) * 26;
+        const fy = 280 + ((i * 43) % 105) + Math.cos(now * 1.3 + i * 2.3) * 14;
+        const fa = Math.max(0, Math.sin(now * 3.2 + i * 2.1)) * 0.72;
+        if (fa > 0.08) {
+          ctx.fillStyle = `rgba(255, 240, 128, ${fa.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   // Subtle status badge overlay in top-left of Courtyard (includes Season & Time of Day!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
@@ -894,6 +1024,14 @@ function drawSanctumScene(ctx) {
   if (typeof ensureAssetLoaded === "function") {
     ensureAssetLoaded("Secret_Society_Room");
     ensureAssetLoaded("Sanctum_Table");
+    // Ensure ALL seated Inner Circle Council hero sprite sheets load immediately (zero fallback boxes!)
+    if (S && S.society && Array.isArray(S.society.active)) {
+      S.society.active.forEach(h => {
+        if (!h) return;
+        if (h.assetKey) ensureAssetLoaded(h.assetKey);
+        if (h.baseAssetKey) ensureAssetLoaded(h.baseAssetKey);
+      });
+    }
   }
   const bg = LOADED_ASSETS.Secret_Society_Room;
   const now = performance.now() * 0.001;
@@ -975,6 +1113,42 @@ function drawSanctumScene(ctx) {
   });
   q.sort((a, b) => a.footY - b.footY);
   q.forEach(item => item.draw());
+
+  // Sanctum Atmospheric Polish: Sconce Candlelight Halos, Attic Moonlight Dust & Cobalt Rose Table Shimmer!
+  if (!SPRITE_RENDER_CFG.reducedEffects) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    // Warm flickering wall sconce & overhead lantern halos
+    [[290, 200, 68], [484, 152, 74], [628, 178, 56], [740, 188, 56], [122, 268, 62]].forEach(([lx, ly, lr], li) => {
+      const fl = 0.14 + 0.04 * Math.sin(now * 6.8 + li * 2.3) + 0.02 * Math.cos(now * 11.4 + li);
+      const g = ctx.createRadialGradient(lx, ly, 3, lx, ly, lr);
+      g.addColorStop(0, `rgba(255, 198, 92, ${fl.toFixed(3)})`);
+      g.addColorStop(0.5, `rgba(255, 140, 42, ${(fl * 0.42).toFixed(3)})`);
+      g.addColorStop(1, "rgba(255, 110, 24, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+    });
+    // Subtle pulsing Cobalt-Rose shimmer over the carved center table medallion
+    const rPulse = 0.10 + 0.06 * Math.sin(now * 2.4);
+    const rg = ctx.createRadialGradient(480, 268, 4, 480, 268, 56);
+    rg.addColorStop(0, `rgba(148, 186, 255, ${rPulse.toFixed(3)})`);
+    rg.addColorStop(0.6, `rgba(182, 128, 245, ${(rPulse * 0.45).toFixed(3)})`);
+    rg.addColorStop(1, "rgba(120, 80, 210, 0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(480, 268, 56, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Soft floating attic dust motes catching moonlight near the left windows
+    ctx.save();
+    for (let i = 0; i < 12; i++) {
+      const mx = 140 + ((i * 61 + now * 7) % 340);
+      const my = 120 + ((i * 37) % 210) + Math.sin(now * 1.1 + i) * 10;
+      const ma = 0.12 + 0.10 * Math.sin(now * 2.2 + i * 1.9);
+      ctx.fillStyle = `rgba(218, 228, 255, ${ma.toFixed(3)})`;
+      ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
+    }
+    ctx.restore();
+  }
 
   if (S.week >= 51) {
     ctx.fillStyle = "rgba(22, 6, 15, 0.88)";

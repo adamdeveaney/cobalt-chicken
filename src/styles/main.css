@@ -1193,11 +1193,11 @@ canvas#game-canvas {
 /* Subtle "Now Playing" Music Ticker Pill */
 .now-playing-pill {
   position: fixed;
-  top: 54px;
-  right: 16px;
+  bottom: 14px;
+  right: 18px;
   z-index: 140;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(28, 16, 10, 0.93) 0%, rgba(15, 8, 5, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.94) 0%, rgba(15, 8, 5, 0.96) 100%);
   color: #ffe8a3;
   border: 1.5px solid rgba(212, 162, 76, 0.72);
   border-radius: 999px;
@@ -1667,7 +1667,97 @@ table.sim-table th {
   border-bottom: 1px dashed rgba(110, 74, 38, 0.35);
 }
 
+/* Title Arch Crest Emblem & Inner Footer Padding */
+.title-arch-crest {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+.title-footer-row {
+  font-size: 9.8px;
+  color: var(--muted);
+  border-top: 1px solid rgba(110, 68, 34, 0.55);
+  padding: 5px 10px 6px 10px;
+  margin: 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Balanced 2-Row Desktop HUD */
+.hud-bar {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 5px !important;
+}
+.hud-row-status, .hud-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  width: 100%;
+}
+.hud-row-status { justify-content: space-between; }
+.hud-row-actions { justify-content: space-between; }
+
+/* Smooth Modal Entrance & Crisp Micro-Animations */
+.modal-backdrop.open .modal {
+  animation: modalPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.px-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 3px;
+  flex-shrink: 0;
+}
+.px-ico svg { width: 13px; height: 13px; display: block; shape-rendering: crispEdges; }
+
+/* Upgrade / Stables / Society Visual Cards (Tier 3) */
+.upg-thumb-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.upg-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1.5px solid #8a6434;
+  background: #170e08;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.stat-mini-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #1b110a;
+  border: 1px solid #593a23;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.stat-mini-fill { height: 100%; background: linear-gradient(90deg, #d89b32, #ffe37d); }
+
 /* Mobile-edition-only controls remain hidden on the pure PC Edition */
 #btn-mobile-deck { display: none; }
+#btn-mobile-more { display: none; }
+.mobile-more-drawer { display: none; }
 .mobile-deck-bar { display: none; }
 .mobile-portrait-gate { display: none; }

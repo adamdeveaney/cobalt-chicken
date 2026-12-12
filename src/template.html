@@ -27,6 +27,14 @@
   <div class="title-frame">
     <canvas id="title-canvas" width="960" height="450"></canvas>
     <div class="title-left-panel" id="title-left-panel">
+      <div class="title-arch-crest" aria-hidden="true" title="The Cobalt Chicken">
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <circle cx="18" cy="18" r="15.5" fill="#182a4e" stroke="#f0c85c" stroke-width="2"/>
+          <circle cx="18" cy="18" r="12" fill="none" stroke="#c89b3c" stroke-width="0.9" stroke-dasharray="2 2"/>
+          <path d="M18 7 C22 10 24 14 21 18 C25 18 26 22 22 25 C20 27 16 27 14 25 C10 22 11 18 15 18 C12 14 14 10 18 7 Z" fill="#b48cf2" stroke="#2c164a" stroke-width="1.2"/>
+          <circle cx="18" cy="18" r="4" fill="#f3c852" stroke="#5a3410" stroke-width="1"/>
+        </svg>
+      </div>
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
           <div style="font-size:10px;color:var(--cyan);margin-bottom:2px;letter-spacing:0.06em;text-transform:uppercase;" id="title-time-badge">Local Lighting: Dusk</div>
@@ -60,9 +68,9 @@
         </div>
       </div>
 
-      <div style="font-size:10px;color:var(--muted);border-top:1px solid #3b2316;padding-top:6px;display:flex;justify-content:space-between;align-items:center;">
+      <div class="title-footer-row">
         <span id="meta-status-line">Clears: 0</span>
-        <span style="color:#8c745d;">v2.1 Release</span>
+        <span style="color:#8c745d;">v2.2</span>
       </div>
     </div>
   </div>
@@ -83,18 +91,15 @@
 
 <!-- ==================== MAIN GAME SHELL ==================== -->
 <div class="app-shell">
-  <!-- TOP HUD BAR -->
+  <!-- TOP HUD BAR (Balanced 2-Row Desktop + Zero-Clip Mobile Landscape Dock) -->
   <div class="hud-bar" id="hud-bar">
-    <div class="hud-group">
+    <div class="hud-group hud-row-status">
       <button class="btn sm" data-action="return-title" title="Save & Return to Title Screen">☰ Title</button>
-      <div class="stat-pill">📅 <span id="hud-calendar">Wk 1/50 • Sun</span></div>
-      <div class="stat-pill">🕰️ <span id="hud-clock">8:00 AM (Setup)</span></div>
-      <div class="stat-pill gold-pill"><span id="hud-gold-ico">🪙</span> <span id="hud-gold">75g</span></div>
-      <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico">🕵️</span> <span id="hud-intel">0</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/50 • Sun</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="clk"></span><span id="hud-clock">8:00 AM (Setup)</span></div>
+      <div class="stat-pill gold-pill"><span id="hud-gold-ico"></span> <span id="hud-gold">75g</span></div>
+      <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico"></span> <span id="hud-intel">0</span></div>
       <div class="stat-pill finale-pill" id="hud-overthrow-pill" style="display:none;">🌹 Coup: <span id="hud-overthrow">25%</span></div>
-    </div>
-
-    <div class="hud-group">
       <div class="susp-wrap" id="hud-susp-wrap" title="Regime Suspicion (10/10 = Garrison Raid Game Over)">
         <div class="susp-track-art">
           <div class="susp-slots-overlay" id="susp-bars"></div>
@@ -103,16 +108,31 @@
       </div>
       <button class="btn sm" id="btn-pause" data-action="toggle-pause" title="Pause / Resume [P]">⏸ Pause</button>
       <button class="btn sm" id="btn-audio" data-action="toggle-audio" title="Toggle Audio">🔊 Audio</button>
-      <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]">🛡️ Guild (<span id="btn-guild-cnt">1/3</span>)</button>
-      <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board">📜 Missions (<span id="btn-msn-cnt">0</span>)</button>
-      <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]">🗺️ Map</button>
+    </div>
+
+    <div class="hud-group hud-row-actions">
+      <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]"><span class="px-ico" data-px="shield"></span>Guild (<span id="btn-guild-cnt">1/3</span>)</button>
+      <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board"><span class="px-ico" data-px="scroll"></span>Missions (<span id="btn-msn-cnt">0</span>)</button>
+      <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]"><span class="px-ico" data-px="map"></span>Map</button>
       <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]">🌹 Society (<span id="btn-soc-cnt">0/5</span>)</button>
-      <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]">🍺 Chalkboard</button>
-      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]">🔨 Upgrades</button>
+      <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]"><span class="px-ico" data-px="mug"></span>Chalkboard</button>
+      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]"><span class="px-ico" data-px="hammer"></span>Upgrades</button>
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck">📋 Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
-      <button class="btn sm" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
+      <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
+      <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="More Tavern Menus">☰ More</button>
     </div>
+  </div>
+  <!-- Mobile Quick-Menu Popover (keeps Mobile Landscape top bar 100% unclipped!) -->
+  <div id="mobile-more-drawer" class="mobile-more-drawer hidden">
+    <button class="btn sm" data-action="open-modal" data-modal="modal-menu">🍺 Chalkboard</button>
+    <button class="btn gold sm" data-action="open-modal" data-modal="modal-upgrade">🔨 Upgrades</button>
+    <button class="btn sm" data-action="open-modal" data-modal="modal-map" id="mob-more-map">🗺️ Kingdom Map</button>
+    <button class="btn society sm" data-action="open-society" id="mob-more-soc">🌹 Society</button>
+    <button class="btn sm" data-action="open-modal" data-modal="modal-stables" id="mob-more-stables">🐎 Stables</button>
+    <button class="btn sm" data-action="toggle-mobile-deck">📋 Ledger Deck</button>
+    <button class="btn sm" data-action="toggle-fullscreen">⛶ Fullscreen</button>
+    <button class="btn sm" data-action="open-modal" data-modal="modal-compendium">⚙️ Settings</button>
   </div>
 
   <!-- 16:9 DIORAMA STAGE & ROOM SWITCHER -->

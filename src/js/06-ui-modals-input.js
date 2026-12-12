@@ -371,6 +371,8 @@ function dismissSystemToast() {
 
 function openModal(modalId) {
   stopBandAudition();
+  const md = document.getElementById("mobile-more-drawer");
+  if (md) md.classList.add("hidden");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   const target = document.getElementById(modalId);
   if (!target) return;
@@ -678,6 +680,40 @@ function formatShiftClock() {
   return `${h12}:00 ${suffix} (${secLeft}s)${isSimulationPaused() ? " PAUSED" : ""}`;
 }
 
+const PX_SVG_ICONS = {
+  cal:    `<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" fill="#e6cfa3" stroke="#5a3418" stroke-width="1.5"/><rect x="2" y="3" width="12" height="3.5" fill="#9c2932"/><rect x="5" y="1" width="1.5" height="3" fill="#f0c85c"/><rect x="9.5" y="1" width="1.5" height="3" fill="#f0c85c"/><rect x="4" y="8" width="2" height="2" fill="#5a3418"/><rect x="7" y="8" width="2" height="2" fill="#5a3418"/><rect x="10" y="8" width="2" height="2" fill="#5a3418"/></svg>`,
+  clk:    `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f2dfb8" stroke="#8a5a24" stroke-width="1.6"/><path d="M8 4v4l3 2" stroke="#3b1d0a" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>`,
+  shield: `<svg viewBox="0 0 16 16"><path d="M8 1.5L13.5 3.5V8C13.5 11.4 11 13.7 8 14.8C5 13.7 2.5 11.4 2.5 8V3.5L8 1.5Z" fill="#2c6fa8" stroke="#f0c85c" stroke-width="1.4"/><path d="M8 3.5V12.5M4.5 6.8H11.5" stroke="#d9f2ff" stroke-width="1.4"/></svg>`,
+  scroll: `<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="#f0d9a8" stroke="#6b411e" stroke-width="1.4"/><line x1="5" y1="5.5" x2="11" y2="5.5" stroke="#6b411e" stroke-width="1.3"/><line x1="5" y1="8.2" x2="11" y2="8.2" stroke="#6b411e" stroke-width="1.3"/><line x1="5" y1="11" x2="9" y2="11" stroke="#8f242c" stroke-width="1.4"/></svg>`,
+  map:    `<svg viewBox="0 0 16 16"><path d="M2 3.5L6 2L10 3.5L14 2V12.5L10 14L6 12.5L2 14V3.5Z" fill="#e2c288" stroke="#5e3a1a" stroke-width="1.3"/><circle cx="10.5" cy="6.5" r="1.6" fill="#a8242e"/></svg>`,
+  mug:    `<svg viewBox="0 0 16 16"><rect x="3" y="4.5" width="7.5" height="9.5" rx="1" fill="#c77b28" stroke="#4a260c" stroke-width="1.3"/><path d="M10.5 6.5H13V11H10.5" fill="none" stroke="#d49b3c" stroke-width="1.6"/><rect x="3" y="3" width="7.5" height="2.4" rx="1" fill="#fff4d6"/></svg>`,
+  hammer: `<svg viewBox="0 0 16 16"><rect x="6.5" y="6" width="2.6" height="8.5" fill="#9e6430" stroke="#3b1f0c" stroke-width="1"/><rect x="2.5" y="2.5" width="11" height="4.2" rx="0.8" fill="#8f9aa6" stroke="#2c333b" stroke-width="1.2"/></svg>`
+};
+let _displayedGold = null;
+function initPixelHudIcons() {
+  document.querySelectorAll(".px-ico[data-px]").forEach(el => {
+    const k = el.getAttribute("data-px");
+    if (PX_SVG_ICONS[k]) el.innerHTML = PX_SVG_ICONS[k];
+  });
+}
+function getHorseThumbDataUrl(isGolden) {
+  const img = LOADED_ASSETS.Horses;
+  if (!img) return "";
+  const key = isGolden ? "__horse_thumb_gold" : "__horse_thumb_bay";
+  if (window[key]) return window[key];
+  try {
+    const sw = (img.width || img.naturalWidth) / 4;
+    const sh = (img.height || img.naturalHeight) / 4;
+    const c = document.createElement("canvas");
+    c.width = 56; c.height = 56;
+    const cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = false;
+    cx.drawImage(img, 2, (isGolden ? 2 : 0) * sh + 2, sw - 4, sh - 4, 2, 2, 52, 52);
+    window[key] = c.toDataURL("image/png");
+    return window[key];
+  } catch (e) { return ""; }
+}
+
 function renderTitleScreenUI() {
   const contBtn = document.getElementById("btn-continue-run");
   const savedRaw = safeGetStorage("cobalt_chicken_active_run");
@@ -773,7 +809,8 @@ function renderHUD(force = false) {
 
   if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/50 • ${DAYS_OF_WEEK[S.dayIdx]}` : `FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
   if (clk) clk.textContent = clkStr;
-  if (gld) gld.textContent = `${S.gold}g`;
+  if (_displayedGold === null) _displayedGold = S.gold;
+  if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
   if (itl) itl.textContent = `${S.intel}`;
   const gIco = document.getElementById("hud-gold-ico");
   const iIco = document.getElementById("hud-intel-ico");
@@ -842,6 +879,12 @@ function renderHUD(force = false) {
     const hc = document.getElementById("hud-horse-cnt");
     if (hc) hc.textContent = `${S.horses.length}/6`;
   }
+  const mmMap = document.getElementById("mob-more-map");
+  const mmSoc = document.getElementById("mob-more-soc");
+  const mmStb = document.getElementById("mob-more-stables");
+  if (mmMap) mmMap.style.display = S.guildUnlocked ? "" : "none";
+  if (mmSoc) mmSoc.style.display = socUnlocked ? "" : "none";
+  if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
   const suf = S.stageBuilt ? "b" : "a";
@@ -1160,8 +1203,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(500);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights & Cavaliers</b>.</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>
       </div>`);
   }
@@ -1169,8 +1217,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(400);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths & Professors</b> at Taproom Lv.3+.</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Taproom Lv.3+.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>
       </div>`);
   } else if (S.blacksmithLv === 1 && S.taproomLv >= 3) {
@@ -1247,18 +1300,28 @@ function renderStablesModal() {
       <span style="color:var(--muted);">Sunday Market Cap: ${S.taproomLv >= 3 ? "3.0★" : "2.0★"} • 3.5★–5.0★ Breeding Only</span>
     </div>
     <div class="menu-grid" style="margin-bottom:10px;">
-      ${S.horses.map(h => `
+      ${S.horses.map(h => {
+        const thumb = getHorseThumbDataUrl(h.stars >= 4.0);
+        const pct = Math.min(100, Math.round((h.stars / 5.0) * 100));
+        return `
         <div class="menu-card">
-          <div style="display:flex;justify-content:space-between;">
-            <b>🐎 ${h.name} (${h.gender === "M" ? "♂ Stallion" : "♀ Mare"})</b>
-            <b style="color:var(--gold);">${h.stars.toFixed(1)}★</b>
+          <div class="upg-thumb-row" style="margin-bottom:5px;">
+            ${thumb ? `<img class="upg-thumb" src="${thumb}" alt="${h.name}" style="width:44px;height:44px;">` : ""}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;">
+                <b>${h.name} (${h.gender === "M" ? "♂ Stallion" : "♀ Mare"})</b>
+                <b style="color:var(--gold);">${h.stars.toFixed(1)}★</b>
+              </div>
+              <div style="color:var(--muted);font-size:10.5px;margin-top:2px;">${getHorseVal(h.stars).title} · Gen ${h.gen || 1} · Ancestors: ${getAllAncestors3Gen(h).size}</div>
+              <div class="stat-mini-bar"><div class="stat-mini-fill" style="width:${pct}%;"></div></div>
+            </div>
           </div>
-          <div style="color:var(--muted);margin:3px 0;">${getHorseVal(h.stars).title} • 3-Gen Ancestors: ${getAllAncestors3Gen(h).size}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (7d lock)" : "Ready"}</span>
-            <button class="btn warn" data-action="sell-horse" data-id="${h.id}" ${h.breeding ? "disabled" : ""}>Sell (+${h.sellPrice}g)</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (7d lock)" : "✓ Ready"}</span>
+            <button class="btn warn sm" data-action="sell-horse" data-id="${h.id}" ${h.breeding ? "disabled" : ""}>Sell (+${h.sellPrice}g)</button>
           </div>
-        </div>`).join("") || `<div class="menu-card">No horses stabled yet — purchase a Stallion and Mare below!</div>`}
+        </div>`;
+      }).join("") || `<div class="menu-card">No horses stabled yet — purchase a Stallion and Mare below!</div>`}
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
       <b>🧬 7-Day Selective Breeding (3-Gen Anti-Inbreeding Checked):</b>
@@ -1649,17 +1712,26 @@ function renderSocietyModal() {
 
   body.innerHTML = `
     ${finaleSection}${reconBox}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
       <b>🌹 Active Inner Circle (${S.society.active.length}/5 Exclusive Finale Squad)</b>
       <span style="font-size:11px;color:var(--muted);">Initiation this week: ${S.society.initiatedThisWeek ? "Used (1/1)" : "Open (0/1)"}</span>
     </div>
+    <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Inner Circle Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
     <div class="menu-grid" style="margin-bottom:10px;">
-      ${S.society.active.map(h => `
+      ${S.society.active.map(h => {
+        const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+        return `
         <div class="menu-card society-card">
-          <div style="display:flex;justify-content:space-between;"><b>Lv.${h.lv} ${h.name} (${h.clsId})</b><span style="color:var(--cyan);">${h.restDays > 0 ? "Resting (1d)" : (h.injuredDays > 0 ? `Injured (${h.injuredDays}d)` : (h.missionId ? "On Mission" : "Ready"))}</span></div>
-          <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
-          ${S.week <= 50 ? `<button class="btn" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
-        </div>`).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;">
+            ${pUrl ? `<img src="${pUrl}" alt="${h.name}" class="msn-hero-portrait" style="width:42px;height:42px;" />` : ""}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span></b><span style="color:var(--cyan);font-size:10.5px;">${h.restDays > 0 ? "Resting (1d)" : (h.injuredDays > 0 ? `Injured (${h.injuredDays}d)` : (h.missionId ? "On Mission" : "✓ Ready"))}</span></div>
+              <div style="margin-top:4px;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
+            </div>
+          </div>
+          ${S.week <= 50 ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
+        </div>`;
+      }).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
     </div>
     ${S.week <= 50 && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
@@ -2269,7 +2341,14 @@ function bindAllEvents() {
           toggleMobileFullscreen();
         }
         break;
+      case "toggle-mobile-more": {
+        const md = document.getElementById("mobile-more-drawer");
+        if (md) md.classList.toggle("hidden");
+        break;
+      }
       case "toggle-mobile-deck": {
+        const md = document.getElementById("mobile-more-drawer");
+        if (md) md.classList.add("hidden");
         const dg = document.getElementById("deck-grid");
         if (dg) dg.classList.toggle("mobile-deck-open");
         break;
@@ -2606,6 +2685,17 @@ function mainLoop(now) {
       }
       SoundEngine.stepMusic(dt);
       renderGameCanvas(dt);
+      // Smooth Rolling Gold Counter juice!
+      if (_displayedGold === null) _displayedGold = S.gold;
+      else if (Math.abs(_displayedGold - S.gold) > 0.25) {
+        _displayedGold += (S.gold - _displayedGold) * Math.min(1, dt * 11);
+        const gEl = document.getElementById("hud-gold");
+        if (gEl) gEl.textContent = `${Math.round(_displayedGold)}g`;
+      } else if (_displayedGold !== S.gold) {
+        _displayedGold = S.gold;
+        const gEl = document.getElementById("hud-gold");
+        if (gEl) gEl.textContent = `${S.gold}g`;
+      }
       renderHUD(false); // Dirty-checked: updates DOM only when displayed values change!
     }
   } catch (err) {
@@ -2617,6 +2707,7 @@ function mainLoop(now) {
 function boot() {
   try {
     isLocalStorageAvailable();
+    initPixelHudIcons();
     loadMetaProfile();
     loadSavedCoords();
     bindAllEvents();

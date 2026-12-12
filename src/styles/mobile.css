@@ -413,9 +413,60 @@ canvas#game-canvas {
 .tut-footer { margin-top: 7px !important; padding-top: 6px !important; }
 .now-playing-pill {
   top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
+  bottom: auto !important;
   right: max(8px, env(safe-area-inset-right)) !important;
   font-size: 10px !important;
   padding: 3px 9px !important;
+}
+.title-arch-crest { display: none !important; }
+/* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
+.hud-bar {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  gap: 4px !important;
+}
+.hud-row-status, .hud-row-actions {
+  width: auto !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+}
+/* Hide secondary desktop buttons in the mobile top ribbon; accessible via 1-tap ☰ More drawer! */
+.mobile-edition #btn-map,
+.mobile-edition #btn-society,
+.mobile-edition #btn-chalkboard,
+.mobile-edition #btn-upgrades,
+.mobile-edition #btn-mobile-deck,
+.mobile-edition #btn-fullscreen,
+.mobile-edition #btn-settings { display: none !important; }
+.mobile-edition #btn-mobile-more { display: inline-flex !important; }
+.mobile-edition .mobile-more-drawer {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  position: fixed;
+  top: max(36px, calc(env(safe-area-inset-top) + 34px));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 95;
+  background: linear-gradient(180deg, rgba(30, 18, 11, 0.97) 0%, rgba(16, 9, 5, 0.98) 100%);
+  border: 1.5px solid #d4a24c;
+  border-radius: 9px;
+  padding: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+}
+.mobile-edition .mobile-more-drawer.hidden { display: none !important; }
+.mobile-edition .mobile-more-drawer .btn {
+  border-image: none !important;
+  border: 1.5px solid #9e6b32;
+  background: linear-gradient(180deg, rgba(78, 46, 22, 0.95) 0%, rgba(40, 22, 10, 0.96) 100%);
+  border-radius: 5px;
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 11px;
+  justify-content: flex-start;
 }
 .overprice-alert {
   top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;

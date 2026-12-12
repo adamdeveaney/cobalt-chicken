@@ -884,6 +884,9 @@ function startServiceShift() {
   holdState.active = false;
   holdState.latched = false;
   addLog(`Doors opened at 8:00 AM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  const bandObj = (isWeekendBandActive() && S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
+  window._shiftBannerText = `☀️ Week ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}${bandObj ? ` — 🎸 ${bandObj.name} Live!` : " — Doors Open!"}`;
+  window._shiftBannerTimer = 2.6;
   checkAllAchievements();
   saveActiveRun();
 }

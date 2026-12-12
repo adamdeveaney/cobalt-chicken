@@ -1211,11 +1211,11 @@ canvas#game-canvas {
 /* Subtle "Now Playing" Music Ticker Pill */
 .now-playing-pill {
   position: fixed;
-  top: 54px;
-  right: 16px;
+  bottom: 14px;
+  right: 18px;
   z-index: 140;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(28, 16, 10, 0.93) 0%, rgba(15, 8, 5, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.94) 0%, rgba(15, 8, 5, 0.96) 100%);
   color: #ffe8a3;
   border: 1.5px solid rgba(212, 162, 76, 0.72);
   border-radius: 999px;
@@ -1685,8 +1685,98 @@ table.sim-table th {
   border-bottom: 1px dashed rgba(110, 74, 38, 0.35);
 }
 
+/* Title Arch Crest Emblem & Inner Footer Padding */
+.title-arch-crest {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+.title-footer-row {
+  font-size: 9.8px;
+  color: var(--muted);
+  border-top: 1px solid rgba(110, 68, 34, 0.55);
+  padding: 5px 10px 6px 10px;
+  margin: 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Balanced 2-Row Desktop HUD */
+.hud-bar {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 5px !important;
+}
+.hud-row-status, .hud-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  width: 100%;
+}
+.hud-row-status { justify-content: space-between; }
+.hud-row-actions { justify-content: space-between; }
+
+/* Smooth Modal Entrance & Crisp Micro-Animations */
+.modal-backdrop.open .modal {
+  animation: modalPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.px-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 3px;
+  flex-shrink: 0;
+}
+.px-ico svg { width: 13px; height: 13px; display: block; shape-rendering: crispEdges; }
+
+/* Upgrade / Stables / Society Visual Cards (Tier 3) */
+.upg-thumb-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.upg-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1.5px solid #8a6434;
+  background: #170e08;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.stat-mini-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #1b110a;
+  border: 1px solid #593a23;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.stat-mini-fill { height: 100%; background: linear-gradient(90deg, #d89b32, #ffe37d); }
+
 /* Mobile-edition-only controls remain hidden on the pure PC Edition */
 #btn-mobile-deck { display: none; }
+#btn-mobile-more { display: none; }
+.mobile-more-drawer { display: none; }
 .mobile-deck-bar { display: none; }
 .mobile-portrait-gate { display: none; }
 
@@ -2105,9 +2195,60 @@ canvas#game-canvas {
 .tut-footer { margin-top: 7px !important; padding-top: 6px !important; }
 .now-playing-pill {
   top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
+  bottom: auto !important;
   right: max(8px, env(safe-area-inset-right)) !important;
   font-size: 10px !important;
   padding: 3px 9px !important;
+}
+.title-arch-crest { display: none !important; }
+/* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
+.hud-bar {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  gap: 4px !important;
+}
+.hud-row-status, .hud-row-actions {
+  width: auto !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+}
+/* Hide secondary desktop buttons in the mobile top ribbon; accessible via 1-tap ☰ More drawer! */
+.mobile-edition #btn-map,
+.mobile-edition #btn-society,
+.mobile-edition #btn-chalkboard,
+.mobile-edition #btn-upgrades,
+.mobile-edition #btn-mobile-deck,
+.mobile-edition #btn-fullscreen,
+.mobile-edition #btn-settings { display: none !important; }
+.mobile-edition #btn-mobile-more { display: inline-flex !important; }
+.mobile-edition .mobile-more-drawer {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  position: fixed;
+  top: max(36px, calc(env(safe-area-inset-top) + 34px));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 95;
+  background: linear-gradient(180deg, rgba(30, 18, 11, 0.97) 0%, rgba(16, 9, 5, 0.98) 100%);
+  border: 1.5px solid #d4a24c;
+  border-radius: 9px;
+  padding: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+}
+.mobile-edition .mobile-more-drawer.hidden { display: none !important; }
+.mobile-edition .mobile-more-drawer .btn {
+  border-image: none !important;
+  border: 1.5px solid #9e6b32;
+  background: linear-gradient(180deg, rgba(78, 46, 22, 0.95) 0%, rgba(40, 22, 10, 0.96) 100%);
+  border-radius: 5px;
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 11px;
+  justify-content: flex-start;
 }
 .overprice-alert {
   top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
@@ -2131,6 +2272,14 @@ canvas#game-canvas {
   <div class="title-frame">
     <canvas id="title-canvas" width="960" height="450"></canvas>
     <div class="title-left-panel" id="title-left-panel">
+      <div class="title-arch-crest" aria-hidden="true" title="The Cobalt Chicken">
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <circle cx="18" cy="18" r="15.5" fill="#182a4e" stroke="#f0c85c" stroke-width="2"/>
+          <circle cx="18" cy="18" r="12" fill="none" stroke="#c89b3c" stroke-width="0.9" stroke-dasharray="2 2"/>
+          <path d="M18 7 C22 10 24 14 21 18 C25 18 26 22 22 25 C20 27 16 27 14 25 C10 22 11 18 15 18 C12 14 14 10 18 7 Z" fill="#b48cf2" stroke="#2c164a" stroke-width="1.2"/>
+          <circle cx="18" cy="18" r="4" fill="#f3c852" stroke="#5a3410" stroke-width="1"/>
+        </svg>
+      </div>
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
           <div style="font-size:10px;color:var(--cyan);margin-bottom:2px;letter-spacing:0.06em;text-transform:uppercase;" id="title-time-badge">Local Lighting: Dusk</div>
@@ -2164,9 +2313,9 @@ canvas#game-canvas {
         </div>
       </div>
 
-      <div style="font-size:10px;color:var(--muted);border-top:1px solid #3b2316;padding-top:6px;display:flex;justify-content:space-between;align-items:center;">
+      <div class="title-footer-row">
         <span id="meta-status-line">Clears: 0</span>
-        <span style="color:#8c745d;">v2.1 Release</span>
+        <span style="color:#8c745d;">v2.2</span>
       </div>
     </div>
   </div>
@@ -2187,18 +2336,15 @@ canvas#game-canvas {
 
 <!-- ==================== MAIN GAME SHELL ==================== -->
 <div class="app-shell">
-  <!-- TOP HUD BAR -->
+  <!-- TOP HUD BAR (Balanced 2-Row Desktop + Zero-Clip Mobile Landscape Dock) -->
   <div class="hud-bar" id="hud-bar">
-    <div class="hud-group">
+    <div class="hud-group hud-row-status">
       <button class="btn sm" data-action="return-title" title="Save & Return to Title Screen">☰ Title</button>
-      <div class="stat-pill">📅 <span id="hud-calendar">Wk 1/50 • Sun</span></div>
-      <div class="stat-pill">🕰️ <span id="hud-clock">8:00 AM (Setup)</span></div>
-      <div class="stat-pill gold-pill"><span id="hud-gold-ico">🪙</span> <span id="hud-gold">75g</span></div>
-      <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico">🕵️</span> <span id="hud-intel">0</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/50 • Sun</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="clk"></span><span id="hud-clock">8:00 AM (Setup)</span></div>
+      <div class="stat-pill gold-pill"><span id="hud-gold-ico"></span> <span id="hud-gold">75g</span></div>
+      <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico"></span> <span id="hud-intel">0</span></div>
       <div class="stat-pill finale-pill" id="hud-overthrow-pill" style="display:none;">🌹 Coup: <span id="hud-overthrow">25%</span></div>
-    </div>
-
-    <div class="hud-group">
       <div class="susp-wrap" id="hud-susp-wrap" title="Regime Suspicion (10/10 = Garrison Raid Game Over)">
         <div class="susp-track-art">
           <div class="susp-slots-overlay" id="susp-bars"></div>
@@ -2207,16 +2353,31 @@ canvas#game-canvas {
       </div>
       <button class="btn sm" id="btn-pause" data-action="toggle-pause" title="Pause / Resume [P]">⏸ Pause</button>
       <button class="btn sm" id="btn-audio" data-action="toggle-audio" title="Toggle Audio">🔊 Audio</button>
-      <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]">🛡️ Guild (<span id="btn-guild-cnt">1/3</span>)</button>
-      <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board">📜 Missions (<span id="btn-msn-cnt">0</span>)</button>
-      <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]">🗺️ Map</button>
+    </div>
+
+    <div class="hud-group hud-row-actions">
+      <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]"><span class="px-ico" data-px="shield"></span>Guild (<span id="btn-guild-cnt">1/3</span>)</button>
+      <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board"><span class="px-ico" data-px="scroll"></span>Missions (<span id="btn-msn-cnt">0</span>)</button>
+      <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]"><span class="px-ico" data-px="map"></span>Map</button>
       <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]">🌹 Society (<span id="btn-soc-cnt">0/5</span>)</button>
-      <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]">🍺 Chalkboard</button>
-      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]">🔨 Upgrades</button>
+      <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]"><span class="px-ico" data-px="mug"></span>Chalkboard</button>
+      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]"><span class="px-ico" data-px="hammer"></span>Upgrades</button>
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck">📋 Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
-      <button class="btn sm" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
+      <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools">⚙️ Settings</button>
+      <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="More Tavern Menus">☰ More</button>
     </div>
+  </div>
+  <!-- Mobile Quick-Menu Popover (keeps Mobile Landscape top bar 100% unclipped!) -->
+  <div id="mobile-more-drawer" class="mobile-more-drawer hidden">
+    <button class="btn sm" data-action="open-modal" data-modal="modal-menu">🍺 Chalkboard</button>
+    <button class="btn gold sm" data-action="open-modal" data-modal="modal-upgrade">🔨 Upgrades</button>
+    <button class="btn sm" data-action="open-modal" data-modal="modal-map" id="mob-more-map">🗺️ Kingdom Map</button>
+    <button class="btn society sm" data-action="open-society" id="mob-more-soc">🌹 Society</button>
+    <button class="btn sm" data-action="open-modal" data-modal="modal-stables" id="mob-more-stables">🐎 Stables</button>
+    <button class="btn sm" data-action="toggle-mobile-deck">📋 Ledger Deck</button>
+    <button class="btn sm" data-action="toggle-fullscreen">⛶ Fullscreen</button>
+    <button class="btn sm" data-action="open-modal" data-modal="modal-compendium">⚙️ Settings</button>
   </div>
 
   <!-- 16:9 DIORAMA STAGE & ROOM SWITCHER -->
@@ -6814,6 +6975,9 @@ function startServiceShift() {
   holdState.active = false;
   holdState.latched = false;
   addLog(`Doors opened at 8:00 AM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  const bandObj = (isWeekendBandActive() && S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
+  window._shiftBannerText = `☀️ Week ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}${bandObj ? ` — 🎸 ${bandObj.name} Live!` : " — Doors Open!"}`;
+  window._shiftBannerTimer = 2.6;
   checkAllAchievements();
   saveActiveRun();
 }
@@ -8753,7 +8917,12 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
   if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
-  const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+  const baseFallbackKey = (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+  if (typeof ensureAssetLoaded === "function") {
+    if (assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
+    if (baseFallbackKey && baseFallbackKey !== assetKey && !LOADED_ASSETS[baseFallbackKey]) ensureAssetLoaded(baseFallbackKey);
+  }
+  const resolvedKey = LOADED_ASSETS[assetKey] ? assetKey : baseFallbackKey;
   const rawImg = LOADED_ASSETS[resolvedKey];
   const img = (rawImg && variant && typeof getVariantSprite === "function") ? getVariantSprite(resolvedKey, rawImg, variant) : rawImg;
   const { row, flip } = clockToRowAndFlip(clock);
@@ -9233,93 +9402,128 @@ function drawTaproomScene(ctx, dt) {
           ctx.stroke();
           ctx.restore();
         }
-        drawCharacterSprite(ctx, p.assetKey, p.x, drawY, p.clock, p.state, idx + 40, 0.96, isSel);
+        const drinkBob = (p.state === "drinking") ? Math.sin(now * 6 + idx) * -1.2 : 0;
+        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, isSel);
         if (p.state === "waiting") {
-          const ratio = Math.max(0, p.patience / p.maxPatience);
-          const barW = 36;
-          const bx = Math.round(p.x - barW / 2);
-          const by = Math.round(drawY - SPRITE_RENDER_CFG.renderHeight - 10);
+          const ratio = Math.max(0, Math.min(1, p.patience / p.maxPatience));
+          const medR = p.isSoldier ? 16 : 14.5;
+          const bob = Math.sin(now * 3.8 + idx) * 1.3;
+          const mx = Math.round(p.x);
+          const my = Math.round(drawY - SPRITE_RENDER_CFG.renderHeight - 17 + bob);
+          const pCol = ratio >= 0.50 ? "#4ce07a" : (ratio >= 0.25 ? "#f5cb52" : "#ff4444");
 
-          // Parchment Order Bubble above head
-          const bubW = p.isSoldier ? 40 : 28;
-          const bubH = 24;
-          const bubX = Math.round(p.x - bubW / 2);
-          const bubY = by - bubH - 3;
-          ctx.fillStyle = p.isSoldier ? "rgba(62, 14, 18, 0.94)" : "rgba(248, 238, 214, 0.95)";
-          ctx.strokeStyle = p.isSoldier ? "#ff6b6b" : "#5c361d";
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(bubX, bubY, bubW, bubH);
-          ctx.strokeRect(bubX, bubY, bubW, bubH);
+          ctx.save();
+          // Grounded soft drop shadow + small pointer tail below medallion
+          ctx.fillStyle = "rgba(8, 4, 2, 0.55)";
+          ctx.beginPath();
+          ctx.arc(mx, my + 2, medR + 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = p.isSoldier ? "#4a1016" : (p.vipId ? "#3e2709" : "#5c361d");
+          ctx.beginPath();
+          ctx.moveTo(mx - 4, my + medR - 1);
+          ctx.lineTo(mx, my + medR + 5);
+          ctx.lineTo(mx + 4, my + medR - 1);
+          ctx.closePath();
+          ctx.fill();
 
+          // Medallion body (warm parchment gradient for guests, deep crimson for Regime Soldiers)
+          const bgG = ctx.createRadialGradient(mx - 3, my - 4, 2, mx, my, medR);
+          if (p.isSoldier) {
+            bgG.addColorStop(0, "#6e1b22");
+            bgG.addColorStop(1, "#2f090d");
+          } else if (p.vipId) {
+            bgG.addColorStop(0, "#fff8db");
+            bgG.addColorStop(1, "#e8c87a");
+          } else {
+            bgG.addColorStop(0, "#fdf5df");
+            bgG.addColorStop(1, "#dfc696");
+          }
+          ctx.fillStyle = bgG;
+          ctx.beginPath();
+          ctx.arc(mx, my, medR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Integrated Circular Patience Track & Color-Shifting Rim Arc!
+          ctx.strokeStyle = "rgba(18, 9, 4, 0.85)";
+          ctx.lineWidth = 3.6;
+          ctx.beginPath();
+          ctx.arc(mx, my, medR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(mx, my, medR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.stroke();
+
+          // Crisp Drink/Food Icon centered inside medallion
           const it = MENU_ITEMS.find(m => m.id === p.orderId);
           const icoIdx = p.isSwill ? UI_ICON_IDX.swill : (it ? it.iconIdx : UI_ICON_IDX.swill);
-          if (p.isSoldier) {
-            drawItemIconCanvas(ctx, UI_ICON_IDX.suspicion, p.x - 9, bubY + 12, 16);
-            drawItemIconCanvas(ctx, icoIdx, p.x + 9, bubY + 12, 17);
-          } else if (!drawItemIconCanvas(ctx, icoIdx, p.x, bubY + 12, 19)) {
+          if (!drawItemIconCanvas(ctx, icoIdx, mx, my + 0.5, 19)) {
             ctx.font = "bold 12px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillStyle = "#1b0f0a";
-            ctx.fillText(it ? it.emoji : "🪣", p.x, bubY + 16);
+            ctx.fillStyle = p.isSoldier ? "#ffe8a3" : "#1b0f0a";
+            ctx.fillText(it ? it.emoji : "🪣", mx, my + 4);
           }
 
-          // Crisp Patience Bar + Color-Coded Patience Ring & Pulsing Red Banner / VIP Gold Crest!
-          const pCol = ratio >= 0.50 ? "#45c86b" : (ratio >= 0.25 ? "#f3c852" : "#ff4444");
-          if (p.vipId) {
-            const vPulse = 0.78 + 0.22 * Math.sin(now * 6);
-            ctx.save();
-            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
-            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.3;
-            ctx.fillRect(p.x - 19, bubY - 15, 38, 13);
-            ctx.strokeRect(p.x - 19, bubY - 15, 38, 13);
-            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("★ VIP", p.x, bubY - 5);
-            ctx.restore();
+          // Gentle rising steam wisps above hot food & cider orders!
+          if (!SPRITE_RENDER_CFG.reducedEffects && it && (it.cat === "food" || it.id === "spiced_cider")) {
+            const stPhase = (now * 1.8 + idx) % 1;
+            ctx.strokeStyle = `rgba(255, 248, 232, ${((1 - stPhase) * 0.55).toFixed(2)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(mx - 3, my - medR - 1 - stPhase * 7);
+            ctx.quadraticCurveTo(mx - 5, my - medR - 5 - stPhase * 7, mx - 2, my - medR - 9 - stPhase * 7);
+            ctx.stroke();
           }
-          if (p.isSoldier) {
-            const pulse = 0.65 + 0.35 * Math.sin(now * 8);
-            ctx.save();
+
+          // Angry impatience puff when patience < 25%!
+          if (ratio < 0.25 && !SPRITE_RENDER_CFG.reducedEffects) {
+            const puffA = 0.55 + 0.45 * Math.sin(now * 12 + idx);
+            ctx.fillStyle = `rgba(255, 86, 86, ${puffA.toFixed(2)})`;
+            ctx.font = "bold 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("💢", mx + medR + 4, my - medR + 4);
+          }
+
+          // VIP Gold Crown Tag OR Pulsing Crimson Soldier Shield Crest perched cleanly on top rim
+          if (p.vipId) {
+            const vPulse = 0.82 + 0.18 * Math.sin(now * 6);
+            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
+            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - 17, my - medR - 13, 34, 12, 4);
+            else ctx.rect(mx - 17, my - medR - 13, 34, 12);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 8.5px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("★ VIP", mx, my - medR - 4);
+          } else if (p.isSoldier) {
+            const pulse = 0.70 + 0.30 * Math.sin(now * 8);
             ctx.fillStyle = `rgba(220, 32, 48, ${pulse.toFixed(2)})`;
             ctx.beginPath();
-            ctx.moveTo(p.x, bubY - 12);
-            ctx.lineTo(p.x + 7, bubY - 8);
-            ctx.lineTo(p.x + 5, bubY - 1);
-            ctx.lineTo(p.x, bubY + 2);
-            ctx.lineTo(p.x - 5, bubY - 1);
-            ctx.lineTo(p.x - 7, bubY - 8);
+            ctx.moveTo(mx, my - medR - 11);
+            ctx.lineTo(mx + 6.5, my - medR - 7);
+            ctx.lineTo(mx + 4.8, my - medR - 1);
+            ctx.lineTo(mx, my - medR + 2);
+            ctx.lineTo(mx - 4.8, my - medR - 1);
+            ctx.lineTo(mx - 6.5, my - medR - 7);
             ctx.closePath();
             ctx.fill();
             ctx.strokeStyle = "#ffe08a";
             ctx.lineWidth = 1;
             ctx.stroke();
-            ctx.restore();
           }
-          // Mini circular patience ring beside the bar for instant peripheral scanning
-          ctx.save();
-          ctx.strokeStyle = "rgba(10,5,3,0.85)";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(bx - 7, by + 2, 5.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = pCol;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(bx - 7, by + 2, 5.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-          ctx.stroke();
           ctx.restore();
-
-          // Patience bar
-          ctx.fillStyle = "rgba(10, 5, 3, 0.92)";
-          ctx.fillRect(bx - 1, by - 1, barW + 2, 6);
-          ctx.fillStyle = pCol;
-          ctx.fillRect(bx, by, Math.round(barW * ratio), 4);
         } else if (p.bubbleText) {
+          ctx.save();
           ctx.font = "bold 11px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillStyle = "rgba(0,0,0,0.8)";
+          ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - 5);
           ctx.fillStyle = "#ffe58f";
           ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - 6);
+          ctx.restore();
         }
       }
     });
@@ -9365,6 +9569,57 @@ function drawTaproomScene(ctx, dt) {
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = hGlow;
     ctx.fillRect(0, 0, 460, 450);
+
+    // Subtle warm wall-lantern bloom along upper sconces & back booth
+    [[378, 128, 65], [534, 124, 65], [812, 224, 72]].forEach(([lx, ly, lr], li) => {
+      const lp = 0.065 + 0.02 * Math.sin(now * 5.2 + li * 2.1) + dayFrac * 0.05;
+      const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, lr);
+      lg.addColorStop(0, `rgba(255, 210, 112, ${lp.toFixed(3)})`);
+      lg.addColorStop(1, "rgba(255, 150, 40, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // Dynamic Danger Crimson Vignette (Suspicion >= 7) or Warm Golden Last-Call Vignette!
+    const effSusp = (typeof getEffectiveSuspicion === "function") ? getEffectiveSuspicion() : (S.suspicion || 0);
+    if (effSusp >= 7) {
+      const dPulse = 0.14 + 0.09 * Math.sin(now * 5.5);
+      const vg = ctx.createRadialGradient(480, 225, 260, 480, 225, 560);
+      vg.addColorStop(0, "rgba(180, 14, 24, 0)");
+      vg.addColorStop(1, `rgba(185, 16, 28, ${dPulse.toFixed(3)})`);
+      ctx.save(); ctx.fillStyle = vg; ctx.fillRect(0, 0, 960, 450); ctx.restore();
+    } else if (S.phase === "service" && S.lastCallRung) {
+      const gPulse = 0.11 + 0.05 * Math.sin(now * 4.5);
+      const vg = ctx.createRadialGradient(480, 225, 280, 480, 225, 560);
+      vg.addColorStop(0, "rgba(255, 196, 62, 0)");
+      vg.addColorStop(1, `rgba(240, 162, 34, ${gPulse.toFixed(3)})`);
+      ctx.save(); ctx.fillStyle = vg; ctx.fillRect(0, 0, 960, 450); ctx.restore();
+    }
+  }
+
+  // Animated Shift-Start Cinematic Ribbon (sweeps cleanly across top of canvas on Open Tavern!)
+  if (typeof window._shiftBannerTimer === "number" && window._shiftBannerTimer > 0) {
+    window._shiftBannerTimer = Math.max(0, window._shiftBannerTimer - dt);
+    const t = window._shiftBannerTimer;
+    const alpha = t > 2.2 ? (2.6 - t) / 0.4 : (t < 0.55 ? t / 0.55 : 1);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    const bw = 420, bh = 34, bx = 270, by = 42;
+    const rg = ctx.createLinearGradient(bx, by, bx + bw, by);
+    rg.addColorStop(0, "rgba(24, 13, 7, 0)");
+    rg.addColorStop(0.15, "rgba(24, 13, 7, 0.90)");
+    rg.addColorStop(0.85, "rgba(24, 13, 7, 0.90)");
+    rg.addColorStop(1, "rgba(24, 13, 7, 0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = "rgba(243, 200, 82, 0.72)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(bx + 36, by); ctx.lineTo(bx + bw - 36, by); ctx.moveTo(bx + 36, by + bh); ctx.lineTo(bx + bw - 36, by + bh); ctx.stroke();
+    ctx.font = "bold 13px 'Cinzel', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe9a6";
+    ctx.fillText(window._shiftBannerText || "Doors Open — 8:00 AM", 480, by + 22);
     ctx.restore();
   }
 
@@ -9573,6 +9828,45 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     stepAndDrawCourtyardTraffic(ctx, dt, now, false, todId);
   }
 
+  // Living Courtyard Micro-Atmosphere: Rising Chimney Smoke, Blacksmith Forge Sparks & Dawn/Dusk Fireflies!
+  if (!SPRITE_RENDER_CFG.reducedEffects) {
+    ctx.save();
+    // 1. Soft Chimney Smoke Puffs drifting gently from the Cobalt Chicken stone chimney
+    for (let i = 0; i < 5; i++) {
+      const ph = ((now * 0.24) + i * 0.2) % 1;
+      const sx = 286 + ph * 34 + Math.sin(now * 1.4 + i * 2) * 5;
+      const sy = 86 - ph * 64;
+      const sr = 6 + ph * 14;
+      const sa = Math.sin(ph * Math.PI) * 0.22;
+      ctx.fillStyle = `rgba(224, 218, 206, ${sa.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    // 2. Flickering Blacksmith Forge Sparks when Blacksmith Lv.1+ is built
+    if (S.blacksmithLv >= 1) {
+      for (let i = 0; i < 6; i++) {
+        const sp = ((now * 1.15) + i * 0.17) % 1;
+        const fx = 668 + Math.sin(now * 4 + i * 3.1) * 14;
+        const fy = 264 - sp * 42;
+        const fa = (1 - sp) * 0.85;
+        ctx.fillStyle = `rgba(255, ${165 + Math.floor(sp * 65)}, 52, ${fa.toFixed(2)})`;
+        ctx.fillRect(Math.round(fx), Math.round(fy), 2, 2);
+      }
+    }
+    // 3. Soft Golden Fireflies hovering above the Courtyard grass & hedges at Golden/Dusk/Night/Dawn
+    if (todId === "dusk" || todId === "night" || todId === "dawn" || todId === "golden") {
+      for (let i = 0; i < 9; i++) {
+        const fx = 120 + ((i * 97) % 740) + Math.sin(now * 0.9 + i * 1.7) * 26;
+        const fy = 280 + ((i * 43) % 105) + Math.cos(now * 1.3 + i * 2.3) * 14;
+        const fa = Math.max(0, Math.sin(now * 3.2 + i * 2.1)) * 0.72;
+        if (fa > 0.08) {
+          ctx.fillStyle = `rgba(255, 240, 128, ${fa.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   // Subtle status badge overlay in top-left of Courtyard (includes Season & Time of Day!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
@@ -9590,6 +9884,14 @@ function drawSanctumScene(ctx) {
   if (typeof ensureAssetLoaded === "function") {
     ensureAssetLoaded("Secret_Society_Room");
     ensureAssetLoaded("Sanctum_Table");
+    // Ensure ALL seated Inner Circle Council hero sprite sheets load immediately (zero fallback boxes!)
+    if (S && S.society && Array.isArray(S.society.active)) {
+      S.society.active.forEach(h => {
+        if (!h) return;
+        if (h.assetKey) ensureAssetLoaded(h.assetKey);
+        if (h.baseAssetKey) ensureAssetLoaded(h.baseAssetKey);
+      });
+    }
   }
   const bg = LOADED_ASSETS.Secret_Society_Room;
   const now = performance.now() * 0.001;
@@ -9671,6 +9973,42 @@ function drawSanctumScene(ctx) {
   });
   q.sort((a, b) => a.footY - b.footY);
   q.forEach(item => item.draw());
+
+  // Sanctum Atmospheric Polish: Sconce Candlelight Halos, Attic Moonlight Dust & Cobalt Rose Table Shimmer!
+  if (!SPRITE_RENDER_CFG.reducedEffects) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    // Warm flickering wall sconce & overhead lantern halos
+    [[290, 200, 68], [484, 152, 74], [628, 178, 56], [740, 188, 56], [122, 268, 62]].forEach(([lx, ly, lr], li) => {
+      const fl = 0.14 + 0.04 * Math.sin(now * 6.8 + li * 2.3) + 0.02 * Math.cos(now * 11.4 + li);
+      const g = ctx.createRadialGradient(lx, ly, 3, lx, ly, lr);
+      g.addColorStop(0, `rgba(255, 198, 92, ${fl.toFixed(3)})`);
+      g.addColorStop(0.5, `rgba(255, 140, 42, ${(fl * 0.42).toFixed(3)})`);
+      g.addColorStop(1, "rgba(255, 110, 24, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+    });
+    // Subtle pulsing Cobalt-Rose shimmer over the carved center table medallion
+    const rPulse = 0.10 + 0.06 * Math.sin(now * 2.4);
+    const rg = ctx.createRadialGradient(480, 268, 4, 480, 268, 56);
+    rg.addColorStop(0, `rgba(148, 186, 255, ${rPulse.toFixed(3)})`);
+    rg.addColorStop(0.6, `rgba(182, 128, 245, ${(rPulse * 0.45).toFixed(3)})`);
+    rg.addColorStop(1, "rgba(120, 80, 210, 0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(480, 268, 56, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Soft floating attic dust motes catching moonlight near the left windows
+    ctx.save();
+    for (let i = 0; i < 12; i++) {
+      const mx = 140 + ((i * 61 + now * 7) % 340);
+      const my = 120 + ((i * 37) % 210) + Math.sin(now * 1.1 + i) * 10;
+      const ma = 0.12 + 0.10 * Math.sin(now * 2.2 + i * 1.9);
+      ctx.fillStyle = `rgba(218, 228, 255, ${ma.toFixed(3)})`;
+      ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
+    }
+    ctx.restore();
+  }
 
   if (S.week >= 51) {
     ctx.fillStyle = "rgba(22, 6, 15, 0.88)";
@@ -10897,6 +11235,8 @@ function dismissSystemToast() {
 
 function openModal(modalId) {
   stopBandAudition();
+  const md = document.getElementById("mobile-more-drawer");
+  if (md) md.classList.add("hidden");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   const target = document.getElementById(modalId);
   if (!target) return;
@@ -11204,6 +11544,40 @@ function formatShiftClock() {
   return `${h12}:00 ${suffix} (${secLeft}s)${isSimulationPaused() ? " PAUSED" : ""}`;
 }
 
+const PX_SVG_ICONS = {
+  cal:    `<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" fill="#e6cfa3" stroke="#5a3418" stroke-width="1.5"/><rect x="2" y="3" width="12" height="3.5" fill="#9c2932"/><rect x="5" y="1" width="1.5" height="3" fill="#f0c85c"/><rect x="9.5" y="1" width="1.5" height="3" fill="#f0c85c"/><rect x="4" y="8" width="2" height="2" fill="#5a3418"/><rect x="7" y="8" width="2" height="2" fill="#5a3418"/><rect x="10" y="8" width="2" height="2" fill="#5a3418"/></svg>`,
+  clk:    `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f2dfb8" stroke="#8a5a24" stroke-width="1.6"/><path d="M8 4v4l3 2" stroke="#3b1d0a" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>`,
+  shield: `<svg viewBox="0 0 16 16"><path d="M8 1.5L13.5 3.5V8C13.5 11.4 11 13.7 8 14.8C5 13.7 2.5 11.4 2.5 8V3.5L8 1.5Z" fill="#2c6fa8" stroke="#f0c85c" stroke-width="1.4"/><path d="M8 3.5V12.5M4.5 6.8H11.5" stroke="#d9f2ff" stroke-width="1.4"/></svg>`,
+  scroll: `<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="#f0d9a8" stroke="#6b411e" stroke-width="1.4"/><line x1="5" y1="5.5" x2="11" y2="5.5" stroke="#6b411e" stroke-width="1.3"/><line x1="5" y1="8.2" x2="11" y2="8.2" stroke="#6b411e" stroke-width="1.3"/><line x1="5" y1="11" x2="9" y2="11" stroke="#8f242c" stroke-width="1.4"/></svg>`,
+  map:    `<svg viewBox="0 0 16 16"><path d="M2 3.5L6 2L10 3.5L14 2V12.5L10 14L6 12.5L2 14V3.5Z" fill="#e2c288" stroke="#5e3a1a" stroke-width="1.3"/><circle cx="10.5" cy="6.5" r="1.6" fill="#a8242e"/></svg>`,
+  mug:    `<svg viewBox="0 0 16 16"><rect x="3" y="4.5" width="7.5" height="9.5" rx="1" fill="#c77b28" stroke="#4a260c" stroke-width="1.3"/><path d="M10.5 6.5H13V11H10.5" fill="none" stroke="#d49b3c" stroke-width="1.6"/><rect x="3" y="3" width="7.5" height="2.4" rx="1" fill="#fff4d6"/></svg>`,
+  hammer: `<svg viewBox="0 0 16 16"><rect x="6.5" y="6" width="2.6" height="8.5" fill="#9e6430" stroke="#3b1f0c" stroke-width="1"/><rect x="2.5" y="2.5" width="11" height="4.2" rx="0.8" fill="#8f9aa6" stroke="#2c333b" stroke-width="1.2"/></svg>`
+};
+let _displayedGold = null;
+function initPixelHudIcons() {
+  document.querySelectorAll(".px-ico[data-px]").forEach(el => {
+    const k = el.getAttribute("data-px");
+    if (PX_SVG_ICONS[k]) el.innerHTML = PX_SVG_ICONS[k];
+  });
+}
+function getHorseThumbDataUrl(isGolden) {
+  const img = LOADED_ASSETS.Horses;
+  if (!img) return "";
+  const key = isGolden ? "__horse_thumb_gold" : "__horse_thumb_bay";
+  if (window[key]) return window[key];
+  try {
+    const sw = (img.width || img.naturalWidth) / 4;
+    const sh = (img.height || img.naturalHeight) / 4;
+    const c = document.createElement("canvas");
+    c.width = 56; c.height = 56;
+    const cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = false;
+    cx.drawImage(img, 2, (isGolden ? 2 : 0) * sh + 2, sw - 4, sh - 4, 2, 2, 52, 52);
+    window[key] = c.toDataURL("image/png");
+    return window[key];
+  } catch (e) { return ""; }
+}
+
 function renderTitleScreenUI() {
   const contBtn = document.getElementById("btn-continue-run");
   const savedRaw = safeGetStorage("cobalt_chicken_active_run");
@@ -11299,7 +11673,8 @@ function renderHUD(force = false) {
 
   if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/50 • ${DAYS_OF_WEEK[S.dayIdx]}` : `FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
   if (clk) clk.textContent = clkStr;
-  if (gld) gld.textContent = `${S.gold}g`;
+  if (_displayedGold === null) _displayedGold = S.gold;
+  if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
   if (itl) itl.textContent = `${S.intel}`;
   const gIco = document.getElementById("hud-gold-ico");
   const iIco = document.getElementById("hud-intel-ico");
@@ -11368,6 +11743,12 @@ function renderHUD(force = false) {
     const hc = document.getElementById("hud-horse-cnt");
     if (hc) hc.textContent = `${S.horses.length}/6`;
   }
+  const mmMap = document.getElementById("mob-more-map");
+  const mmSoc = document.getElementById("mob-more-soc");
+  const mmStb = document.getElementById("mob-more-stables");
+  if (mmMap) mmMap.style.display = S.guildUnlocked ? "" : "none";
+  if (mmSoc) mmSoc.style.display = socUnlocked ? "" : "none";
+  if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
   const suf = S.stageBuilt ? "b" : "a";
@@ -11686,8 +12067,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(500);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights & Cavaliers</b>.</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>
       </div>`);
   }
@@ -11695,8 +12081,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(400);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths & Professors</b> at Taproom Lv.3+.</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Taproom Lv.3+.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>
       </div>`);
   } else if (S.blacksmithLv === 1 && S.taproomLv >= 3) {
@@ -11773,18 +12164,28 @@ function renderStablesModal() {
       <span style="color:var(--muted);">Sunday Market Cap: ${S.taproomLv >= 3 ? "3.0★" : "2.0★"} • 3.5★–5.0★ Breeding Only</span>
     </div>
     <div class="menu-grid" style="margin-bottom:10px;">
-      ${S.horses.map(h => `
+      ${S.horses.map(h => {
+        const thumb = getHorseThumbDataUrl(h.stars >= 4.0);
+        const pct = Math.min(100, Math.round((h.stars / 5.0) * 100));
+        return `
         <div class="menu-card">
-          <div style="display:flex;justify-content:space-between;">
-            <b>🐎 ${h.name} (${h.gender === "M" ? "♂ Stallion" : "♀ Mare"})</b>
-            <b style="color:var(--gold);">${h.stars.toFixed(1)}★</b>
+          <div class="upg-thumb-row" style="margin-bottom:5px;">
+            ${thumb ? `<img class="upg-thumb" src="${thumb}" alt="${h.name}" style="width:44px;height:44px;">` : ""}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;">
+                <b>${h.name} (${h.gender === "M" ? "♂ Stallion" : "♀ Mare"})</b>
+                <b style="color:var(--gold);">${h.stars.toFixed(1)}★</b>
+              </div>
+              <div style="color:var(--muted);font-size:10.5px;margin-top:2px;">${getHorseVal(h.stars).title} · Gen ${h.gen || 1} · Ancestors: ${getAllAncestors3Gen(h).size}</div>
+              <div class="stat-mini-bar"><div class="stat-mini-fill" style="width:${pct}%;"></div></div>
+            </div>
           </div>
-          <div style="color:var(--muted);margin:3px 0;">${getHorseVal(h.stars).title} • 3-Gen Ancestors: ${getAllAncestors3Gen(h).size}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (7d lock)" : "Ready"}</span>
-            <button class="btn warn" data-action="sell-horse" data-id="${h.id}" ${h.breeding ? "disabled" : ""}>Sell (+${h.sellPrice}g)</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (7d lock)" : "✓ Ready"}</span>
+            <button class="btn warn sm" data-action="sell-horse" data-id="${h.id}" ${h.breeding ? "disabled" : ""}>Sell (+${h.sellPrice}g)</button>
           </div>
-        </div>`).join("") || `<div class="menu-card">No horses stabled yet — purchase a Stallion and Mare below!</div>`}
+        </div>`;
+      }).join("") || `<div class="menu-card">No horses stabled yet — purchase a Stallion and Mare below!</div>`}
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
       <b>🧬 7-Day Selective Breeding (3-Gen Anti-Inbreeding Checked):</b>
@@ -12175,17 +12576,26 @@ function renderSocietyModal() {
 
   body.innerHTML = `
     ${finaleSection}${reconBox}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
       <b>🌹 Active Inner Circle (${S.society.active.length}/5 Exclusive Finale Squad)</b>
       <span style="font-size:11px;color:var(--muted);">Initiation this week: ${S.society.initiatedThisWeek ? "Used (1/1)" : "Open (0/1)"}</span>
     </div>
+    <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Inner Circle Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
     <div class="menu-grid" style="margin-bottom:10px;">
-      ${S.society.active.map(h => `
+      ${S.society.active.map(h => {
+        const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+        return `
         <div class="menu-card society-card">
-          <div style="display:flex;justify-content:space-between;"><b>Lv.${h.lv} ${h.name} (${h.clsId})</b><span style="color:var(--cyan);">${h.restDays > 0 ? "Resting (1d)" : (h.injuredDays > 0 ? `Injured (${h.injuredDays}d)` : (h.missionId ? "On Mission" : "Ready"))}</span></div>
-          <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
-          ${S.week <= 50 ? `<button class="btn" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
-        </div>`).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;">
+            ${pUrl ? `<img src="${pUrl}" alt="${h.name}" class="msn-hero-portrait" style="width:42px;height:42px;" />` : ""}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span></b><span style="color:var(--cyan);font-size:10.5px;">${h.restDays > 0 ? "Resting (1d)" : (h.injuredDays > 0 ? `Injured (${h.injuredDays}d)` : (h.missionId ? "On Mission" : "✓ Ready"))}</span></div>
+              <div style="margin-top:4px;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
+            </div>
+          </div>
+          ${S.week <= 50 ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
+        </div>`;
+      }).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
     </div>
     ${S.week <= 50 && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
@@ -12795,7 +13205,14 @@ function bindAllEvents() {
           toggleMobileFullscreen();
         }
         break;
+      case "toggle-mobile-more": {
+        const md = document.getElementById("mobile-more-drawer");
+        if (md) md.classList.toggle("hidden");
+        break;
+      }
       case "toggle-mobile-deck": {
+        const md = document.getElementById("mobile-more-drawer");
+        if (md) md.classList.add("hidden");
         const dg = document.getElementById("deck-grid");
         if (dg) dg.classList.toggle("mobile-deck-open");
         break;
@@ -13132,6 +13549,17 @@ function mainLoop(now) {
       }
       SoundEngine.stepMusic(dt);
       renderGameCanvas(dt);
+      // Smooth Rolling Gold Counter juice!
+      if (_displayedGold === null) _displayedGold = S.gold;
+      else if (Math.abs(_displayedGold - S.gold) > 0.25) {
+        _displayedGold += (S.gold - _displayedGold) * Math.min(1, dt * 11);
+        const gEl = document.getElementById("hud-gold");
+        if (gEl) gEl.textContent = `${Math.round(_displayedGold)}g`;
+      } else if (_displayedGold !== S.gold) {
+        _displayedGold = S.gold;
+        const gEl = document.getElementById("hud-gold");
+        if (gEl) gEl.textContent = `${S.gold}g`;
+      }
       renderHUD(false); // Dirty-checked: updates DOM only when displayed values change!
     }
   } catch (err) {
@@ -13143,6 +13571,7 @@ function mainLoop(now) {
 function boot() {
   try {
     isLocalStorageAvailable();
+    initPixelHudIcons();
     loadMetaProfile();
     loadSavedCoords();
     bindAllEvents();
