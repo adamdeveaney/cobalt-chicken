@@ -59,7 +59,9 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
   if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
-  const baseFallbackKey = (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+  const baseFallbackKey = /^Barkeep_(Male|Female)_Lv\d+$/.test(assetKey || "")
+    ? `Barkeep_${RegExp.$1}_Lv1`
+    : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
   if (typeof ensureAssetLoaded === "function") {
     if (assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
     if (baseFallbackKey && baseFallbackKey !== assetKey && !LOADED_ASSETS[baseFallbackKey]) ensureAssetLoaded(baseFallbackKey);
@@ -218,40 +220,28 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillRect(0, 155, 960, 295);
   }
 
-  // Living Taproom Trophy Wall (physical wall mementos unlocked by campaign & meta milestones!)
+  // Living Taproom Trophy Wall (subtle, hand-toned mementos positioned on stonework & balcony!)
   if (S) {
     ctx.save();
     // 1. Golden Tankard Plaque on Hearth Chimney Mantle (1,000g+ lifetime gold)
     if ((S.stats && S.stats.totalGoldEarned >= 1000) || (META.achievements && META.achievements.gold_1000)) {
-      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.5;
+      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#d9a940"; ctx.lineWidth = 1.4;
       ctx.fillRect(114, 178, 22, 24); ctx.strokeRect(114, 178, 22, 24);
       ctx.fillStyle = "#ffe58f"; ctx.fillRect(120, 184, 10, 11);
       ctx.fillStyle = "#fff8d6"; ctx.fillRect(121, 183, 8, 3);
     }
-    // 2. Touring Band Encore Poster pinned on East Wall Timber Pillar (when Stage built or Band hosted)
-    if (S.stageBuilt && (S.bookedBand || (META.achievements && META.achievements.band_night))) {
-      ctx.fillStyle = "#f2dfb8"; ctx.strokeStyle = "#5c3314"; ctx.lineWidth = 1.2;
-      ctx.fillRect(746, 152, 22, 28); ctx.strokeRect(746, 152, 22, 28);
-      ctx.fillStyle = "#8a222b"; ctx.fillRect(749, 156, 16, 6);
-      ctx.fillStyle = "#361e0e"; ctx.font = "bold 9px serif"; ctx.textAlign = "center";
-      ctx.fillText("♪", 757, 174);
-    }
-    // 3. Master Alchemist / 10x Streak Medallion on Back-Bar Arch Pillar
-    if (S.tapTier >= 3 || (S.stats && S.stats.bestStreak >= 10) || (META.achievements && META.achievements.streak_10)) {
-      ctx.fillStyle = "#193a47"; ctx.strokeStyle = "#66e0ff"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(646, 158, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffe58f"; ctx.beginPath(); ctx.arc(646, 158, 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-    // 4. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
+    // 2. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
     const totalWins = META && META.victories ? Object.values(META.victories).reduce((a, b) => a + (b || 0), 0) : 0;
-    if (totalWins > 0) {
-      ctx.fillStyle = "#1b3a78"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.4;
+    const relicCount = META && META.artifacts ? Object.keys(META.artifacts).length : 0;
+    if (totalWins > 0 || relicCount >= 10) {
+      ctx.fillStyle = relicCount >= 10 ? "#7a4e10" : "#1b3a78";
+      ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(426, 128); ctx.lineTo(446, 128); ctx.lineTo(446, 156);
       ctx.lineTo(436, 164); ctx.lineTo(426, 156); ctx.closePath();
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#ffd966"; ctx.font = "bold 10px serif"; ctx.textAlign = "center";
-      ctx.fillText("🌹", 436, 148);
+      ctx.fillText(relicCount >= 10 ? "★" : "🌹", 436, 148);
     }
     ctx.restore();
   }
@@ -414,8 +404,8 @@ function drawTaproomScene(ctx, dt) {
           ctx.drawImage(bandSheet, col * sw + 1, rIdx * sh + 1, sw - 2, sh - 2, Math.round(pos.x - dw / 2), Math.round(pos.y - dh + 4), Math.round(dw), Math.round(dh));
         });
       }
-      // Floating music notes synced to band tempo
-      if (!SPRITE_RENDER_CFG.reducedEffects) {
+      // Floating music notes synced to band tempo (only once bandSheet is loaded!)
+      if (bandSheet && !SPRITE_RENDER_CFG.reducedEffects) {
         ctx.fillStyle = "#ffe58f";
         ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "center";
@@ -1166,6 +1156,32 @@ function drawSanctumScene(ctx) {
   q.sort((a, b) => a.footY - b.footY);
   q.forEach(item => item.draw());
 
+  // Physical Gleaming Legendary Artifacts Displayed on the Sanctum Rose War Table!
+  if (S && S.legendary && S.legendary.completed && S.legendary.completed.length && typeof LEGENDARY_QUESTS !== "undefined") {
+    const relicSpots = [[432, 266], [528, 266], [480, 294]];
+    S.legendary.completed.slice(0, 3).forEach((artId, ri) => {
+      const qDef = LEGENDARY_QUESTS.find(x => x.artifactId === artId);
+      if (!qDef) return;
+      const [rx, ry] = relicSpots[ri % relicSpots.length];
+      ctx.save();
+      const pulse = 0.65 + 0.35 * Math.sin(now * 3.5 + ri * 1.4);
+      const gg = ctx.createRadialGradient(rx, ry, 2, rx, ry, 18);
+      gg.addColorStop(0, `rgba(255, 232, 140, ${(0.55 * pulse).toFixed(2)})`);
+      gg.addColorStop(1, "rgba(255, 200, 80, 0)");
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(rx, ry, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(26, 14, 22, 0.92)";
+      ctx.strokeStyle = qDef.artifactColor || "#f3c852";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(rx, ry, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(qDef.artifactIcon, rx, ry + 0.5);
+      ctx.restore();
+    });
+  }
+
   // Sanctum Atmospheric Polish: Sconce Candlelight Halos, Attic Moonlight Dust & Cobalt Rose Table Shimmer!
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     ctx.save();
@@ -1447,7 +1463,8 @@ function findEntityAtCanvas(cx, cy) {
     }
     for (let i = S.patrons.length - 1; i >= 0; i--) {
       const p = S.patrons[i];
-      if (Math.hypot(p.x - cx, (p.y - 26) - cy) < 32) {
+      // Covers full 96px tall sprite + circular order medallion overhead!
+      if (Math.abs(p.x - cx) < 34 && cy >= p.y - 104 && cy <= p.y + 12) {
         return { kind: "patron", id: p.id, data: p };
       }
     }
@@ -1458,16 +1475,20 @@ function findEntityAtCanvas(cx, cy) {
       let slot = h.station === "stage" && S.stageBuilt
         ? MAP_COORDS.stageCenter
         : (h.isVespera ? MAP_COORDS.guildSlots[0] : MAP_COORDS.guildSlots[++floorSlotIdx % 20]);
-      if (slot && Math.hypot(slot.x - cx, (slot.y - 26) - cy) < 28) {
+      if (slot && Math.abs(slot.x - cx) < 30 && cy >= slot.y - 92 && cy <= slot.y + 10) {
         return { kind: "hero", id: h.id, data: h };
       }
     }
     for (let i = 0; i < Math.min(5, S.society.active.length); i++) {
       const h = S.society.active[i];
       const sl = MAP_COORDS.societySlots[i];
-      if (!h.missionId && sl && Math.hypot(sl.x - cx, (sl.y - 22) - cy) < 26) {
+      if (!h.missionId && sl && Math.abs(sl.x - cx) < 28 && cy >= sl.y - 76 && cy <= sl.y + 8) {
         return { kind: "society", id: h.id, data: h };
       }
+    }
+    // Hidden Taproom Easter Egg: Loose Hearthstone beside the fireplace!
+    if (cx >= 94 && cx <= 144 && cy >= 306 && cy <= 350) {
+      return { kind: "egg_hearth", id: "egg_hearth" };
     }
   } else if (S.room === "courtyard") {
     const cyM = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
@@ -1478,13 +1499,17 @@ function findEntityAtCanvas(cx, cy) {
       if (h.station === "garden") sl = cyM.gardenSlots[gI++ % 3];
       else if (h.station === "forge" && S.blacksmithLv >= 1) sl = cyM.forgeSlot;
       else if (h.station === "stables" && S.stablesBuilt) sl = cyM.stableSlots[sI++ % 2];
-      if (sl && Math.hypot(sl.x - cx, (sl.y - 26) - cy) < 28) return { kind: "hero", id: h.id, data: h };
+      if (sl && Math.abs(sl.x - cx) < 30 && cy >= sl.y - 86 && cy <= sl.y + 10) return { kind: "hero", id: h.id, data: h };
+    }
+    // Hidden Courtyard Easter Egg: Swinging Cobalt Chicken Tavern Sign!
+    if (cx >= 435 && cx <= 482 && cy >= 225 && cy <= 280) {
+      return { kind: "egg_sign", id: "egg_sign" };
     }
   } else if (S.room === "sanctum") {
     const seats = MAP_COORDS.sanctumCouncil || DEFAULT_MAP_COORDS.sanctumCouncil;
     for (let i = 0; i < seats.length; i++) {
       const h = S.society.active[i];
-      if (h && !h.missionId && Math.hypot(seats[i].x - cx, (seats[i].y - 26) - cy) < 30) {
+      if (h && !h.missionId && Math.abs(seats[i].x - cx) < 42 && cy >= seats[i].y - 135 && cy <= seats[i].y + 14) {
         return { kind: "society", id: h.id, data: h };
       }
     }
@@ -1492,7 +1517,7 @@ function findEntityAtCanvas(cx, cy) {
     const fallenList = S.society.fallen || [];
     for (let i = 0; i < fallenList.length; i++) {
       const pos = candles[i % candles.length];
-      if (pos && Math.hypot(pos.x - cx, (pos.y - 12) - cy) < 22) {
+      if (pos && Math.hypot(pos.x - cx, (pos.y - 14) - cy) < 26) {
         return { kind: "fallen", id: fallenList[i].id, data: fallenList[i] };
       }
     }

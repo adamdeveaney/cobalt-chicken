@@ -1766,6 +1766,111 @@ table.sim-table th {
 }
 .stat-mini-fill { height: 100%; background: linear-gradient(90deg, #d89b32, #ffe37d); }
 
+/* 5-Part Legendary Class Quest Card & Permanent Artifact Vault */
+.leg-quest-card {
+  background: linear-gradient(135deg, rgba(56, 32, 16, 0.96) 0%, rgba(28, 16, 24, 0.98) 100%);
+  border: 2px solid #f0c04a;
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(243, 200, 82, 0.12);
+}
+.leg-quest-card.vespera-secret {
+  border-color: #d698ff;
+  background: linear-gradient(135deg, rgba(46, 20, 58, 0.96) 0%, rgba(22, 12, 32, 0.98) 100%);
+}
+.leg-kicker {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #ffe28a;
+  text-transform: uppercase;
+}
+.leg-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff6dc;
+  margin-top: 2px;
+}
+.leg-brief {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #e6d3b3;
+  margin-top: 5px;
+}
+.leg-pips {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.leg-pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(18, 10, 7, 0.85);
+  border: 1.5px solid #6b4b28;
+  color: #9e8462;
+}
+.leg-pip.done {
+  background: #2b7a46;
+  border-color: #72e698;
+  color: #ffffff;
+}
+.leg-pip.now {
+  background: linear-gradient(180deg, #f5cd58 0%, #c2851e 100%);
+  border-color: #fff4b8;
+  color: #1f1004;
+  box-shadow: 0 0 10px rgba(243, 200, 82, 0.7);
+}
+.relic-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 7px;
+}
+.relic-tile {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1.5px solid #6b4c2a;
+  background: rgba(24, 14, 9, 0.85);
+  font-size: 11px;
+  line-height: 1.35;
+  color: #f5e6c8;
+}
+.relic-tile.locked {
+  opacity: 0.68;
+  border-style: dashed;
+}
+.relic-tile.unlocked {
+  background: linear-gradient(180deg, rgba(52, 32, 16, 0.94) 0%, rgba(28, 17, 10, 0.96) 100%);
+  box-shadow: inset 0 0 10px rgba(243, 200, 82, 0.14);
+}
+.relic-tile .p-muted { color: #d4be9b !important; }
+.relic-tile b { color: #ffe8a3 !important; }
+.relic-tile.locked b { color: #efe0c4 !important; }
+.relic-tile.locked .p-muted { color: #d8c8ae !important; }
+.relic-ico {
+  font-size: 19px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: rgba(12, 7, 4, 0.78);
+  border: 1px solid rgba(212, 162, 76, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 /* Mobile-edition-only controls remain hidden on the pure PC Edition */
 #btn-mobile-deck { display: none; }
 #btn-mobile-more { display: none; }
@@ -2196,26 +2301,27 @@ canvas#game-canvas {
 
 /* Zero-Scroll Landscape Field Guide Modal on Mobile */
 .tut-full-modal {
-  max-width: min(96vw, 820px) !important;
-  width: min(96vw, 820px) !important;
-  max-height: 95dvh !important;
-  padding: 8px 12px !important;
+  max-width: min(97vw, 820px) !important;
+  width: min(97vw, 820px) !important;
+  max-height: 96dvh !important;
+  padding: 6px 10px !important;
   overflow-y: auto !important;
 }
-.tut-head { padding-bottom: 5px !important; margin-bottom: 7px !important; }
-.tut-full-modal .tut-kicker { font-size: 9.5px !important; }
-.tut-modal-title { font-size: 15px !important; }
-.tut-live-pill, .tut-index-pill { font-size: 9px !important; padding: 2px 6px !important; }
-.tut-layout { grid-template-columns: 1.05fr 1fr !important; gap: 10px !important; }
-.tut-caption { font-size: 10px !important; padding: 3px 6px !important; }
-.tut-info-col { gap: 5px !important; }
-.tut-lead { font-size: 11px !important; line-height: 1.32 !important; }
-.tut-steps { gap: 4px !important; }
-.tut-step-card { padding: 5px 7px !important; gap: 6px !important; }
-.tut-step-num { width: 18px !important; height: 18px !important; font-size: 10.5px !important; }
-.tut-step-text { font-size: 10.5px !important; line-height: 1.3 !important; }
-.tut-tip { padding: 5px 7px !important; font-size: 10.5px !important; line-height: 1.3 !important; }
-.tut-footer { margin-top: 7px !important; padding-top: 6px !important; }
+.tut-head { padding-bottom: 3px !important; margin-bottom: 5px !important; }
+.tut-full-modal .tut-kicker { font-size: 9px !important; }
+.tut-modal-title { font-size: 13.5px !important; }
+.tut-live-pill, .tut-index-pill { font-size: 8.5px !important; padding: 1.5px 6px !important; }
+.tut-layout { grid-template-columns: 1.02fr 1fr !important; gap: 8px !important; }
+.tut-caption { font-size: 9.5px !important; padding: 2px 5px !important; }
+.tut-info-col { gap: 4px !important; }
+.tut-lead { font-size: 10.5px !important; line-height: 1.25 !important; }
+.tut-steps { gap: 3px !important; }
+.tut-step-card { padding: 3.5px 6px !important; gap: 5px !important; }
+.tut-step-num { width: 16px !important; height: 16px !important; font-size: 9.5px !important; }
+.tut-step-text { font-size: 10px !important; line-height: 1.24 !important; }
+.tut-tip { padding: 4px 6px !important; font-size: 9.8px !important; line-height: 1.24 !important; }
+.tut-footer { margin-top: 5px !important; padding-top: 4px !important; }
+.tut-footer .btn { min-height: 26px !important; padding: 3px 10px !important; font-size: 10.5px !important; }
 .now-playing-pill {
   top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
   bottom: auto !important;
@@ -2866,6 +2972,7 @@ const ASSET_MANIFEST = {
   Band_highwater:       { file: "Band_Sheets/Band_08_highwater.png",   keyMode: "flood", category: "band", layout: "band_3x12" },
   Band_glassharbor:     { file: "Band_Sheets/Band_09_glassharbor.png", keyMode: "flood", category: "band", layout: "band_3x12" },
   Band_silverline:      { file: "Band_Sheets/Band_10_silverline.png",  keyMode: "flood", category: "band", layout: "band_3x12" },
+  Band_cobalt_choir:    { file: "Band_Sheets/Band_02_velvet.png",      keyMode: "flood", category: "band", layout: "band_3x12" },
 
   // 3. GUILD ADVENTURER HEROES — 10 CLASSES x M/F (20 FILES — Unified 32-Bit Hi-Bit 5x5 with Seated Col 4)
   Alchemist_Male:       { file: "Alchemist_Male.png",       fallbacks: ["Alchemist_Male.jfif"],       keyMode: "flood",  category: "hero",  layout: "vespera_5x5" },
@@ -3383,8 +3490,10 @@ const MENU_ITEMS = [
   { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 25, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
   { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 28, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
   { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
-  { id: "berry_pie",     name: "Berry Pie",            cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
-  { id: "moonwine",      name: "Moonwine",             cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" }
+  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
+  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["berries","spice"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 4, sweet: 44, ing: ["herbs","honey"],   iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -3432,8 +3541,9 @@ const BANDS = [
   { id: "heavyhearts",name: "The Heavy Hearts",            fee: 25, tag: "Comfort Drinks",  desc: "Boosts orders and +35% tip bonus on Cobalt Ale & Whispering Woods Ale." },
   { id: "coldfront",  name: "Cold Front",                  fee: 25, tag: "Big Appetites",   desc: "Boosts food orders and +35% tip bonus across all unlocked foods." },
   { id: "highwater",  name: "Highwater",                   fee: 30, tag: "Fast Turnover",   desc: "+40% patron walking speed for higher daily customer volume." },
-  { id: "glassharbor",name: "Glass Harbor",                fee: 35, tag: "Top Shelf",       desc: "+40% tip multiplier on Tier 4–5 items and draws wealthy Envoys/Nobles." },
-  { id: "silverline", name: "Silverline",                  fee: 40, tag: "High Rollers",    desc: "Maximizes Tip Size (+45% gold spike) and attracts upper-tier patrons." }
+  { id: "glassharbor",  name: "Glass Harbor",                fee: 35, tag: "Top Shelf",     desc: "+40% tip multiplier on Tier 4–5 items and draws wealthy Envoys/Nobles." },
+  { id: "silverline",   name: "Silverline",                  fee: 40, tag: "High Rollers",  desc: "Maximizes Tip Size (+45% gold spike) and attracts upper-tier patrons." },
+  { id: "cobalt_choir", name: "The Cobalt Choir",            fee: 50, tag: "Secret Anthem", secret: true, desc: "SECRET ENCORE: +25% Guild XP daily Thu–Sat, +15% Intel drops & clears -1 Suspicion Saturday night!" }
 ];
 
 const HORSE_TIERS = [
@@ -4111,6 +4221,253 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
   return `Near ${lm} in ${loc}, ${hazTxt}. ${hName} had to abort "${msn.title}" (${odds ? odds.chance : 50}% roll) and double back through the woods empty-handed.${gearNote}`;
 }
 
+/* ============================================================================
+   SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
+   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (max 2 per campaign)
+   ============================================================================ */
+const LEGENDARY_QUESTS = [
+  {
+    id: "leg_assassin", clsId: "Assassin",
+    title: "The Shadow of the High Spire",
+    artifactId: "umbral_signet", artifactName: "Umbral Signet", artifactIcon: "💍", artifactColor: "#b48cf2",
+    passiveTag: "+15% Stealth Ops · -50% Coup Casualty",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% odds on Stealth Finale ops & halves Coup casualty risk.",
+    traits: ["Stealth", "Education"], hazard: "Strength",
+    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ (Whisper Network)" },
+    part4Cost: { intel: 3, gold: 120, label: "Forge Spire Pass (-3 Intel, -120g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Cipher in the Chimney",    brief: "Decode an invisible-ink note tucked behind the Cobalt Chicken mantle pointing to an exiled spymaster.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Rooftops of Ironspire",       brief: "Trace the spymaster's chalk marks across the capital slate roofs before Varek's lantern watch sweeps the ward.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Crucible of Mirrors",    brief: "Outwit the counter-intelligence trap guarding the vault stairs using pure Stealth & Education — brute force triggers an ambush.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Bribe the Bell-Keeper",       brief: "Silence the Spire watchtower bell before midnight so your operative can cross the inner bridge unseen.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Umbral Signet",      brief: "Slip into Varek's sealed study and steal the royal cipher ring of the Old Guild.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_archer", clsId: "Archer",
+    title: "Fletcher of the King's Wood",
+    artifactId: "whisperwind_bow", artifactName: "Whisperwind Longbow", artifactIcon: "🏹", artifactColor: "#72e698",
+    passiveTag: "1st Failed Finale Op/Wk Auto-Retries",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically retries your first failed Finale op each week cleanly.",
+    traits: ["Stealth", "Survival"], hazard: "Charisma",
+    campusReq: { kind: "stables", min: 1, label: "Warhorse Stables Built (Outrider Mount)" },
+    part4Cost: { intel: 3, gold: 100, label: "Pay Woodland Trackers (-3 Intel, -100g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Silver-Fletched Warning",      brief: "An unmarked silver arrow pins a map fragment to the courtyard fence at dawn — track the shooter's trail.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Ride the Misty Ravine",       brief: "Outpace Red Banner hounds through Whisper Ridge to reach the forgotten royal hunting lodge.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Hunter's Crucible",      brief: "Cross the snare-lined pine canopy by Stealth & Survival alone — talking to patrols ends in a volley.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Signal the Canopy Watch",     brief: "Coordinate decoy horn blasts along the ridge to pull Varek's scouts away from the hollowed yew shrine.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Whisperwind Bow",    brief: "Retrieve the ancient yew longbow from the overgrown watchtower before dawn breaks.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_fighter", clsId: "Fighter",
+    title: "The Pit Beneath the Garrison",
+    artifactId: "breakers_gauntlets", artifactName: "Breaker's Gauntlets", artifactIcon: "🥊", artifactColor: "#ff9b54",
+    passiveTag: "+15% Strength Ops · Auto-Quells Brawls",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% Strength Finale odds & instantly quells Taproom brawls/incidents.",
+    traits: ["Strength", "Charisma"], hazard: "Education",
+    campusReq: { kind: "blacksmith", min: 2, label: "Blacksmith Lv.2+ (Reinforced Mail)" },
+    part4Cost: { intel: 2, gold: 140, label: "Bribe Pit Wardens (-2 Intel, -140g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Rumors of the Iron Ring",      brief: "A scarred dockworker whispers that Varek's champion guards a pair of relic gauntlets in an underground fighting pit.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Steel & Swagger",             brief: "Enter the garrison tavern brawls with forged gear to earn an invitation to the cellar ring.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Pit Crucible",           brief: "Win three back-to-back bouts while rallying the captive soldiers with pure Strength & Charisma.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Turn the Ring Crowd",         brief: "Slip coin and rebel oaths through the betting benches so the guards cheer instead of sounding the alarm.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim Breaker's Gauntlets",    brief: "Best the Marshal's undefeated enforcer and walk out wearing the war-gauntlets of the Old Guard.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_alchemist", clsId: "Alchemist",
+    title: "Formula of the Cobalt Dew",
+    artifactId: "eternal_alembic", artifactName: "Alembic of Eternal Foam", artifactIcon: "⚗️", artifactColor: "#5ce1e6",
+    passiveTag: "Free Draughts · +15% Surv/Edu Ops",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), free Healing Draughts on missions & +15% Survival/Education Finale odds.",
+    traits: ["Survival", "Education"], hazard: "Strength",
+    campusReq: { kind: "tapTier", min: 2, label: "Brass or Alchemist Draft Tap Installed" },
+    part4Cost: { intel: 3, gold: 110, label: "Acquire Rare Reagents (-3 Intel, -110g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Glowing Moss",             brief: "Catalog bioluminescent cobalt lichen blooming beside the flooded quarry springs after midnight.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Distill the Counter-Serum",   brief: "Test copper coil temperatures using your tavern's precision draft lines to stabilize the volatile extract.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Blighted Marsh Crucible",brief: "Harvest moon-dew spores deep in the toxic fen using Survival & Education before the fumes overwhelm you.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Raid the Apothecary Convoy",  brief: "Intercept the royal glassblower's crate of star-quartz flasks bound for Varek's palace.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Forge the Eternal Alembic",    brief: "Complete the midnight transmutation in the cellar vault and seal the legendary Alembic of Eternal Foam.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_bard", clsId: "Bard",
+    title: "The Unfinished Ballad",
+    artifactId: "gilded_lute", artifactName: "Gilded Lute of Dawn", artifactIcon: "🪕", artifactColor: "#ffd966",
+    passiveTag: "+10% All Ops Morale (Finale Days 1–3)",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Inner Circle operatives with +10% odds on Finale Days 1–3.",
+    traits: ["Stealth", "Charisma"], hazard: "Survival",
+    campusReq: { kind: "stage", min: 1, label: "Live Music Stage Built" },
+    part4Cost: { intel: 3, gold: 100, label: "Hire Decoy Troupe (-3 Intel, -100g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Torn Verse",               brief: "A traveling piper leaves half a banned liberation song under a tankard — track down the missing verses.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Encore at the Harbor",        brief: "Perform the coded chorus from your stage and follow the sailor who hums the secret second refrain.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. Masquerade Crucible",        brief: "Infiltrate Varek's masked banquet using Stealth & Charisma to copy the final verse from the conservatory.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Swap the Royal Instrument",   brief: "Distract the palace orchestra master while your operative slips into the locked velvet display room.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Gilded Lute",        brief: "Smuggle the heirloom Gilded Lute of Dawn past the palace gates inside a wine cask.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_knight", clsId: "Knight",
+    title: "Oath of the Sunken Keep",
+    artifactId: "cobalt_aegis", artifactName: "Cobalt-Forged Aegis", artifactIcon: "🛡️", artifactColor: "#66b8ff",
+    passiveTag: "Blocks 1st Fatal Coup Wound",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Inner Circle hero would suffer.",
+    traits: ["Strength", "Survival"], hazard: "Stealth",
+    campusReq: { kind: "stables", min: 1, label: "Warhorse Stables Built (Heavy Charger)" },
+    part4Cost: { intel: 2, gold: 150, label: "Hire Bridge Sappers (-2 Intel, -150g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Banner in the Silt",           brief: "Fishermen haul up a rusted cobalt-rose gauntlet bearing the crest of the drowned river fortress.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Ford the Flooded Causeway",   brief: "Ride an armored mount across the sunken stone causeway at low tide to locate the keep's armory.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Floodgate Crucible",     brief: "Hold back the collapsing iron portcullis through raw Strength & Survival as icy floodwaters rush in.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Break the Garrison Pickets",  brief: "Punch cleanly through Varek's salvage detachment camping along the outer dike.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Raise the Cobalt Aegis",       brief: "Recover the unbroken shield of the Realm's Last Protector from the high altar before the tide returns.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_cavalier", clsId: "Cavalier",
+    title: "The Phantom Courier",
+    artifactId: "astral_spurs", artifactName: "Spurs of the Astral Charger", artifactIcon: "🐎", artifactColor: "#f3c852",
+    passiveTag: "+12% Finale Odds · +1★ Mount Power",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +12% Finale mission odds & adds +1★ equivalent mount power to all rides.",
+    traits: ["Survival", "Charisma"], hazard: "Education",
+    campusReq: { kind: "horseStars", min: 3.0, label: "Own a 3.0★+ Warhorse" },
+    part4Cost: { intel: 3, gold: 120, label: "Stage Fresh Relay Mounts (-3 Intel, -120g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Hoofprints in Moonlight",      brief: "Outriders whisper of a ghost dispatch horse seen galloping the old King's Post Road every new moon.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Match the Outrider's Pace",   brief: "Saddle a swift charger and race the lantern relays across three toll bridges before midnight.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Canyon Crucible",        brief: "Calm a panicked thoroughbred and talk past a suspicious cavalry checkpoint using Survival & Charisma.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Run the Imperial Blockade",   brief: "Break past Varek's toll barriers at full gallop with decoy riders drawing the lancers east.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Astral Spurs",       brief: "Reach the hidden courier cairn at the summit and claim the silver-winged Spurs of the Astral Charger.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_nightwatch", clsId: "Nightwatch",
+    title: "Keys to the Iron Bastion",
+    artifactId: "wardens_ring", artifactName: "Warden's Master Ring", artifactIcon: "🗝️", artifactColor: "#ff7878",
+    passiveTag: "Halves Suspicion · +15% Garrison Ops",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), halves all future Regime Suspicion gains & adds +15% Garrison Finale odds.",
+    traits: ["Stealth", "Strength"], hazard: "Charisma",
+    campusReq: { kind: "taproom", min: 3, label: "Sanctum Unlocked (Taproom Lv.3+)" },
+    part4Cost: { intel: 3, gold: 120, label: "Duplicate Wax Impressions (-3 Intel, -120g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Midnight Shift Roster",    brief: "Lift the patrol shift book off a dozing watch-sergeant to map when the Iron Bastion's inner cells go dark.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Tunnel Under the Keep",       brief: "Clear the collapsed drainage grate beneath the bastion moat leading straight to the turnkey's quarters.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Cellblock Crucible",     brief: "Subdue two patrolling jailers silently using Stealth & Strength without waking the barracks above.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Jam the Alarm Chains",        brief: "Cut the counterweight cables on the bastion belltower before taking the inner staircase.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Master Key-Ring",    brief: "Swap the Warden's Master Ring right off his belt hook and vanish back beneath the river wall.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_smith", clsId: "Smith",
+    title: "Hammer of the Old Crown",
+    artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", artifactColor: "#f0a858",
+    passiveTag: "+1 Virtual Level to Inner Circle",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits the entire Inner Circle with masterwork arms (+1 virtual Level in Weeks 51–52).",
+    traits: ["Strength", "Education"], hazard: "Stealth",
+    campusReq: { kind: "blacksmith", min: 3, label: "Blacksmith Lv.3 Built" },
+    part4Cost: { intel: 2, gold: 160, label: "Smuggle Meteoric Iron (-2 Intel, -160g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Cold Forge Blueprint",     brief: "Uncover a charred royal smithy scroll tucked inside a shipment of scrap iron from the capital.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Stoke the Master Crucible",   brief: "Temper cobalt-steel test ingots at your own forge to prove you can still work the crown alloy.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Foundry Crucible",       brief: "Retrieve the sealed mold plates from Varek's seized foundry using Strength & Education.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Reclaim the Star-Iron Ore",   brief: "Liberate a locked ore wagon from the quarry road before it reaches the Marshal's armory.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Reforge Anvil-Heart Sledge",   brief: "Strike the final quench at midnight and awaken the legendary Hammer of the Old Crown.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_professor", clsId: "Professor",
+    title: "The Burnt Archives",
+    artifactId: "cipher_codex", artifactName: "Royal Cipher Codex", artifactIcon: "📜", artifactColor: "#92d8ff",
+    passiveTag: "Leftover Intel -> +2% Coup Each",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 51 into +2% bonus Coup Probability each (up to +16%).",
+    traits: ["Charisma", "Education"], hazard: "Strength",
+    campusReq: { kind: "intel", min: 6, label: "Hold 6+ Whispered Intel" },
+    part4Cost: { intel: 3, gold: 110, label: "Bribe Palace Archivist (-3 Intel, -110g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Ash in the Margin",            brief: "A refugee scholar trades a scorched index page revealing that the Old Crown's cipher codex survived the fire.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Cross-Reference the Ledgers", brief: "Match your gathered Whispered Intel against the library catalogue to pinpoint the hidden catacomb shelf.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Lecture Hall Crucible",  brief: "Bluff past Varek's inquisitors and unlock the acoustic seal using Charisma & Education.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Distract the Censor's Guard", brief: "Stage a noisy guild debate outside the archive rotunda while slipping into the sealed vault.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Recover the Cipher Codex",     brief: "Extract the intact Royal Cipher Codex from beneath the burnt marble floor and carry it back to the Sanctum.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  // HIDDEN 11TH SECRET QUEST: VESPERA'S TRUE HERITAGE (Wk 40+, Vespera Alive & Lv.9+, Suspicion <= 2)
+  {
+    id: "leg_vespera", clsId: "Botanist", secret: true,
+    title: "The First Cobalt Rose",
+    artifactId: "first_cobalt_rose", artifactName: "Crown of the First Rose", artifactIcon: "🌹", artifactColor: "#e6a8ff",
+    passiveTag: "Golden Dawn Ending · +12% Coup",
+    passiveDesc: "+12% Starting Coup (+8% Real Life cap), +10% ALL Finale ops & unlocks the secret GOLDEN DAWN True Ending!",
+    traits: ["Survival", "Education"], hazard: "Strength",
+    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ & Suspicion ≤ 2" },
+    part4Cost: { intel: 4, gold: 150, label: "Call the Old Loyalists (-4 Intel, -150g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Lavender Seal",            brief: "Vespera finally shows you the royal crest stitched inside her lavender cloak — and the location of the original rebel greenhouse.", days: 1, baseChance: 86, risk: "low" },
+      { title: "II. Roots Beneath the Outskirts", brief: "Walk the forgotten stone footpath behind The Cobalt Chicken to unearth the founder's iron lockbox.", days: 1, baseChance: 78, risk: "medium" },
+      { title: "III. The Conservatory Crucible",  brief: "Reclaim the surviving cobalt-rose cuttings from the ruined royal garden without alerting Varek's patrol.", days: 2, baseChance: 72, risk: "high" },
+      { title: "IV. Rally the Hidden Houses",     brief: "Deliver fresh cobalt petals to three undecided noble houses still loyal to the old kingdom.", days: 2, baseChance: 68, risk: "high" },
+      { title: "V. Bloom of the Golden Dawn",     brief: "Bring the living First Cobalt Rose to the Upstairs Sanctum, uniting the entire valley under one banner.", days: 2, baseChance: 66, risk: "extreme" }
+    ]
+  }
+];
+
+/* ============================================================================
+   UNMARKED "HOODED STRANGER" SECRET VIP PATRONS (No VIP Crown until Perfect Pour!)
+   ============================================================================ */
+const HOODED_STRANGERS = [
+  {
+    id: "defector_captain",
+    name: "Hooded Stranger",
+    revealName: "Captain Corren (Defector)",
+    hintQuote: "Pour it steady... I've been riding from Ironspire all night.",
+    revealMsg: "The stranger lowers his hood—it's Captain Corren of Varek's own gate watch! He hands you the postern cipher: +8% Week 51 Coup Probability & +3 Whispered Intel!",
+    apply: (st) => { st.secrets.strangerCoupBonus = (st.secrets.strangerCoupBonus || 0) + 8; st.intel += 3; }
+  },
+  {
+    id: "royal_archivist",
+    name: "Quiet Traveler",
+    revealName: "Lady Meriel (Royal Archivist)",
+    hintQuote: "A perfect pour warms old bones... and loosens sealed envelopes.",
+    revealMsg: "She smiles and slides a wax-sealed portfolio across the bar—Royal Archivist dispatches! (+6 Whispered Intel & +120g!)",
+    apply: (st) => { st.intel += 6; st.gold += 120; }
+  },
+  {
+    id: "disguised_breeder",
+    name: "Cloaked Horseman",
+    revealName: "Master Farrier Orin",
+    hintQuote: "Best ale on the King's Road deserves a mount to match.",
+    revealMsg: "He tips his hat and ties a gleaming 4.5★ Royal Charger to your courtyard rail! (Free 4.5★ Warhorse + 80g if stables full!)",
+    apply: (st) => {
+      if (st.stablesBuilt && st.horses.length < 6) {
+        st.horses.push({ id: "h_sec_" + Date.now(), name: "Cobalt Eclipse", stars: 4.5, gen: 3, sex: Math.random() < 0.5 ? "Stallion" : "Mare", speedBonus: 20, successBonus: 14 });
+      } else {
+        st.gold += 180;
+      }
+    }
+  }
+];
+
+/* ============================================================================
+   PERMANENT SECRET HALL-OF-CAMPAIGNS MEDALS
+   ============================================================================ */
+const SECRET_MEDALS = [
+  { id: "golden_dawn",       icon: "🌅", name: "Golden Dawn",            desc: "Completed Vespera's secret quest & unlocked the True Liberation Ending." },
+  { id: "bloodless_coup",    icon: "🕊️", name: "Bloodless Revolution",   desc: "Overthrew High Marshal Varek with ZERO fallen heroes." },
+  { id: "ghost_innkeeper",   icon: "👻", name: "Ghost of the Outskirts", desc: "Won a campaign without Regime Suspicion ever exceeding 2/10." },
+  { id: "master_of_relics",  icon: "👑", name: "Master of Relics",       desc: "Discovered all 10 Class Legendary Artifacts across your campaigns." },
+  { id: "hooded_ally",       icon: "🧥", name: "Friend in the Shadows",  desc: "Earned a Perfect-pour reveal from an unmarked Hooded Stranger." },
+  { id: "secret_brewer",     icon: "🔥", name: "Off-Book Alchemist",     desc: "Discovered a hidden contraband recipe for your Chalkboard." },
+  { id: "cobalt_choir",      icon: "🎼", name: "Encore of the Rose",     desc: "Unlocked & hosted the secret 11th band, The Cobalt Choir." },
+  { id: "lucky_rooster",     icon: "🐓", name: "Lucky Rooster",          desc: "Made the Cobalt Chicken courtyard sign crow five times!" },
+  { id: "hearthstone_stash", icon: "🪨", name: "Innkeeper's Heirloom",   desc: "Found the hidden coin pouch behind the loose hearthstone." },
+  { id: "candle_vow",        icon: "🕯️", name: "In Their Memory",        desc: "Honored a fallen operative's candle before launching the Coup." }
+];
+
 
 // >>> SOURCE: src/js/03-storage-assets-audio.js
 /* ============================================================================
@@ -4197,6 +4554,8 @@ let META = {
   musicVol: 0.78,
   sfxVol: 0.85,
   achievements: {},
+  artifacts: {},
+  secretMedals: {},
   lifetime: createDefaultLifetimeStats(),
   runHistory: []
 };
@@ -4215,6 +4574,8 @@ function loadMetaProfile() {
       if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
       if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
       if (p.achievements && typeof p.achievements === "object") META.achievements = Object.assign({}, p.achievements);
+      if (p.artifacts && typeof p.artifacts === "object") META.artifacts = Object.assign({}, p.artifacts);
+      if (p.secretMedals && typeof p.secretMedals === "object") META.secretMedals = Object.assign({}, p.secretMedals);
       META.lifetime = Object.assign(createDefaultLifetimeStats(), (p.lifetime && typeof p.lifetime === "object") ? p.lifetime : {});
       META.runHistory = Array.isArray(p.runHistory) ? p.runHistory.slice(0, 12) : [];
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
@@ -5018,6 +5379,15 @@ const BAND_SONGS = {
     mel:  [0,4,7,7, 8,7,5,4, 3,4,5,7, 6,4,2,-1, 7,7,8,7, 5,4,5,7, 4,5,6,7, 7,-1,-1,-1],
     bass: [116.54,116.54,174.61,116.54, 155.56,174.61,116.54,174.61, 116.54,130.81,155.56,174.61, 155.56,174.61,116.54,116.54],
     drums:"K.S.K.SC K.SSK.SC K.S.K.SC KSSCKSSC".replace(/\s+/g, "")
+  },
+  cobalt_choir: {
+    title: "Anthem of the Cobalt Rose",
+    bpm: 118, stepSec: 0.25,
+    leadVoice: "bowed", harmVoice: "flute", bassVoice: "bowed",
+    scale: [293.66, 329.63, 349.23, 392.00, 440.00, 466.16, 523.25, 587.33], // D Minor Heroic Rebellion Anthem
+    mel:  [0,4,4,5, 4,3,2,0, 4,6,7,6, 5,4,-1,-1, 7,6,5,4, 3,4,5,2, 3,2,1,0, 0,-1,-1,-1],
+    bass: [146.83,146.83,174.61,174.61, 130.81,130.81,146.83,110.00, 146.83,130.81,116.54,110.00, 130.81,110.00,146.83,146.83],
+    drums:"K..SK.T. K..SK.TC K..SK.T. K.SSK.TC".replace(/\s+/g, "")
   }
 };
 
@@ -5080,7 +5450,8 @@ const SOUNDTRACK_FILES = {
   band_coldfront:   "Audio/band_coldfront.mp3",
   band_highwater:   "Audio/band_highwater.mp3",
   band_glassharbor: "Audio/band_glassharbor.mp3",
-  band_silverline:  "Audio/band_silverline.mp3"
+  band_silverline:  "Audio/band_silverline.mp3",
+  band_cobalt_choir:"Audio/band_velvet.mp3"
 };
 
 const SOUNDTRACK_TITLES = {
@@ -5097,7 +5468,8 @@ const SOUNDTRACK_TITLES = {
   band_coldfront:   "🎶 Cold Front Trio — Frostpeak Highland March",
   band_highwater:   "🪕 Highwater Reel — Riverboat Reel",
   band_glassharbor: "🎼 Glass Harbor Quartet — Minuet of the Blue Lantern",
-  band_silverline:  "🎺 Silver Line Ensemble — Gilded Spire Fanfare"
+  band_silverline:  "🎺 Silver Line Ensemble — Gilded Spire Fanfare",
+  band_cobalt_choir:"🌹 The Cobalt Choir — Anthem of the Cobalt Rose"
 };
 
 SoundEngine.getOrCreateBgm = function(trackKey) {
@@ -6442,6 +6814,26 @@ function buildDefaultCampaignState(diffId) {
     seenDispatches: {},
     seenTutorials: {},
     seenRegimePatrol: false,
+    legendary: {
+      active: null,        // { questId, heroId, stageIdx, retryAvailable, spawnedWeek }
+      completed: [],       // artifactIds earned this run
+      failed: [],          // questIds lost this run
+      vesperaDone: false,
+      aegisUsed: false,
+      bowRetryWeek: 0
+    },
+    secrets: {
+      unlockedRecipes: [],
+      winterCiderPerfects: 0,
+      bandsBookedSet: [],
+      cobaltChoirUnlocked: false,
+      strangersMet: [],
+      strangerCoupBonus: 0,
+      hearthFound: false,
+      signClicks: 0,
+      signLuckyDone: false,
+      candleVowUsed: false
+    },
     eodSummary: [],
     logs: [],
     savedAt: 0,
@@ -6524,6 +6916,13 @@ function migrateAndNormalizeState(raw) {
   }
   m.seenTutorials = raw.seenTutorials || {};
   m.seenRegimePatrol = !!(raw.seenRegimePatrol || (raw.suspicion || 0) > 0);
+  m.legendary = Object.assign({ active: null, completed: [], failed: [], vesperaDone: false, aegisUsed: false, bowRetryWeek: 0 }, raw.legendary || {});
+  if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
+  if (!Array.isArray(m.legendary.failed)) m.legendary.failed = [];
+  m.secrets = Object.assign({ unlockedRecipes: [], winterCiderPerfects: 0, bandsBookedSet: [], cobaltChoirUnlocked: false, strangersMet: [], strangerCoupBonus: 0, hearthFound: false, signClicks: 0, signLuckyDone: false, candleVowUsed: false }, raw.secrets || {});
+  if (!Array.isArray(m.secrets.unlockedRecipes)) m.secrets.unlockedRecipes = [];
+  if (!Array.isArray(m.secrets.bandsBookedSet)) m.secrets.bandsBookedSet = [];
+  if (!Array.isArray(m.secrets.strangersMet)) m.secrets.strangersMet = [];
   const ensureHeroVar = (h) => {
     if (!h) return;
     const baseKey = h.isVespera ? "Vespera_Botanist" : `${h.clsId}_${h.gender || "Male"}`;
@@ -6833,8 +7232,241 @@ function getEffectiveSuspicion() {
   }
   return eff;
 }
+function hasRelic(artifactId) {
+  return !!(S && S.legendary && Array.isArray(S.legendary.completed) && S.legendary.completed.includes(artifactId));
+}
+
+function isRecipeUnlocked(item) {
+  if (!item) return false;
+  if (item.secret) return !!(S && S.secrets && Array.isArray(S.secrets.unlockedRecipes) && S.secrets.unlockedRecipes.includes(item.id));
+  return item.reqTapLv <= (S ? S.taproomLv : 1);
+}
+
+function unlockSecretMedal(medalId) {
+  if (!META || !medalId) return false;
+  if (!META.secretMedals) META.secretMedals = {};
+  if (META.secretMedals[medalId]) return false;
+  META.secretMedals[medalId] = Date.now();
+  saveMetaProfile(true);
+  const def = (typeof SECRET_MEDALS !== "undefined") ? SECRET_MEDALS.find(m => m.id === medalId) : null;
+  if (def && typeof addLog === "function") {
+    addLog(`🏅 SECRET MEDAL UNLOCKED: ${def.icon} ${def.name} — ${def.desc}`, "#ffe58f");
+  }
+  return true;
+}
+
+function unlockSecretRecipe(recipeId, reasonMsg) {
+  if (!S || !S.secrets) return false;
+  if (!Array.isArray(S.secrets.unlockedRecipes)) S.secrets.unlockedRecipes = [];
+  if (S.secrets.unlockedRecipes.includes(recipeId)) return false;
+  S.secrets.unlockedRecipes.push(recipeId);
+  const item = MENU_ITEMS.find(m => m.id === recipeId);
+  if (item) {
+    if (!S.prices[recipeId]) S.prices[recipeId] = item.sweet;
+    if (!S.knownReactions[recipeId]) S.knownReactions[recipeId] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
+    addLog(`🔥 SECRET RECIPE DISCOVERED: ${item.emoji} ${item.name}! ${reasonMsg} Now available on your Chalkboard!`, "#ffe58f");
+    if (typeof showSystemToast === "function") {
+      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, `${reasonMsg} Open <b>Chalkboard [M]</b> to add it to your menu!`);
+    }
+    SoundEngine.playSFX("victory");
+  }
+  unlockSecretMedal("secret_brewer");
+  saveActiveRun();
+  return true;
+}
+
+function checkLegendaryCampusBonus(qDef) {
+  if (!S || !qDef || !qDef.campusReq) return false;
+  const req = qDef.campusReq;
+  if (req.kind === "taproom") return S.taproomLv >= req.min;
+  if (req.kind === "stables") return !!S.stablesBuilt;
+  if (req.kind === "blacksmith") return (S.blacksmithLv || 0) >= req.min;
+  if (req.kind === "tapTier") return (S.tapTier || 1) >= req.min;
+  if (req.kind === "stage") return !!S.stageBuilt;
+  if (req.kind === "horseStars") return (S.horses || []).some(h => h.stars >= req.min);
+  if (req.kind === "intel") return (S.intel || 0) >= req.min;
+  return false;
+}
+
+function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
+  const stg = qDef && qDef.stages ? qDef.stages[stageIdx] : null;
+  if (!hero || !qDef || !stg) return { chance: 50, matches: 0, clashed: false, casRate: 25, campusMet: false };
+  const diff = getDiff();
+  let matches = 0;
+  (qDef.traits || []).forEach(t => { if ((hero.traits || []).includes(t)) matches++; });
+  const clashed = !!(qDef.hazard && hero.weakness === qDef.hazard) || (qDef.traits || []).includes(hero.weakness);
+  const campusMet = stageIdx === 1 ? checkLegendaryCampusBonus(qDef) : false;
+  const bsBonus = [0, 5, 10, 15][S ? S.blacksmithLv : 0] || 0;
+  const boostBonus = (stageIdx === 3 && usePart4Boost) ? 15 : 0;
+  const raw = stg.baseChance + (hero.lv * 2.5) + Math.min(20, matches * 10) - (clashed ? 25 : 0) + (campusMet ? 12 : 0) + bsBonus + boostBonus + diff.msnMod - (stageIdx * 3);
+  const chance = Math.max(15, Math.min(diff.msnCap, Math.round(raw)));
+  const riskBase = { low: 5, medium: 12, high: 22, extreme: 32 }[stg.risk] || 15;
+  let casRate = Math.round((clashed ? riskBase * 1.9 : riskBase) * diff.casMult);
+  if (stageIdx === 3 && usePart4Boost) casRate = Math.round(casRate * 0.5);
+  if (hasRelic("umbral_signet") && (qDef.traits || []).includes("Stealth")) casRate = Math.round(casRate * 0.5);
+  return { chance, matches, clashed, casRate: Math.min(95, casRate), campusMet };
+}
+
+function checkLegendaryQuestTrigger(isHotLeadBonus = false) {
+  if (!S || !S.legendary || S.week < 22 || S.week > 47 || S.taproomLv < 3) return false;
+  if (S.legendary.active) return false;
+  if (typeof LEGENDARY_QUESTS === "undefined") return false;
+
+  const allHeroes = [...(S.guild || []), ...(S.society ? S.society.active : [])];
+
+  // 1. HIDDEN 11TH QUEST: Vespera's True Heritage ("The First Cobalt Rose") at Week 40+, Lv.9+, Suspicion <= 2!
+  if (S.week >= 40 && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera")) {
+    const vesp = allHeroes.find(h => h.isVespera && h.lv >= 9 && h.injuredDays === 0);
+    if (vesp) {
+      S.legendary.active = { questId: "leg_vespera", heroId: vesp.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
+      addLog(`🌹 SECRET LEGENDARY QUEST UNLOCKED: Vespera beckons you to the Sanctum — "${LEGENDARY_QUESTS.find(q => q.id === "leg_vespera").title}" (5 Parts)!`, "#e6a8ff");
+      if (typeof showSystemToast === "function") {
+        showSystemToast("SECRET QUEST UNLOCKED", "🌹 The First Cobalt Rose", "Vespera has trusted you with her true lineage! Open <b>Missions</b> to begin Part I of her 5-part Legendary Quest.");
+      }
+      SoundEngine.playSFX("society");
+      saveActiveRun();
+      return true;
+    }
+  }
+
+  // 2. CLASS LEGENDARY QUESTS (Weeks 22–44, max 2 class relics per campaign!)
+  if (S.week > 44) return false;
+  const classRelicsDone = (S.legendary.completed || []).filter(id => id !== "first_cobalt_rose").length;
+  if (classRelicsDone >= 2) return false;
+
+  const rollChance = isHotLeadBonus ? 0.28 : 0.17;
+  if (Math.random() > rollChance) return false;
+
+  // Eligible clean-trait veteran heroes (Lv.6+, 3+ missions won, weakness does NOT clash with class traits or quest hazard!)
+  const candidates = [];
+  allHeroes.forEach(h => {
+    if (!h || h.isVespera || h.lv < 6 || h.injuredDays > 0) return;
+    if ((h.missionsCompleted || 0) < 3) return;
+    const qDef = LEGENDARY_QUESTS.find(q => !q.secret && q.clsId === h.clsId);
+    if (!qDef) return;
+    if (S.legendary.completed.includes(qDef.artifactId) || S.legendary.failed.includes(qDef.id)) return;
+    if (h.weakness === qDef.hazard || (qDef.traits || []).includes(h.weakness)) return;
+    candidates.push({ hero: h, qDef });
+  });
+
+  if (!candidates.length) return false;
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  S.legendary.active = {
+    questId: pick.qDef.id,
+    heroId: pick.hero.id,
+    stageIdx: 0,
+    retryAvailable: false,
+    spawnedWeek: S.week,
+    inProgress: false
+  };
+  addLog(`✨ LEGENDARY QUEST DISCOVERED! ${pick.hero.name} (${pick.hero.clsId}) uncovered "${pick.qDef.title}" — Part I is now sealed on your Mission Board!`, "#ffe58f");
+  if (typeof showSystemToast === "function") {
+    showSystemToast("RARE LEGENDARY QUEST", `${pick.qDef.artifactIcon} ${pick.qDef.title}`, `${pick.hero.name}'s clean record and sharp traits unlocked a 5-part Legendary Quest! Open <b>Missions</b> to pursue the <b>${pick.qDef.artifactName}</b>.`);
+  }
+  SoundEngine.playSFX("victory");
+  saveActiveRun();
+  return true;
+}
+
+function dispatchLegendaryStage(heroId, usePart4Boost = false) {
+  if (!S || !S.legendary || !S.legendary.active) return;
+  const act = S.legendary.active;
+  if (act.inProgress) { addLog("This Legendary Quest stage is already underway!", "#f3c852"); return; }
+  const qDef = (typeof LEGENDARY_QUESTS !== "undefined") ? LEGENDARY_QUESTS.find(q => q.id === act.questId) : null;
+  if (!qDef) return;
+  const stg = qDef.stages[act.stageIdx];
+  if (!stg) return;
+
+  let fromSociety = false;
+  let hero = (S.guild || []).find(h => h.id === heroId);
+  if (!hero) {
+    hero = (S.society && S.society.active ? S.society.active : []).find(h => h.id === heroId);
+    fromSociety = !!hero;
+  }
+  if (!hero || hero.missionId || hero.injuredDays > 0) { addLog("Selected operative is busy or recovering.", "#ff9494"); return; }
+  if (qDef.id === "leg_vespera" && !hero.isVespera) { addLog("Only Vespera can lead The First Cobalt Rose.", "#ff9494"); return; }
+  if (qDef.id !== "leg_vespera" && hero.clsId !== qDef.clsId) { addLog(`Only a ${qDef.clsId} can lead ${qDef.title}.`, "#ff9494"); return; }
+
+  const doBoost = !!(act.stageIdx === 3 && usePart4Boost && qDef.part4Cost);
+  if (doBoost) {
+    if (S.intel < qDef.part4Cost.intel || S.gold < qDef.part4Cost.gold) {
+      addLog(`Need ${qDef.part4Cost.intel} Intel & ${qDef.part4Cost.gold}g for the Part IV tactical edge.`, "#ff9494");
+      return;
+    }
+    S.intel -= qDef.part4Cost.intel;
+    S.gold -= qDef.part4Cost.gold;
+  }
+
+  const msnId = nextUid("leg");
+  act.inProgress = true;
+  act.heroId = hero.id;
+  hero.missionId = msnId;
+  S.activeMissions.push({
+    id: msnId,
+    kind: "legendary_stage",
+    legendaryQuestId: qDef.id,
+    stageIdx: act.stageIdx,
+    part4Boost: doBoost,
+    title: `${qDef.artifactIcon} ${qDef.title} — ${stg.title}`,
+    region: "Hidden Sector",
+    reqTraits: qDef.traits.slice(),
+    hazard: qDef.hazard,
+    days: stg.days,
+    totalDays: stg.days,
+    daysLeft: stg.days,
+    heroId: hero.id,
+    heroName: hero.name,
+    heroCls: hero.clsId,
+    heroAssetKey: hero.assetKey,
+    fromSociety,
+    prepDraught: hasRelic("eternal_alembic")
+  });
+  SoundEngine.playSFX("society");
+  addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${stg.days}d)${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
+  saveActiveRun();
+}
+
+function triggerCanvasEasterEgg(kind) {
+  if (!S || !S.secrets) return;
+  if (kind === "egg_hearth") {
+    if (S.secrets.hearthFound) {
+      addFloatText(118, 302, "Just warm mortar & ashes.", "#d9be92");
+      return;
+    }
+    S.secrets.hearthFound = true;
+    S.gold += 35;
+    SoundEngine.playSFX("coin");
+    addFloatText(118, 296, "🪨 Hidden Pouch! +35g", "#ffe58f");
+    addLog("🪨 You pried up a loose hearthstone by the fireplace and found the previous innkeeper's stashed leather pouch! (+35g)", "#ffe58f");
+    unlockSecretMedal("hearthstone_stash");
+    saveActiveRun();
+  } else if (kind === "egg_sign") {
+    S.secrets.signClicks = (S.secrets.signClicks || 0) + 1;
+    SoundEngine.playSFX(S.secrets.signClicks >= 5 ? "victory" : "door_bell");
+    if (S.secrets.signClicks >= 5 && !S.secrets.signLuckyDone) {
+      S.secrets.signLuckyDone = true;
+      S.intel += 1;
+      addFloatText(458, 235, "🐓 COCK-A-DOODLE-DOO! +1 🕵️ Intel!", "#ffe58f");
+      addLog("🐓 The Cobalt Chicken sign crowed aloud! A passing scout laughed and dropped a coded note on your porch. (+1 Whispered Intel)", "#ffe58f");
+      unlockSecretMedal("lucky_rooster");
+      saveActiveRun();
+    } else {
+      addFloatText(458, 238, S.secrets.signLuckyDone ? "🐓 *Cluck!*" : `Sign creaks... (${S.secrets.signClicks}/5)`, "#f3c852");
+    }
+  }
+}
+
 function adjustSuspicion(delta, reason = "") {
   if (!S || S.week >= 51 || S.phase === "gameover") return;
+  // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
+  if (delta > 0 && hasRelic("wardens_ring")) {
+    const halved = Math.floor(delta / 2) + ((delta % 2 === 1 && Math.random() < 0.5) ? 1 : 0);
+    if (halved < delta) {
+      addLog(`🗝️ Warden's Master Ring muted patrol scrutiny (${delta} → ${halved} Suspicion).`, "#ffe58f");
+      delta = halved;
+      if (delta === 0) return;
+    }
+  }
   const old = S.suspicion;
   S.suspicion = Math.max(0, Math.min(10, S.suspicion + delta));
   if (S.suspicion > (S.peakSuspicion || 0)) S.peakSuspicion = S.suspicion;
@@ -6937,7 +7569,7 @@ function spawnPatron(forceType = null) {
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
   const gender = Math.random() < 0.5 ? "Male" : "Female";
 
-  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman", vipDef = null;
+  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman", vipDef = null, hoodedDef = null;
   if (isSoldier) {
     const isOfficer = S.taproomLv >= 3 && Math.random() < 0.32;
     assetKey = `${isOfficer ? "Regime_Officer" : "Regime_Soldier"}_${gender}`;
@@ -6948,12 +7580,24 @@ function spawnPatron(forceType = null) {
     if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
     if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
   } else {
-    // 16% chance to welcome a named recurring VIP Regular (max 1 VIP seated at a time!)
+    // Rare unmarked "Hooded Stranger" Secret VIP (~5% chance Wk 10+, max 2 per run, NO VIP crown tag!)
+    const hasHoodedNow = S.patrons.some(p => p.hoodedStrangerId && p.state !== "leaving");
+    const unseenHooded = (!hasHoodedNow && S.week >= 10 && S.secrets && (S.secrets.strangersMet || []).length < 2 && typeof HOODED_STRANGERS !== "undefined")
+      ? HOODED_STRANGERS.filter(h => !(S.secrets.strangersMet || []).includes(h.id))
+      : [];
     const hasVipNow = S.patrons.some(p => p.vipId && p.state !== "leaving");
     const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
       ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
       : [];
-    if (eligVips.length && Math.random() < 0.16) {
+    if (unseenHooded.length && Math.random() < 0.05) {
+      hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
+      tier = Math.min(S.taproomLv, 4);
+      assetKey = hoodedDef.id === "royal_archivist" ? "Patron_4_Female" : "Patron_4_Male";
+      roleLabel = hoodedDef.name;
+      basePatience = 24;
+      baseSpeed = 0.96;
+      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
+    } else if (eligVips.length && Math.random() < 0.16) {
       vipDef = eligVips[Math.floor(Math.random() * eligVips.length)];
       tier = vipDef.tier;
       assetKey = vipDef.assetKey;
@@ -6992,7 +7636,8 @@ function spawnPatron(forceType = null) {
     isSoldier, tier, gender, roleLabel, assetKey,
     vipId: vipDef ? vipDef.id : null,
     vipFav: vipDef ? vipDef.favItem : null,
-    vipGreet: vipDef ? vipDef.greet : null,
+    vipGreet: vipDef ? vipDef.greet : (hoodedDef ? hoodedDef.hintQuote : null),
+    hoodedStrangerId: hoodedDef ? hoodedDef.id : null,
     seatId: seat.id, seatClock: seat.clock || 6,
     x: MAP_COORDS.door.x, y: MAP_COORDS.door.y,
     clock: 12, speed: walkSpeed, path,
@@ -7295,7 +7940,7 @@ function completeServePatron(patron, quality) {
 
     if (quality === "good" || quality === "perfect") {
       let intelChance = (quality === "perfect" ? 0.45 : 0.22) + pDef.intelBonus;
-      if (isWeekendBandActive() && S.bookedBand === "velvet") intelChance += 0.20;
+      if (isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "cobalt_choir")) intelChance += (S.bookedBand === "cobalt_choir" ? 0.15 : 0.20);
       if (Math.random() < intelChance) {
         S.intel += 1;
         S.dailyStats.intelEarned += 1;
@@ -7316,6 +7961,35 @@ function completeServePatron(patron, quality) {
   if (!S.dailyStats.itemCounts) S.dailyStats.itemCounts = {};
   if (item) S.dailyStats.itemCounts[item.id] = (S.dailyStats.itemCounts[item.id] || 0) + 1;
   if (S.lastCallRung) S.lastCallServed = (S.lastCallServed || 0) + 1;
+
+  // SECRET 1: Off-Book Recipe #1 — Serve 10 Perfect Brambleberry Ciders during Winter -> Hearthfire Mulled Reserve!
+  if (quality === "perfect" && item && item.id === "cider" && typeof getGameSeasonId === "function" && getGameSeasonId(S.week) === "winter") {
+    S.secrets.winterCiderPerfects = (S.secrets.winterCiderPerfects || 0) + 1;
+    if (S.secrets.winterCiderPerfects >= 10) {
+      unlockSecretRecipe("hearthfire_reserve", "Ten Perfect winter Brambleberry Ciders inspired an off-book spiced vintage!");
+    }
+  }
+  // SECRET 2: Off-Book Recipe #2 Effect — Perfect Cobalt Nightcap to a Regime Soldier cools -1 Suspicion!
+  if (quality === "perfect" && item && item.id === "cobalt_nightcap" && patron.isSoldier && S.suspicion > 0) {
+    adjustSuspicion(-1, "💙 Cobalt Nightcap soothed a suspicious Regime patrol");
+    addFloatText(patron.x, patron.y - 72, "💙 -1 Suspicion!", "#6bd4ff");
+  }
+  // SECRET 3: Unmarked Hooded Stranger Perfect-Pour Reveal!
+  if (patron.hoodedStrangerId && quality === "perfect" && typeof HOODED_STRANGERS !== "undefined") {
+    const hs = HOODED_STRANGERS.find(x => x.id === patron.hoodedStrangerId);
+    if (hs && S.secrets && !S.secrets.strangersMet.includes(hs.id)) {
+      S.secrets.strangersMet.push(hs.id);
+      hs.apply(S);
+      patron.roleLabel = `★ ${hs.revealName}`;
+      addFloatText(patron.x, patron.y - 74, `🧥 ${hs.revealName}!`, "#ffe58f");
+      addLog(`🧥 SECRET ALLY REVEALED: ${hs.revealMsg}`, "#ffe58f");
+      if (typeof showSystemToast === "function") showSystemToast("SECRET ALLY REVEALED", `🧥 ${hs.revealName}`, hs.revealMsg);
+      unlockSecretMedal("hooded_ally");
+      SoundEngine.playSFX("victory");
+      saveActiveRun();
+    }
+  }
+
   // VIP Regular Loyalty Progression & Special Gifts at Loyalty 3 and 5!
   if (patron.vipId && (reaction === "fair" || reaction === "cheap")) {
     if (!S.vipLoyalty) S.vipLoyalty = {};
@@ -7439,14 +8113,21 @@ function updateServiceShift(rawDt) {
       S.incidentDoneToday = true;
       const targetP = seatedCivs[Math.floor(Math.random() * seatedCivs.length)];
       const isBrawl = Math.random() < 0.55;
-      S.tavernIncident = {
-        x: targetP.x, y: targetP.y, seatId: targetP.seatId,
-        kind: isBrawl ? "brawl" : "pickpocket",
-        title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
-        timer: 10.5, maxTimer: 10.5
-      };
-      SoundEngine.playSFX("soldier_alert");
-      addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+      if (hasRelic("breakers_gauntlets")) {
+        S.gold += 15;
+        if (S.suspicion > 0) adjustSuspicion(-1, "🥊 Breaker's Gauntlets auto-quelled a taproom brawl");
+        addFloatText(targetP.x, targetP.y - 60, "🥊 Brawl Auto-Quelled! +15g", "#ffe58f");
+        addLog(`🥊 Breaker's Gauntlets instantly silenced a ${isBrawl ? "Rowdy Brawl" : "Pickpocket"} (+15g)!`, "#ffe58f");
+      } else {
+        S.tavernIncident = {
+          x: targetP.x, y: targetP.y, seatId: targetP.seatId,
+          kind: isBrawl ? "brawl" : "pickpocket",
+          title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
+          timer: 10.5, maxTimer: 10.5
+        };
+        SoundEngine.playSFX("soldier_alert");
+        addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+      }
     }
   }
 
@@ -7921,10 +8602,28 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   const briefBonus = (useBriefing && !diff.realLifeRules) ? 10 : 0;
   const mapBonus = prepMap ? (diff.realLifeRules ? 8 : 10) : 0;
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus;
+  // Legendary Artifact Tactical Passives!
+  let relicOdds = 0;
+  let relicCasMult = 1.0;
+  const isFinaleOp = !!(S && S.week >= 51);
+  if (S && S.legendary && S.legendary.completed && S.legendary.completed.length) {
+    if (hasRelic("umbral_signet")) {
+      if ((msn.reqTraits || []).includes("Stealth")) relicOdds += 15;
+      if (isFinaleOp) relicCasMult *= 0.5;
+    }
+    if (hasRelic("breakers_gauntlets") && (msn.reqTraits || []).includes("Strength")) relicOdds += 15;
+    if (hasRelic("eternal_alembic") && isFinaleOp && ((msn.reqTraits || []).includes("Survival") || (msn.reqTraits || []).includes("Education"))) relicOdds += 15;
+    if (hasRelic("gilded_lute") && isFinaleOp && S.dayIdx <= 2) relicOdds += 10;
+    if (hasRelic("astral_spurs") && isFinaleOp) relicOdds += 12;
+    if (hasRelic("wardens_ring") && isFinaleOp) relicOdds += 15;
+    if (hasRelic("anvil_sledge") && isFinaleOp) relicOdds += 3; // +1 virtual level
+    if (hasRelic("first_cobalt_rose") && isFinaleOp) relicOdds += 10;
+  }
+
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds;
   const chance = Math.max(10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
-  const casMult = prepDraught ? 0.5 : 1.0;
+  const casMult = (prepDraught ? 0.5 : 1.0) * relicCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate };
 }
@@ -7949,14 +8648,15 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   const totalIntel = (msn.intelCost || 0) + (useMap ? 1 : 0);
   const draughtIng = getDraughtIngId();
   if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
-  if (useDraught && (S.pantry[draughtIng] || 0) < 1) {
+  const freeDraught = hasRelic("eternal_alembic");
+  if (useDraught && !freeDraught && (S.pantry[draughtIng] || 0) < 1) {
     const ingObj = INGREDIENTS.find(g => g.id === draughtIng);
     addLog(`Need 1 ${ingObj ? ingObj.name : draughtIng} in Pantry to pack a Healing Draught.`, "#ff9494");
     return;
   }
 
   S.intel -= totalIntel;
-  if (useDraught) S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - 1);
+  if (useDraught && !freeDraught) S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - 1);
   if (msn.kind === "recon_30") S.endgame.recon30Done = true;
   if (msn.kind === "recon_40") S.endgame.recon40Done = true;
 
@@ -7994,6 +8694,14 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   }
 
   if (fromSociety) {
+    // Cobalt-Forged Aegis Legendary Passive: blocks the FIRST fatal Coup wound any Inner Circle hero would suffer!
+    if (hasRelic("cobalt_aegis") && S.legendary && !S.legendary.aegisUsed) {
+      S.legendary.aegisUsed = true;
+      hero.injuredDays = 1;
+      const msg = `🛡️ COBALT-FORGED AEGIS SAVED ${hero.name}! The legendary shield deflected a fatal blow during ${msn.title}!`;
+      summaryLines.push(msg); addLog(msg, "#66b8ff");
+      return "injured";
+    }
     const idx = S.society.active.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.society.active.splice(idx, 1);
     S.society.fallen.push({
@@ -8057,6 +8765,58 @@ function resolveCompletedMissions(summaryLines) {
     if (!hero) continue;
     hero.missionId = null;
 
+    if (m.kind === "legendary_stage") {
+      const qDef = (typeof LEGENDARY_QUESTS !== "undefined") ? LEGENDARY_QUESTS.find(q => q.id === m.legendaryQuestId) : null;
+      const legOdds = qDef ? calcLegendaryStageOdds(hero, qDef, m.stageIdx, !!m.part4Boost) : { chance: 65, matches: 2, clashed: false, casRate: 20 };
+      const legWin = (Math.random() * 100) < legOdds.chance;
+      if (S.legendary && S.legendary.active && S.legendary.active.questId === m.legendaryQuestId) {
+        S.legendary.active.inProgress = false;
+      }
+      if (legWin && qDef) {
+        hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+        grantHeroXP(hero, m.stageIdx === 4 ? 120 : 45);
+        if (m.stageIdx >= 4) {
+          if (!S.legendary.completed.includes(qDef.artifactId)) S.legendary.completed.push(qDef.artifactId);
+          if (qDef.id === "leg_vespera") S.legendary.vesperaDone = true;
+          S.legendary.active = null;
+          S.gold += 200; S.intel += 4;
+          if (!META.artifacts) META.artifacts = {};
+          META.artifacts[qDef.artifactId] = { unlockedAt: Date.now(), heroName: hero.name, week: S.week };
+          saveMetaProfile(true);
+          const classRelics = LEGENDARY_QUESTS.filter(q => !q.secret);
+          if (classRelics.every(q => META.artifacts[q.artifactId])) unlockSecretMedal("master_of_relics");
+          const msg = `🏆 LEGENDARY ARTIFACT CLAIMED: ${qDef.artifactIcon} ${qDef.artifactName}! (${qDef.passiveTag}) +200g, +4 Intel!`;
+          summaryLines.push(msg); addLog(msg, "#ffe58f");
+          if (typeof showSystemToast === "function") {
+            showSystemToast("LEGENDARY ARTIFACT CLAIMED!", `${qDef.artifactIcon} ${qDef.artifactName}`, `${hero.name} completed <b>${qDef.title}</b>! ${qDef.passiveDesc}`);
+          }
+          SoundEngine.playSFX("victory");
+        } else {
+          if (S.legendary && S.legendary.active) {
+            S.legendary.active.stageIdx = m.stageIdx + 1;
+            S.legendary.active.retryAvailable = false;
+          }
+          const nextStg = qDef.stages[m.stageIdx + 1];
+          const msg = `✨ ${hero.name} (${legOdds.chance}%) conquered ${m.title}! Unlocked ${nextStg ? nextStg.title : "next stage"} (+45 XP).`;
+          summaryLines.push(msg); addLog(msg, "#ffe58f");
+          SoundEngine.playSFX("serve_good");
+        }
+      } else if (qDef) {
+        const cas = handleOperativeCasualty(hero, m.fromSociety, m, legOdds, summaryLines);
+        if (cas === "fallen" && m.stageIdx >= 4) {
+          S.legendary.failed.push(qDef.id);
+          S.legendary.active = null;
+          const msg = `💔 ${qDef.title} was lost with ${hero.name}'s fall on the final stage.`;
+          summaryLines.push(msg); addLog(msg, "#ff7878");
+        } else {
+          if (S.legendary && S.legendary.active) S.legendary.active.retryAvailable = true;
+          const msg = `⚠️ ${hero.name} (${legOdds.chance}%) was forced back on ${m.title}. Regroup and retry when ready!`;
+          summaryLines.push(msg); addLog(msg, "#ffba6b");
+        }
+      }
+      continue;
+    }
+
     const odds = calcMissionOdds(hero, m, false);
     const win = (Math.random() * 100) < odds.chance;
 
@@ -8108,13 +8868,14 @@ function resolveCompletedMissions(summaryLines) {
         if (m.kind === "recon_30") { S.endgame.recon30Revealed = true; rewardTxt += `REVEALED STRENGTH: ${S.endgame.strengthTrait}! `; }
         if (m.kind === "recon_40") { S.endgame.recon40Revealed = true; rewardTxt += `REVEALED HAZARD: ${S.endgame.hazardWeakness}! `; }
       }
-      // Hot Lead Rare Pantry Cache Bonus!
+      // Hot Lead Rare Pantry Cache Bonus + Bonus Legendary Quest Discovery Roll!
       if (m.hotLead && m.hotLead.bonusIng > 0) {
         const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
         const topIng = unlocked[unlocked.length - 1] || INGREDIENTS[0];
         S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + m.hotLead.bonusIng;
         rewardTxt += `+${m.hotLead.bonusIng} ${topIng.name} (Hot Lead) `;
       }
+      if (m.hotLead) checkLegendaryQuestTrigger(true);
       // Two-Stage Chain Operation Unlock (~40% on completed Weekly / Society Heists!)
       let chainNote = "";
       if ((m.kind === "std_weekly" || m.kind === "society_weekly") && m.chainTitle && Math.random() < 0.42) {
@@ -8241,9 +9002,12 @@ function buyUpgrade(upgKey) {
 
 function refreshBandOffers() {
   if (!S) return;
-  const pool = BANDS.slice();
+  const pool = BANDS.filter(b => !b.secret).slice();
   const picks = [];
-  for (let i = 0; i < 3 && pool.length; i++) {
+  if (S.secrets && S.secrets.cobaltChoirUnlocked) {
+    picks.push("cobalt_choir");
+  }
+  while (picks.length < 3 && pool.length) {
     picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
   }
   S.bandOffers = picks;
@@ -8259,6 +9023,18 @@ function bookWeekendBand(bandId) {
   S.gold -= fee;
   S.bookedBand = band.id;
   if (S.stats) S.stats.bandsHosted += 1;
+  if (S.secrets) {
+    if (!Array.isArray(S.secrets.bandsBookedSet)) S.secrets.bandsBookedSet = [];
+    if (!band.secret && !S.secrets.bandsBookedSet.includes(band.id)) S.secrets.bandsBookedSet.push(band.id);
+    if (band.id === "cobalt_choir") unlockSecretMedal("cobalt_choir");
+    if (!S.secrets.cobaltChoirUnlocked && S.secrets.bandsBookedSet.length >= 5 && S.taproomLv >= 5) {
+      S.secrets.cobaltChoirUnlocked = true;
+      addLog(`🎼 SECRET BAND UNLOCKED: "The Cobalt Choir" will appear on your next weekly Band Board!`, "#e6a8ff");
+      if (typeof showSystemToast === "function") {
+        showSystemToast("SECRET ENCORE BAND UNLOCKED", "🎼 The Cobalt Choir", "Having hosted 5 touring bands at Taproom Lv.5, a legendary rebel choir has offered to perform next week!");
+      }
+    }
+  }
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   SoundEngine.playSFX("coin");
   addLog(`Booked ${band.name} (${fee}g) for Thursday, Friday & Saturday!`, "#ffe58f");
@@ -8479,7 +9255,11 @@ function assignFinaleOperative(slotIdx, heroId, toggleBriefing = false) {
 function resolveFinaleDayAt8PM(lines) {
   const diff = getDiff();
   const rl = diff.realLifeRules;
-  const maxCap = rl ? 95 : 100;
+  // Relics lift Real Life ceiling (+5% per class relic, +8% for Vespera's First Rose, up to 100%)
+  const relicCapLift = (S.legendary && S.legendary.completed)
+    ? S.legendary.completed.reduce((sum, id) => sum + (id === "first_cobalt_rose" ? 8 : 5), 0)
+    : 0;
+  const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
   const lossPen = rl ? 4 : 3;
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
@@ -8498,7 +9278,14 @@ function resolveFinaleDayAt8PM(lines) {
     }
     const odds = calcMissionOdds(hero, op, op.briefing);
     hero.restDays = 1; // Universal 1-day rest cooldown tomorrow!
-    if (Math.random() * 100 < odds.chance) {
+    let succeeded = (Math.random() * 100) < odds.chance;
+    // Whisperwind Longbow Legendary Passive: first failed Finale op each week auto-retries cleanly!
+    if (!succeeded && hasRelic("whisperwind_bow") && S.legendary && S.legendary.bowRetryWeek !== S.week) {
+      S.legendary.bowRetryWeek = S.week;
+      succeeded = (Math.random() * 100) < odds.chance;
+      lines.push(`🏹 Whisperwind Longbow loosed a second volley for ${hero.name} on ${op.title} — ${succeeded ? "STRUCK TRUE!" : "narrowly missed."}`);
+    }
+    if (succeeded) {
       S.endgame.overthrowProb = Math.min(maxCap, S.endgame.overthrowProb + 3);
       const msg = `✅ ${hero.name} (${odds.chance}%) WON ${op.title}! (+3% → ${S.endgame.overthrowProb}%)`;
       lines.push(msg); addLog(msg, "#72e698");
@@ -8532,7 +9319,8 @@ function endShiftAt8PM() {
     S.guild.forEach(h => {
       if (h.missionId) return;
       if (h.injuredDays > 0) { h.injuredDays -= 1; return; }
-      grantHeroXP(h, 12);
+      const choirMult = (isWeekendBandActive() && S.bookedBand === "cobalt_choir") ? 1.25 : 1.0;
+      grantHeroXP(h, Math.round(12 * choirMult));
       const st = h.station || "floor";
       if (st === "garden") {
         const pick = unlockedIngs[Math.floor(Math.random() * unlockedIngs.length)] || unlockedIngs[0];
@@ -8541,6 +9329,10 @@ function endShiftAt8PM() {
         const g = aligned ? Math.round(2 * diff.payoutMult) : 0;
         campusGold += g;
         lines.push(`🌱 ${h.name} harvested +1 ${pick.name}${g ? ` (+${g}g)` : ""}.`);
+        // SECRET RECIPE #2: Alchemist Lv.5+ tending Herb Garden during Autumn discovers Cobalt Nightcap!
+        if (h.clsId === "Alchemist" && h.lv >= 5 && typeof getGameSeasonId === "function" && getGameSeasonId(S.week) === "autumn") {
+          unlockSecretRecipe("cobalt_nightcap", `${h.name} distilled autumn moon-herbs into a calming Cobalt Nightcap (Perfect pours to Regime Soldiers cool -1 Suspicion)!`);
+        }
       } else if (st === "stage" && S.stageBuilt) {
         let base = 11;
         if (isWeekendBandActive() && S.bookedBand === "crows") base *= 2;
@@ -8577,8 +9369,8 @@ function endShiftAt8PM() {
       adjustSuspicion(-1, "Campus Floor/Stage cover pacified patrols");
       lines.push(`🕵️ Idle Campus Cover cleared -1 Suspicion Segment.`);
     }
-    if (S.dayIdx === 6 && isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "lowtide") && S.suspicion > 0) {
-      adjustSuspicion(-1, "Weekend cover band dispersed Regime informants");
+    if (S.dayIdx === 6 && isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "lowtide" || S.bookedBand === "cobalt_choir") && S.suspicion > 0) {
+      adjustSuspicion(-1, S.bookedBand === "cobalt_choir" ? "The Cobalt Choir's rebel anthem rallied the tavern" : "Weekend cover band dispersed Regime informants");
       lines.push(`🎸 Weekend Band Cover cleared -1 Suspicion Segment.`);
     }
 
@@ -8644,8 +9436,17 @@ function claimNightlyStipend(choice) {
 function resolveWeek52Coup() {
   const diff = getDiff();
   const prob = S.endgame.overthrowProb;
+  const goldenDawn = !!(S.legendary && S.legendary.vesperaDone);
+  const finishWin = (baseTitle, baseDetail) => {
+    if (goldenDawn) {
+      unlockSecretMedal("golden_dawn");
+      triggerCampaignEnd(true, "🌅 GOLDEN DAWN — TRUE LIBERATION!", `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum, the noble houses rallied bloodlessly to rebuild the kingdom!`);
+    } else {
+      triggerCampaignEnd(true, baseTitle, baseDetail);
+    }
+  };
   if (!diff.realLifeRules && prob >= 85) {
-    triggerCampaignEnd(true, "🌹 DECISIVE OVERTHROW VICTORY!", `With ${prob}% Overthrow Probability (≥85% Decisive Threshold), Petal and Thorn toppled the militant Regime without contest!`);
+    finishWin("🌹 DECISIVE OVERTHROW VICTORY!", `With ${prob}% Overthrow Probability (≥85% Decisive Threshold), Petal and Thorn toppled the militant Regime without contest!`);
     return;
   }
   if (!diff.realLifeRules && prob < 25) {
@@ -8654,7 +9455,7 @@ function resolveWeek52Coup() {
   }
   const roll = Math.floor(Math.random() * 100) + 1;
   if (roll <= prob) {
-    triggerCampaignEnd(true, "🌹 THE REGIME HAS FALLEN!", `Final Coup Roll: ${roll} vs. ${prob}% Overthrow Probability — SUCCESS! The Cobalt Chicken liberated the realm!`);
+    finishWin("🌹 THE REGIME HAS FALLEN!", `Final Coup Roll: ${roll} vs. ${prob}% Overthrow Probability — SUCCESS! The Cobalt Chicken liberated the realm!`);
   } else {
     triggerCampaignEnd(false, "⛓️ FINAL COUP DEFEATED", `Final Coup Roll: ${roll} vs. ${prob}% Overthrow Probability — FAILED. The Regime garrison held the palace.`);
   }
@@ -8667,6 +9468,8 @@ function triggerCampaignEnd(won, title, detail) {
     META.victories[S.diffId] = (META.victories[S.diffId] || 0) + 1;
     if (S.diffId === "hard" || S.diffId === "reallife") META.realLifeUnlocked = true;
     if (typeof unlockAchievement === "function") unlockAchievement("liberator");
+    if ((S.society.fallen || []).length === 0) unlockSecretMedal("bloodless_coup");
+    if ((S.peakSuspicion || 0) <= 2) unlockSecretMedal("ghost_innkeeper");
     saveMetaProfile();
     SoundEngine.playSFX("victory");
   } else {
@@ -8710,14 +9513,27 @@ function advanceToNextMorning() {
         if (S.suspicion === 0) startProb += 15;
         else if (S.suspicion <= 4) startProb += 6;
       }
+      // Legendary Relics + Secret Bonuses at Week 51 Coup Launch!
+      let relicStart = 0;
+      (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
+        relicStart += (artId === "first_cobalt_rose" ? 12 : 10);
+      });
+      if (hasRelic("cipher_codex") && S.intel > 0) {
+        const intelBonus = Math.min(16, S.intel * 2);
+        relicStart += intelBonus;
+        addLog(`📜 Royal Cipher Codex decoded ${S.intel} leftover Intel into +${intelBonus}% Coup Probability!`, "#92d8ff");
+      }
+      const secretBonus = (S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 5 : 0);
+      startProb = Math.min(95, startProb + relicStart + secretBonus);
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
-      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%.`, "#ff9ebb");
+      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relics!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
     } else if (S.week <= 50) {
       refreshSundayRecruits();
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
       if (S.stablesBuilt) refreshHorseMarket();
+      if (S.guildUnlocked) checkLegendaryQuestTrigger(false);
     }
   }
 
@@ -9023,7 +9839,9 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
 function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSeed = 0, scaleMult = 1.0, highlight = false, variant = null) {
   const now = performance.now() * 0.001;
   if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
-  const baseFallbackKey = (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+  const baseFallbackKey = /^Barkeep_(Male|Female)_Lv\d+$/.test(assetKey || "")
+    ? `Barkeep_${RegExp.$1}_Lv1`
+    : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
   if (typeof ensureAssetLoaded === "function") {
     if (assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
     if (baseFallbackKey && baseFallbackKey !== assetKey && !LOADED_ASSETS[baseFallbackKey]) ensureAssetLoaded(baseFallbackKey);
@@ -9182,40 +10000,28 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillRect(0, 155, 960, 295);
   }
 
-  // Living Taproom Trophy Wall (physical wall mementos unlocked by campaign & meta milestones!)
+  // Living Taproom Trophy Wall (subtle, hand-toned mementos positioned on stonework & balcony!)
   if (S) {
     ctx.save();
     // 1. Golden Tankard Plaque on Hearth Chimney Mantle (1,000g+ lifetime gold)
     if ((S.stats && S.stats.totalGoldEarned >= 1000) || (META.achievements && META.achievements.gold_1000)) {
-      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.5;
+      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#d9a940"; ctx.lineWidth = 1.4;
       ctx.fillRect(114, 178, 22, 24); ctx.strokeRect(114, 178, 22, 24);
       ctx.fillStyle = "#ffe58f"; ctx.fillRect(120, 184, 10, 11);
       ctx.fillStyle = "#fff8d6"; ctx.fillRect(121, 183, 8, 3);
     }
-    // 2. Touring Band Encore Poster pinned on East Wall Timber Pillar (when Stage built or Band hosted)
-    if (S.stageBuilt && (S.bookedBand || (META.achievements && META.achievements.band_night))) {
-      ctx.fillStyle = "#f2dfb8"; ctx.strokeStyle = "#5c3314"; ctx.lineWidth = 1.2;
-      ctx.fillRect(746, 152, 22, 28); ctx.strokeRect(746, 152, 22, 28);
-      ctx.fillStyle = "#8a222b"; ctx.fillRect(749, 156, 16, 6);
-      ctx.fillStyle = "#361e0e"; ctx.font = "bold 9px serif"; ctx.textAlign = "center";
-      ctx.fillText("♪", 757, 174);
-    }
-    // 3. Master Alchemist / 10x Streak Medallion on Back-Bar Arch Pillar
-    if (S.tapTier >= 3 || (S.stats && S.stats.bestStreak >= 10) || (META.achievements && META.achievements.streak_10)) {
-      ctx.fillStyle = "#193a47"; ctx.strokeStyle = "#66e0ff"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(646, 158, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffe58f"; ctx.beginPath(); ctx.arc(646, 158, 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-    // 4. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
+    // 2. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
     const totalWins = META && META.victories ? Object.values(META.victories).reduce((a, b) => a + (b || 0), 0) : 0;
-    if (totalWins > 0) {
-      ctx.fillStyle = "#1b3a78"; ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.4;
+    const relicCount = META && META.artifacts ? Object.keys(META.artifacts).length : 0;
+    if (totalWins > 0 || relicCount >= 10) {
+      ctx.fillStyle = relicCount >= 10 ? "#7a4e10" : "#1b3a78";
+      ctx.strokeStyle = "#f3c852"; ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(426, 128); ctx.lineTo(446, 128); ctx.lineTo(446, 156);
       ctx.lineTo(436, 164); ctx.lineTo(426, 156); ctx.closePath();
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#ffd966"; ctx.font = "bold 10px serif"; ctx.textAlign = "center";
-      ctx.fillText("🌹", 436, 148);
+      ctx.fillText(relicCount >= 10 ? "★" : "🌹", 436, 148);
     }
     ctx.restore();
   }
@@ -9378,8 +10184,8 @@ function drawTaproomScene(ctx, dt) {
           ctx.drawImage(bandSheet, col * sw + 1, rIdx * sh + 1, sw - 2, sh - 2, Math.round(pos.x - dw / 2), Math.round(pos.y - dh + 4), Math.round(dw), Math.round(dh));
         });
       }
-      // Floating music notes synced to band tempo
-      if (!SPRITE_RENDER_CFG.reducedEffects) {
+      // Floating music notes synced to band tempo (only once bandSheet is loaded!)
+      if (bandSheet && !SPRITE_RENDER_CFG.reducedEffects) {
         ctx.fillStyle = "#ffe58f";
         ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "center";
@@ -10130,6 +10936,32 @@ function drawSanctumScene(ctx) {
   q.sort((a, b) => a.footY - b.footY);
   q.forEach(item => item.draw());
 
+  // Physical Gleaming Legendary Artifacts Displayed on the Sanctum Rose War Table!
+  if (S && S.legendary && S.legendary.completed && S.legendary.completed.length && typeof LEGENDARY_QUESTS !== "undefined") {
+    const relicSpots = [[432, 266], [528, 266], [480, 294]];
+    S.legendary.completed.slice(0, 3).forEach((artId, ri) => {
+      const qDef = LEGENDARY_QUESTS.find(x => x.artifactId === artId);
+      if (!qDef) return;
+      const [rx, ry] = relicSpots[ri % relicSpots.length];
+      ctx.save();
+      const pulse = 0.65 + 0.35 * Math.sin(now * 3.5 + ri * 1.4);
+      const gg = ctx.createRadialGradient(rx, ry, 2, rx, ry, 18);
+      gg.addColorStop(0, `rgba(255, 232, 140, ${(0.55 * pulse).toFixed(2)})`);
+      gg.addColorStop(1, "rgba(255, 200, 80, 0)");
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(rx, ry, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(26, 14, 22, 0.92)";
+      ctx.strokeStyle = qDef.artifactColor || "#f3c852";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(rx, ry, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(qDef.artifactIcon, rx, ry + 0.5);
+      ctx.restore();
+    });
+  }
+
   // Sanctum Atmospheric Polish: Sconce Candlelight Halos, Attic Moonlight Dust & Cobalt Rose Table Shimmer!
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     ctx.save();
@@ -10411,7 +11243,8 @@ function findEntityAtCanvas(cx, cy) {
     }
     for (let i = S.patrons.length - 1; i >= 0; i--) {
       const p = S.patrons[i];
-      if (Math.hypot(p.x - cx, (p.y - 26) - cy) < 32) {
+      // Covers full 96px tall sprite + circular order medallion overhead!
+      if (Math.abs(p.x - cx) < 34 && cy >= p.y - 104 && cy <= p.y + 12) {
         return { kind: "patron", id: p.id, data: p };
       }
     }
@@ -10422,16 +11255,20 @@ function findEntityAtCanvas(cx, cy) {
       let slot = h.station === "stage" && S.stageBuilt
         ? MAP_COORDS.stageCenter
         : (h.isVespera ? MAP_COORDS.guildSlots[0] : MAP_COORDS.guildSlots[++floorSlotIdx % 20]);
-      if (slot && Math.hypot(slot.x - cx, (slot.y - 26) - cy) < 28) {
+      if (slot && Math.abs(slot.x - cx) < 30 && cy >= slot.y - 92 && cy <= slot.y + 10) {
         return { kind: "hero", id: h.id, data: h };
       }
     }
     for (let i = 0; i < Math.min(5, S.society.active.length); i++) {
       const h = S.society.active[i];
       const sl = MAP_COORDS.societySlots[i];
-      if (!h.missionId && sl && Math.hypot(sl.x - cx, (sl.y - 22) - cy) < 26) {
+      if (!h.missionId && sl && Math.abs(sl.x - cx) < 28 && cy >= sl.y - 76 && cy <= sl.y + 8) {
         return { kind: "society", id: h.id, data: h };
       }
+    }
+    // Hidden Taproom Easter Egg: Loose Hearthstone beside the fireplace!
+    if (cx >= 94 && cx <= 144 && cy >= 306 && cy <= 350) {
+      return { kind: "egg_hearth", id: "egg_hearth" };
     }
   } else if (S.room === "courtyard") {
     const cyM = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
@@ -10442,13 +11279,17 @@ function findEntityAtCanvas(cx, cy) {
       if (h.station === "garden") sl = cyM.gardenSlots[gI++ % 3];
       else if (h.station === "forge" && S.blacksmithLv >= 1) sl = cyM.forgeSlot;
       else if (h.station === "stables" && S.stablesBuilt) sl = cyM.stableSlots[sI++ % 2];
-      if (sl && Math.hypot(sl.x - cx, (sl.y - 26) - cy) < 28) return { kind: "hero", id: h.id, data: h };
+      if (sl && Math.abs(sl.x - cx) < 30 && cy >= sl.y - 86 && cy <= sl.y + 10) return { kind: "hero", id: h.id, data: h };
+    }
+    // Hidden Courtyard Easter Egg: Swinging Cobalt Chicken Tavern Sign!
+    if (cx >= 435 && cx <= 482 && cy >= 225 && cy <= 280) {
+      return { kind: "egg_sign", id: "egg_sign" };
     }
   } else if (S.room === "sanctum") {
     const seats = MAP_COORDS.sanctumCouncil || DEFAULT_MAP_COORDS.sanctumCouncil;
     for (let i = 0; i < seats.length; i++) {
       const h = S.society.active[i];
-      if (h && !h.missionId && Math.hypot(seats[i].x - cx, (seats[i].y - 26) - cy) < 30) {
+      if (h && !h.missionId && Math.abs(seats[i].x - cx) < 42 && cy >= seats[i].y - 135 && cy <= seats[i].y + 14) {
         return { kind: "society", id: h.id, data: h };
       }
     }
@@ -10456,7 +11297,7 @@ function findEntityAtCanvas(cx, cy) {
     const fallenList = S.society.fallen || [];
     for (let i = 0; i < fallenList.length; i++) {
       const pos = candles[i % candles.length];
-      if (pos && Math.hypot(pos.x - cx, (pos.y - 12) - cy) < 22) {
+      if (pos && Math.hypot(pos.x - cx, (pos.y - 14) - cy) < 26) {
         return { kind: "fallen", id: fallenList[i].id, data: fallenList[i] };
       }
     }
@@ -12005,8 +12846,11 @@ function renderTitleScreenUI() {
   }
   const vCrest = document.getElementById("title-victory-crest");
   if (vCrest) {
-    vCrest.style.display = totalWins > 0 ? "block" : "none";
-    vCrest.textContent = META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`;
+    const hasMaster = !!(META.secretMedals && META.secretMedals.master_of_relics);
+    vCrest.style.display = (totalWins > 0 || hasMaster) ? "block" : "none";
+    vCrest.textContent = hasMaster
+      ? "👑 Master of Relics · Liberator of the Realm"
+      : (META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`);
   }
   const stipBtn = document.getElementById("btn-title-stipend");
   if (stipBtn) {
@@ -12069,7 +12913,7 @@ function renderHUD(force = false) {
   const ovPill = document.getElementById("hud-overthrow-pill");
   const ovTxt = document.getElementById("hud-overthrow");
 
-  if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/50 • ${DAYS_OF_WEEK[S.dayIdx]}` : `FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
+  if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}` : `⚔️ FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
   if (clk) clk.textContent = clkStr;
   if (_displayedGold === null) _displayedGold = S.gold;
   if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
@@ -12363,7 +13207,7 @@ function renderMenuModal() {
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
-  grid.innerHTML = MENU_ITEMS.filter(m => m.reqTapLv <= S.taproomLv).map(m => {
+  grid.innerHTML = MENU_ITEMS.filter(m => (typeof isRecipeUnlocked === "function") ? isRecipeUnlocked(m) : (m.reqTapLv <= S.taproomLv)).map(m => {
     const onBoard = S.chalkboard.includes(m.id);
     const price = S.prices[m.id] || m.sweet;
     const ingDesc = m.ing.map(id => {
@@ -12525,7 +13369,8 @@ function renderUpgradeModal() {
         crows: "Band_Concepts/03_crows.jpg", lateshift: "Band_Concepts/04_lateshift.jpg",
         lowtide: "Band_Concepts/05_lowtide.jpg", heavyhearts: "Band_Concepts/06_heavyhearts.jpg",
         coldfront: "Band_Concepts/07_coldfront.jpg", highwater: "Band_Concepts/08_highwater.jpg",
-        glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg"
+        glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg",
+        cobalt_choir: "Band_Concepts/02_velvet.jpg"
       };
       bandGrid.innerHTML = S.bandOffers.map(id => {
         const b = BANDS.find(x => x.id === id);
@@ -12538,13 +13383,13 @@ function renderUpgradeModal() {
         return `
           <div class="menu-card" style="border-color:${isBooked ? "#8c5312" : "#967247"};">
             ${BAND_ART_MAP[b.id] ? `<img class="band-book-thumb" src="${BAND_ART_MAP[b.id]}" alt="${b.name}">` : ""}
-            <div style="display:flex;justify-content:space-between;"><b>🎸 ${b.name}</b><b class="p-gold">${fee}g</b></div>
+            <div style="display:flex;justify-content:space-between;"><b>${b.secret ? "🌹" : "🎸"} ${b.name}${b.secret ? ` <span class="badge soc">SECRET</span>` : ""}</b><b class="p-gold">${fee}g</b></div>
             <div class="p-cyan" style="font-size:10.5px;font-weight:700;margin:2px 0;">${b.tag}${song ? ` · ♪ "${song.title}"` : ""}</div>
             <div class="p-muted" style="margin-bottom:6px;">${b.desc}</div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button class="btn sm ${isAud ? "gold" : "cyan"}" data-action="audition-band" data-band="${b.id}">${isAud ? "⏹ Stop Song" : "🔊 Audition"}</button>
               <button class="btn sm ${isBooked ? "gold" : "primary"}" style="flex:1;" data-action="book-band" data-band="${b.id}" ${canBook ? "" : "disabled"}>
-                ${isBooked ? "✓ Booked Thu–Sat" : (S.bookedBand ? "Booked" : `Book (${fee}g)`)}
+                ${isBooked ? "✓ Booked Thu–Sat" : (S.bookedBand ? "Slot Filled" : `Book (${fee}g)`)}
               </button>
             </div>
           </div>`;
@@ -12648,7 +13493,7 @@ function renderGuildModal() {
               <div style="display:flex;gap:8px;align-items:center;">
                 ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                   <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
@@ -12900,7 +13745,80 @@ function renderGuildModal() {
       ? renderActiveOps()
       : renderReports();
 
+    const renderLegendaryBanner = () => {
+      if (!S.legendary) return "";
+      let html = "";
+      // Show active 5-part Legendary Quest Wax-Seal Card
+      const act = S.legendary.active;
+      if (act && typeof LEGENDARY_QUESTS !== "undefined") {
+        const qDef = LEGENDARY_QUESTS.find(q => q.id === act.questId);
+        if (qDef) {
+          const stg = qDef.stages[act.stageIdx] || qDef.stages[0];
+          const allIdle = [...idleGuild, ...idleSoc].filter(h => qDef.id === "leg_vespera" ? h.isVespera : h.clsId === qDef.clsId);
+          const boostOn = !!(act.stageIdx === 3 && window._legPart4Boost);
+          const rankedLeg = allIdle.map(h => ({ h, odds: calcLegendaryStageOdds(h, qDef, act.stageIdx, boostOn) }))
+            .sort((a, b) => b.odds.chance - a.odds.chance);
+          const pick = rankedLeg.find(r => r.h.id === (window._legHeroSel || act.heroId)) || rankedLeg[0] || null;
+          if (pick) window._legHeroSel = pick.h.id;
+          const pUrl = (pick && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(pick.h) : "";
+          const campusMet = act.stageIdx === 1 && typeof checkLegendaryCampusBonus === "function" && checkLegendaryCampusBonus(qDef);
+          const canBoost = act.stageIdx === 3 && qDef.part4Cost && S.intel >= qDef.part4Cost.intel && S.gold >= qDef.part4Cost.gold;
+          const pips = qDef.stages.map((_, pi) => `<span class="leg-pip ${pi < act.stageIdx ? "done" : (pi === act.stageIdx ? "now" : "")}">${pi < act.stageIdx ? "✓" : (pi + 1)}</span>`).join("");
+
+          html += `
+            <div class="leg-quest-card ${qDef.secret ? "vespera-secret" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span class="leg-kicker">${qDef.secret ? "🌹 HIDDEN 11TH QUEST · VESPERA'S LINEAGE" : `✨ RARE 5-PART LEGENDARY QUEST · ${qDef.clsId.toUpperCase()}`}</span>
+                  <div class="leg-title">${qDef.artifactIcon} ${qDef.title} — ${stg.title}</div>
+                </div>
+                <div class="leg-pips" title="5-Part Legendary Quest Progress">${pips}</div>
+              </div>
+              <div class="leg-brief">${stg.brief}</div>
+              <div class="msn-pills" style="margin:6px 0;">
+                <span class="msn-pill gold">🏆 Reward: ${qDef.artifactIcon} ${qDef.artifactName} (${qDef.passiveTag})</span>
+                <span class="msn-pill cyan">⏱️ ${stg.days}d</span>
+                ${qDef.traits.map(t => `<span class="msn-pill match">${TRAIT_ICONS[t] || ""} ${t}</span>`).join("")}
+                <span class="msn-pill warn">⚠️ Hazard: ${qDef.hazard}</span>
+                ${act.stageIdx === 1 && qDef.campusReq ? `<span class="msn-pill ${campusMet ? "good" : ""}">${campusMet ? "✓ +12% Campus Bonus:" : "Campus Bonus:"} ${qDef.campusReq.label}</span>` : ""}
+              </div>
+              ${act.inProgress ? `
+                <div class="msn-hero-box" style="justify-content:center;color:#ffe58f;font-weight:700;">⚔️ Operative currently on ${stg.title} — check Active Ops tab!</div>
+              ` : (pick ? `
+                <div class="msn-hero-box" style="border-color:rgba(243,200,82,0.5);">
+                  ${pUrl ? `<img src="${pUrl}" alt="${pick.h.name}" class="msn-hero-portrait" />` : ""}
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;gap:6px;">
+                      <b style="color:#fff4d6;">Lv.${pick.h.lv} ${pick.h.name} (${pick.h.clsId})</b>
+                      <b style="color:${pick.odds.chance >= 75 ? "#72e698" : "#ffe58f"};">${pick.odds.chance}% Win · ${pick.odds.casRate}% Risk</b>
+                    </div>
+                    <div class="msn-odds-bar"><div class="msn-odds-fill" style="width:${pick.odds.chance}%;background:${pick.odds.chance >= 75 ? "#57d982" : "#f3c852"};"></div></div>
+                    ${pick.odds.clashed ? `<div style="font-size:10px;color:#ff8a8a;margin-top:2px;">⚠️ Warning: Hero weakness clashes with quest hazard (-25% odds, 2x risk)!</div>` : ""}
+                  </div>
+                </div>
+                <div class="msn-prep-row" style="margin-top:6px;">
+                  <div class="msn-prep-group">
+                    ${act.stageIdx === 3 && qDef.part4Cost ? `<button type="button" class="msn-prep-btn ${boostOn ? "on" : ""}" data-action="leg-toggle-boost" ${(!canBoost && !boostOn) ? "disabled" : ""}>🎯 ${qDef.part4Cost.label}</button>` : `<span style="font-size:10.5px;color:#d9be92;">${act.retryAvailable ? "🔄 Retry available — regrouped & ready!" : "Only matching-class operatives may lead."}</span>`}
+                  </div>
+                  <button class="btn gold sm" data-action="dispatch-legendary" data-hero="${pick.h.id}">Launch Part ${act.stageIdx + 1}/5 →</button>
+                </div>
+              ` : `<div class="msn-hero-box" style="justify-content:center;color:#ffba6b;font-size:11px;">Waiting for an idle, healthy ${qDef.id === "leg_vespera" ? "Vespera" : qDef.clsId} to lead Part ${act.stageIdx + 1}/5.</div>`)}
+            </div>`;
+        }
+      }
+      // Show active run Claimed Relics strip
+      if (S.legendary.completed && S.legendary.completed.length && typeof LEGENDARY_QUESTS !== "undefined") {
+        const chips = S.legendary.completed.map(aId => {
+          const q = LEGENDARY_QUESTS.find(x => x.artifactId === aId);
+          return q ? `<span class="msn-pill gold" title="${q.passiveDesc}">${q.artifactIcon} ${q.artifactName} · ${q.passiveTag}</span>` : "";
+        }).join("");
+        html += `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:6px 9px;background:rgba(48,28,12,0.75);border:1px solid #c89b3c;border-radius:6px;"><b style="font-size:11px;color:#ffe58f;">🏆 Active Campaign Relics:</b> ${chips}</div>`;
+      }
+      return html;
+    };
+
     body.innerHTML = `
+      ${renderLegendaryBanner()}
       <div class="msn-topbar">
         <div class="msn-subtabs">
           <button type="button" class="msn-subtab ${sub === "daily" ? "active" : ""}" data-action="msn-subtab" data-sub="daily">☀️ Daily (${S.dailyBoard.length})</button>
@@ -13167,6 +14085,34 @@ function renderCompendiumModal() {
   ].filter(Boolean).join("");
 
   body.innerHTML = `
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Rare 5-part class quests appear Weeks 22–44 for veteran Lv.6+ operatives with clean traits (max 2 per campaign). Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="relic-vault-grid">
+        ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
+          const got = META.artifacts && META.artifacts[q.artifactId];
+          if (q.secret && !got) {
+            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.9+ with clean cover into Week 40…</div></div></div>`;
+          }
+          return `<div class="relic-tile ${got ? "unlocked" : "locked"}" style="${got ? `border-color:${q.artifactColor};` : ""}">
+            <div class="relic-ico">${got ? q.artifactIcon : "🔒"}</div>
+            <div style="min-width:0;">
+              <b>${got ? q.artifactName : `??? (${q.clsId} Relic)`}</b>
+              <div class="p-muted">${got ? `${q.passiveDesc} <i>(Claimed by ${got.heroName || "Champion"})</i>` : `5-Part ${q.clsId} Legendary Quest — traits ${q.traits.join(" & ")}`}</div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🏅 Secret Hall of Campaigns Medals (${Object.keys(META.secretMedals || {}).length}/${(typeof SECRET_MEDALS !== "undefined" ? SECRET_MEDALS.length : 10)})</b>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+        ${(typeof SECRET_MEDALS !== "undefined" ? SECRET_MEDALS : []).map(m => {
+          const has = !!(META.secretMedals && META.secretMedals[m.id]);
+          return `<span class="badge ${has ? "soc" : ""}" style="${has ? "border-color:#f3c852;color:#ffe89e;" : "opacity:0.52;"}" title="${has ? m.desc : "Secret Medal — keep exploring!"}">${has ? m.icon : "🔒"} ${has ? m.name : "???"}</span>`;
+        }).join("")}
+      </div>
+    </div>
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🎓 Interactive Illustrated Field Guides (9 Live Demos)</b>
       <div class="p-muted" style="margin:3px 0 6px 0;">Replay any full-page animated tutorial showing real in-game mechanics step-by-step:</div>
@@ -13547,6 +14493,17 @@ function bindAllEvents() {
         renderGuildModal();
         break;
       }
+      case "leg-toggle-boost":
+        window._legPart4Boost = !window._legPart4Boost;
+        renderGuildModal();
+        break;
+      case "dispatch-legendary": {
+        const hId = btn.getAttribute("data-hero") || window._legHeroSel;
+        dispatchLegendaryStage(hId, !!window._legPart4Boost);
+        window._legPart4Boost = false;
+        renderGuildModal(); renderAllUI();
+        break;
+      }
       case "dispatch-msn": {
         const mId = btn.getAttribute("data-msn");
         const selVal = (window._msnHeroSel && window._msnHeroSel[mId]) || (document.getElementById(`sel-msn-${mId}`) && document.getElementById(`sel-msn-${mId}`).value);
@@ -13850,6 +14807,21 @@ function bindAllEvents() {
       const cx = (e.clientX - rect.left) * (960 / rect.width);
       const cy = (e.clientY - rect.top) * (450 / rect.height);
       const hit = findEntityAtCanvas(cx, cy);
+
+      if (hit && (hit.kind === "egg_hearth" || hit.kind === "egg_sign") && typeof triggerCanvasEasterEgg === "function") {
+        triggerCanvasEasterEgg(hit.kind);
+        renderHUD(true);
+        return;
+      }
+      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && S.secrets && !S.secrets.candleVowUsed) {
+        S.secrets.candleVowUsed = true;
+        if (S.week >= 51) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 5);
+        addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+5% Coup Morale!)`, "#ffe58f");
+        if (typeof unlockSecretMedal === "function") unlockSecretMedal("candle_vow");
+        SoundEngine.playSFX("society");
+        saveActiveRun();
+        renderHUD(true);
+      }
 
       if (S.phase === "service" && S.room === "taproom") {
         if (hit && hit.kind === "incident" && typeof resolveTavernIncident === "function") {

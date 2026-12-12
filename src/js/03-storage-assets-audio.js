@@ -82,6 +82,8 @@ let META = {
   musicVol: 0.78,
   sfxVol: 0.85,
   achievements: {},
+  artifacts: {},
+  secretMedals: {},
   lifetime: createDefaultLifetimeStats(),
   runHistory: []
 };
@@ -100,6 +102,8 @@ function loadMetaProfile() {
       if (typeof p.musicVol === "number") META.musicVol = Math.max(0, Math.min(1, p.musicVol));
       if (typeof p.sfxVol === "number") META.sfxVol = Math.max(0, Math.min(1, p.sfxVol));
       if (p.achievements && typeof p.achievements === "object") META.achievements = Object.assign({}, p.achievements);
+      if (p.artifacts && typeof p.artifacts === "object") META.artifacts = Object.assign({}, p.artifacts);
+      if (p.secretMedals && typeof p.secretMedals === "object") META.secretMedals = Object.assign({}, p.secretMedals);
       META.lifetime = Object.assign(createDefaultLifetimeStats(), (p.lifetime && typeof p.lifetime === "object") ? p.lifetime : {});
       META.runHistory = Array.isArray(p.runHistory) ? p.runHistory.slice(0, 12) : [];
       SPRITE_RENDER_CFG.reducedEffects = META.reducedEffects;
@@ -903,6 +907,15 @@ const BAND_SONGS = {
     mel:  [0,4,7,7, 8,7,5,4, 3,4,5,7, 6,4,2,-1, 7,7,8,7, 5,4,5,7, 4,5,6,7, 7,-1,-1,-1],
     bass: [116.54,116.54,174.61,116.54, 155.56,174.61,116.54,174.61, 116.54,130.81,155.56,174.61, 155.56,174.61,116.54,116.54],
     drums:"K.S.K.SC K.SSK.SC K.S.K.SC KSSCKSSC".replace(/\s+/g, "")
+  },
+  cobalt_choir: {
+    title: "Anthem of the Cobalt Rose",
+    bpm: 118, stepSec: 0.25,
+    leadVoice: "bowed", harmVoice: "flute", bassVoice: "bowed",
+    scale: [293.66, 329.63, 349.23, 392.00, 440.00, 466.16, 523.25, 587.33], // D Minor Heroic Rebellion Anthem
+    mel:  [0,4,4,5, 4,3,2,0, 4,6,7,6, 5,4,-1,-1, 7,6,5,4, 3,4,5,2, 3,2,1,0, 0,-1,-1,-1],
+    bass: [146.83,146.83,174.61,174.61, 130.81,130.81,146.83,110.00, 146.83,130.81,116.54,110.00, 130.81,110.00,146.83,146.83],
+    drums:"K..SK.T. K..SK.TC K..SK.T. K.SSK.TC".replace(/\s+/g, "")
   }
 };
 
@@ -965,7 +978,8 @@ const SOUNDTRACK_FILES = {
   band_coldfront:   "Audio/band_coldfront.mp3",
   band_highwater:   "Audio/band_highwater.mp3",
   band_glassharbor: "Audio/band_glassharbor.mp3",
-  band_silverline:  "Audio/band_silverline.mp3"
+  band_silverline:  "Audio/band_silverline.mp3",
+  band_cobalt_choir:"Audio/band_velvet.mp3"
 };
 
 const SOUNDTRACK_TITLES = {
@@ -982,7 +996,8 @@ const SOUNDTRACK_TITLES = {
   band_coldfront:   "🎶 Cold Front Trio — Frostpeak Highland March",
   band_highwater:   "🪕 Highwater Reel — Riverboat Reel",
   band_glassharbor: "🎼 Glass Harbor Quartet — Minuet of the Blue Lantern",
-  band_silverline:  "🎺 Silver Line Ensemble — Gilded Spire Fanfare"
+  band_silverline:  "🎺 Silver Line Ensemble — Gilded Spire Fanfare",
+  band_cobalt_choir:"🌹 The Cobalt Choir — Anthem of the Cobalt Rose"
 };
 
 SoundEngine.getOrCreateBgm = function(trackKey) {

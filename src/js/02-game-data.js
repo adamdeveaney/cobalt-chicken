@@ -142,8 +142,10 @@ const MENU_ITEMS = [
   { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 25, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
   { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 28, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
   { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
-  { id: "berry_pie",     name: "Berry Pie",            cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
-  { id: "moonwine",      name: "Moonwine",             cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" }
+  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
+  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["berries","spice"], iconIdx: 2,  emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 4, sweet: 44, ing: ["herbs","honey"],   iconIdx: 4,  emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -191,8 +193,9 @@ const BANDS = [
   { id: "heavyhearts",name: "The Heavy Hearts",            fee: 25, tag: "Comfort Drinks",  desc: "Boosts orders and +35% tip bonus on Cobalt Ale & Whispering Woods Ale." },
   { id: "coldfront",  name: "Cold Front",                  fee: 25, tag: "Big Appetites",   desc: "Boosts food orders and +35% tip bonus across all unlocked foods." },
   { id: "highwater",  name: "Highwater",                   fee: 30, tag: "Fast Turnover",   desc: "+40% patron walking speed for higher daily customer volume." },
-  { id: "glassharbor",name: "Glass Harbor",                fee: 35, tag: "Top Shelf",       desc: "+40% tip multiplier on Tier 4–5 items and draws wealthy Envoys/Nobles." },
-  { id: "silverline", name: "Silverline",                  fee: 40, tag: "High Rollers",    desc: "Maximizes Tip Size (+45% gold spike) and attracts upper-tier patrons." }
+  { id: "glassharbor",  name: "Glass Harbor",                fee: 35, tag: "Top Shelf",     desc: "+40% tip multiplier on Tier 4–5 items and draws wealthy Envoys/Nobles." },
+  { id: "silverline",   name: "Silverline",                  fee: 40, tag: "High Rollers",  desc: "Maximizes Tip Size (+45% gold spike) and attracts upper-tier patrons." },
+  { id: "cobalt_choir", name: "The Cobalt Choir",            fee: 50, tag: "Secret Anthem", secret: true, desc: "SECRET ENCORE: +25% Guild XP daily Thu–Sat, +15% Intel drops & clears -1 Suspicion Saturday night!" }
 ];
 
 const HORSE_TIERS = [
@@ -869,3 +872,250 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
   }
   return `Near ${lm} in ${loc}, ${hazTxt}. ${hName} had to abort "${msn.title}" (${odds ? odds.chance : 50}% roll) and double back through the woods empty-handed.${gearNote}`;
 }
+
+/* ============================================================================
+   SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
+   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (max 2 per campaign)
+   ============================================================================ */
+const LEGENDARY_QUESTS = [
+  {
+    id: "leg_assassin", clsId: "Assassin",
+    title: "The Shadow of the High Spire",
+    artifactId: "umbral_signet", artifactName: "Umbral Signet", artifactIcon: "💍", artifactColor: "#b48cf2",
+    passiveTag: "+15% Stealth Ops · -50% Coup Casualty",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% odds on Stealth Finale ops & halves Coup casualty risk.",
+    traits: ["Stealth", "Education"], hazard: "Strength",
+    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ (Whisper Network)" },
+    part4Cost: { intel: 3, gold: 120, label: "Forge Spire Pass (-3 Intel, -120g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Cipher in the Chimney",    brief: "Decode an invisible-ink note tucked behind the Cobalt Chicken mantle pointing to an exiled spymaster.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Rooftops of Ironspire",       brief: "Trace the spymaster's chalk marks across the capital slate roofs before Varek's lantern watch sweeps the ward.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Crucible of Mirrors",    brief: "Outwit the counter-intelligence trap guarding the vault stairs using pure Stealth & Education — brute force triggers an ambush.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Bribe the Bell-Keeper",       brief: "Silence the Spire watchtower bell before midnight so your operative can cross the inner bridge unseen.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Umbral Signet",      brief: "Slip into Varek's sealed study and steal the royal cipher ring of the Old Guild.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_archer", clsId: "Archer",
+    title: "Fletcher of the King's Wood",
+    artifactId: "whisperwind_bow", artifactName: "Whisperwind Longbow", artifactIcon: "🏹", artifactColor: "#72e698",
+    passiveTag: "1st Failed Finale Op/Wk Auto-Retries",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically retries your first failed Finale op each week cleanly.",
+    traits: ["Stealth", "Survival"], hazard: "Charisma",
+    campusReq: { kind: "stables", min: 1, label: "Warhorse Stables Built (Outrider Mount)" },
+    part4Cost: { intel: 3, gold: 100, label: "Pay Woodland Trackers (-3 Intel, -100g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Silver-Fletched Warning",      brief: "An unmarked silver arrow pins a map fragment to the courtyard fence at dawn — track the shooter's trail.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Ride the Misty Ravine",       brief: "Outpace Red Banner hounds through Whisper Ridge to reach the forgotten royal hunting lodge.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Hunter's Crucible",      brief: "Cross the snare-lined pine canopy by Stealth & Survival alone — talking to patrols ends in a volley.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Signal the Canopy Watch",     brief: "Coordinate decoy horn blasts along the ridge to pull Varek's scouts away from the hollowed yew shrine.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Whisperwind Bow",    brief: "Retrieve the ancient yew longbow from the overgrown watchtower before dawn breaks.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_fighter", clsId: "Fighter",
+    title: "The Pit Beneath the Garrison",
+    artifactId: "breakers_gauntlets", artifactName: "Breaker's Gauntlets", artifactIcon: "🥊", artifactColor: "#ff9b54",
+    passiveTag: "+15% Strength Ops · Auto-Quells Brawls",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% Strength Finale odds & instantly quells Taproom brawls/incidents.",
+    traits: ["Strength", "Charisma"], hazard: "Education",
+    campusReq: { kind: "blacksmith", min: 2, label: "Blacksmith Lv.2+ (Reinforced Mail)" },
+    part4Cost: { intel: 2, gold: 140, label: "Bribe Pit Wardens (-2 Intel, -140g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Rumors of the Iron Ring",      brief: "A scarred dockworker whispers that Varek's champion guards a pair of relic gauntlets in an underground fighting pit.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Steel & Swagger",             brief: "Enter the garrison tavern brawls with forged gear to earn an invitation to the cellar ring.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Pit Crucible",           brief: "Win three back-to-back bouts while rallying the captive soldiers with pure Strength & Charisma.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Turn the Ring Crowd",         brief: "Slip coin and rebel oaths through the betting benches so the guards cheer instead of sounding the alarm.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim Breaker's Gauntlets",    brief: "Best the Marshal's undefeated enforcer and walk out wearing the war-gauntlets of the Old Guard.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_alchemist", clsId: "Alchemist",
+    title: "Formula of the Cobalt Dew",
+    artifactId: "eternal_alembic", artifactName: "Alembic of Eternal Foam", artifactIcon: "⚗️", artifactColor: "#5ce1e6",
+    passiveTag: "Free Draughts · +15% Surv/Edu Ops",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), free Healing Draughts on missions & +15% Survival/Education Finale odds.",
+    traits: ["Survival", "Education"], hazard: "Strength",
+    campusReq: { kind: "tapTier", min: 2, label: "Brass or Alchemist Draft Tap Installed" },
+    part4Cost: { intel: 3, gold: 110, label: "Acquire Rare Reagents (-3 Intel, -110g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Glowing Moss",             brief: "Catalog bioluminescent cobalt lichen blooming beside the flooded quarry springs after midnight.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Distill the Counter-Serum",   brief: "Test copper coil temperatures using your tavern's precision draft lines to stabilize the volatile extract.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Blighted Marsh Crucible",brief: "Harvest moon-dew spores deep in the toxic fen using Survival & Education before the fumes overwhelm you.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Raid the Apothecary Convoy",  brief: "Intercept the royal glassblower's crate of star-quartz flasks bound for Varek's palace.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Forge the Eternal Alembic",    brief: "Complete the midnight transmutation in the cellar vault and seal the legendary Alembic of Eternal Foam.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_bard", clsId: "Bard",
+    title: "The Unfinished Ballad",
+    artifactId: "gilded_lute", artifactName: "Gilded Lute of Dawn", artifactIcon: "🪕", artifactColor: "#ffd966",
+    passiveTag: "+10% All Ops Morale (Finale Days 1–3)",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Inner Circle operatives with +10% odds on Finale Days 1–3.",
+    traits: ["Stealth", "Charisma"], hazard: "Survival",
+    campusReq: { kind: "stage", min: 1, label: "Live Music Stage Built" },
+    part4Cost: { intel: 3, gold: 100, label: "Hire Decoy Troupe (-3 Intel, -100g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Torn Verse",               brief: "A traveling piper leaves half a banned liberation song under a tankard — track down the missing verses.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Encore at the Harbor",        brief: "Perform the coded chorus from your stage and follow the sailor who hums the secret second refrain.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. Masquerade Crucible",        brief: "Infiltrate Varek's masked banquet using Stealth & Charisma to copy the final verse from the conservatory.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Swap the Royal Instrument",   brief: "Distract the palace orchestra master while your operative slips into the locked velvet display room.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Gilded Lute",        brief: "Smuggle the heirloom Gilded Lute of Dawn past the palace gates inside a wine cask.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_knight", clsId: "Knight",
+    title: "Oath of the Sunken Keep",
+    artifactId: "cobalt_aegis", artifactName: "Cobalt-Forged Aegis", artifactIcon: "🛡️", artifactColor: "#66b8ff",
+    passiveTag: "Blocks 1st Fatal Coup Wound",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Inner Circle hero would suffer.",
+    traits: ["Strength", "Survival"], hazard: "Stealth",
+    campusReq: { kind: "stables", min: 1, label: "Warhorse Stables Built (Heavy Charger)" },
+    part4Cost: { intel: 2, gold: 150, label: "Hire Bridge Sappers (-2 Intel, -150g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Banner in the Silt",           brief: "Fishermen haul up a rusted cobalt-rose gauntlet bearing the crest of the drowned river fortress.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Ford the Flooded Causeway",   brief: "Ride an armored mount across the sunken stone causeway at low tide to locate the keep's armory.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Floodgate Crucible",     brief: "Hold back the collapsing iron portcullis through raw Strength & Survival as icy floodwaters rush in.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Break the Garrison Pickets",  brief: "Punch cleanly through Varek's salvage detachment camping along the outer dike.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Raise the Cobalt Aegis",       brief: "Recover the unbroken shield of the Realm's Last Protector from the high altar before the tide returns.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_cavalier", clsId: "Cavalier",
+    title: "The Phantom Courier",
+    artifactId: "astral_spurs", artifactName: "Spurs of the Astral Charger", artifactIcon: "🐎", artifactColor: "#f3c852",
+    passiveTag: "+12% Finale Odds · +1★ Mount Power",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +12% Finale mission odds & adds +1★ equivalent mount power to all rides.",
+    traits: ["Survival", "Charisma"], hazard: "Education",
+    campusReq: { kind: "horseStars", min: 3.0, label: "Own a 3.0★+ Warhorse" },
+    part4Cost: { intel: 3, gold: 120, label: "Stage Fresh Relay Mounts (-3 Intel, -120g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Hoofprints in Moonlight",      brief: "Outriders whisper of a ghost dispatch horse seen galloping the old King's Post Road every new moon.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Match the Outrider's Pace",   brief: "Saddle a swift charger and race the lantern relays across three toll bridges before midnight.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Canyon Crucible",        brief: "Calm a panicked thoroughbred and talk past a suspicious cavalry checkpoint using Survival & Charisma.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Run the Imperial Blockade",   brief: "Break past Varek's toll barriers at full gallop with decoy riders drawing the lancers east.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Astral Spurs",       brief: "Reach the hidden courier cairn at the summit and claim the silver-winged Spurs of the Astral Charger.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_nightwatch", clsId: "Nightwatch",
+    title: "Keys to the Iron Bastion",
+    artifactId: "wardens_ring", artifactName: "Warden's Master Ring", artifactIcon: "🗝️", artifactColor: "#ff7878",
+    passiveTag: "Halves Suspicion · +15% Garrison Ops",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), halves all future Regime Suspicion gains & adds +15% Garrison Finale odds.",
+    traits: ["Stealth", "Strength"], hazard: "Charisma",
+    campusReq: { kind: "taproom", min: 3, label: "Sanctum Unlocked (Taproom Lv.3+)" },
+    part4Cost: { intel: 3, gold: 120, label: "Duplicate Wax Impressions (-3 Intel, -120g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Midnight Shift Roster",    brief: "Lift the patrol shift book off a dozing watch-sergeant to map when the Iron Bastion's inner cells go dark.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Tunnel Under the Keep",       brief: "Clear the collapsed drainage grate beneath the bastion moat leading straight to the turnkey's quarters.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Cellblock Crucible",     brief: "Subdue two patrolling jailers silently using Stealth & Strength without waking the barracks above.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Jam the Alarm Chains",        brief: "Cut the counterweight cables on the bastion belltower before taking the inner staircase.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Claim the Master Key-Ring",    brief: "Swap the Warden's Master Ring right off his belt hook and vanish back beneath the river wall.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_smith", clsId: "Smith",
+    title: "Hammer of the Old Crown",
+    artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", artifactColor: "#f0a858",
+    passiveTag: "+1 Virtual Level to Inner Circle",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits the entire Inner Circle with masterwork arms (+1 virtual Level in Weeks 51–52).",
+    traits: ["Strength", "Education"], hazard: "Stealth",
+    campusReq: { kind: "blacksmith", min: 3, label: "Blacksmith Lv.3 Built" },
+    part4Cost: { intel: 2, gold: 160, label: "Smuggle Meteoric Iron (-2 Intel, -160g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Cold Forge Blueprint",     brief: "Uncover a charred royal smithy scroll tucked inside a shipment of scrap iron from the capital.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Stoke the Master Crucible",   brief: "Temper cobalt-steel test ingots at your own forge to prove you can still work the crown alloy.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Foundry Crucible",       brief: "Retrieve the sealed mold plates from Varek's seized foundry using Strength & Education.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Reclaim the Star-Iron Ore",   brief: "Liberate a locked ore wagon from the quarry road before it reaches the Marshal's armory.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Reforge Anvil-Heart Sledge",   brief: "Strike the final quench at midnight and awaken the legendary Hammer of the Old Crown.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  {
+    id: "leg_professor", clsId: "Professor",
+    title: "The Burnt Archives",
+    artifactId: "cipher_codex", artifactName: "Royal Cipher Codex", artifactIcon: "📜", artifactColor: "#92d8ff",
+    passiveTag: "Leftover Intel -> +2% Coup Each",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 51 into +2% bonus Coup Probability each (up to +16%).",
+    traits: ["Charisma", "Education"], hazard: "Strength",
+    campusReq: { kind: "intel", min: 6, label: "Hold 6+ Whispered Intel" },
+    part4Cost: { intel: 3, gold: 110, label: "Bribe Palace Archivist (-3 Intel, -110g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. Ash in the Margin",            brief: "A refugee scholar trades a scorched index page revealing that the Old Crown's cipher codex survived the fire.", days: 1, baseChance: 84, risk: "low" },
+      { title: "II. Cross-Reference the Ledgers", brief: "Match your gathered Whispered Intel against the library catalogue to pinpoint the hidden catacomb shelf.", days: 1, baseChance: 76, risk: "medium" },
+      { title: "III. The Lecture Hall Crucible",  brief: "Bluff past Varek's inquisitors and unlock the acoustic seal using Charisma & Education.", days: 2, baseChance: 68, risk: "high" },
+      { title: "IV. Distract the Censor's Guard", brief: "Stage a noisy guild debate outside the archive rotunda while slipping into the sealed vault.", days: 2, baseChance: 64, risk: "high" },
+      { title: "V. Recover the Cipher Codex",     brief: "Extract the intact Royal Cipher Codex from beneath the burnt marble floor and carry it back to the Sanctum.", days: 2, baseChance: 62, risk: "extreme" }
+    ]
+  },
+  // HIDDEN 11TH SECRET QUEST: VESPERA'S TRUE HERITAGE (Wk 40+, Vespera Alive & Lv.9+, Suspicion <= 2)
+  {
+    id: "leg_vespera", clsId: "Botanist", secret: true,
+    title: "The First Cobalt Rose",
+    artifactId: "first_cobalt_rose", artifactName: "Crown of the First Rose", artifactIcon: "🌹", artifactColor: "#e6a8ff",
+    passiveTag: "Golden Dawn Ending · +12% Coup",
+    passiveDesc: "+12% Starting Coup (+8% Real Life cap), +10% ALL Finale ops & unlocks the secret GOLDEN DAWN True Ending!",
+    traits: ["Survival", "Education"], hazard: "Strength",
+    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ & Suspicion ≤ 2" },
+    part4Cost: { intel: 4, gold: 150, label: "Call the Old Loyalists (-4 Intel, -150g -> +15% Odds & Half Risk)" },
+    stages: [
+      { title: "I. The Lavender Seal",            brief: "Vespera finally shows you the royal crest stitched inside her lavender cloak — and the location of the original rebel greenhouse.", days: 1, baseChance: 86, risk: "low" },
+      { title: "II. Roots Beneath the Outskirts", brief: "Walk the forgotten stone footpath behind The Cobalt Chicken to unearth the founder's iron lockbox.", days: 1, baseChance: 78, risk: "medium" },
+      { title: "III. The Conservatory Crucible",  brief: "Reclaim the surviving cobalt-rose cuttings from the ruined royal garden without alerting Varek's patrol.", days: 2, baseChance: 72, risk: "high" },
+      { title: "IV. Rally the Hidden Houses",     brief: "Deliver fresh cobalt petals to three undecided noble houses still loyal to the old kingdom.", days: 2, baseChance: 68, risk: "high" },
+      { title: "V. Bloom of the Golden Dawn",     brief: "Bring the living First Cobalt Rose to the Upstairs Sanctum, uniting the entire valley under one banner.", days: 2, baseChance: 66, risk: "extreme" }
+    ]
+  }
+];
+
+/* ============================================================================
+   UNMARKED "HOODED STRANGER" SECRET VIP PATRONS (No VIP Crown until Perfect Pour!)
+   ============================================================================ */
+const HOODED_STRANGERS = [
+  {
+    id: "defector_captain",
+    name: "Hooded Stranger",
+    revealName: "Captain Corren (Defector)",
+    hintQuote: "Pour it steady... I've been riding from Ironspire all night.",
+    revealMsg: "The stranger lowers his hood—it's Captain Corren of Varek's own gate watch! He hands you the postern cipher: +8% Week 51 Coup Probability & +3 Whispered Intel!",
+    apply: (st) => { st.secrets.strangerCoupBonus = (st.secrets.strangerCoupBonus || 0) + 8; st.intel += 3; }
+  },
+  {
+    id: "royal_archivist",
+    name: "Quiet Traveler",
+    revealName: "Lady Meriel (Royal Archivist)",
+    hintQuote: "A perfect pour warms old bones... and loosens sealed envelopes.",
+    revealMsg: "She smiles and slides a wax-sealed portfolio across the bar—Royal Archivist dispatches! (+6 Whispered Intel & +120g!)",
+    apply: (st) => { st.intel += 6; st.gold += 120; }
+  },
+  {
+    id: "disguised_breeder",
+    name: "Cloaked Horseman",
+    revealName: "Master Farrier Orin",
+    hintQuote: "Best ale on the King's Road deserves a mount to match.",
+    revealMsg: "He tips his hat and ties a gleaming 4.5★ Royal Charger to your courtyard rail! (Free 4.5★ Warhorse + 80g if stables full!)",
+    apply: (st) => {
+      if (st.stablesBuilt && st.horses.length < 6) {
+        st.horses.push({ id: "h_sec_" + Date.now(), name: "Cobalt Eclipse", stars: 4.5, gen: 3, sex: Math.random() < 0.5 ? "Stallion" : "Mare", speedBonus: 20, successBonus: 14 });
+      } else {
+        st.gold += 180;
+      }
+    }
+  }
+];
+
+/* ============================================================================
+   PERMANENT SECRET HALL-OF-CAMPAIGNS MEDALS
+   ============================================================================ */
+const SECRET_MEDALS = [
+  { id: "golden_dawn",       icon: "🌅", name: "Golden Dawn",            desc: "Completed Vespera's secret quest & unlocked the True Liberation Ending." },
+  { id: "bloodless_coup",    icon: "🕊️", name: "Bloodless Revolution",   desc: "Overthrew High Marshal Varek with ZERO fallen heroes." },
+  { id: "ghost_innkeeper",   icon: "👻", name: "Ghost of the Outskirts", desc: "Won a campaign without Regime Suspicion ever exceeding 2/10." },
+  { id: "master_of_relics",  icon: "👑", name: "Master of Relics",       desc: "Discovered all 10 Class Legendary Artifacts across your campaigns." },
+  { id: "hooded_ally",       icon: "🧥", name: "Friend in the Shadows",  desc: "Earned a Perfect-pour reveal from an unmarked Hooded Stranger." },
+  { id: "secret_brewer",     icon: "🔥", name: "Off-Book Alchemist",     desc: "Discovered a hidden contraband recipe for your Chalkboard." },
+  { id: "cobalt_choir",      icon: "🎼", name: "Encore of the Rose",     desc: "Unlocked & hosted the secret 11th band, The Cobalt Choir." },
+  { id: "lucky_rooster",     icon: "🐓", name: "Lucky Rooster",          desc: "Made the Cobalt Chicken courtyard sign crow five times!" },
+  { id: "hearthstone_stash", icon: "🪨", name: "Innkeeper's Heirloom",   desc: "Found the hidden coin pouch behind the loose hearthstone." },
+  { id: "candle_vow",        icon: "🕯️", name: "In Their Memory",        desc: "Honored a fallen operative's candle before launching the Coup." }
+];

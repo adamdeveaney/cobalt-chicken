@@ -75,6 +75,7 @@ const ASSET_MANIFEST = {
   Band_highwater:       { file: "Band_Sheets/Band_08_highwater.png",   keyMode: "flood", category: "band", layout: "band_3x12" },
   Band_glassharbor:     { file: "Band_Sheets/Band_09_glassharbor.png", keyMode: "flood", category: "band", layout: "band_3x12" },
   Band_silverline:      { file: "Band_Sheets/Band_10_silverline.png",  keyMode: "flood", category: "band", layout: "band_3x12" },
+  Band_cobalt_choir:    { file: "Band_Sheets/Band_02_velvet.png",      keyMode: "flood", category: "band", layout: "band_3x12" },
 
   // 3. GUILD ADVENTURER HEROES — 10 CLASSES x M/F (20 FILES — Unified 32-Bit Hi-Bit 5x5 with Seated Col 4)
   Alchemist_Male:       { file: "Alchemist_Male.png",       fallbacks: ["Alchemist_Male.jfif"],       keyMode: "flood",  category: "hero",  layout: "vespera_5x5" },

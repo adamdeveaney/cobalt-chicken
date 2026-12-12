@@ -748,8 +748,11 @@ function renderTitleScreenUI() {
   }
   const vCrest = document.getElementById("title-victory-crest");
   if (vCrest) {
-    vCrest.style.display = totalWins > 0 ? "block" : "none";
-    vCrest.textContent = META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`;
+    const hasMaster = !!(META.secretMedals && META.secretMedals.master_of_relics);
+    vCrest.style.display = (totalWins > 0 || hasMaster) ? "block" : "none";
+    vCrest.textContent = hasMaster
+      ? "👑 Master of Relics · Liberator of the Realm"
+      : (META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`);
   }
   const stipBtn = document.getElementById("btn-title-stipend");
   if (stipBtn) {
@@ -812,7 +815,7 @@ function renderHUD(force = false) {
   const ovPill = document.getElementById("hud-overthrow-pill");
   const ovTxt = document.getElementById("hud-overthrow");
 
-  if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/50 • ${DAYS_OF_WEEK[S.dayIdx]}` : `FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
+  if (cal) cal.textContent = S.week <= 50 ? `Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}` : `⚔️ FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`;
   if (clk) clk.textContent = clkStr;
   if (_displayedGold === null) _displayedGold = S.gold;
   if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
@@ -1106,7 +1109,7 @@ function renderMenuModal() {
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
-  grid.innerHTML = MENU_ITEMS.filter(m => m.reqTapLv <= S.taproomLv).map(m => {
+  grid.innerHTML = MENU_ITEMS.filter(m => (typeof isRecipeUnlocked === "function") ? isRecipeUnlocked(m) : (m.reqTapLv <= S.taproomLv)).map(m => {
     const onBoard = S.chalkboard.includes(m.id);
     const price = S.prices[m.id] || m.sweet;
     const ingDesc = m.ing.map(id => {
@@ -1268,7 +1271,8 @@ function renderUpgradeModal() {
         crows: "Band_Concepts/03_crows.jpg", lateshift: "Band_Concepts/04_lateshift.jpg",
         lowtide: "Band_Concepts/05_lowtide.jpg", heavyhearts: "Band_Concepts/06_heavyhearts.jpg",
         coldfront: "Band_Concepts/07_coldfront.jpg", highwater: "Band_Concepts/08_highwater.jpg",
-        glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg"
+        glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg",
+        cobalt_choir: "Band_Concepts/02_velvet.jpg"
       };
       bandGrid.innerHTML = S.bandOffers.map(id => {
         const b = BANDS.find(x => x.id === id);
@@ -1281,13 +1285,13 @@ function renderUpgradeModal() {
         return `
           <div class="menu-card" style="border-color:${isBooked ? "#8c5312" : "#967247"};">
             ${BAND_ART_MAP[b.id] ? `<img class="band-book-thumb" src="${BAND_ART_MAP[b.id]}" alt="${b.name}">` : ""}
-            <div style="display:flex;justify-content:space-between;"><b>🎸 ${b.name}</b><b class="p-gold">${fee}g</b></div>
+            <div style="display:flex;justify-content:space-between;"><b>${b.secret ? "🌹" : "🎸"} ${b.name}${b.secret ? ` <span class="badge soc">SECRET</span>` : ""}</b><b class="p-gold">${fee}g</b></div>
             <div class="p-cyan" style="font-size:10.5px;font-weight:700;margin:2px 0;">${b.tag}${song ? ` · ♪ "${song.title}"` : ""}</div>
             <div class="p-muted" style="margin-bottom:6px;">${b.desc}</div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button class="btn sm ${isAud ? "gold" : "cyan"}" data-action="audition-band" data-band="${b.id}">${isAud ? "⏹ Stop Song" : "🔊 Audition"}</button>
               <button class="btn sm ${isBooked ? "gold" : "primary"}" style="flex:1;" data-action="book-band" data-band="${b.id}" ${canBook ? "" : "disabled"}>
-                ${isBooked ? "✓ Booked Thu–Sat" : (S.bookedBand ? "Booked" : `Book (${fee}g)`)}
+                ${isBooked ? "✓ Booked Thu–Sat" : (S.bookedBand ? "Slot Filled" : `Book (${fee}g)`)}
               </button>
             </div>
           </div>`;
@@ -1391,7 +1395,7 @@ function renderGuildModal() {
               <div style="display:flex;gap:8px;align-items:center;">
                 ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                   <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
@@ -1643,7 +1647,80 @@ function renderGuildModal() {
       ? renderActiveOps()
       : renderReports();
 
+    const renderLegendaryBanner = () => {
+      if (!S.legendary) return "";
+      let html = "";
+      // Show active 5-part Legendary Quest Wax-Seal Card
+      const act = S.legendary.active;
+      if (act && typeof LEGENDARY_QUESTS !== "undefined") {
+        const qDef = LEGENDARY_QUESTS.find(q => q.id === act.questId);
+        if (qDef) {
+          const stg = qDef.stages[act.stageIdx] || qDef.stages[0];
+          const allIdle = [...idleGuild, ...idleSoc].filter(h => qDef.id === "leg_vespera" ? h.isVespera : h.clsId === qDef.clsId);
+          const boostOn = !!(act.stageIdx === 3 && window._legPart4Boost);
+          const rankedLeg = allIdle.map(h => ({ h, odds: calcLegendaryStageOdds(h, qDef, act.stageIdx, boostOn) }))
+            .sort((a, b) => b.odds.chance - a.odds.chance);
+          const pick = rankedLeg.find(r => r.h.id === (window._legHeroSel || act.heroId)) || rankedLeg[0] || null;
+          if (pick) window._legHeroSel = pick.h.id;
+          const pUrl = (pick && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(pick.h) : "";
+          const campusMet = act.stageIdx === 1 && typeof checkLegendaryCampusBonus === "function" && checkLegendaryCampusBonus(qDef);
+          const canBoost = act.stageIdx === 3 && qDef.part4Cost && S.intel >= qDef.part4Cost.intel && S.gold >= qDef.part4Cost.gold;
+          const pips = qDef.stages.map((_, pi) => `<span class="leg-pip ${pi < act.stageIdx ? "done" : (pi === act.stageIdx ? "now" : "")}">${pi < act.stageIdx ? "✓" : (pi + 1)}</span>`).join("");
+
+          html += `
+            <div class="leg-quest-card ${qDef.secret ? "vespera-secret" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span class="leg-kicker">${qDef.secret ? "🌹 HIDDEN 11TH QUEST · VESPERA'S LINEAGE" : `✨ RARE 5-PART LEGENDARY QUEST · ${qDef.clsId.toUpperCase()}`}</span>
+                  <div class="leg-title">${qDef.artifactIcon} ${qDef.title} — ${stg.title}</div>
+                </div>
+                <div class="leg-pips" title="5-Part Legendary Quest Progress">${pips}</div>
+              </div>
+              <div class="leg-brief">${stg.brief}</div>
+              <div class="msn-pills" style="margin:6px 0;">
+                <span class="msn-pill gold">🏆 Reward: ${qDef.artifactIcon} ${qDef.artifactName} (${qDef.passiveTag})</span>
+                <span class="msn-pill cyan">⏱️ ${stg.days}d</span>
+                ${qDef.traits.map(t => `<span class="msn-pill match">${TRAIT_ICONS[t] || ""} ${t}</span>`).join("")}
+                <span class="msn-pill warn">⚠️ Hazard: ${qDef.hazard}</span>
+                ${act.stageIdx === 1 && qDef.campusReq ? `<span class="msn-pill ${campusMet ? "good" : ""}">${campusMet ? "✓ +12% Campus Bonus:" : "Campus Bonus:"} ${qDef.campusReq.label}</span>` : ""}
+              </div>
+              ${act.inProgress ? `
+                <div class="msn-hero-box" style="justify-content:center;color:#ffe58f;font-weight:700;">⚔️ Operative currently on ${stg.title} — check Active Ops tab!</div>
+              ` : (pick ? `
+                <div class="msn-hero-box" style="border-color:rgba(243,200,82,0.5);">
+                  ${pUrl ? `<img src="${pUrl}" alt="${pick.h.name}" class="msn-hero-portrait" />` : ""}
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;gap:6px;">
+                      <b style="color:#fff4d6;">Lv.${pick.h.lv} ${pick.h.name} (${pick.h.clsId})</b>
+                      <b style="color:${pick.odds.chance >= 75 ? "#72e698" : "#ffe58f"};">${pick.odds.chance}% Win · ${pick.odds.casRate}% Risk</b>
+                    </div>
+                    <div class="msn-odds-bar"><div class="msn-odds-fill" style="width:${pick.odds.chance}%;background:${pick.odds.chance >= 75 ? "#57d982" : "#f3c852"};"></div></div>
+                    ${pick.odds.clashed ? `<div style="font-size:10px;color:#ff8a8a;margin-top:2px;">⚠️ Warning: Hero weakness clashes with quest hazard (-25% odds, 2x risk)!</div>` : ""}
+                  </div>
+                </div>
+                <div class="msn-prep-row" style="margin-top:6px;">
+                  <div class="msn-prep-group">
+                    ${act.stageIdx === 3 && qDef.part4Cost ? `<button type="button" class="msn-prep-btn ${boostOn ? "on" : ""}" data-action="leg-toggle-boost" ${(!canBoost && !boostOn) ? "disabled" : ""}>🎯 ${qDef.part4Cost.label}</button>` : `<span style="font-size:10.5px;color:#d9be92;">${act.retryAvailable ? "🔄 Retry available — regrouped & ready!" : "Only matching-class operatives may lead."}</span>`}
+                  </div>
+                  <button class="btn gold sm" data-action="dispatch-legendary" data-hero="${pick.h.id}">Launch Part ${act.stageIdx + 1}/5 →</button>
+                </div>
+              ` : `<div class="msn-hero-box" style="justify-content:center;color:#ffba6b;font-size:11px;">Waiting for an idle, healthy ${qDef.id === "leg_vespera" ? "Vespera" : qDef.clsId} to lead Part ${act.stageIdx + 1}/5.</div>`)}
+            </div>`;
+        }
+      }
+      // Show active run Claimed Relics strip
+      if (S.legendary.completed && S.legendary.completed.length && typeof LEGENDARY_QUESTS !== "undefined") {
+        const chips = S.legendary.completed.map(aId => {
+          const q = LEGENDARY_QUESTS.find(x => x.artifactId === aId);
+          return q ? `<span class="msn-pill gold" title="${q.passiveDesc}">${q.artifactIcon} ${q.artifactName} · ${q.passiveTag}</span>` : "";
+        }).join("");
+        html += `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:6px 9px;background:rgba(48,28,12,0.75);border:1px solid #c89b3c;border-radius:6px;"><b style="font-size:11px;color:#ffe58f;">🏆 Active Campaign Relics:</b> ${chips}</div>`;
+      }
+      return html;
+    };
+
     body.innerHTML = `
+      ${renderLegendaryBanner()}
       <div class="msn-topbar">
         <div class="msn-subtabs">
           <button type="button" class="msn-subtab ${sub === "daily" ? "active" : ""}" data-action="msn-subtab" data-sub="daily">☀️ Daily (${S.dailyBoard.length})</button>
@@ -1910,6 +1987,34 @@ function renderCompendiumModal() {
   ].filter(Boolean).join("");
 
   body.innerHTML = `
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Rare 5-part class quests appear Weeks 22–44 for veteran Lv.6+ operatives with clean traits (max 2 per campaign). Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="relic-vault-grid">
+        ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
+          const got = META.artifacts && META.artifacts[q.artifactId];
+          if (q.secret && !got) {
+            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.9+ with clean cover into Week 40…</div></div></div>`;
+          }
+          return `<div class="relic-tile ${got ? "unlocked" : "locked"}" style="${got ? `border-color:${q.artifactColor};` : ""}">
+            <div class="relic-ico">${got ? q.artifactIcon : "🔒"}</div>
+            <div style="min-width:0;">
+              <b>${got ? q.artifactName : `??? (${q.clsId} Relic)`}</b>
+              <div class="p-muted">${got ? `${q.passiveDesc} <i>(Claimed by ${got.heroName || "Champion"})</i>` : `5-Part ${q.clsId} Legendary Quest — traits ${q.traits.join(" & ")}`}</div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">🏅 Secret Hall of Campaigns Medals (${Object.keys(META.secretMedals || {}).length}/${(typeof SECRET_MEDALS !== "undefined" ? SECRET_MEDALS.length : 10)})</b>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+        ${(typeof SECRET_MEDALS !== "undefined" ? SECRET_MEDALS : []).map(m => {
+          const has = !!(META.secretMedals && META.secretMedals[m.id]);
+          return `<span class="badge ${has ? "soc" : ""}" style="${has ? "border-color:#f3c852;color:#ffe89e;" : "opacity:0.52;"}" title="${has ? m.desc : "Secret Medal — keep exploring!"}">${has ? m.icon : "🔒"} ${has ? m.name : "???"}</span>`;
+        }).join("")}
+      </div>
+    </div>
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🎓 Interactive Illustrated Field Guides (9 Live Demos)</b>
       <div class="p-muted" style="margin:3px 0 6px 0;">Replay any full-page animated tutorial showing real in-game mechanics step-by-step:</div>
@@ -2290,6 +2395,17 @@ function bindAllEvents() {
         renderGuildModal();
         break;
       }
+      case "leg-toggle-boost":
+        window._legPart4Boost = !window._legPart4Boost;
+        renderGuildModal();
+        break;
+      case "dispatch-legendary": {
+        const hId = btn.getAttribute("data-hero") || window._legHeroSel;
+        dispatchLegendaryStage(hId, !!window._legPart4Boost);
+        window._legPart4Boost = false;
+        renderGuildModal(); renderAllUI();
+        break;
+      }
       case "dispatch-msn": {
         const mId = btn.getAttribute("data-msn");
         const selVal = (window._msnHeroSel && window._msnHeroSel[mId]) || (document.getElementById(`sel-msn-${mId}`) && document.getElementById(`sel-msn-${mId}`).value);
@@ -2593,6 +2709,21 @@ function bindAllEvents() {
       const cx = (e.clientX - rect.left) * (960 / rect.width);
       const cy = (e.clientY - rect.top) * (450 / rect.height);
       const hit = findEntityAtCanvas(cx, cy);
+
+      if (hit && (hit.kind === "egg_hearth" || hit.kind === "egg_sign") && typeof triggerCanvasEasterEgg === "function") {
+        triggerCanvasEasterEgg(hit.kind);
+        renderHUD(true);
+        return;
+      }
+      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && S.secrets && !S.secrets.candleVowUsed) {
+        S.secrets.candleVowUsed = true;
+        if (S.week >= 51) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 5);
+        addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+5% Coup Morale!)`, "#ffe58f");
+        if (typeof unlockSecretMedal === "function") unlockSecretMedal("candle_vow");
+        SoundEngine.playSFX("society");
+        saveActiveRun();
+        renderHUD(true);
+      }
 
       if (S.phase === "service" && S.room === "taproom") {
         if (hit && hit.kind === "incident" && typeof resolveTavernIncident === "function") {

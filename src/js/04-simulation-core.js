@@ -294,6 +294,26 @@ function buildDefaultCampaignState(diffId) {
     seenDispatches: {},
     seenTutorials: {},
     seenRegimePatrol: false,
+    legendary: {
+      active: null,        // { questId, heroId, stageIdx, retryAvailable, spawnedWeek }
+      completed: [],       // artifactIds earned this run
+      failed: [],          // questIds lost this run
+      vesperaDone: false,
+      aegisUsed: false,
+      bowRetryWeek: 0
+    },
+    secrets: {
+      unlockedRecipes: [],
+      winterCiderPerfects: 0,
+      bandsBookedSet: [],
+      cobaltChoirUnlocked: false,
+      strangersMet: [],
+      strangerCoupBonus: 0,
+      hearthFound: false,
+      signClicks: 0,
+      signLuckyDone: false,
+      candleVowUsed: false
+    },
     eodSummary: [],
     logs: [],
     savedAt: 0,
@@ -376,6 +396,13 @@ function migrateAndNormalizeState(raw) {
   }
   m.seenTutorials = raw.seenTutorials || {};
   m.seenRegimePatrol = !!(raw.seenRegimePatrol || (raw.suspicion || 0) > 0);
+  m.legendary = Object.assign({ active: null, completed: [], failed: [], vesperaDone: false, aegisUsed: false, bowRetryWeek: 0 }, raw.legendary || {});
+  if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
+  if (!Array.isArray(m.legendary.failed)) m.legendary.failed = [];
+  m.secrets = Object.assign({ unlockedRecipes: [], winterCiderPerfects: 0, bandsBookedSet: [], cobaltChoirUnlocked: false, strangersMet: [], strangerCoupBonus: 0, hearthFound: false, signClicks: 0, signLuckyDone: false, candleVowUsed: false }, raw.secrets || {});
+  if (!Array.isArray(m.secrets.unlockedRecipes)) m.secrets.unlockedRecipes = [];
+  if (!Array.isArray(m.secrets.bandsBookedSet)) m.secrets.bandsBookedSet = [];
+  if (!Array.isArray(m.secrets.strangersMet)) m.secrets.strangersMet = [];
   const ensureHeroVar = (h) => {
     if (!h) return;
     const baseKey = h.isVespera ? "Vespera_Botanist" : `${h.clsId}_${h.gender || "Male"}`;
@@ -685,8 +712,241 @@ function getEffectiveSuspicion() {
   }
   return eff;
 }
+function hasRelic(artifactId) {
+  return !!(S && S.legendary && Array.isArray(S.legendary.completed) && S.legendary.completed.includes(artifactId));
+}
+
+function isRecipeUnlocked(item) {
+  if (!item) return false;
+  if (item.secret) return !!(S && S.secrets && Array.isArray(S.secrets.unlockedRecipes) && S.secrets.unlockedRecipes.includes(item.id));
+  return item.reqTapLv <= (S ? S.taproomLv : 1);
+}
+
+function unlockSecretMedal(medalId) {
+  if (!META || !medalId) return false;
+  if (!META.secretMedals) META.secretMedals = {};
+  if (META.secretMedals[medalId]) return false;
+  META.secretMedals[medalId] = Date.now();
+  saveMetaProfile(true);
+  const def = (typeof SECRET_MEDALS !== "undefined") ? SECRET_MEDALS.find(m => m.id === medalId) : null;
+  if (def && typeof addLog === "function") {
+    addLog(`🏅 SECRET MEDAL UNLOCKED: ${def.icon} ${def.name} — ${def.desc}`, "#ffe58f");
+  }
+  return true;
+}
+
+function unlockSecretRecipe(recipeId, reasonMsg) {
+  if (!S || !S.secrets) return false;
+  if (!Array.isArray(S.secrets.unlockedRecipes)) S.secrets.unlockedRecipes = [];
+  if (S.secrets.unlockedRecipes.includes(recipeId)) return false;
+  S.secrets.unlockedRecipes.push(recipeId);
+  const item = MENU_ITEMS.find(m => m.id === recipeId);
+  if (item) {
+    if (!S.prices[recipeId]) S.prices[recipeId] = item.sweet;
+    if (!S.knownReactions[recipeId]) S.knownReactions[recipeId] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
+    addLog(`🔥 SECRET RECIPE DISCOVERED: ${item.emoji} ${item.name}! ${reasonMsg} Now available on your Chalkboard!`, "#ffe58f");
+    if (typeof showSystemToast === "function") {
+      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, `${reasonMsg} Open <b>Chalkboard [M]</b> to add it to your menu!`);
+    }
+    SoundEngine.playSFX("victory");
+  }
+  unlockSecretMedal("secret_brewer");
+  saveActiveRun();
+  return true;
+}
+
+function checkLegendaryCampusBonus(qDef) {
+  if (!S || !qDef || !qDef.campusReq) return false;
+  const req = qDef.campusReq;
+  if (req.kind === "taproom") return S.taproomLv >= req.min;
+  if (req.kind === "stables") return !!S.stablesBuilt;
+  if (req.kind === "blacksmith") return (S.blacksmithLv || 0) >= req.min;
+  if (req.kind === "tapTier") return (S.tapTier || 1) >= req.min;
+  if (req.kind === "stage") return !!S.stageBuilt;
+  if (req.kind === "horseStars") return (S.horses || []).some(h => h.stars >= req.min);
+  if (req.kind === "intel") return (S.intel || 0) >= req.min;
+  return false;
+}
+
+function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
+  const stg = qDef && qDef.stages ? qDef.stages[stageIdx] : null;
+  if (!hero || !qDef || !stg) return { chance: 50, matches: 0, clashed: false, casRate: 25, campusMet: false };
+  const diff = getDiff();
+  let matches = 0;
+  (qDef.traits || []).forEach(t => { if ((hero.traits || []).includes(t)) matches++; });
+  const clashed = !!(qDef.hazard && hero.weakness === qDef.hazard) || (qDef.traits || []).includes(hero.weakness);
+  const campusMet = stageIdx === 1 ? checkLegendaryCampusBonus(qDef) : false;
+  const bsBonus = [0, 5, 10, 15][S ? S.blacksmithLv : 0] || 0;
+  const boostBonus = (stageIdx === 3 && usePart4Boost) ? 15 : 0;
+  const raw = stg.baseChance + (hero.lv * 2.5) + Math.min(20, matches * 10) - (clashed ? 25 : 0) + (campusMet ? 12 : 0) + bsBonus + boostBonus + diff.msnMod - (stageIdx * 3);
+  const chance = Math.max(15, Math.min(diff.msnCap, Math.round(raw)));
+  const riskBase = { low: 5, medium: 12, high: 22, extreme: 32 }[stg.risk] || 15;
+  let casRate = Math.round((clashed ? riskBase * 1.9 : riskBase) * diff.casMult);
+  if (stageIdx === 3 && usePart4Boost) casRate = Math.round(casRate * 0.5);
+  if (hasRelic("umbral_signet") && (qDef.traits || []).includes("Stealth")) casRate = Math.round(casRate * 0.5);
+  return { chance, matches, clashed, casRate: Math.min(95, casRate), campusMet };
+}
+
+function checkLegendaryQuestTrigger(isHotLeadBonus = false) {
+  if (!S || !S.legendary || S.week < 22 || S.week > 47 || S.taproomLv < 3) return false;
+  if (S.legendary.active) return false;
+  if (typeof LEGENDARY_QUESTS === "undefined") return false;
+
+  const allHeroes = [...(S.guild || []), ...(S.society ? S.society.active : [])];
+
+  // 1. HIDDEN 11TH QUEST: Vespera's True Heritage ("The First Cobalt Rose") at Week 40+, Lv.9+, Suspicion <= 2!
+  if (S.week >= 40 && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera")) {
+    const vesp = allHeroes.find(h => h.isVespera && h.lv >= 9 && h.injuredDays === 0);
+    if (vesp) {
+      S.legendary.active = { questId: "leg_vespera", heroId: vesp.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
+      addLog(`🌹 SECRET LEGENDARY QUEST UNLOCKED: Vespera beckons you to the Sanctum — "${LEGENDARY_QUESTS.find(q => q.id === "leg_vespera").title}" (5 Parts)!`, "#e6a8ff");
+      if (typeof showSystemToast === "function") {
+        showSystemToast("SECRET QUEST UNLOCKED", "🌹 The First Cobalt Rose", "Vespera has trusted you with her true lineage! Open <b>Missions</b> to begin Part I of her 5-part Legendary Quest.");
+      }
+      SoundEngine.playSFX("society");
+      saveActiveRun();
+      return true;
+    }
+  }
+
+  // 2. CLASS LEGENDARY QUESTS (Weeks 22–44, max 2 class relics per campaign!)
+  if (S.week > 44) return false;
+  const classRelicsDone = (S.legendary.completed || []).filter(id => id !== "first_cobalt_rose").length;
+  if (classRelicsDone >= 2) return false;
+
+  const rollChance = isHotLeadBonus ? 0.28 : 0.17;
+  if (Math.random() > rollChance) return false;
+
+  // Eligible clean-trait veteran heroes (Lv.6+, 3+ missions won, weakness does NOT clash with class traits or quest hazard!)
+  const candidates = [];
+  allHeroes.forEach(h => {
+    if (!h || h.isVespera || h.lv < 6 || h.injuredDays > 0) return;
+    if ((h.missionsCompleted || 0) < 3) return;
+    const qDef = LEGENDARY_QUESTS.find(q => !q.secret && q.clsId === h.clsId);
+    if (!qDef) return;
+    if (S.legendary.completed.includes(qDef.artifactId) || S.legendary.failed.includes(qDef.id)) return;
+    if (h.weakness === qDef.hazard || (qDef.traits || []).includes(h.weakness)) return;
+    candidates.push({ hero: h, qDef });
+  });
+
+  if (!candidates.length) return false;
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  S.legendary.active = {
+    questId: pick.qDef.id,
+    heroId: pick.hero.id,
+    stageIdx: 0,
+    retryAvailable: false,
+    spawnedWeek: S.week,
+    inProgress: false
+  };
+  addLog(`✨ LEGENDARY QUEST DISCOVERED! ${pick.hero.name} (${pick.hero.clsId}) uncovered "${pick.qDef.title}" — Part I is now sealed on your Mission Board!`, "#ffe58f");
+  if (typeof showSystemToast === "function") {
+    showSystemToast("RARE LEGENDARY QUEST", `${pick.qDef.artifactIcon} ${pick.qDef.title}`, `${pick.hero.name}'s clean record and sharp traits unlocked a 5-part Legendary Quest! Open <b>Missions</b> to pursue the <b>${pick.qDef.artifactName}</b>.`);
+  }
+  SoundEngine.playSFX("victory");
+  saveActiveRun();
+  return true;
+}
+
+function dispatchLegendaryStage(heroId, usePart4Boost = false) {
+  if (!S || !S.legendary || !S.legendary.active) return;
+  const act = S.legendary.active;
+  if (act.inProgress) { addLog("This Legendary Quest stage is already underway!", "#f3c852"); return; }
+  const qDef = (typeof LEGENDARY_QUESTS !== "undefined") ? LEGENDARY_QUESTS.find(q => q.id === act.questId) : null;
+  if (!qDef) return;
+  const stg = qDef.stages[act.stageIdx];
+  if (!stg) return;
+
+  let fromSociety = false;
+  let hero = (S.guild || []).find(h => h.id === heroId);
+  if (!hero) {
+    hero = (S.society && S.society.active ? S.society.active : []).find(h => h.id === heroId);
+    fromSociety = !!hero;
+  }
+  if (!hero || hero.missionId || hero.injuredDays > 0) { addLog("Selected operative is busy or recovering.", "#ff9494"); return; }
+  if (qDef.id === "leg_vespera" && !hero.isVespera) { addLog("Only Vespera can lead The First Cobalt Rose.", "#ff9494"); return; }
+  if (qDef.id !== "leg_vespera" && hero.clsId !== qDef.clsId) { addLog(`Only a ${qDef.clsId} can lead ${qDef.title}.`, "#ff9494"); return; }
+
+  const doBoost = !!(act.stageIdx === 3 && usePart4Boost && qDef.part4Cost);
+  if (doBoost) {
+    if (S.intel < qDef.part4Cost.intel || S.gold < qDef.part4Cost.gold) {
+      addLog(`Need ${qDef.part4Cost.intel} Intel & ${qDef.part4Cost.gold}g for the Part IV tactical edge.`, "#ff9494");
+      return;
+    }
+    S.intel -= qDef.part4Cost.intel;
+    S.gold -= qDef.part4Cost.gold;
+  }
+
+  const msnId = nextUid("leg");
+  act.inProgress = true;
+  act.heroId = hero.id;
+  hero.missionId = msnId;
+  S.activeMissions.push({
+    id: msnId,
+    kind: "legendary_stage",
+    legendaryQuestId: qDef.id,
+    stageIdx: act.stageIdx,
+    part4Boost: doBoost,
+    title: `${qDef.artifactIcon} ${qDef.title} — ${stg.title}`,
+    region: "Hidden Sector",
+    reqTraits: qDef.traits.slice(),
+    hazard: qDef.hazard,
+    days: stg.days,
+    totalDays: stg.days,
+    daysLeft: stg.days,
+    heroId: hero.id,
+    heroName: hero.name,
+    heroCls: hero.clsId,
+    heroAssetKey: hero.assetKey,
+    fromSociety,
+    prepDraught: hasRelic("eternal_alembic")
+  });
+  SoundEngine.playSFX("society");
+  addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${stg.days}d)${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
+  saveActiveRun();
+}
+
+function triggerCanvasEasterEgg(kind) {
+  if (!S || !S.secrets) return;
+  if (kind === "egg_hearth") {
+    if (S.secrets.hearthFound) {
+      addFloatText(118, 302, "Just warm mortar & ashes.", "#d9be92");
+      return;
+    }
+    S.secrets.hearthFound = true;
+    S.gold += 35;
+    SoundEngine.playSFX("coin");
+    addFloatText(118, 296, "🪨 Hidden Pouch! +35g", "#ffe58f");
+    addLog("🪨 You pried up a loose hearthstone by the fireplace and found the previous innkeeper's stashed leather pouch! (+35g)", "#ffe58f");
+    unlockSecretMedal("hearthstone_stash");
+    saveActiveRun();
+  } else if (kind === "egg_sign") {
+    S.secrets.signClicks = (S.secrets.signClicks || 0) + 1;
+    SoundEngine.playSFX(S.secrets.signClicks >= 5 ? "victory" : "door_bell");
+    if (S.secrets.signClicks >= 5 && !S.secrets.signLuckyDone) {
+      S.secrets.signLuckyDone = true;
+      S.intel += 1;
+      addFloatText(458, 235, "🐓 COCK-A-DOODLE-DOO! +1 🕵️ Intel!", "#ffe58f");
+      addLog("🐓 The Cobalt Chicken sign crowed aloud! A passing scout laughed and dropped a coded note on your porch. (+1 Whispered Intel)", "#ffe58f");
+      unlockSecretMedal("lucky_rooster");
+      saveActiveRun();
+    } else {
+      addFloatText(458, 238, S.secrets.signLuckyDone ? "🐓 *Cluck!*" : `Sign creaks... (${S.secrets.signClicks}/5)`, "#f3c852");
+    }
+  }
+}
+
 function adjustSuspicion(delta, reason = "") {
   if (!S || S.week >= 51 || S.phase === "gameover") return;
+  // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
+  if (delta > 0 && hasRelic("wardens_ring")) {
+    const halved = Math.floor(delta / 2) + ((delta % 2 === 1 && Math.random() < 0.5) ? 1 : 0);
+    if (halved < delta) {
+      addLog(`🗝️ Warden's Master Ring muted patrol scrutiny (${delta} → ${halved} Suspicion).`, "#ffe58f");
+      delta = halved;
+      if (delta === 0) return;
+    }
+  }
   const old = S.suspicion;
   S.suspicion = Math.max(0, Math.min(10, S.suspicion + delta));
   if (S.suspicion > (S.peakSuspicion || 0)) S.peakSuspicion = S.suspicion;
@@ -789,7 +1049,7 @@ function spawnPatron(forceType = null) {
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
   const gender = Math.random() < 0.5 ? "Male" : "Female";
 
-  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman", vipDef = null;
+  let tier = 1, assetKey = "Patron_1_Male", basePatience = 24, baseSpeed = 1.0, roleLabel = "Woodsman", vipDef = null, hoodedDef = null;
   if (isSoldier) {
     const isOfficer = S.taproomLv >= 3 && Math.random() < 0.32;
     assetKey = `${isOfficer ? "Regime_Officer" : "Regime_Soldier"}_${gender}`;
@@ -800,12 +1060,24 @@ function spawnPatron(forceType = null) {
     if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
     if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
   } else {
-    // 16% chance to welcome a named recurring VIP Regular (max 1 VIP seated at a time!)
+    // Rare unmarked "Hooded Stranger" Secret VIP (~5% chance Wk 10+, max 2 per run, NO VIP crown tag!)
+    const hasHoodedNow = S.patrons.some(p => p.hoodedStrangerId && p.state !== "leaving");
+    const unseenHooded = (!hasHoodedNow && S.week >= 10 && S.secrets && (S.secrets.strangersMet || []).length < 2 && typeof HOODED_STRANGERS !== "undefined")
+      ? HOODED_STRANGERS.filter(h => !(S.secrets.strangersMet || []).includes(h.id))
+      : [];
     const hasVipNow = S.patrons.some(p => p.vipId && p.state !== "leaving");
     const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
       ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
       : [];
-    if (eligVips.length && Math.random() < 0.16) {
+    if (unseenHooded.length && Math.random() < 0.05) {
+      hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
+      tier = Math.min(S.taproomLv, 4);
+      assetKey = hoodedDef.id === "royal_archivist" ? "Patron_4_Female" : "Patron_4_Male";
+      roleLabel = hoodedDef.name;
+      basePatience = 24;
+      baseSpeed = 0.96;
+      if (S.room === "taproom") SoundEngine.playSFX("door_bell");
+    } else if (eligVips.length && Math.random() < 0.16) {
       vipDef = eligVips[Math.floor(Math.random() * eligVips.length)];
       tier = vipDef.tier;
       assetKey = vipDef.assetKey;
@@ -844,7 +1116,8 @@ function spawnPatron(forceType = null) {
     isSoldier, tier, gender, roleLabel, assetKey,
     vipId: vipDef ? vipDef.id : null,
     vipFav: vipDef ? vipDef.favItem : null,
-    vipGreet: vipDef ? vipDef.greet : null,
+    vipGreet: vipDef ? vipDef.greet : (hoodedDef ? hoodedDef.hintQuote : null),
+    hoodedStrangerId: hoodedDef ? hoodedDef.id : null,
     seatId: seat.id, seatClock: seat.clock || 6,
     x: MAP_COORDS.door.x, y: MAP_COORDS.door.y,
     clock: 12, speed: walkSpeed, path,
@@ -1147,7 +1420,7 @@ function completeServePatron(patron, quality) {
 
     if (quality === "good" || quality === "perfect") {
       let intelChance = (quality === "perfect" ? 0.45 : 0.22) + pDef.intelBonus;
-      if (isWeekendBandActive() && S.bookedBand === "velvet") intelChance += 0.20;
+      if (isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "cobalt_choir")) intelChance += (S.bookedBand === "cobalt_choir" ? 0.15 : 0.20);
       if (Math.random() < intelChance) {
         S.intel += 1;
         S.dailyStats.intelEarned += 1;
@@ -1168,6 +1441,35 @@ function completeServePatron(patron, quality) {
   if (!S.dailyStats.itemCounts) S.dailyStats.itemCounts = {};
   if (item) S.dailyStats.itemCounts[item.id] = (S.dailyStats.itemCounts[item.id] || 0) + 1;
   if (S.lastCallRung) S.lastCallServed = (S.lastCallServed || 0) + 1;
+
+  // SECRET 1: Off-Book Recipe #1 — Serve 10 Perfect Brambleberry Ciders during Winter -> Hearthfire Mulled Reserve!
+  if (quality === "perfect" && item && item.id === "cider" && typeof getGameSeasonId === "function" && getGameSeasonId(S.week) === "winter") {
+    S.secrets.winterCiderPerfects = (S.secrets.winterCiderPerfects || 0) + 1;
+    if (S.secrets.winterCiderPerfects >= 10) {
+      unlockSecretRecipe("hearthfire_reserve", "Ten Perfect winter Brambleberry Ciders inspired an off-book spiced vintage!");
+    }
+  }
+  // SECRET 2: Off-Book Recipe #2 Effect — Perfect Cobalt Nightcap to a Regime Soldier cools -1 Suspicion!
+  if (quality === "perfect" && item && item.id === "cobalt_nightcap" && patron.isSoldier && S.suspicion > 0) {
+    adjustSuspicion(-1, "💙 Cobalt Nightcap soothed a suspicious Regime patrol");
+    addFloatText(patron.x, patron.y - 72, "💙 -1 Suspicion!", "#6bd4ff");
+  }
+  // SECRET 3: Unmarked Hooded Stranger Perfect-Pour Reveal!
+  if (patron.hoodedStrangerId && quality === "perfect" && typeof HOODED_STRANGERS !== "undefined") {
+    const hs = HOODED_STRANGERS.find(x => x.id === patron.hoodedStrangerId);
+    if (hs && S.secrets && !S.secrets.strangersMet.includes(hs.id)) {
+      S.secrets.strangersMet.push(hs.id);
+      hs.apply(S);
+      patron.roleLabel = `★ ${hs.revealName}`;
+      addFloatText(patron.x, patron.y - 74, `🧥 ${hs.revealName}!`, "#ffe58f");
+      addLog(`🧥 SECRET ALLY REVEALED: ${hs.revealMsg}`, "#ffe58f");
+      if (typeof showSystemToast === "function") showSystemToast("SECRET ALLY REVEALED", `🧥 ${hs.revealName}`, hs.revealMsg);
+      unlockSecretMedal("hooded_ally");
+      SoundEngine.playSFX("victory");
+      saveActiveRun();
+    }
+  }
+
   // VIP Regular Loyalty Progression & Special Gifts at Loyalty 3 and 5!
   if (patron.vipId && (reaction === "fair" || reaction === "cheap")) {
     if (!S.vipLoyalty) S.vipLoyalty = {};
@@ -1291,14 +1593,21 @@ function updateServiceShift(rawDt) {
       S.incidentDoneToday = true;
       const targetP = seatedCivs[Math.floor(Math.random() * seatedCivs.length)];
       const isBrawl = Math.random() < 0.55;
-      S.tavernIncident = {
-        x: targetP.x, y: targetP.y, seatId: targetP.seatId,
-        kind: isBrawl ? "brawl" : "pickpocket",
-        title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
-        timer: 10.5, maxTimer: 10.5
-      };
-      SoundEngine.playSFX("soldier_alert");
-      addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+      if (hasRelic("breakers_gauntlets")) {
+        S.gold += 15;
+        if (S.suspicion > 0) adjustSuspicion(-1, "🥊 Breaker's Gauntlets auto-quelled a taproom brawl");
+        addFloatText(targetP.x, targetP.y - 60, "🥊 Brawl Auto-Quelled! +15g", "#ffe58f");
+        addLog(`🥊 Breaker's Gauntlets instantly silenced a ${isBrawl ? "Rowdy Brawl" : "Pickpocket"} (+15g)!`, "#ffe58f");
+      } else {
+        S.tavernIncident = {
+          x: targetP.x, y: targetP.y, seatId: targetP.seatId,
+          kind: isBrawl ? "brawl" : "pickpocket",
+          title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
+          timer: 10.5, maxTimer: 10.5
+        };
+        SoundEngine.playSFX("soldier_alert");
+        addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+      }
     }
   }
 
@@ -1773,10 +2082,28 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   const briefBonus = (useBriefing && !diff.realLifeRules) ? 10 : 0;
   const mapBonus = prepMap ? (diff.realLifeRules ? 8 : 10) : 0;
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus;
+  // Legendary Artifact Tactical Passives!
+  let relicOdds = 0;
+  let relicCasMult = 1.0;
+  const isFinaleOp = !!(S && S.week >= 51);
+  if (S && S.legendary && S.legendary.completed && S.legendary.completed.length) {
+    if (hasRelic("umbral_signet")) {
+      if ((msn.reqTraits || []).includes("Stealth")) relicOdds += 15;
+      if (isFinaleOp) relicCasMult *= 0.5;
+    }
+    if (hasRelic("breakers_gauntlets") && (msn.reqTraits || []).includes("Strength")) relicOdds += 15;
+    if (hasRelic("eternal_alembic") && isFinaleOp && ((msn.reqTraits || []).includes("Survival") || (msn.reqTraits || []).includes("Education"))) relicOdds += 15;
+    if (hasRelic("gilded_lute") && isFinaleOp && S.dayIdx <= 2) relicOdds += 10;
+    if (hasRelic("astral_spurs") && isFinaleOp) relicOdds += 12;
+    if (hasRelic("wardens_ring") && isFinaleOp) relicOdds += 15;
+    if (hasRelic("anvil_sledge") && isFinaleOp) relicOdds += 3; // +1 virtual level
+    if (hasRelic("first_cobalt_rose") && isFinaleOp) relicOdds += 10;
+  }
+
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds;
   const chance = Math.max(10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
-  const casMult = prepDraught ? 0.5 : 1.0;
+  const casMult = (prepDraught ? 0.5 : 1.0) * relicCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate };
 }
@@ -1801,14 +2128,15 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   const totalIntel = (msn.intelCost || 0) + (useMap ? 1 : 0);
   const draughtIng = getDraughtIngId();
   if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
-  if (useDraught && (S.pantry[draughtIng] || 0) < 1) {
+  const freeDraught = hasRelic("eternal_alembic");
+  if (useDraught && !freeDraught && (S.pantry[draughtIng] || 0) < 1) {
     const ingObj = INGREDIENTS.find(g => g.id === draughtIng);
     addLog(`Need 1 ${ingObj ? ingObj.name : draughtIng} in Pantry to pack a Healing Draught.`, "#ff9494");
     return;
   }
 
   S.intel -= totalIntel;
-  if (useDraught) S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - 1);
+  if (useDraught && !freeDraught) S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - 1);
   if (msn.kind === "recon_30") S.endgame.recon30Done = true;
   if (msn.kind === "recon_40") S.endgame.recon40Done = true;
 
@@ -1846,6 +2174,14 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   }
 
   if (fromSociety) {
+    // Cobalt-Forged Aegis Legendary Passive: blocks the FIRST fatal Coup wound any Inner Circle hero would suffer!
+    if (hasRelic("cobalt_aegis") && S.legendary && !S.legendary.aegisUsed) {
+      S.legendary.aegisUsed = true;
+      hero.injuredDays = 1;
+      const msg = `🛡️ COBALT-FORGED AEGIS SAVED ${hero.name}! The legendary shield deflected a fatal blow during ${msn.title}!`;
+      summaryLines.push(msg); addLog(msg, "#66b8ff");
+      return "injured";
+    }
     const idx = S.society.active.findIndex(x => x.id === hero.id);
     if (idx >= 0) S.society.active.splice(idx, 1);
     S.society.fallen.push({
@@ -1909,6 +2245,58 @@ function resolveCompletedMissions(summaryLines) {
     if (!hero) continue;
     hero.missionId = null;
 
+    if (m.kind === "legendary_stage") {
+      const qDef = (typeof LEGENDARY_QUESTS !== "undefined") ? LEGENDARY_QUESTS.find(q => q.id === m.legendaryQuestId) : null;
+      const legOdds = qDef ? calcLegendaryStageOdds(hero, qDef, m.stageIdx, !!m.part4Boost) : { chance: 65, matches: 2, clashed: false, casRate: 20 };
+      const legWin = (Math.random() * 100) < legOdds.chance;
+      if (S.legendary && S.legendary.active && S.legendary.active.questId === m.legendaryQuestId) {
+        S.legendary.active.inProgress = false;
+      }
+      if (legWin && qDef) {
+        hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+        grantHeroXP(hero, m.stageIdx === 4 ? 120 : 45);
+        if (m.stageIdx >= 4) {
+          if (!S.legendary.completed.includes(qDef.artifactId)) S.legendary.completed.push(qDef.artifactId);
+          if (qDef.id === "leg_vespera") S.legendary.vesperaDone = true;
+          S.legendary.active = null;
+          S.gold += 200; S.intel += 4;
+          if (!META.artifacts) META.artifacts = {};
+          META.artifacts[qDef.artifactId] = { unlockedAt: Date.now(), heroName: hero.name, week: S.week };
+          saveMetaProfile(true);
+          const classRelics = LEGENDARY_QUESTS.filter(q => !q.secret);
+          if (classRelics.every(q => META.artifacts[q.artifactId])) unlockSecretMedal("master_of_relics");
+          const msg = `🏆 LEGENDARY ARTIFACT CLAIMED: ${qDef.artifactIcon} ${qDef.artifactName}! (${qDef.passiveTag}) +200g, +4 Intel!`;
+          summaryLines.push(msg); addLog(msg, "#ffe58f");
+          if (typeof showSystemToast === "function") {
+            showSystemToast("LEGENDARY ARTIFACT CLAIMED!", `${qDef.artifactIcon} ${qDef.artifactName}`, `${hero.name} completed <b>${qDef.title}</b>! ${qDef.passiveDesc}`);
+          }
+          SoundEngine.playSFX("victory");
+        } else {
+          if (S.legendary && S.legendary.active) {
+            S.legendary.active.stageIdx = m.stageIdx + 1;
+            S.legendary.active.retryAvailable = false;
+          }
+          const nextStg = qDef.stages[m.stageIdx + 1];
+          const msg = `✨ ${hero.name} (${legOdds.chance}%) conquered ${m.title}! Unlocked ${nextStg ? nextStg.title : "next stage"} (+45 XP).`;
+          summaryLines.push(msg); addLog(msg, "#ffe58f");
+          SoundEngine.playSFX("serve_good");
+        }
+      } else if (qDef) {
+        const cas = handleOperativeCasualty(hero, m.fromSociety, m, legOdds, summaryLines);
+        if (cas === "fallen" && m.stageIdx >= 4) {
+          S.legendary.failed.push(qDef.id);
+          S.legendary.active = null;
+          const msg = `💔 ${qDef.title} was lost with ${hero.name}'s fall on the final stage.`;
+          summaryLines.push(msg); addLog(msg, "#ff7878");
+        } else {
+          if (S.legendary && S.legendary.active) S.legendary.active.retryAvailable = true;
+          const msg = `⚠️ ${hero.name} (${legOdds.chance}%) was forced back on ${m.title}. Regroup and retry when ready!`;
+          summaryLines.push(msg); addLog(msg, "#ffba6b");
+        }
+      }
+      continue;
+    }
+
     const odds = calcMissionOdds(hero, m, false);
     const win = (Math.random() * 100) < odds.chance;
 
@@ -1960,13 +2348,14 @@ function resolveCompletedMissions(summaryLines) {
         if (m.kind === "recon_30") { S.endgame.recon30Revealed = true; rewardTxt += `REVEALED STRENGTH: ${S.endgame.strengthTrait}! `; }
         if (m.kind === "recon_40") { S.endgame.recon40Revealed = true; rewardTxt += `REVEALED HAZARD: ${S.endgame.hazardWeakness}! `; }
       }
-      // Hot Lead Rare Pantry Cache Bonus!
+      // Hot Lead Rare Pantry Cache Bonus + Bonus Legendary Quest Discovery Roll!
       if (m.hotLead && m.hotLead.bonusIng > 0) {
         const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
         const topIng = unlocked[unlocked.length - 1] || INGREDIENTS[0];
         S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + m.hotLead.bonusIng;
         rewardTxt += `+${m.hotLead.bonusIng} ${topIng.name} (Hot Lead) `;
       }
+      if (m.hotLead) checkLegendaryQuestTrigger(true);
       // Two-Stage Chain Operation Unlock (~40% on completed Weekly / Society Heists!)
       let chainNote = "";
       if ((m.kind === "std_weekly" || m.kind === "society_weekly") && m.chainTitle && Math.random() < 0.42) {
@@ -2093,9 +2482,12 @@ function buyUpgrade(upgKey) {
 
 function refreshBandOffers() {
   if (!S) return;
-  const pool = BANDS.slice();
+  const pool = BANDS.filter(b => !b.secret).slice();
   const picks = [];
-  for (let i = 0; i < 3 && pool.length; i++) {
+  if (S.secrets && S.secrets.cobaltChoirUnlocked) {
+    picks.push("cobalt_choir");
+  }
+  while (picks.length < 3 && pool.length) {
     picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
   }
   S.bandOffers = picks;
@@ -2111,6 +2503,18 @@ function bookWeekendBand(bandId) {
   S.gold -= fee;
   S.bookedBand = band.id;
   if (S.stats) S.stats.bandsHosted += 1;
+  if (S.secrets) {
+    if (!Array.isArray(S.secrets.bandsBookedSet)) S.secrets.bandsBookedSet = [];
+    if (!band.secret && !S.secrets.bandsBookedSet.includes(band.id)) S.secrets.bandsBookedSet.push(band.id);
+    if (band.id === "cobalt_choir") unlockSecretMedal("cobalt_choir");
+    if (!S.secrets.cobaltChoirUnlocked && S.secrets.bandsBookedSet.length >= 5 && S.taproomLv >= 5) {
+      S.secrets.cobaltChoirUnlocked = true;
+      addLog(`🎼 SECRET BAND UNLOCKED: "The Cobalt Choir" will appear on your next weekly Band Board!`, "#e6a8ff");
+      if (typeof showSystemToast === "function") {
+        showSystemToast("SECRET ENCORE BAND UNLOCKED", "🎼 The Cobalt Choir", "Having hosted 5 touring bands at Taproom Lv.5, a legendary rebel choir has offered to perform next week!");
+      }
+    }
+  }
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   SoundEngine.playSFX("coin");
   addLog(`Booked ${band.name} (${fee}g) for Thursday, Friday & Saturday!`, "#ffe58f");
@@ -2331,7 +2735,11 @@ function assignFinaleOperative(slotIdx, heroId, toggleBriefing = false) {
 function resolveFinaleDayAt8PM(lines) {
   const diff = getDiff();
   const rl = diff.realLifeRules;
-  const maxCap = rl ? 95 : 100;
+  // Relics lift Real Life ceiling (+5% per class relic, +8% for Vespera's First Rose, up to 100%)
+  const relicCapLift = (S.legendary && S.legendary.completed)
+    ? S.legendary.completed.reduce((sum, id) => sum + (id === "first_cobalt_rose" ? 8 : 5), 0)
+    : 0;
+  const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
   const lossPen = rl ? 4 : 3;
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
@@ -2350,7 +2758,14 @@ function resolveFinaleDayAt8PM(lines) {
     }
     const odds = calcMissionOdds(hero, op, op.briefing);
     hero.restDays = 1; // Universal 1-day rest cooldown tomorrow!
-    if (Math.random() * 100 < odds.chance) {
+    let succeeded = (Math.random() * 100) < odds.chance;
+    // Whisperwind Longbow Legendary Passive: first failed Finale op each week auto-retries cleanly!
+    if (!succeeded && hasRelic("whisperwind_bow") && S.legendary && S.legendary.bowRetryWeek !== S.week) {
+      S.legendary.bowRetryWeek = S.week;
+      succeeded = (Math.random() * 100) < odds.chance;
+      lines.push(`🏹 Whisperwind Longbow loosed a second volley for ${hero.name} on ${op.title} — ${succeeded ? "STRUCK TRUE!" : "narrowly missed."}`);
+    }
+    if (succeeded) {
       S.endgame.overthrowProb = Math.min(maxCap, S.endgame.overthrowProb + 3);
       const msg = `✅ ${hero.name} (${odds.chance}%) WON ${op.title}! (+3% → ${S.endgame.overthrowProb}%)`;
       lines.push(msg); addLog(msg, "#72e698");
@@ -2384,7 +2799,8 @@ function endShiftAt8PM() {
     S.guild.forEach(h => {
       if (h.missionId) return;
       if (h.injuredDays > 0) { h.injuredDays -= 1; return; }
-      grantHeroXP(h, 12);
+      const choirMult = (isWeekendBandActive() && S.bookedBand === "cobalt_choir") ? 1.25 : 1.0;
+      grantHeroXP(h, Math.round(12 * choirMult));
       const st = h.station || "floor";
       if (st === "garden") {
         const pick = unlockedIngs[Math.floor(Math.random() * unlockedIngs.length)] || unlockedIngs[0];
@@ -2393,6 +2809,10 @@ function endShiftAt8PM() {
         const g = aligned ? Math.round(2 * diff.payoutMult) : 0;
         campusGold += g;
         lines.push(`🌱 ${h.name} harvested +1 ${pick.name}${g ? ` (+${g}g)` : ""}.`);
+        // SECRET RECIPE #2: Alchemist Lv.5+ tending Herb Garden during Autumn discovers Cobalt Nightcap!
+        if (h.clsId === "Alchemist" && h.lv >= 5 && typeof getGameSeasonId === "function" && getGameSeasonId(S.week) === "autumn") {
+          unlockSecretRecipe("cobalt_nightcap", `${h.name} distilled autumn moon-herbs into a calming Cobalt Nightcap (Perfect pours to Regime Soldiers cool -1 Suspicion)!`);
+        }
       } else if (st === "stage" && S.stageBuilt) {
         let base = 11;
         if (isWeekendBandActive() && S.bookedBand === "crows") base *= 2;
@@ -2429,8 +2849,8 @@ function endShiftAt8PM() {
       adjustSuspicion(-1, "Campus Floor/Stage cover pacified patrols");
       lines.push(`🕵️ Idle Campus Cover cleared -1 Suspicion Segment.`);
     }
-    if (S.dayIdx === 6 && isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "lowtide") && S.suspicion > 0) {
-      adjustSuspicion(-1, "Weekend cover band dispersed Regime informants");
+    if (S.dayIdx === 6 && isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "lowtide" || S.bookedBand === "cobalt_choir") && S.suspicion > 0) {
+      adjustSuspicion(-1, S.bookedBand === "cobalt_choir" ? "The Cobalt Choir's rebel anthem rallied the tavern" : "Weekend cover band dispersed Regime informants");
       lines.push(`🎸 Weekend Band Cover cleared -1 Suspicion Segment.`);
     }
 
@@ -2496,8 +2916,17 @@ function claimNightlyStipend(choice) {
 function resolveWeek52Coup() {
   const diff = getDiff();
   const prob = S.endgame.overthrowProb;
+  const goldenDawn = !!(S.legendary && S.legendary.vesperaDone);
+  const finishWin = (baseTitle, baseDetail) => {
+    if (goldenDawn) {
+      unlockSecretMedal("golden_dawn");
+      triggerCampaignEnd(true, "🌅 GOLDEN DAWN — TRUE LIBERATION!", `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum, the noble houses rallied bloodlessly to rebuild the kingdom!`);
+    } else {
+      triggerCampaignEnd(true, baseTitle, baseDetail);
+    }
+  };
   if (!diff.realLifeRules && prob >= 85) {
-    triggerCampaignEnd(true, "🌹 DECISIVE OVERTHROW VICTORY!", `With ${prob}% Overthrow Probability (≥85% Decisive Threshold), Petal and Thorn toppled the militant Regime without contest!`);
+    finishWin("🌹 DECISIVE OVERTHROW VICTORY!", `With ${prob}% Overthrow Probability (≥85% Decisive Threshold), Petal and Thorn toppled the militant Regime without contest!`);
     return;
   }
   if (!diff.realLifeRules && prob < 25) {
@@ -2506,7 +2935,7 @@ function resolveWeek52Coup() {
   }
   const roll = Math.floor(Math.random() * 100) + 1;
   if (roll <= prob) {
-    triggerCampaignEnd(true, "🌹 THE REGIME HAS FALLEN!", `Final Coup Roll: ${roll} vs. ${prob}% Overthrow Probability — SUCCESS! The Cobalt Chicken liberated the realm!`);
+    finishWin("🌹 THE REGIME HAS FALLEN!", `Final Coup Roll: ${roll} vs. ${prob}% Overthrow Probability — SUCCESS! The Cobalt Chicken liberated the realm!`);
   } else {
     triggerCampaignEnd(false, "⛓️ FINAL COUP DEFEATED", `Final Coup Roll: ${roll} vs. ${prob}% Overthrow Probability — FAILED. The Regime garrison held the palace.`);
   }
@@ -2519,6 +2948,8 @@ function triggerCampaignEnd(won, title, detail) {
     META.victories[S.diffId] = (META.victories[S.diffId] || 0) + 1;
     if (S.diffId === "hard" || S.diffId === "reallife") META.realLifeUnlocked = true;
     if (typeof unlockAchievement === "function") unlockAchievement("liberator");
+    if ((S.society.fallen || []).length === 0) unlockSecretMedal("bloodless_coup");
+    if ((S.peakSuspicion || 0) <= 2) unlockSecretMedal("ghost_innkeeper");
     saveMetaProfile();
     SoundEngine.playSFX("victory");
   } else {
@@ -2562,14 +2993,27 @@ function advanceToNextMorning() {
         if (S.suspicion === 0) startProb += 15;
         else if (S.suspicion <= 4) startProb += 6;
       }
+      // Legendary Relics + Secret Bonuses at Week 51 Coup Launch!
+      let relicStart = 0;
+      (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
+        relicStart += (artId === "first_cobalt_rose" ? 12 : 10);
+      });
+      if (hasRelic("cipher_codex") && S.intel > 0) {
+        const intelBonus = Math.min(16, S.intel * 2);
+        relicStart += intelBonus;
+        addLog(`📜 Royal Cipher Codex decoded ${S.intel} leftover Intel into +${intelBonus}% Coup Probability!`, "#92d8ff");
+      }
+      const secretBonus = (S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 5 : 0);
+      startProb = Math.min(95, startProb + relicStart + secretBonus);
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
-      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%.`, "#ff9ebb");
+      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relics!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
     } else if (S.week <= 50) {
       refreshSundayRecruits();
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
       if (S.stablesBuilt) refreshHorseMarket();
+      if (S.guildUnlocked) checkLegendaryQuestTrigger(false);
     }
   }
 
