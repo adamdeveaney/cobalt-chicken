@@ -3001,8 +3001,11 @@ canvas#game-canvas {
           <button class="btn cyan" data-action="open-modal" data-modal="modal-compendium">📖 Compendium & Settings</button>
           <div style="display:flex;gap:5px;" id="title-mobile-row">
             <button class="btn sm" id="btn-title-fullscreen" data-action="toggle-fullscreen" style="flex:1;">⛶ Fullscreen</button>
-            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;display:none;">📲 Install</button>
-            <a class="btn sm" href="index.html" style="flex:1;text-decoration:none;">🖥️ PC</a>
+            <a class="btn sm" id="btn-alt-edition" href="index.html" style="flex:1;text-decoration:none;">🖥️ PC</a>
+          </div>
+          <div style="display:flex;gap:5px;" id="title-download-row">
+            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;" title="Install Web App on Android Chrome or iPhone Safari">📲 Install</button>
+            <a class="btn sm primary" id="btn-download-apk" href="https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/CobaltChicken-Android.apk" target="_blank" rel="noopener" style="flex:1;text-decoration:none;" title="Download Standalone Offline Android App (.apk)">🤖 Android APK</a>
           </div>
         </div>
       </div>
@@ -14501,12 +14504,37 @@ function showSystemToast(kicker, title, bodyHtml) {
   toast.classList.remove("hidden");
 }
 
+const ANDROID_APK_URL = "https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/CobaltChicken-Android.apk";
 let deferredPwaPrompt = null;
 
+function isNativeApk() {
+  return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+}
+
 function isStandaloneApp() {
-  return window.matchMedia("(display-mode: fullscreen)").matches ||
+  return isNativeApk() ||
+         window.matchMedia("(display-mode: fullscreen)").matches ||
          window.matchMedia("(display-mode: standalone)").matches ||
          window.navigator.standalone === true;
+}
+
+function updateInstallButtons() {
+  const native = isNativeApk();
+  const standalone = isStandaloneApp();
+  const dlRow = document.getElementById("title-download-row");
+  const pwaBtn = document.getElementById("btn-install-pwa");
+  const apkBtn = document.getElementById("btn-download-apk");
+  const altBtn = document.getElementById("btn-alt-edition");
+  const mobRow = document.getElementById("title-mobile-row");
+  if (native) {
+    if (dlRow) dlRow.style.display = "none";
+    if (mobRow) mobRow.style.display = "none";
+    if (altBtn) altBtn.style.display = "none";
+    return;
+  }
+  if (pwaBtn) pwaBtn.style.display = standalone ? "none" : "inline-flex";
+  if (apkBtn) apkBtn.style.display = "inline-flex";
+  if (dlRow) dlRow.style.display = "flex";
 }
 
 function updateFullscreenButtons() {
@@ -14523,6 +14551,7 @@ function updateFullscreenButtons() {
     b2.textContent = isFs ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
     b2.style.display = isStandaloneApp() ? "none" : "inline-flex";
   }
+  updateInstallButtons();
 }
 
 async function toggleMobileFullscreen() {
@@ -14562,19 +14591,16 @@ async function toggleMobileFullscreen() {
 }
 
 function registerPwaSupport() {
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+  if (!isNativeApk() && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPwaPrompt = e;
-    const btn = document.getElementById("btn-install-pwa");
-    if (btn) btn.style.display = "inline-flex";
+    updateInstallButtons();
   });
   window.addEventListener("appinstalled", () => {
     deferredPwaPrompt = null;
-    const btn = document.getElementById("btn-install-pwa");
-    if (btn) btn.style.display = "none";
     updateFullscreenButtons();
   });
   document.addEventListener("fullscreenchange", updateFullscreenButtons);
@@ -16831,6 +16857,15 @@ function renderCompendiumModal() {
         <div id="save-transfer-msg" style="font-size:11px;color:#2f6b2f;margin-top:4px;font-weight:700;"></div>
       </div>
     </div>
+    ${!isNativeApk() ? `
+    <div class="menu-card" style="margin-bottom:10px;">
+      <b class="p-gold">📱 Mobile App &amp; Offline Android APK</b>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Install directly to your Home Screen (auto-updating Web App for Android/iPhone) or download the standalone 100% offline Android APK:</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${!isStandaloneApp() ? `<button class="btn gold sm" data-action="install-pwa">📲 Install Web App (Android / iPhone)</button>` : ""}
+        <a class="btn primary sm" href="${ANDROID_APK_URL}" target="_blank" rel="noopener" style="text-decoration:none;">🤖 Download Android APK (.apk)</a>
+      </div>
+    </div>` : ""}
     <div class="menu-card">
       <details class="adv-settings">
         <summary>🔧 Advanced, Save Export &amp; Modding Tools</summary>
@@ -17194,11 +17229,14 @@ function bindAllEvents() {
           deferredPwaPrompt.prompt();
           deferredPwaPrompt.userChoice.then(() => {
             deferredPwaPrompt = null;
-            const b = document.getElementById("btn-install-pwa");
-            if (b) b.style.display = "none";
+            updateInstallButtons();
           }).catch(() => {});
         } else {
-          toggleMobileFullscreen();
+          showSystemToast(
+            "📲 INSTALL COBALT CHICKEN",
+            "Add to Home Screen (No Browser Bars!)",
+            "<b>Android Chrome:</b> Tap <b>⋮ Menu → Install App</b> (or use the green <b>🤖 Android APK</b> button for a 100% offline native app!).<br><br><b>iPhone / iPad Safari:</b> Tap <b>Share (⎋) → Add to Home Screen</b>, then launch from your Home Screen.<br><br><i>Tip: If opened inside Discord/Messenger, tap Open in Chrome or Safari first.</i>"
+          );
         }
         break;
       case "toggle-mobile-more": {

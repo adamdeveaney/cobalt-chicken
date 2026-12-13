@@ -44,8 +44,11 @@
           <button class="btn cyan" data-action="open-modal" data-modal="modal-compendium">📖 Compendium & Settings</button>
           <div style="display:flex;gap:5px;" id="title-mobile-row">
             <button class="btn sm" id="btn-title-fullscreen" data-action="toggle-fullscreen" style="flex:1;">⛶ Fullscreen</button>
-            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;display:none;">📲 Install</button>
-            <a class="btn sm" href="__ALT_EDITION_HREF__" style="flex:1;text-decoration:none;">__ALT_EDITION_LABEL__</a>
+            <a class="btn sm" id="btn-alt-edition" href="__ALT_EDITION_HREF__" style="flex:1;text-decoration:none;">__ALT_EDITION_LABEL__</a>
+          </div>
+          <div style="display:flex;gap:5px;" id="title-download-row">
+            <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;" title="Install Web App on Android Chrome or iPhone Safari">📲 Install</button>
+            <a class="btn sm primary" id="btn-download-apk" href="https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/CobaltChicken-Android.apk" target="_blank" rel="noopener" style="flex:1;text-decoration:none;" title="Download Standalone Offline Android App (.apk)">🤖 Android APK</a>
           </div>
         </div>
       </div>

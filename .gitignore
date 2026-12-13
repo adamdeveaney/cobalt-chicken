@@ -4,6 +4,9 @@ Band_Sheets/v6_backup/
 Index-Chunk 1/
 Index-Chunk 2/
 Index-Chunk-3/
+android-app/node_modules/
+android-app/www/
+android-app/android/
 *.docx
 *.zip
 _tmp_*.html
