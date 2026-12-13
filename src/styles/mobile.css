@@ -540,9 +540,18 @@ canvas#game-canvas {
   justify-content: flex-start;
 }
 .overprice-alert {
-  top: max(36px, calc(env(safe-area-inset-top) + 32px)) !important;
+  top: max(46px, calc(env(safe-area-inset-top) + 42px)) !important;
   font-size: 10.5px !important;
   padding: 4px 11px !important;
+}
+.swill-alert {
+  top: max(46px, calc(env(safe-area-inset-top) + 42px)) !important;
+  max-width: 90vw;
+  font-size: 10.5px !important;
+  padding: 4px 12px !important;
+  white-space: normal !important;
+  text-align: center;
+  line-height: 1.25;
 }
 .achievement-toast {
   bottom: max(12px, env(safe-area-inset-bottom)) !important;

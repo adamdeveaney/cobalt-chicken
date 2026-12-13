@@ -814,6 +814,29 @@ function drawTaproomScene(ctx, dt) {
             ctx.fillText(it ? it.emoji : "🪣", mx, my + 4);
           }
 
+          // Pulsing Crimson Swill Warning Ring & "SWILL 1g" Tag when out of beer/stock!
+          if (p.isSwill) {
+            const swPulse = 0.55 + 0.45 * Math.sin(now * 9 + idx);
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 78, 56, ${swPulse.toFixed(2)})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(mx, my, medR + 3.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "rgba(130, 22, 16, 0.94)";
+            ctx.strokeStyle = "#ffae54";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - 24, my + medR + 2, 48, 13, 4);
+            else ctx.rect(mx - 24, my + medR + 2, 48, 13);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff1c7";
+            ctx.font = "bold 8.5px Bitter, Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("SWILL 1g", mx, my + medR + 11.5);
+            ctx.restore();
+          }
+
           // Gentle rising steam wisps above hot food & cider orders!
           if (!SPRITE_RENDER_CFG.reducedEffects && it && (it.cat === "food" || it.id === "spiced_cider")) {
             const stPhase = (now * 1.8 + idx) % 1;

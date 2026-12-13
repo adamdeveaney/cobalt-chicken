@@ -1368,6 +1368,63 @@ canvas#game-canvas {
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
+
+/* 1-Tap Pulsing Out-of-Stock / Serving Swill Alert Banner + Button & Pour Dock Pulse */
+@keyframes swillBannerPulse {
+  0%, 100% {
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 12px rgba(255, 76, 56, 0.55);
+    border-color: #ff9c47;
+  }
+  50% {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 58, 58, 0.95);
+    border-color: #ffe285;
+  }
+}
+@keyframes swillBtnPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(255, 86, 54, 0.65));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(255, 54, 54, 1)) brightness(1.14);
+  }
+}
+.swill-alert {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 144;
+  background: linear-gradient(180deg, #9b2218 0%, #5c100d 100%);
+  color: #fff6de;
+  border: 2px solid #ffaa4c;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.swill-alert.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+  animation: swillBannerPulse 1.15s ease-in-out infinite;
+}
+.btn-swill-pulse {
+  animation: swillBtnPulse 1.05s ease-in-out infinite !important;
+}
+.banner-strip.swill-dock-warn {
+  border-color: #ff6e42 !important;
+  animation: swillBannerPulse 1.15s ease-in-out infinite;
+}
+.hold-serve-btn.swill-active {
+  animation: swillBtnPulse 1.0s ease-in-out infinite !important;
+  color: #ffe6d6 !important;
+}
 .hero-bio-line {
   font-family: 'Bitter', Georgia, serif;
   font-size: 11.8px;
@@ -2727,6 +2784,9 @@ table.sim-table th {
 
 <!-- 1-Tap Mid-Shift Overprice Alert Banner -->
 <button class="overprice-alert" id="overprice-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to lower price"></button>
+
+<!-- 1-Tap Pulsing Out-of-Stock / Serving Swill Alert Banner -->
+<button class="swill-alert" id="swill-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to buy ingredients &amp; brew"></button>
 
 <script>
 // >>> SOURCE: src/js/01-manifest-and-coords.js
@@ -7059,12 +7119,79 @@ function canStockItem(item) {
   if (!S.autoStock) return false;
   return item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1);
 }
+function getSwillStockStatus() {
+  if (!S || (typeof isFinaleMode === "function" && isFinaleMode())) {
+    return { active: false, allDry: false, hasSwillPatron: false, outItems: [], missingIngs: [], headline: "", shortMsg: "" };
+  }
+  const activeMenu = (S.chalkboard || []).filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
+  const outItems = activeMenu.filter(m => !canStockItem(m));
+  const allDry = activeMenu.length > 0 && outItems.length === activeMenu.length;
+  const hasSwillPatron = (S.patrons || []).some(p => p.state === "waiting" && (p.isSwill || p.orderId === "swill"));
+  const active = allDry || hasSwillPatron || outItems.length > 0;
+  if (!active) return { active: false, allDry: false, hasSwillPatron: false, outItems: [], missingIngs: [], headline: "", shortMsg: "" };
+
+  const missingSet = new Set();
+  let blockedByAutoOff = false;
+  outItems.forEach(m => {
+    const hasIngs = m.ing.every(id => (S.pantry[id] || 0) >= 1);
+    if (hasIngs && !S.autoStock) blockedByAutoOff = true;
+    else {
+      m.ing.forEach(id => {
+        if ((S.pantry[id] || 0) <= 0) {
+          const obj = INGREDIENTS.find(g => g.id === id);
+          if (obj) missingSet.add(obj.name);
+        }
+      });
+    }
+  });
+  const missingIngs = Array.from(missingSet);
+  const servingSwillNow = allDry || hasSwillPatron;
+
+  let headline = "";
+  let shortMsg = "";
+  if (servingSwillNow) {
+    if (missingIngs.length) {
+      const ingStr = missingIngs.slice(0, 2).join(" & ");
+      headline = `⚠️ OUT OF ${ingStr.toUpperCase()} — SERVING 1g SWILL! Tap to Buy & Brew`;
+      shortMsg = `Out of ${ingStr}! Serving 1g Swill — tap Chalkboard to buy & brew!`;
+    } else if (blockedByAutoOff) {
+      headline = `⚠️ TAPS DRY (Auto-Brew OFF) — SERVING 1g SWILL! Tap to Brew +4`;
+      shortMsg = `Taps dry (Auto-Brew OFF)! Serving 1g Swill — tap Chalkboard to brew!`;
+    } else {
+      headline = `⚠️ OUT OF STOCK — SERVING 1g SWILL! Tap Chalkboard to Restock`;
+      shortMsg = `Out of stock! Serving 1g Swill — tap Chalkboard to restock!`;
+    }
+  } else {
+    const itemName = outItems[0] ? outItems[0].name : "Menu Item";
+    if (missingIngs.length) {
+      headline = `⚠️ OUT OF ${itemName.toUpperCase()} (0 ${missingIngs[0]}) — Tap to Restock`;
+      shortMsg = `${itemName} is out (0 ${missingIngs[0]}) — tap Chalkboard to restock.`;
+    } else {
+      headline = `⚠️ ${itemName.toUpperCase()} EMPTY (Auto-Brew OFF) — Tap to Brew +4`;
+      shortMsg = `${itemName} is empty (Auto-Brew OFF) — tap Chalkboard to brew.`;
+    }
+  }
+  return { active, allDry, hasSwillPatron, servingSwillNow, outItems, missingIngs, headline, shortMsg };
+}
+function refreshWaitingSwillPatrons() {
+  if (!S || S.phase !== "service" || !Array.isArray(S.patrons)) return;
+  S.patrons.forEach(p => {
+    if (p.state === "waiting" && (p.isSwill || p.orderId === "swill")) {
+      const ord = choosePatronOrder(p);
+      if (ord && ord.itemId && !ord.isSwill) {
+        p.orderId = ord.itemId;
+        p.isSwill = false;
+      }
+    }
+  });
+}
 function prepManualBatch(itemId) {
   if (!S) return false;
   const item = MENU_ITEMS.find(m => m.id === itemId);
   if (!item || !item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1)) return false;
   item.ing.forEach(ingId => { S.pantry[ingId] -= 1; });
   S.servings[item.id] = (S.servings[item.id] || 0) + 4;
+  refreshWaitingSwillPatrons();
   SoundEngine.playSFX("serve_good");
   saveActiveRun();
   return true;
@@ -7153,6 +7280,7 @@ function buyIngredient(ingId, qty = 1) {
   }
   S.gold -= totalCost;
   S.pantry[ingId] = (S.pantry[ingId] || 0) + qty;
+  refreshWaitingSwillPatrons();
   SoundEngine.playSFX("coin");
   saveActiveRun();
 }
@@ -9731,6 +9859,7 @@ function restockLowPantry(targetUnits = 5) {
     }
   });
   if (boughtAny) {
+    refreshWaitingSwillPatrons();
     SoundEngine.playSFX("coin");
     addLog(`📦 Restocked Pantry (${boughtNames.join(", ")}) for ${spent}g.`, "#72e698");
     saveActiveRun();
@@ -10809,6 +10938,29 @@ function drawTaproomScene(ctx, dt) {
             ctx.textAlign = "center";
             ctx.fillStyle = p.isSoldier ? "#ffe8a3" : "#1b0f0a";
             ctx.fillText(it ? it.emoji : "🪣", mx, my + 4);
+          }
+
+          // Pulsing Crimson Swill Warning Ring & "SWILL 1g" Tag when out of beer/stock!
+          if (p.isSwill) {
+            const swPulse = 0.55 + 0.45 * Math.sin(now * 9 + idx);
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 78, 56, ${swPulse.toFixed(2)})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(mx, my, medR + 3.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "rgba(130, 22, 16, 0.94)";
+            ctx.strokeStyle = "#ffae54";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - 24, my + medR + 2, 48, 13, 4);
+            else ctx.rect(mx - 24, my + medR + 2, 48, 13);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff1c7";
+            ctx.font = "bold 8.5px Bitter, Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("SWILL 1g", mx, my + medR + 11.5);
+            ctx.restore();
           }
 
           // Gentle rising steam wisps above hot food & cider orders!
@@ -13147,6 +13299,8 @@ function openModal(modalId) {
   if (modalId === "modal-menu") {
     const oa = document.getElementById("overprice-alert");
     if (oa) oa.classList.remove("show");
+    const sa = document.getElementById("swill-alert");
+    if (sa) sa.classList.remove("show");
   }
   SoundEngine.playSFX("page_turn");
   target.classList.add("open");
@@ -13672,12 +13826,15 @@ function renderHUD(force = false) {
   if (!S) return;
   const nextP = S.phase === "service" ? getNextWaitingPatron() : null;
   const clkStr = formatShiftClock();
+  const swillSt = (typeof getSwillStockStatus === "function")
+    ? getSwillStockStatus()
+    : { active: false, servingSwillNow: false, headline: "", shortMsg: "" };
   const hash = [
     S.week, S.dayIdx, clkStr, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.horses.length,
-    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}` : "",
-    holdState.latched, holdState.priorityPatronId || ""
+    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : "",
+    holdState.latched, holdState.priorityPatronId || "", swillSt.headline, modalPaused ? 1 : 0
   ].join("|");
   if (!force && hash === lastHudHash) return;
   lastHudHash = hash;
@@ -13829,20 +13986,45 @@ function renderHUD(force = false) {
       btnPhase.className = "btn warn";
     }
   }
+  // Pulsing Out-of-Stock / Serving Swill Alert Banner & Chalkboard Button Pulse!
+  const swillAlertEl = document.getElementById("swill-alert");
+  const overpriceOpen = !!(document.getElementById("overprice-alert") && document.getElementById("overprice-alert").classList.contains("show"));
+  const menuOpen = !!(document.getElementById("modal-menu") && document.getElementById("modal-menu").classList.contains("open"));
+  if (swillAlertEl) {
+    if (swillSt.active && !finMode && !menuOpen && !overpriceOpen && (typeof isTitleHidden !== "function" || isTitleHidden())) {
+      swillAlertEl.textContent = swillSt.headline;
+      swillAlertEl.classList.add("show");
+    } else {
+      swillAlertEl.classList.remove("show");
+    }
+  }
+  const mobChalkBtn = document.getElementById("btn-mob-chalkboard");
+  const pcChalkBtn = document.getElementById("btn-chalkboard");
+  if (mobChalkBtn) mobChalkBtn.classList.toggle("btn-swill-pulse", !!(swillSt.active && !finMode));
+  if (pcChalkBtn) pcChalkBtn.classList.toggle("btn-swill-pulse", !!(swillSt.active && !finMode));
+  const bannerStripEl = document.querySelector(".banner-strip");
+  if (bannerStripEl) bannerStripEl.classList.toggle("swill-dock-warn", !!(swillSt.servingSwillNow && !finMode));
+
   const rl = getDiff().realLifeRules;
   const holdBtn = document.getElementById("btn-hold-serve");
   if (holdBtn) {
+    const isSwillNow = !finMode && ((nextP && nextP.isSwill) || (swillSt.servingSwillNow && S.phase === "service"));
     const isAlch = S.tapTier === 3 && !rl;
     const isBrass = S.tapTier === 2 || (S.tapTier >= 2 && rl);
-    holdBtn.className = isAlch
-      ? "btn primary hold-serve-btn tap-tier-alch"
-      : (isBrass ? "btn gold hold-serve-btn tap-tier-brass" : "btn hold-serve-btn tap-tier-oak");
-    if (isAlch) {
-      holdBtn.textContent = isMob ? "⚗️ AUTO-POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
-    } else if (isBrass) {
-      holdBtn.textContent = isMob ? "⚙️ BRASS POUR" : "⚙️ BRASS SERVE [SPACE]";
+    if (isSwillNow) {
+      holdBtn.className = "btn warn hold-serve-btn swill-active";
+      holdBtn.textContent = isMob ? "⚠️ POURING SWILL" : "⚠️ POURING SWILL (+1g) [SPACE]";
     } else {
-      holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
+      holdBtn.className = isAlch
+        ? "btn primary hold-serve-btn tap-tier-alch"
+        : (isBrass ? "btn gold hold-serve-btn tap-tier-brass" : "btn hold-serve-btn tap-tier-oak");
+      if (isAlch) {
+        holdBtn.textContent = isMob ? "⚗️ AUTO-POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
+      } else if (isBrass) {
+        holdBtn.textContent = isMob ? "⚙️ BRASS POUR" : "⚙️ BRASS SERVE [SPACE]";
+      } else {
+        holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
+      }
     }
   }
 
@@ -13870,6 +14052,8 @@ function renderHUD(force = false) {
   if (stTxt && !holdState.latched) {
     if (finMode) {
       stTxt.innerHTML = `<b style="color:#ff9ebb;">Weeks 51–52 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`;
+    } else if (swillSt.servingSwillNow) {
+      stTxt.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
     } else if (S.phase === "setup") {
       stTxt.innerHTML = S.endlessMode
         ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
@@ -13881,7 +14065,7 @@ function renderHUD(force = false) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
         const prioTag = (holdState.priorityPatronId === nextP.id) ? ' <span style="color:#7be0ff;">[🎯 NEXT]</span>' : "";
         const vipTag = nextP.vipId ? ` <span style="color:#ffe57a;">[${nextP.roleLabel}]</span>` : "";
-        stTxt.innerHTML = `<b>Waiting (${S.patrons.filter(p => p.state === "waiting").length}):</b> Wants <b>${nextP.isSwill ? "House Swill" : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
+        stTxt.innerHTML = `<b>Waiting (${S.patrons.filter(p => p.state === "waiting").length}):</b> Wants <b>${nextP.isSwill ? '<span style="color:#ff8a6b;">House Swill (1g)</span>' : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
       } else {
         stTxt.innerHTML = `<b>Tavern Open:</b> Listening for footsteps along the trade road...`;
       }
@@ -15686,8 +15870,10 @@ function bindAllEvents() {
     if (t.id === "asset-folder-input") handleLocalFilesUpload(t.files);
     else if ((t.id === "chk-autostock" || t.id === "chk-autostock-modal") && S) {
       S.autoStock = t.checked;
+      if (S.autoStock && typeof refreshWaitingSwillPatrons === "function") refreshWaitingSwillPatrons();
       saveActiveRun();
       renderDeck();
+      renderHUD(true);
       if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
     }
     else if (t.id === "chk-reduced-fx") { META.reducedEffects = t.checked; SPRITE_RENDER_CFG.reducedEffects = t.checked; saveMetaProfile(); }

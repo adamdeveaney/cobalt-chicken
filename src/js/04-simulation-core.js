@@ -616,12 +616,79 @@ function canStockItem(item) {
   if (!S.autoStock) return false;
   return item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1);
 }
+function getSwillStockStatus() {
+  if (!S || (typeof isFinaleMode === "function" && isFinaleMode())) {
+    return { active: false, allDry: false, hasSwillPatron: false, outItems: [], missingIngs: [], headline: "", shortMsg: "" };
+  }
+  const activeMenu = (S.chalkboard || []).filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
+  const outItems = activeMenu.filter(m => !canStockItem(m));
+  const allDry = activeMenu.length > 0 && outItems.length === activeMenu.length;
+  const hasSwillPatron = (S.patrons || []).some(p => p.state === "waiting" && (p.isSwill || p.orderId === "swill"));
+  const active = allDry || hasSwillPatron || outItems.length > 0;
+  if (!active) return { active: false, allDry: false, hasSwillPatron: false, outItems: [], missingIngs: [], headline: "", shortMsg: "" };
+
+  const missingSet = new Set();
+  let blockedByAutoOff = false;
+  outItems.forEach(m => {
+    const hasIngs = m.ing.every(id => (S.pantry[id] || 0) >= 1);
+    if (hasIngs && !S.autoStock) blockedByAutoOff = true;
+    else {
+      m.ing.forEach(id => {
+        if ((S.pantry[id] || 0) <= 0) {
+          const obj = INGREDIENTS.find(g => g.id === id);
+          if (obj) missingSet.add(obj.name);
+        }
+      });
+    }
+  });
+  const missingIngs = Array.from(missingSet);
+  const servingSwillNow = allDry || hasSwillPatron;
+
+  let headline = "";
+  let shortMsg = "";
+  if (servingSwillNow) {
+    if (missingIngs.length) {
+      const ingStr = missingIngs.slice(0, 2).join(" & ");
+      headline = `⚠️ OUT OF ${ingStr.toUpperCase()} — SERVING 1g SWILL! Tap to Buy & Brew`;
+      shortMsg = `Out of ${ingStr}! Serving 1g Swill — tap Chalkboard to buy & brew!`;
+    } else if (blockedByAutoOff) {
+      headline = `⚠️ TAPS DRY (Auto-Brew OFF) — SERVING 1g SWILL! Tap to Brew +4`;
+      shortMsg = `Taps dry (Auto-Brew OFF)! Serving 1g Swill — tap Chalkboard to brew!`;
+    } else {
+      headline = `⚠️ OUT OF STOCK — SERVING 1g SWILL! Tap Chalkboard to Restock`;
+      shortMsg = `Out of stock! Serving 1g Swill — tap Chalkboard to restock!`;
+    }
+  } else {
+    const itemName = outItems[0] ? outItems[0].name : "Menu Item";
+    if (missingIngs.length) {
+      headline = `⚠️ OUT OF ${itemName.toUpperCase()} (0 ${missingIngs[0]}) — Tap to Restock`;
+      shortMsg = `${itemName} is out (0 ${missingIngs[0]}) — tap Chalkboard to restock.`;
+    } else {
+      headline = `⚠️ ${itemName.toUpperCase()} EMPTY (Auto-Brew OFF) — Tap to Brew +4`;
+      shortMsg = `${itemName} is empty (Auto-Brew OFF) — tap Chalkboard to brew.`;
+    }
+  }
+  return { active, allDry, hasSwillPatron, servingSwillNow, outItems, missingIngs, headline, shortMsg };
+}
+function refreshWaitingSwillPatrons() {
+  if (!S || S.phase !== "service" || !Array.isArray(S.patrons)) return;
+  S.patrons.forEach(p => {
+    if (p.state === "waiting" && (p.isSwill || p.orderId === "swill")) {
+      const ord = choosePatronOrder(p);
+      if (ord && ord.itemId && !ord.isSwill) {
+        p.orderId = ord.itemId;
+        p.isSwill = false;
+      }
+    }
+  });
+}
 function prepManualBatch(itemId) {
   if (!S) return false;
   const item = MENU_ITEMS.find(m => m.id === itemId);
   if (!item || !item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1)) return false;
   item.ing.forEach(ingId => { S.pantry[ingId] -= 1; });
   S.servings[item.id] = (S.servings[item.id] || 0) + 4;
+  refreshWaitingSwillPatrons();
   SoundEngine.playSFX("serve_good");
   saveActiveRun();
   return true;
@@ -710,6 +777,7 @@ function buyIngredient(ingId, qty = 1) {
   }
   S.gold -= totalCost;
   S.pantry[ingId] = (S.pantry[ingId] || 0) + qty;
+  refreshWaitingSwillPatrons();
   SoundEngine.playSFX("coin");
   saveActiveRun();
 }
@@ -3288,6 +3356,7 @@ function restockLowPantry(targetUnits = 5) {
     }
   });
   if (boughtAny) {
+    refreshWaitingSwillPatrons();
     SoundEngine.playSFX("coin");
     addLog(`📦 Restocked Pantry (${boughtNames.join(", ")}) for ${spent}g.`, "#72e698");
     saveActiveRun();

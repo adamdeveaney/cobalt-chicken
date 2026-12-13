@@ -1350,6 +1350,63 @@ canvas#game-canvas {
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
+
+/* 1-Tap Pulsing Out-of-Stock / Serving Swill Alert Banner + Button & Pour Dock Pulse */
+@keyframes swillBannerPulse {
+  0%, 100% {
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 12px rgba(255, 76, 56, 0.55);
+    border-color: #ff9c47;
+  }
+  50% {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 58, 58, 0.95);
+    border-color: #ffe285;
+  }
+}
+@keyframes swillBtnPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(255, 86, 54, 0.65));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(255, 54, 54, 1)) brightness(1.14);
+  }
+}
+.swill-alert {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 144;
+  background: linear-gradient(180deg, #9b2218 0%, #5c100d 100%);
+  color: #fff6de;
+  border: 2px solid #ffaa4c;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.swill-alert.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+  animation: swillBannerPulse 1.15s ease-in-out infinite;
+}
+.btn-swill-pulse {
+  animation: swillBtnPulse 1.05s ease-in-out infinite !important;
+}
+.banner-strip.swill-dock-warn {
+  border-color: #ff6e42 !important;
+  animation: swillBannerPulse 1.15s ease-in-out infinite;
+}
+.hold-serve-btn.swill-active {
+  animation: swillBtnPulse 1.0s ease-in-out infinite !important;
+  color: #ffe6d6 !important;
+}
 .hero-bio-line {
   font-family: 'Bitter', Georgia, serif;
   font-size: 11.8px;

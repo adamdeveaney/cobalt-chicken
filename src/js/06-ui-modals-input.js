@@ -379,6 +379,8 @@ function openModal(modalId) {
   if (modalId === "modal-menu") {
     const oa = document.getElementById("overprice-alert");
     if (oa) oa.classList.remove("show");
+    const sa = document.getElementById("swill-alert");
+    if (sa) sa.classList.remove("show");
   }
   SoundEngine.playSFX("page_turn");
   target.classList.add("open");
@@ -904,12 +906,15 @@ function renderHUD(force = false) {
   if (!S) return;
   const nextP = S.phase === "service" ? getNextWaitingPatron() : null;
   const clkStr = formatShiftClock();
+  const swillSt = (typeof getSwillStockStatus === "function")
+    ? getSwillStockStatus()
+    : { active: false, servingSwillNow: false, headline: "", shortMsg: "" };
   const hash = [
     S.week, S.dayIdx, clkStr, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.horses.length,
-    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}` : "",
-    holdState.latched, holdState.priorityPatronId || ""
+    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : "",
+    holdState.latched, holdState.priorityPatronId || "", swillSt.headline, modalPaused ? 1 : 0
   ].join("|");
   if (!force && hash === lastHudHash) return;
   lastHudHash = hash;
@@ -1061,20 +1066,45 @@ function renderHUD(force = false) {
       btnPhase.className = "btn warn";
     }
   }
+  // Pulsing Out-of-Stock / Serving Swill Alert Banner & Chalkboard Button Pulse!
+  const swillAlertEl = document.getElementById("swill-alert");
+  const overpriceOpen = !!(document.getElementById("overprice-alert") && document.getElementById("overprice-alert").classList.contains("show"));
+  const menuOpen = !!(document.getElementById("modal-menu") && document.getElementById("modal-menu").classList.contains("open"));
+  if (swillAlertEl) {
+    if (swillSt.active && !finMode && !menuOpen && !overpriceOpen && (typeof isTitleHidden !== "function" || isTitleHidden())) {
+      swillAlertEl.textContent = swillSt.headline;
+      swillAlertEl.classList.add("show");
+    } else {
+      swillAlertEl.classList.remove("show");
+    }
+  }
+  const mobChalkBtn = document.getElementById("btn-mob-chalkboard");
+  const pcChalkBtn = document.getElementById("btn-chalkboard");
+  if (mobChalkBtn) mobChalkBtn.classList.toggle("btn-swill-pulse", !!(swillSt.active && !finMode));
+  if (pcChalkBtn) pcChalkBtn.classList.toggle("btn-swill-pulse", !!(swillSt.active && !finMode));
+  const bannerStripEl = document.querySelector(".banner-strip");
+  if (bannerStripEl) bannerStripEl.classList.toggle("swill-dock-warn", !!(swillSt.servingSwillNow && !finMode));
+
   const rl = getDiff().realLifeRules;
   const holdBtn = document.getElementById("btn-hold-serve");
   if (holdBtn) {
+    const isSwillNow = !finMode && ((nextP && nextP.isSwill) || (swillSt.servingSwillNow && S.phase === "service"));
     const isAlch = S.tapTier === 3 && !rl;
     const isBrass = S.tapTier === 2 || (S.tapTier >= 2 && rl);
-    holdBtn.className = isAlch
-      ? "btn primary hold-serve-btn tap-tier-alch"
-      : (isBrass ? "btn gold hold-serve-btn tap-tier-brass" : "btn hold-serve-btn tap-tier-oak");
-    if (isAlch) {
-      holdBtn.textContent = isMob ? "⚗️ AUTO-POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
-    } else if (isBrass) {
-      holdBtn.textContent = isMob ? "⚙️ BRASS POUR" : "⚙️ BRASS SERVE [SPACE]";
+    if (isSwillNow) {
+      holdBtn.className = "btn warn hold-serve-btn swill-active";
+      holdBtn.textContent = isMob ? "⚠️ POURING SWILL" : "⚠️ POURING SWILL (+1g) [SPACE]";
     } else {
-      holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
+      holdBtn.className = isAlch
+        ? "btn primary hold-serve-btn tap-tier-alch"
+        : (isBrass ? "btn gold hold-serve-btn tap-tier-brass" : "btn hold-serve-btn tap-tier-oak");
+      if (isAlch) {
+        holdBtn.textContent = isMob ? "⚗️ AUTO-POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
+      } else if (isBrass) {
+        holdBtn.textContent = isMob ? "⚙️ BRASS POUR" : "⚙️ BRASS SERVE [SPACE]";
+      } else {
+        holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
+      }
     }
   }
 
@@ -1102,6 +1132,8 @@ function renderHUD(force = false) {
   if (stTxt && !holdState.latched) {
     if (finMode) {
       stTxt.innerHTML = `<b style="color:#ff9ebb;">Weeks 51–52 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`;
+    } else if (swillSt.servingSwillNow) {
+      stTxt.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
     } else if (S.phase === "setup") {
       stTxt.innerHTML = S.endlessMode
         ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
@@ -1113,7 +1145,7 @@ function renderHUD(force = false) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
         const prioTag = (holdState.priorityPatronId === nextP.id) ? ' <span style="color:#7be0ff;">[🎯 NEXT]</span>' : "";
         const vipTag = nextP.vipId ? ` <span style="color:#ffe57a;">[${nextP.roleLabel}]</span>` : "";
-        stTxt.innerHTML = `<b>Waiting (${S.patrons.filter(p => p.state === "waiting").length}):</b> Wants <b>${nextP.isSwill ? "House Swill" : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
+        stTxt.innerHTML = `<b>Waiting (${S.patrons.filter(p => p.state === "waiting").length}):</b> Wants <b>${nextP.isSwill ? '<span style="color:#ff8a6b;">House Swill (1g)</span>' : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
       } else {
         stTxt.innerHTML = `<b>Tavern Open:</b> Listening for footsteps along the trade road...`;
       }
@@ -2918,8 +2950,10 @@ function bindAllEvents() {
     if (t.id === "asset-folder-input") handleLocalFilesUpload(t.files);
     else if ((t.id === "chk-autostock" || t.id === "chk-autostock-modal") && S) {
       S.autoStock = t.checked;
+      if (S.autoStock && typeof refreshWaitingSwillPatrons === "function") refreshWaitingSwillPatrons();
       saveActiveRun();
       renderDeck();
+      renderHUD(true);
       if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
     }
     else if (t.id === "chk-reduced-fx") { META.reducedEffects = t.checked; SPRITE_RENDER_CFG.reducedEffects = t.checked; saveMetaProfile(); }
