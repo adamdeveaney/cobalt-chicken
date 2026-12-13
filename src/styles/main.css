@@ -154,7 +154,7 @@ canvas#title-canvas {
   position: absolute;
   top: 6px;
   bottom: 6px;
-  left: 10px;
+  left: -4px;
   width: 41.5%;
   min-width: 356px;
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat;

@@ -172,7 +172,7 @@ canvas#title-canvas {
   position: absolute;
   top: 6px;
   bottom: 6px;
-  left: 10px;
+  left: -4px;
   width: 41.5%;
   min-width: 356px;
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat;
@@ -2404,7 +2404,7 @@ canvas#title-canvas {
   position: fixed !important;
   top: max(4px, env(safe-area-inset-top)) !important;
   bottom: max(4px, env(safe-area-inset-bottom)) !important;
-  left: max(6px, env(safe-area-inset-left)) !important;
+  left: max(0px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 - 4px)) !important;
   width: min(364px, 52vw) !important;
   min-width: 320px !important;
   min-height: 0 !important;
@@ -12523,15 +12523,18 @@ function renderTitleCanvas(dt = 0.016) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 450);
   }
 
-  // Render ornate Title Plaque & Petal & Thorn Crest from ui_intro_crest.png
+  // Render ornate Title Plaque (& Petal & Thorn Rose Crest ONLY once Secret Society is unlocked!)
   const crestImg = LOADED_ASSETS.ui_intro_crest;
   if (crestImg) {
     const cr = UI_SLICE_DEFAULTS.ui_intro_crest;
     drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
-    ctx.save();
-    ctx.globalAlpha = 0.88 + Math.sin(now * 2.2) * 0.08;
-    drawNormSlice(ctx, crestImg, cr.medallion, 868, 342, 74, 92);
-    ctx.restore();
+    const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= 51 || S.endlessMode)));
+    if (showSocietyRose) {
+      ctx.save();
+      ctx.globalAlpha = 0.88 + Math.sin(now * 2.2) * 0.08;
+      drawNormSlice(ctx, crestImg, cr.medallion, 868, 342, 74, 92);
+      ctx.restore();
+    }
   }
 }
 
@@ -14414,12 +14417,15 @@ function renderTitleScreenUI() {
       contBtn.textContent = "▶ Continue Campaign (No Save)";
     }
   }
-  // Track saved run week so Title Screen reflects the active campaign's season (e.g., Week 1 = Spring!)
+  // Track saved run week & whether Petal & Thorn Secret Society has been unlocked (hides title Rose until unlocked!)
   try {
     const rawSave = safeGetStorage("cobalt_chicken_active_run");
     const parsedSave = rawSave ? JSON.parse(rawSave) : null;
     window._titleSavedWeek = (parsedSave && typeof parsedSave.week === "number") ? parsedSave.week : null;
-  } catch (e) { window._titleSavedWeek = null; }
+    const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= 51 || parsedSave.endlessMode));
+    const metaSoc = !!(META && ((META.achievements && META.achievements.sanctum_open) || Object.values(META.victories || {}).some(v => v > 0)));
+    window._titleSocietyUnlocked = savedSoc || metaSoc;
+  } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; }
 
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");

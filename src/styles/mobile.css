@@ -82,7 +82,7 @@ canvas#title-canvas {
   position: fixed !important;
   top: max(4px, env(safe-area-inset-top)) !important;
   bottom: max(4px, env(safe-area-inset-bottom)) !important;
-  left: max(6px, env(safe-area-inset-left)) !important;
+  left: max(0px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 - 4px)) !important;
   width: min(364px, 52vw) !important;
   min-width: 320px !important;
   min-height: 0 !important;

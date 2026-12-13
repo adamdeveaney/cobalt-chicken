@@ -1750,15 +1750,18 @@ function renderTitleCanvas(dt = 0.016) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 450);
   }
 
-  // Render ornate Title Plaque & Petal & Thorn Crest from ui_intro_crest.png
+  // Render ornate Title Plaque (& Petal & Thorn Rose Crest ONLY once Secret Society is unlocked!)
   const crestImg = LOADED_ASSETS.ui_intro_crest;
   if (crestImg) {
     const cr = UI_SLICE_DEFAULTS.ui_intro_crest;
     drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
-    ctx.save();
-    ctx.globalAlpha = 0.88 + Math.sin(now * 2.2) * 0.08;
-    drawNormSlice(ctx, crestImg, cr.medallion, 868, 342, 74, 92);
-    ctx.restore();
+    const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= 51 || S.endlessMode)));
+    if (showSocietyRose) {
+      ctx.save();
+      ctx.globalAlpha = 0.88 + Math.sin(now * 2.2) * 0.08;
+      drawNormSlice(ctx, crestImg, cr.medallion, 868, 342, 74, 92);
+      ctx.restore();
+    }
   }
 }
 

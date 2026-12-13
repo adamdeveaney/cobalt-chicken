@@ -847,12 +847,15 @@ function renderTitleScreenUI() {
       contBtn.textContent = "▶ Continue Campaign (No Save)";
     }
   }
-  // Track saved run week so Title Screen reflects the active campaign's season (e.g., Week 1 = Spring!)
+  // Track saved run week & whether Petal & Thorn Secret Society has been unlocked (hides title Rose until unlocked!)
   try {
     const rawSave = safeGetStorage("cobalt_chicken_active_run");
     const parsedSave = rawSave ? JSON.parse(rawSave) : null;
     window._titleSavedWeek = (parsedSave && typeof parsedSave.week === "number") ? parsedSave.week : null;
-  } catch (e) { window._titleSavedWeek = null; }
+    const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= 51 || parsedSave.endlessMode));
+    const metaSoc = !!(META && ((META.achievements && META.achievements.sanctum_open) || Object.values(META.victories || {}).some(v => v > 0)));
+    window._titleSocietyUnlocked = savedSoc || metaSoc;
+  } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; }
 
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");
