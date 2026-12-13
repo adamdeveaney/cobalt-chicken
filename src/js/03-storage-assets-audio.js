@@ -386,7 +386,7 @@ const ASSET_LOADING = {};
 
 // Core Day-1 / Title essentials loaded immediately on boot (~6x smaller & faster on mobile cellular!)
 const CORE_BOOT_ASSETS = new Set([
-  "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
+  "intro_backdrop", "ui_intro_crest",
   "Items_UI", "Relics_And_Secrets", "Kingdom_Map", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist", "Patron_Hooded_Stranger",
   "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-2_Bar", "Level_1-2_Tables", "Railing",

@@ -43,10 +43,7 @@ const SHEET_PRESETS = {
 };
 
 const ASSET_MANIFEST = {
-  // 1. UI, HUD, MENUS, BUTTONS & INTRO SCREEN (5 FILES)
-  ui_hud:               { file: "ui_hud.png",               fallbacks: ["ui_hud.jfif"],               keyMode: "flood",  category: "ui" },
-  ui_menus:             { file: "ui_menus.png",             fallbacks: ["ui_menus.jfif"],             keyMode: "flood",  category: "ui" },
-  ui_buttons:           { file: "ui_buttons.png",           fallbacks: ["ui_buttons.jfif"],           keyMode: "flood",  category: "ui" },
+  // 1. INTRO SCREEN & CREST (2 FILES)
   intro_backdrop:       { file: "intro_backdrop.png",       fallbacks: ["intro_backdrop.jpeg","intro_backdrop.jpg","intro_backdrop.jfif"], keyMode: "skip", category: "bg" },
   ui_intro_crest:       { file: "ui_intro_crest.png",       fallbacks: ["ui_intro_crest.jfif"],       keyMode: "flood",  category: "ui" },
 
