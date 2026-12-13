@@ -82,21 +82,21 @@ canvas#title-canvas {
   position: fixed !important;
   top: max(4px, env(safe-area-inset-top)) !important;
   bottom: max(4px, env(safe-area-inset-bottom)) !important;
-  left: max(0px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 - 4px)) !important;
-  width: min(364px, 52vw) !important;
-  min-width: 320px !important;
+  left: max(8px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 10px)) !important;
+  width: min(252px, 38vw) !important;
+  min-width: 222px !important;
   min-height: 0 !important;
   max-height: calc(100dvh - 8px) !important;
-  background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat !important;
+  background: none !important;
   border: none !important;
   border-image: none !important;
-  padding: 78px 58px 50px 58px !important;
+  padding: 6px 4px 6px 4px !important;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 7px;
+  justify-content: center;
+  gap: 5px;
   overflow-y: auto;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
   z-index: 15;
 }
 #title-time-badge { font-size: 8.6px !important; padding: 2px 8px !important; margin-bottom: 3px !important; letter-spacing: 0.03em !important; white-space: nowrap; }
@@ -463,9 +463,13 @@ canvas#game-canvas {
   padding: 3px 9px !important;
 }
 .title-arch-crest {
-  top: 13px !important;
-  width: 38px !important;
-  height: 38px !important;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin: 0 auto !important;
+  width: 40px !important;
+  height: 40px !important;
 }
 /* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
 .hud-bar {
