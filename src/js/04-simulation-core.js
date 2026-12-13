@@ -1059,21 +1059,28 @@ function spawnPatron(forceType = null) {
   if (!S) return false;
   const activeSeats = getActiveSeats();
   let openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
-  // Zero-bottleneck smart turnover: if every seat is taken by lingering drinkers, gently wrap up the longest-drinking guest so new patrons NEVER get blocked!
+  // Zero-bottleneck smart turnover: if every seat is taken when a new patron arrives, send the oldest served drinker out so throughput NEVER stalls!
   if (!openSeats.length) {
-    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
+    const drinkers = S.patrons
+      .filter(p => p.state === "drinking")
+      .sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0));
     if (drinkers.length) {
       sendPatronOut(drinkers[0], "🍻");
       openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
     }
   }
   if (!openSeats.length) return false;
-  // Also proactively nudge the oldest drinker to finish soon whenever <= 2 seats remain open!
-  if (openSeats.length <= 2) {
-    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
-    if (drinkers.length && drinkers[0].drinkTimer > 1.8) drinkers[0].drinkTimer = 1.8;
-  }
   const seat = openSeats[Math.floor(Math.random() * openSeats.length)];
+  // If this entering patron takes the very last open seat, give them a 2.0s lead before the oldest served guest gets up to leave (packs the bar!)
+  if (openSeats.length === 1) {
+    const drinkers = S.patrons
+      .filter(p => p.state === "drinking")
+      .sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0));
+    const alreadyReleasing = drinkers.some(p => typeof p.releaseTimer === "number");
+    if (drinkers.length && !alreadyReleasing) {
+      drinkers[0].releaseTimer = 2.0;
+    }
+  }
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
@@ -1578,10 +1585,11 @@ function completeServePatron(patron, quality) {
   }
 
   patron.state = "drinking";
-  // Cozy dynamic linger duration: guests stay 12–18s (+4s for VIPs or live Weekend Bands) so the taproom feels lively & full,
-  // while spawnPatron automatically nudges the oldest drinker out whenever <= 2 seats remain so throughput is NEVER bottlenecked!
-  const bandOrVipBonus = (patron.vipId || isWeekendBandActive()) ? 4.0 : 0;
-  patron.drinkTimer = 12.0 + Math.random() * 6.0 + bandOrVipBonus;
+  // Full-house linger: served guests stay happily in their seats until every seat is full,
+  // then the oldest served patron stands up 2.0s after the filling guest enters to keep the bar packed!
+  patron.servedAt = S.shiftElapsed;
+  patron.releaseTimer = null;
+  patron.drinkTimer = 999;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
   const tapX = barkeepAnim ? barkeepAnim.x : 550;
@@ -1784,13 +1792,26 @@ function updateServiceShift(rawDt) {
         sendPatronOut(p, "😡");
       }
     } else if (p.state === "drinking") {
-      // Gently speed up oldest drinker if taproom is nearly full (<= 2 open seats) to keep throughput seamless
-      const openCnt = getActiveSeats().length - S.patrons.filter(x => x.state !== "leaving").length;
-      const lingerRate = openCnt <= 2 ? 2.2 : 1.0;
-      p.drinkTimer -= dt * lingerRate;
-      if (p.drinkTimer <= 0) sendPatronOut(p, "");
+      // Stay seated enjoying drinks until the bar is full; once scheduled, count down the 2s lead before leaving!
+      if (typeof p.releaseTimer === "number") {
+        p.releaseTimer -= dt;
+        if (p.releaseTimer <= 0) sendPatronOut(p, "");
+      }
     } else if (p.state === "leaving") {
       if (stepPatronMovement(p, dt)) S.patrons.splice(i, 1);
+    }
+  }
+
+  // If all seats are currently full and no served drinker is scheduled to leave yet, start a 2.0s lead on the oldest served patron!
+  if (S.shiftElapsed < SPAWN_CUTOFF_SEC) {
+    const openCnt = getActiveSeats().length - S.patrons.filter(x => x.state !== "leaving").length;
+    if (openCnt <= 0) {
+      const drinkers = S.patrons
+        .filter(x => x.state === "drinking")
+        .sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0));
+      if (drinkers.length && !drinkers.some(x => typeof x.releaseTimer === "number")) {
+        drinkers[0].releaseTimer = 2.0;
+      }
     }
   }
 

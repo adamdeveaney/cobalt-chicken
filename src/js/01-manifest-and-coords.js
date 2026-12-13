@@ -148,15 +148,15 @@ const ASSET_MANIFEST = {
   Patron_1_Female:      { file: "Patron_1_Female.png",      fallbacks: ["Patron_1_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_2_Male:        { file: "Patron_2_Male.png",        fallbacks: ["Patron_2_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_2_Female:      { file: "Patron_2_Female.png",      fallbacks: ["Patron_2_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
-  Patron_3_Male:        { file: "Patron_3_Male.png",        fallbacks: ["Patron_3_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
+  Patron_3_Male:        { file: "Patron_3_Male.png?v=2",    fallbacks: ["Patron_3_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_3_Female:      { file: "Patron_3_Female.png",      fallbacks: ["Patron_3_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_4_Male:        { file: "Patron_4_Male.png",        fallbacks: ["Patron_4_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_4_Female:      { file: "Patron_4_Female.png",      fallbacks: ["Patron_4_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Male:        { file: "Patron_5_Male.png",        fallbacks: ["Patron_5_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Female:      { file: "Patron_5_Female.png",      fallbacks: ["Patron_5_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_Hooded_Stranger:{ file: "Patron_Hooded_Stranger.png", fallbacks: ["Patron_4_Male.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
-  Regime_Officer_Male:  { file: "Regime_Officer_Male.png",  fallbacks: ["Regime_Officer_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
-  Regime_Officer_Female:{ file: "Regime_Officer_Female.png",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
+  Regime_Officer_Male:  { file: "Regime_Officer_Male.png?v=2",  fallbacks: ["Regime_Officer_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
+  Regime_Officer_Female:{ file: "Regime_Officer_Female.png?v=2",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Male:  { file: "Regime_Soldier_Male.png",  fallbacks: ["Regime_Soldier_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Female:{ file: "Regime_Soldier_Female.png",fallbacks: ["Regime_Soldier_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
 
@@ -312,18 +312,18 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v9: Lowered bar-front walkway cleanly below barstool legs)
+// Integrated hand-mapped coordinates (v10: Raised live band performers squarely onto upper-middle wooden stage deck)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 9,
+  coordsVersion: 10,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
-  stageCenter: { x: 832, y: 368 },
+  stageCenter: { x: 836, y: 336 },
   roomCenter: { x: 480, y: 285 },
   bandPerformers: [
-    { id: "BAND_1", x: 800, y: 368, clock: 8 },
-    { id: "BAND_2", x: 854, y: 350, clock: 7 },
-    { id: "BAND_3", x: 902, y: 382, clock: 9 }
+    { id: "BAND_1", x: 798, y: 338, clock: 8 },
+    { id: "BAND_2", x: 852, y: 320, clock: 7 },
+    { id: "BAND_3", x: 900, y: 348, clock: 9 }
   ],
   waypoints: [
     { id: "N1",     x: 375, y: 441 }, // Main entry mat

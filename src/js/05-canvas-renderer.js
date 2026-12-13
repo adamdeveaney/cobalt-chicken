@@ -480,7 +480,7 @@ function drawTaproomScene(ctx, dt) {
         ctx.fillStyle = "#ffe58f";
         ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "center";
-        const noteY = 282 - ((now * 16) % 24);
+        const noteY = 252 - ((now * 16) % 24);
         ctx.globalAlpha = 1 - ((now * 16) % 24) / 24;
         ctx.fillText(phraseStep % 2 === 0 ? "♪" : "♫", 808 + Math.sin(now * 3.5) * 10, noteY);
         ctx.fillText(phraseStep % 2 === 1 ? "♪" : "♬", 876 + Math.cos(now * 2.8) * 9, noteY + 10);

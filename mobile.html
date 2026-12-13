@@ -2419,9 +2419,9 @@ canvas#game-canvas {
 /* ==================== EDGE-HUGGED MOBILE LANDSCAPE HUD (WIDE-OPEN BAR CANVAS!) ==================== */
 .hud-bar {
   position: fixed !important;
-  top: max(12px, calc(env(safe-area-inset-top) + 6px));
-  left: max(20px, calc(env(safe-area-inset-left) + 8px));
-  right: max(26px, calc(env(safe-area-inset-right) + 12px));
+  top: max(10px, calc(env(safe-area-inset-top) + 4px));
+  left: max(6px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 6px));
+  right: max(22px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 12px));
   z-index: 45;
   display: flex;
   flex-direction: row !important;
@@ -2491,8 +2491,8 @@ canvas#game-canvas {
 /* ==================== FAR-LEFT VERTICAL EDGE ROOM RAIL ==================== */
 .room-bar {
   position: fixed !important;
-  bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px));
-  left: max(14px, calc(env(safe-area-inset-left) + 6px));
+  bottom: max(10px, calc(env(safe-area-inset-bottom) + 4px));
+  left: max(6px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 6px));
   width: auto !important;
   max-width: 136px !important;
   z-index: 45;
@@ -2598,8 +2598,8 @@ canvas#game-canvas {
 /* ==================== FLOATING CALLOUTS & INSPECT CARD ==================== */
 .onboarding-banner {
   top: max(46px, calc(env(safe-area-inset-top) + 42px)) !important;
-  left: max(24px, calc(env(safe-area-inset-left) + 12px)) !important;
-  right: max(26px, calc(env(safe-area-inset-right) + 12px)) !important;
+  left: max(10px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 10px)) !important;
+  right: max(22px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 12px)) !important;
   padding: 5px 9px !important;
   font-size: 10.5px !important;
   z-index: 42;
@@ -3425,15 +3425,15 @@ const ASSET_MANIFEST = {
   Patron_1_Female:      { file: "Patron_1_Female.png",      fallbacks: ["Patron_1_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_2_Male:        { file: "Patron_2_Male.png",        fallbacks: ["Patron_2_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_2_Female:      { file: "Patron_2_Female.png",      fallbacks: ["Patron_2_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
-  Patron_3_Male:        { file: "Patron_3_Male.png",        fallbacks: ["Patron_3_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
+  Patron_3_Male:        { file: "Patron_3_Male.png?v=2",    fallbacks: ["Patron_3_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_3_Female:      { file: "Patron_3_Female.png",      fallbacks: ["Patron_3_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_4_Male:        { file: "Patron_4_Male.png",        fallbacks: ["Patron_4_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_4_Female:      { file: "Patron_4_Female.png",      fallbacks: ["Patron_4_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Male:        { file: "Patron_5_Male.png",        fallbacks: ["Patron_5_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Female:      { file: "Patron_5_Female.png",      fallbacks: ["Patron_5_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_Hooded_Stranger:{ file: "Patron_Hooded_Stranger.png", fallbacks: ["Patron_4_Male.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
-  Regime_Officer_Male:  { file: "Regime_Officer_Male.png",  fallbacks: ["Regime_Officer_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
-  Regime_Officer_Female:{ file: "Regime_Officer_Female.png",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
+  Regime_Officer_Male:  { file: "Regime_Officer_Male.png?v=2",  fallbacks: ["Regime_Officer_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
+  Regime_Officer_Female:{ file: "Regime_Officer_Female.png?v=2",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Male:  { file: "Regime_Soldier_Male.png",  fallbacks: ["Regime_Soldier_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Female:{ file: "Regime_Soldier_Female.png",fallbacks: ["Regime_Soldier_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
 
@@ -3589,18 +3589,18 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v9: Lowered bar-front walkway cleanly below barstool legs)
+// Integrated hand-mapped coordinates (v10: Raised live band performers squarely onto upper-middle wooden stage deck)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 9,
+  coordsVersion: 10,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
-  stageCenter: { x: 832, y: 368 },
+  stageCenter: { x: 836, y: 336 },
   roomCenter: { x: 480, y: 285 },
   bandPerformers: [
-    { id: "BAND_1", x: 800, y: 368, clock: 8 },
-    { id: "BAND_2", x: 854, y: 350, clock: 7 },
-    { id: "BAND_3", x: 902, y: 382, clock: 9 }
+    { id: "BAND_1", x: 798, y: 338, clock: 8 },
+    { id: "BAND_2", x: 852, y: 320, clock: 7 },
+    { id: "BAND_3", x: 900, y: 348, clock: 9 }
   ],
   waypoints: [
     { id: "N1",     x: 375, y: 441 }, // Main entry mat
@@ -8046,21 +8046,28 @@ function spawnPatron(forceType = null) {
   if (!S) return false;
   const activeSeats = getActiveSeats();
   let openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
-  // Zero-bottleneck smart turnover: if every seat is taken by lingering drinkers, gently wrap up the longest-drinking guest so new patrons NEVER get blocked!
+  // Zero-bottleneck smart turnover: if every seat is taken when a new patron arrives, send the oldest served drinker out so throughput NEVER stalls!
   if (!openSeats.length) {
-    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
+    const drinkers = S.patrons
+      .filter(p => p.state === "drinking")
+      .sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0));
     if (drinkers.length) {
       sendPatronOut(drinkers[0], "🍻");
       openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
     }
   }
   if (!openSeats.length) return false;
-  // Also proactively nudge the oldest drinker to finish soon whenever <= 2 seats remain open!
-  if (openSeats.length <= 2) {
-    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
-    if (drinkers.length && drinkers[0].drinkTimer > 1.8) drinkers[0].drinkTimer = 1.8;
-  }
   const seat = openSeats[Math.floor(Math.random() * openSeats.length)];
+  // If this entering patron takes the very last open seat, give them a 2.0s lead before the oldest served guest gets up to leave (packs the bar!)
+  if (openSeats.length === 1) {
+    const drinkers = S.patrons
+      .filter(p => p.state === "drinking")
+      .sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0));
+    const alreadyReleasing = drinkers.some(p => typeof p.releaseTimer === "number");
+    if (drinkers.length && !alreadyReleasing) {
+      drinkers[0].releaseTimer = 2.0;
+    }
+  }
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
@@ -8565,10 +8572,11 @@ function completeServePatron(patron, quality) {
   }
 
   patron.state = "drinking";
-  // Cozy dynamic linger duration: guests stay 12–18s (+4s for VIPs or live Weekend Bands) so the taproom feels lively & full,
-  // while spawnPatron automatically nudges the oldest drinker out whenever <= 2 seats remain so throughput is NEVER bottlenecked!
-  const bandOrVipBonus = (patron.vipId || isWeekendBandActive()) ? 4.0 : 0;
-  patron.drinkTimer = 12.0 + Math.random() * 6.0 + bandOrVipBonus;
+  // Full-house linger: served guests stay happily in their seats until every seat is full,
+  // then the oldest served patron stands up 2.0s after the filling guest enters to keep the bar packed!
+  patron.servedAt = S.shiftElapsed;
+  patron.releaseTimer = null;
+  patron.drinkTimer = 999;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
   const tapX = barkeepAnim ? barkeepAnim.x : 550;
@@ -8771,13 +8779,26 @@ function updateServiceShift(rawDt) {
         sendPatronOut(p, "😡");
       }
     } else if (p.state === "drinking") {
-      // Gently speed up oldest drinker if taproom is nearly full (<= 2 open seats) to keep throughput seamless
-      const openCnt = getActiveSeats().length - S.patrons.filter(x => x.state !== "leaving").length;
-      const lingerRate = openCnt <= 2 ? 2.2 : 1.0;
-      p.drinkTimer -= dt * lingerRate;
-      if (p.drinkTimer <= 0) sendPatronOut(p, "");
+      // Stay seated enjoying drinks until the bar is full; once scheduled, count down the 2s lead before leaving!
+      if (typeof p.releaseTimer === "number") {
+        p.releaseTimer -= dt;
+        if (p.releaseTimer <= 0) sendPatronOut(p, "");
+      }
     } else if (p.state === "leaving") {
       if (stepPatronMovement(p, dt)) S.patrons.splice(i, 1);
+    }
+  }
+
+  // If all seats are currently full and no served drinker is scheduled to leave yet, start a 2.0s lead on the oldest served patron!
+  if (S.shiftElapsed < SPAWN_CUTOFF_SEC) {
+    const openCnt = getActiveSeats().length - S.patrons.filter(x => x.state !== "leaving").length;
+    if (openCnt <= 0) {
+      const drinkers = S.patrons
+        .filter(x => x.state === "drinking")
+        .sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0));
+      if (drinkers.length && !drinkers.some(x => typeof x.releaseTimer === "number")) {
+        drinkers[0].releaseTimer = 2.0;
+      }
     }
   }
 
@@ -10984,7 +11005,7 @@ function drawTaproomScene(ctx, dt) {
         ctx.fillStyle = "#ffe58f";
         ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "center";
-        const noteY = 282 - ((now * 16) % 24);
+        const noteY = 252 - ((now * 16) % 24);
         ctx.globalAlpha = 1 - ((now * 16) % 24) / 24;
         ctx.fillText(phraseStep % 2 === 0 ? "♪" : "♫", 808 + Math.sin(now * 3.5) * 10, noteY);
         ctx.fillText(phraseStep % 2 === 1 ? "♪" : "♬", 876 + Math.cos(now * 2.8) * 9, noteY + 10);

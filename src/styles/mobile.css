@@ -183,9 +183,9 @@ canvas#game-canvas {
 /* ==================== EDGE-HUGGED MOBILE LANDSCAPE HUD (WIDE-OPEN BAR CANVAS!) ==================== */
 .hud-bar {
   position: fixed !important;
-  top: max(12px, calc(env(safe-area-inset-top) + 6px));
-  left: max(20px, calc(env(safe-area-inset-left) + 8px));
-  right: max(26px, calc(env(safe-area-inset-right) + 12px));
+  top: max(10px, calc(env(safe-area-inset-top) + 4px));
+  left: max(6px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 6px));
+  right: max(22px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 12px));
   z-index: 45;
   display: flex;
   flex-direction: row !important;
@@ -255,8 +255,8 @@ canvas#game-canvas {
 /* ==================== FAR-LEFT VERTICAL EDGE ROOM RAIL ==================== */
 .room-bar {
   position: fixed !important;
-  bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px));
-  left: max(14px, calc(env(safe-area-inset-left) + 6px));
+  bottom: max(10px, calc(env(safe-area-inset-bottom) + 4px));
+  left: max(6px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 6px));
   width: auto !important;
   max-width: 136px !important;
   z-index: 45;
@@ -362,8 +362,8 @@ canvas#game-canvas {
 /* ==================== FLOATING CALLOUTS & INSPECT CARD ==================== */
 .onboarding-banner {
   top: max(46px, calc(env(safe-area-inset-top) + 42px)) !important;
-  left: max(24px, calc(env(safe-area-inset-left) + 12px)) !important;
-  right: max(26px, calc(env(safe-area-inset-right) + 12px)) !important;
+  left: max(10px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 10px)) !important;
+  right: max(22px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 12px)) !important;
   padding: 5px 9px !important;
   font-size: 10.5px !important;
   z-index: 42;
