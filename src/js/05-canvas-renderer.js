@@ -1225,34 +1225,37 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     ctx.restore();
   }
 
-  // Ornate carved-oak & gilded-brass Courtyard status plaque (matches main HUD style!)
+  // Ornate carved-oak & gilded-brass Courtyard status plaque (shifted cleanly below HUD on Mobile!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
   const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge Lv.${S.blacksmithLv}   ✦   Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`;
+  const isMobLayout = !!(typeof document !== "undefined" && ((document.documentElement && document.documentElement.classList.contains("mobile-edition")) || (document.body && document.body.classList.contains("mobile-edition"))));
+  const px = isMobLayout ? 18 : 10;
+  const py = isMobLayout ? 56 : 10;
   ctx.save();
   ctx.font = "bold 11.5px Bitter, Georgia, serif";
   const pw = Math.max(330, Math.ceil(ctx.measureText(plaqueTxt).width) + 28);
-  const pg = ctx.createLinearGradient(10, 10, 10, 37);
+  const pg = ctx.createLinearGradient(px, py, px, py + 27);
   pg.addColorStop(0, "rgba(42, 23, 12, 0.92)");
   pg.addColorStop(1, "rgba(20, 11, 6, 0.94)");
   ctx.fillStyle = pg;
   ctx.strokeStyle = "#d4a644";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(10, 10, pw, 27, 6);
-  else ctx.rect(10, 10, pw, 27);
+  if (ctx.roundRect) ctx.roundRect(px, py, pw, 27, 6);
+  else ctx.rect(px, py, pw, 27);
   ctx.fill(); ctx.stroke();
   ctx.strokeStyle = "rgba(255, 224, 130, 0.25)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(12.5, 12.5, pw - 5, 22, 4);
-  else ctx.rect(12.5, 12.5, pw - 5, 22);
+  if (ctx.roundRect) ctx.roundRect(px + 2.5, py + 2.5, pw - 5, 22, 4);
+  else ctx.rect(px + 2.5, py + 2.5, pw - 5, 22);
   ctx.stroke();
   ctx.fillStyle = "#ffe8a3";
   ctx.textAlign = "left";
   ctx.shadowColor = "rgba(0,0,0,0.9)";
   ctx.shadowBlur = 3;
-  ctx.fillText(plaqueTxt, 24, 27.5);
+  ctx.fillText(plaqueTxt, px + 14, py + 17.5);
   ctx.restore();
 }
 
