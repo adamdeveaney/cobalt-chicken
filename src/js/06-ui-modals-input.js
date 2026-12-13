@@ -1892,7 +1892,8 @@ function renderSocietyModal() {
     </div>`;
 
   let finaleSection = "";
-  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode)) {
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  if (finMode) {
     finaleSection = `
       <div class="menu-card society-card" style="border-color:var(--gold);margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
@@ -1945,11 +1946,11 @@ function renderSocietyModal() {
               <div style="margin-top:4px;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
             </div>
           </div>
-          ${S.week <= 50 ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
+          ${!finMode ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
         </div>`;
       }).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
     </div>
-    ${S.week <= 50 && eligibleGuild.length > 0 ? `
+    ${!finMode && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
         <b>⚔️ Eligible Lv.7+ Guild Operatives Ready for Initiation:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
@@ -2052,7 +2053,7 @@ function renderEODModal() {
     ${stipendHTML}
     <div style="display:flex;justify-content:flex-end;">
       <button class="btn primary" style="padding:8px 16px;font-size:13px;" data-action="next-morning">
-        ${S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
+        ${!S.endlessMode && S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
       </button>
     </div>`;
 }
@@ -2593,35 +2594,9 @@ function bindAllEvents() {
         claimNightlyStipend(btn.getAttribute("data-choice"));
         renderEODModal(); renderAllUI();
         break;
-      case "watch-ad-stipend": {
-        const choice = btn.getAttribute("data-choice");
-        const adBox = document.getElementById("eod-ad-box");
-        if (!adBox) break;
-        let secs = 5;
-        adBox.innerHTML = `<b style="color:var(--gold);">🎬 Sponsor Message Playing... (<span id="ad-sec">${secs}</span>s remaining)</b>`;
-        if (adCountdownTimer) clearInterval(adCountdownTimer);
-        adCountdownTimer = setInterval(() => {
-          secs--;
-          const el = document.getElementById("ad-sec");
-          if (el) el.textContent = String(Math.max(0, secs));
-          if (secs <= 0) {
-            clearInterval(adCountdownTimer); adCountdownTimer = null;
-            claimNightlyStipend(choice);
-            renderEODModal(); renderAllUI();
-          }
-        }, 1000);
-        break;
-      }
       case "next-morning":
         advanceToNextMorning();
         renderAllUI();
-        break;
-      case "buy-no-ads":
-      case "restore-iap":
-        META.adsRemoved = true; saveMetaProfile();
-        renderTitleScreenUI();
-        if (document.getElementById("modal-compendium").classList.contains("open")) renderCompendiumModal();
-        if (document.getElementById("modal-eod").classList.contains("open")) renderEODModal();
         break;
       case "toggle-fullscreen":
         toggleMobileFullscreen();
@@ -2864,10 +2839,10 @@ function bindAllEvents() {
         renderHUD(true);
         return;
       }
-      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && S.secrets && !S.secrets.candleVowUsed) {
+      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && !S.endlessMode && S.secrets && !S.secrets.candleVowUsed) {
         S.secrets.candleVowUsed = true;
-        if (S.week >= 51) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 5);
-        addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+5% Coup Morale!)`, "#ffe58f");
+        if (isFinaleMode()) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 4);
+        addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+4% Coup Morale!)`, "#ffe58f");
         if (typeof unlockSecretMedal === "function") unlockSecretMedal("candle_vow");
         SoundEngine.playSFX("society");
         saveActiveRun();

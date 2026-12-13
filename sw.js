@@ -1,6 +1,6 @@
 // Lightweight PWA Service Worker for The Guild: The Cobalt Chicken
 // Enables Android Chrome "Install App" fullscreen mode + smooth asset caching.
-const CACHE_NAME = "cobalt-chicken-v2-33";
+const CACHE_NAME = "cobalt-chicken-v2-34";
 const CORE_SHELL = [
   "./",
   "./index.html",

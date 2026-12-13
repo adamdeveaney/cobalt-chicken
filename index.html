@@ -2875,9 +2875,9 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v8: Sanctum foreground chair backs + tucked front chair seats)
+// Integrated hand-mapped coordinates (v9: Lowered bar-front walkway cleanly below barstool legs)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 8,
+  coordsVersion: 9,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -2896,11 +2896,11 @@ const DEFAULT_MAP_COORDS = {
     { id: "N6",     x: 298, y: 334 }, // Gap between T1_TR & T2_TL
     { id: "N7",     x: 204, y: 318 }, // Above T1_TL
     { id: "N_MID",  x: 394, y: 320 }, // Open lane between T2_BR & T3_TL
-    { id: "N_BAR1", x: 445, y: 288 }, // Bar-front aisle directly below S1
-    { id: "N_BAR2", x: 508, y: 288 }, // Bar-front aisle directly below S2 (clears T3_TR!)
-    { id: "N_BAR3", x: 584, y: 300 }, // Wide open floor directly below S3 (well east of T3!)
-    { id: "N_BAR4", x: 632, y: 302 }, // Wide open floor directly below S4
-    { id: "N11",    x: 742, y: 298 }, // East bar return (S17 & S6)
+    { id: "N_BAR1", x: 445, y: 304 }, // Bar-front walkway cleanly below S1 legs (y=291)
+    { id: "N_BAR2", x: 508, y: 309 }, // Bar-front walkway cleanly below S2 legs (y=295) & behind T3_TR (footY=329)
+    { id: "N_BAR3", x: 574, y: 317 }, // Wide open floor cleanly below S3 legs (y=302)
+    { id: "N_BAR4", x: 632, y: 323 }, // Wide open floor cleanly below S4 legs (y=308)
+    { id: "N11",    x: 742, y: 314 }, // East bar return cleanly below S17/S6 legs (y=295)
     { id: "N17",    x: 446, y: 422 }, // Open south aisle below T3_BL
     { id: "N18",    x: 560, y: 416 }, // Open southeast aisle below T3_BR
     { id: "N13",    x: 616, y: 380 }, // Wide open hardwood highway east of T3
@@ -2919,18 +2919,18 @@ const DEFAULT_MAP_COORDS = {
   ],
   // 6 Barstools + 11 Table Chairs (Mapped to actual furniture; progressive unlock Lv1=4 -> Lv2=6 -> Lv3=8 -> Lv4=10 -> Lv5=12+)
   seats: [
-    { id: "S1",    type: "stool", reqLv: 1, seatX: 445, seatY: 258, approachX: 445, approachY: 288, clock: 12 },
-    { id: "S2",    type: "stool", reqLv: 1, seatX: 507, seatY: 262, approachX: 508, approachY: 288, clock: 12 },
-    { id: "S3",    type: "stool", reqLv: 1, seatX: 566, seatY: 270, approachX: 584, approachY: 300, clock: 12 },
-    { id: "S4",    type: "stool", reqLv: 1, seatX: 625, seatY: 274, approachX: 632, approachY: 302, clock: 12 },
+    { id: "S1",    type: "stool", reqLv: 1, seatX: 445, seatY: 258, approachX: 445, approachY: 304, clock: 12 },
+    { id: "S2",    type: "stool", reqLv: 1, seatX: 507, seatY: 262, approachX: 508, approachY: 309, clock: 12 },
+    { id: "S3",    type: "stool", reqLv: 1, seatX: 566, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
+    { id: "S4",    type: "stool", reqLv: 1, seatX: 625, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
     { id: "T1_TL", type: "chair", reqLv: 2, seatX: 184, seatY: 351, approachX: 204, approachY: 318, clock: 4  },
     { id: "T1_TR", type: "chair", reqLv: 2, seatX: 255, seatY: 345, approachX: 298, approachY: 334, clock: 8  },
     { id: "T2_TL", type: "chair", reqLv: 3, seatX: 283, seatY: 288, approachX: 298, approachY: 334, clock: 4  },
     { id: "T2_TR", type: "chair", reqLv: 3, seatX: 344, seatY: 286, approachX: 394, approachY: 320, clock: 8  },
     { id: "T3_TL", type: "chair", reqLv: 4, seatX: 427, seatY: 332, approachX: 394, approachY: 320, clock: 4  },
     { id: "T3_TR", type: "chair", reqLv: 4, seatX: 491, seatY: 331, approachX: 564, approachY: 336, clock: 8  },
-    { id: "S17",   type: "stool", reqLv: 5, seatX: 707, seatY: 262, approachX: 742, approachY: 298, clock: 9  },
-    { id: "S6",    type: "stool", reqLv: 5, seatX: 720, seatY: 247, approachX: 742, approachY: 298, clock: 9  },
+    { id: "S17",   type: "stool", reqLv: 5, seatX: 707, seatY: 262, approachX: 742, approachY: 314, clock: 9  },
+    { id: "S6",    type: "stool", reqLv: 5, seatX: 720, seatY: 247, approachX: 742, approachY: 314, clock: 9  },
     { id: "T1_BR", type: "chair", reqLv: 5, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
     { id: "T2_BR", type: "chair", reqLv: 5, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
     { id: "T3_BL", type: "chair", reqLv: 5, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
@@ -3043,7 +3043,7 @@ const DIFFICULTIES = {
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.72, costMult: 1.40,
-    ingCosts: [16, 24, 36, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
+    ingCosts: [12, 20, 34, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 54, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 20g start, -28% payouts, +40% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no tap safety floors/briefings/stipends/auto-wins."
@@ -3892,7 +3892,7 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
 
 /* ============================================================================
    SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
-   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (max 2 per campaign)
+   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
    ============================================================================ */
 const LEGENDARY_QUESTS = [
   {
@@ -4491,9 +4491,7 @@ function getRelicIconHTML(relicIdx, fallbackEmoji, size = 22) {
 function updateAssetBadges() {
   const cnt = `${countLoadedAssets()}/${Object.keys(ASSET_MANIFEST).length}`;
   const el1 = document.getElementById("asset-count");
-  const el2 = document.getElementById("title-asset-cnt");
   if (el1) el1.textContent = cnt;
-  if (el2) el2.textContent = cnt;
 }
 
 function handleLocalFilesUpload(fileList) {
@@ -6281,7 +6279,6 @@ let activeGuildTab = "roster";
 let manualPaused = false;
 let modalPaused = false;
 let tabPaused = false;
-let adCountdownTimer = null;
 
 const holdState = {
   active: false,
@@ -7307,12 +7304,12 @@ function choosePatronOrder(patron) {
 
 function getSeatFootPoint(seat) {
   if (!seat) return null;
-  // Barstools S1-S4: stop directly at the bottom foot of the wooden stool legs (never walk up into the bar!)
+  // Barstools S1-S4: stop cleanly below the wooden stool legs (never walk through stools or up into the bar!)
   if (seat.type === "stool") {
     if (seat.id === "S6" || seat.id === "S17") {
-      return { x: seat.seatX + 20, y: seat.seatY + 14 };
+      return { x: seat.seatX + 24, y: seat.seatY + 34 };
     }
-    return { x: seat.seatX, y: seat.seatY + 28 };
+    return { x: seat.seatX, y: seat.seatY + 38 };
   }
   // Table Chairs: stop right at the outer foot/edge of the chair (16px out toward the approach aisle) and snap cleanly onto the cushion!
   const dx = (seat.approachX ?? seat.seatX) - seat.seatX;
@@ -8798,7 +8795,7 @@ function buyUpgrade(upgKey) {
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
-    addLog(`Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
+    addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
   } else if (upgKey === "tap_alch" && S.tapTier === 2 && !diff.realLifeRules) {
     const cost = getUpgradePrice(1400);
     if (S.gold < cost) return;
@@ -9056,7 +9053,7 @@ function retireSocietyMember(heroId) {
 }
 
 function generateFinaleDayMissions() {
-  if (!S || S.week < 51) return;
+  if (!S || !isFinaleMode()) return;
   const rl = getDiff().realLifeRules;
   const sTrait = S.endgame.strengthTrait;
   const wHazard = S.endgame.hazardWeakness;
@@ -9088,7 +9085,7 @@ function generateFinaleDayMissions() {
 }
 
 function assignFinaleOperative(slotIdx, heroId, toggleBriefing = false) {
-  if (!S || S.week < 51 || S.phase !== "setup") return;
+  if (!S || !isFinaleMode() || S.phase !== "setup") return;
   const op = S.endgame.finaleMissionsToday[slotIdx];
   if (!op) return;
   if (toggleBriefing) {
@@ -9157,7 +9154,7 @@ function endShiftAt8PM() {
   const diff = getDiff();
   const lines = [];
 
-  if (S.week <= 50) {
+  if (!isFinaleMode()) {
     lines.push(`🍺 Service Summary: Served <b>${S.dailyStats.served}</b> guests (+${S.dailyStats.salesGold}g sales, +${S.dailyStats.tipGold}g tips, +${S.dailyStats.intelEarned} 🕵️ Intel${S.dailyStats.walkouts ? `, ${S.dailyStats.walkouts} walkouts` : ""}).`);
 
     // Resolve Bar Campus Idle Stations (GDD v2.0 Recalibrated Stipend Economy +12 XP/day)
@@ -9367,7 +9364,6 @@ function enterEndlessMode() {
 
 function advanceToNextMorning() {
   if (!S || S.phase !== "eod") return;
-  if (adCountdownTimer) { clearInterval(adCountdownTimer); adCountdownTimer = null; }
 
   if (!S.endlessMode && S.week === 52 && S.dayIdx === 6) {
     if (typeof closeAllModals === "function") closeAllModals(true);
@@ -14231,7 +14227,8 @@ function renderSocietyModal() {
     </div>`;
 
   let finaleSection = "";
-  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode)) {
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  if (finMode) {
     finaleSection = `
       <div class="menu-card society-card" style="border-color:var(--gold);margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
@@ -14284,11 +14281,11 @@ function renderSocietyModal() {
               <div style="margin-top:4px;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
             </div>
           </div>
-          ${S.week <= 50 ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
+          ${!finMode ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
         </div>`;
       }).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
     </div>
-    ${S.week <= 50 && eligibleGuild.length > 0 ? `
+    ${!finMode && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
         <b>⚔️ Eligible Lv.7+ Guild Operatives Ready for Initiation:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
@@ -14391,7 +14388,7 @@ function renderEODModal() {
     ${stipendHTML}
     <div style="display:flex;justify-content:flex-end;">
       <button class="btn primary" style="padding:8px 16px;font-size:13px;" data-action="next-morning">
-        ${S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
+        ${!S.endlessMode && S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
       </button>
     </div>`;
 }
@@ -14932,35 +14929,9 @@ function bindAllEvents() {
         claimNightlyStipend(btn.getAttribute("data-choice"));
         renderEODModal(); renderAllUI();
         break;
-      case "watch-ad-stipend": {
-        const choice = btn.getAttribute("data-choice");
-        const adBox = document.getElementById("eod-ad-box");
-        if (!adBox) break;
-        let secs = 5;
-        adBox.innerHTML = `<b style="color:var(--gold);">🎬 Sponsor Message Playing... (<span id="ad-sec">${secs}</span>s remaining)</b>`;
-        if (adCountdownTimer) clearInterval(adCountdownTimer);
-        adCountdownTimer = setInterval(() => {
-          secs--;
-          const el = document.getElementById("ad-sec");
-          if (el) el.textContent = String(Math.max(0, secs));
-          if (secs <= 0) {
-            clearInterval(adCountdownTimer); adCountdownTimer = null;
-            claimNightlyStipend(choice);
-            renderEODModal(); renderAllUI();
-          }
-        }, 1000);
-        break;
-      }
       case "next-morning":
         advanceToNextMorning();
         renderAllUI();
-        break;
-      case "buy-no-ads":
-      case "restore-iap":
-        META.adsRemoved = true; saveMetaProfile();
-        renderTitleScreenUI();
-        if (document.getElementById("modal-compendium").classList.contains("open")) renderCompendiumModal();
-        if (document.getElementById("modal-eod").classList.contains("open")) renderEODModal();
         break;
       case "toggle-fullscreen":
         toggleMobileFullscreen();
@@ -15203,10 +15174,10 @@ function bindAllEvents() {
         renderHUD(true);
         return;
       }
-      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && S.secrets && !S.secrets.candleVowUsed) {
+      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && !S.endlessMode && S.secrets && !S.secrets.candleVowUsed) {
         S.secrets.candleVowUsed = true;
-        if (S.week >= 51) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 5);
-        addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+5% Coup Morale!)`, "#ffe58f");
+        if (isFinaleMode()) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 4);
+        addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+4% Coup Morale!)`, "#ffe58f");
         if (typeof unlockSecretMedal === "function") unlockSecretMedal("candle_vow");
         SoundEngine.playSFX("society");
         saveActiveRun();

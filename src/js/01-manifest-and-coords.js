@@ -312,9 +312,9 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v8: Sanctum foreground chair backs + tucked front chair seats)
+// Integrated hand-mapped coordinates (v9: Lowered bar-front walkway cleanly below barstool legs)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 8,
+  coordsVersion: 9,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -333,11 +333,11 @@ const DEFAULT_MAP_COORDS = {
     { id: "N6",     x: 298, y: 334 }, // Gap between T1_TR & T2_TL
     { id: "N7",     x: 204, y: 318 }, // Above T1_TL
     { id: "N_MID",  x: 394, y: 320 }, // Open lane between T2_BR & T3_TL
-    { id: "N_BAR1", x: 445, y: 288 }, // Bar-front aisle directly below S1
-    { id: "N_BAR2", x: 508, y: 288 }, // Bar-front aisle directly below S2 (clears T3_TR!)
-    { id: "N_BAR3", x: 584, y: 300 }, // Wide open floor directly below S3 (well east of T3!)
-    { id: "N_BAR4", x: 632, y: 302 }, // Wide open floor directly below S4
-    { id: "N11",    x: 742, y: 298 }, // East bar return (S17 & S6)
+    { id: "N_BAR1", x: 445, y: 304 }, // Bar-front walkway cleanly below S1 legs (y=291)
+    { id: "N_BAR2", x: 508, y: 309 }, // Bar-front walkway cleanly below S2 legs (y=295) & behind T3_TR (footY=329)
+    { id: "N_BAR3", x: 574, y: 317 }, // Wide open floor cleanly below S3 legs (y=302)
+    { id: "N_BAR4", x: 632, y: 323 }, // Wide open floor cleanly below S4 legs (y=308)
+    { id: "N11",    x: 742, y: 314 }, // East bar return cleanly below S17/S6 legs (y=295)
     { id: "N17",    x: 446, y: 422 }, // Open south aisle below T3_BL
     { id: "N18",    x: 560, y: 416 }, // Open southeast aisle below T3_BR
     { id: "N13",    x: 616, y: 380 }, // Wide open hardwood highway east of T3
@@ -356,18 +356,18 @@ const DEFAULT_MAP_COORDS = {
   ],
   // 6 Barstools + 11 Table Chairs (Mapped to actual furniture; progressive unlock Lv1=4 -> Lv2=6 -> Lv3=8 -> Lv4=10 -> Lv5=12+)
   seats: [
-    { id: "S1",    type: "stool", reqLv: 1, seatX: 445, seatY: 258, approachX: 445, approachY: 288, clock: 12 },
-    { id: "S2",    type: "stool", reqLv: 1, seatX: 507, seatY: 262, approachX: 508, approachY: 288, clock: 12 },
-    { id: "S3",    type: "stool", reqLv: 1, seatX: 566, seatY: 270, approachX: 584, approachY: 300, clock: 12 },
-    { id: "S4",    type: "stool", reqLv: 1, seatX: 625, seatY: 274, approachX: 632, approachY: 302, clock: 12 },
+    { id: "S1",    type: "stool", reqLv: 1, seatX: 445, seatY: 258, approachX: 445, approachY: 304, clock: 12 },
+    { id: "S2",    type: "stool", reqLv: 1, seatX: 507, seatY: 262, approachX: 508, approachY: 309, clock: 12 },
+    { id: "S3",    type: "stool", reqLv: 1, seatX: 566, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
+    { id: "S4",    type: "stool", reqLv: 1, seatX: 625, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
     { id: "T1_TL", type: "chair", reqLv: 2, seatX: 184, seatY: 351, approachX: 204, approachY: 318, clock: 4  },
     { id: "T1_TR", type: "chair", reqLv: 2, seatX: 255, seatY: 345, approachX: 298, approachY: 334, clock: 8  },
     { id: "T2_TL", type: "chair", reqLv: 3, seatX: 283, seatY: 288, approachX: 298, approachY: 334, clock: 4  },
     { id: "T2_TR", type: "chair", reqLv: 3, seatX: 344, seatY: 286, approachX: 394, approachY: 320, clock: 8  },
     { id: "T3_TL", type: "chair", reqLv: 4, seatX: 427, seatY: 332, approachX: 394, approachY: 320, clock: 4  },
     { id: "T3_TR", type: "chair", reqLv: 4, seatX: 491, seatY: 331, approachX: 564, approachY: 336, clock: 8  },
-    { id: "S17",   type: "stool", reqLv: 5, seatX: 707, seatY: 262, approachX: 742, approachY: 298, clock: 9  },
-    { id: "S6",    type: "stool", reqLv: 5, seatX: 720, seatY: 247, approachX: 742, approachY: 298, clock: 9  },
+    { id: "S17",   type: "stool", reqLv: 5, seatX: 707, seatY: 262, approachX: 742, approachY: 314, clock: 9  },
+    { id: "S6",    type: "stool", reqLv: 5, seatX: 720, seatY: 247, approachX: 742, approachY: 314, clock: 9  },
     { id: "T1_BR", type: "chair", reqLv: 5, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
     { id: "T2_BR", type: "chair", reqLv: 5, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
     { id: "T3_BL", type: "chair", reqLv: 5, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },

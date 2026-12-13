@@ -11,7 +11,6 @@ let activeGuildTab = "roster";
 let manualPaused = false;
 let modalPaused = false;
 let tabPaused = false;
-let adCountdownTimer = null;
 
 const holdState = {
   active: false,
@@ -1037,12 +1036,12 @@ function choosePatronOrder(patron) {
 
 function getSeatFootPoint(seat) {
   if (!seat) return null;
-  // Barstools S1-S4: stop directly at the bottom foot of the wooden stool legs (never walk up into the bar!)
+  // Barstools S1-S4: stop cleanly below the wooden stool legs (never walk through stools or up into the bar!)
   if (seat.type === "stool") {
     if (seat.id === "S6" || seat.id === "S17") {
-      return { x: seat.seatX + 20, y: seat.seatY + 14 };
+      return { x: seat.seatX + 24, y: seat.seatY + 34 };
     }
-    return { x: seat.seatX, y: seat.seatY + 28 };
+    return { x: seat.seatX, y: seat.seatY + 38 };
   }
   // Table Chairs: stop right at the outer foot/edge of the chair (16px out toward the approach aisle) and snap cleanly onto the cushion!
   const dx = (seat.approachX ?? seat.seatX) - seat.seatX;
@@ -2528,7 +2527,7 @@ function buyUpgrade(upgKey) {
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
-    addLog(`Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
+    addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
   } else if (upgKey === "tap_alch" && S.tapTier === 2 && !diff.realLifeRules) {
     const cost = getUpgradePrice(1400);
     if (S.gold < cost) return;
@@ -2786,7 +2785,7 @@ function retireSocietyMember(heroId) {
 }
 
 function generateFinaleDayMissions() {
-  if (!S || S.week < 51) return;
+  if (!S || !isFinaleMode()) return;
   const rl = getDiff().realLifeRules;
   const sTrait = S.endgame.strengthTrait;
   const wHazard = S.endgame.hazardWeakness;
@@ -2818,7 +2817,7 @@ function generateFinaleDayMissions() {
 }
 
 function assignFinaleOperative(slotIdx, heroId, toggleBriefing = false) {
-  if (!S || S.week < 51 || S.phase !== "setup") return;
+  if (!S || !isFinaleMode() || S.phase !== "setup") return;
   const op = S.endgame.finaleMissionsToday[slotIdx];
   if (!op) return;
   if (toggleBriefing) {
@@ -2887,7 +2886,7 @@ function endShiftAt8PM() {
   const diff = getDiff();
   const lines = [];
 
-  if (S.week <= 50) {
+  if (!isFinaleMode()) {
     lines.push(`🍺 Service Summary: Served <b>${S.dailyStats.served}</b> guests (+${S.dailyStats.salesGold}g sales, +${S.dailyStats.tipGold}g tips, +${S.dailyStats.intelEarned} 🕵️ Intel${S.dailyStats.walkouts ? `, ${S.dailyStats.walkouts} walkouts` : ""}).`);
 
     // Resolve Bar Campus Idle Stations (GDD v2.0 Recalibrated Stipend Economy +12 XP/day)
@@ -3097,7 +3096,6 @@ function enterEndlessMode() {
 
 function advanceToNextMorning() {
   if (!S || S.phase !== "eod") return;
-  if (adCountdownTimer) { clearInterval(adCountdownTimer); adCountdownTimer = null; }
 
   if (!S.endlessMode && S.week === 52 && S.dayIdx === 6) {
     if (typeof closeAllModals === "function") closeAllModals(true);

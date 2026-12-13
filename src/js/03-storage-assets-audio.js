@@ -339,9 +339,7 @@ function getRelicIconHTML(relicIdx, fallbackEmoji, size = 22) {
 function updateAssetBadges() {
   const cnt = `${countLoadedAssets()}/${Object.keys(ASSET_MANIFEST).length}`;
   const el1 = document.getElementById("asset-count");
-  const el2 = document.getElementById("title-asset-cnt");
   if (el1) el1.textContent = cnt;
-  if (el2) el2.textContent = cnt;
 }
 
 function handleLocalFilesUpload(fileList) {

@@ -26,7 +26,7 @@ const DIFFICULTIES = {
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.72, costMult: 1.40,
-    ingCosts: [16, 24, 36, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
+    ingCosts: [12, 20, 34, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 54, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 20g start, -28% payouts, +40% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no tap safety floors/briefings/stipends/auto-wins."
@@ -875,7 +875,7 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
 
 /* ============================================================================
    SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
-   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (max 2 per campaign)
+   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
    ============================================================================ */
 const LEGENDARY_QUESTS = [
   {
