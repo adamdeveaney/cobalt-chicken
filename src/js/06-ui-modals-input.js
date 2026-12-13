@@ -1844,9 +1844,9 @@ function renderGuildModal() {
     const idleGuild = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
     const idleSoc = S.society.active.filter(h => !h.missionId && h.injuredDays === 0);
     const reports = Array.isArray(S.missionReports) ? S.missionReports : [];
-    const draughtIng = (typeof getDraughtIngId === "function") ? getDraughtIngId() : "hops";
-    const draughtIngObj = INGREDIENTS.find(g => g.id === draughtIng) || INGREDIENTS[0];
-    const draughtStock = (S.pantry && S.pantry[draughtIng]) || 0;
+    const dCfg = (typeof getDraughtConfig === "function") ? getDraughtConfig() : { enabled: true, riskPct: 50, injuryMercy: true, ingId: "hops", ingCount: 1, goldCost: 0 };
+    const draughtIngObj = INGREDIENTS.find(g => g.id === dCfg.ingId) || INGREDIENTS[0];
+    const draughtStock = (S.pantry && S.pantry[dCfg.ingId]) || 0;
     const diff = getDiff();
 
     const buildRewardPills = (m) => {
@@ -1884,6 +1884,7 @@ function renderGuildModal() {
       const rawCands = m.societyOnly ? idleSoc : ((m.kind === "recon_30" || m.kind === "recon_40") ? [...idleSoc, ...idleGuild] : idleGuild);
       // Sort candidates Best Match first (highest win %, lowest casualty risk)
       const prep = window._msnPrepSel[m.id] || { map: false, draught: false };
+      if (!dCfg.enabled && prep.draught) prep.draught = false;
       const ranked = rawCands.map(h => {
         const isSoc = S.society.active.some(s => s.id === h.id);
         const odds = calcMissionOdds(h, m, false, prep);
@@ -1901,8 +1902,14 @@ function renderGuildModal() {
       const needIntel = (m.intelCost || 0) + (prep.map ? 1 : 0);
       const freeDraught = (typeof hasRelic === "function") && hasRelic("eternal_alembic");
       const canMap = m.baseRate < 100 && (S.intel >= (m.intelCost || 0) + 1 || prep.map);
-      const canDraught = (m.casBase > 0 || m.casClash > 0) && (freeDraught || draughtStock >= 1 || prep.draught);
-      const canDispatch = !!chosen && S.intel >= needIntel && (!prep.draught || freeDraught || draughtStock >= 1);
+      const hasDraughtCost = freeDraught || (draughtStock >= dCfg.ingCount && S.gold >= dCfg.goldCost);
+      const canDraught = dCfg.enabled && (m.casBase > 0 || m.casClash > 0) && (hasDraughtCost || prep.draught);
+      const canDispatch = !!chosen && S.intel >= needIntel && (!dCfg.enabled || !prep.draught || hasDraughtCost);
+      const draughtShortIng = draughtIngObj.name.split(" ").slice(-1)[0];
+      const draughtCostStr = dCfg.goldCost > 0 ? `${dCfg.goldCost}g + ${dCfg.ingCount} ${draughtShortIng}` : `${dCfg.ingCount} ${draughtShortIng}`;
+      const draughtTitle = freeDraught
+        ? `Alembic of Eternal Foam brews free Healing Draughts (-${dCfg.riskPct}% Casualty Risk${dCfg.injuryMercy ? " + injury mercy" : ", no fatal-to-injury mercy on Hard"})!`
+        : `Spend ${dCfg.goldCost > 0 ? `${dCfg.goldCost}g + ` : ""}${dCfg.ingCount} ${draughtIngObj.name} to cut Casualty Risk by ${dCfg.riskPct}%${dCfg.injuryMercy ? "" : " (no fatal-to-injury mercy on Hard)"}`;
 
       const traitPills = (m.reqTraits || []).map(t => {
         const matched = hero && hero.traits && hero.traits.includes(t);
@@ -1964,7 +1971,7 @@ function renderGuildModal() {
           <div class="msn-prep-row">
             <div class="msn-prep-group">
               ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +1 Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (1🕵️)</button>` : ""}
-              ${(m.casBase > 0 || m.casClash > 0) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${freeDraught ? "Alembic of Eternal Foam brews free Healing Draughts!" : `Spend 1 ${draughtIngObj.name} to halve Casualty Risk`}">🧪 ${freeDraught ? "Free Draught (Alembic)" : `Draught -50% Risk (1 ${draughtIngObj.name.split(" ").slice(-1)[0]})`}</button>` : ""}
+              ${(dCfg.enabled && (m.casBase > 0 || m.casClash > 0)) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${draughtTitle}">🧪 ${freeDraught ? `Free Draught -${dCfg.riskPct}% (Alembic)` : `Draught -${dCfg.riskPct}% Risk (${draughtCostStr})`}</button>` : ""}
             </div>
             <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
           </div>
@@ -2120,7 +2127,7 @@ function renderGuildModal() {
         </div>
         <div class="msn-res-strip">
           <span>🕵️ <b>${S.intel}</b> Intel</span>
-          <span>🧪 <b>${draughtStock}</b> ${draughtIngObj.name.split(" ").slice(-1)[0]}</span>
+          ${dCfg.enabled ? `<span>🧪 <b>${draughtStock}</b> ${draughtIngObj.name.split(" ").slice(-1)[0]}</span>` : ""}
           <span>🛡️ <b>${idleGuild.length}</b>/${S.guild.length} Guild Idle</span>
           ${S.society.active.length ? `<span>🌹 <b>${idleSoc.length}</b>/${S.society.active.length} Society Idle</span>` : ""}
         </div>
@@ -2837,7 +2844,10 @@ function bindAllEvents() {
         if (!window._msnPrepSel) window._msnPrepSel = {};
         const cur = window._msnPrepSel[mId] || { map: false, draught: false };
         if (prepKind === "map") cur.map = !cur.map;
-        if (prepKind === "draught") cur.draught = !cur.draught;
+        if (prepKind === "draught") {
+          if (typeof getDraughtConfig === "function" && !getDraughtConfig().enabled) break;
+          cur.draught = !cur.draught;
+        }
         window._msnPrepSel[mId] = cur;
         renderGuildModal();
         break;

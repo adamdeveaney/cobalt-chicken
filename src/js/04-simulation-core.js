@@ -1040,7 +1040,7 @@ function dispatchLegendaryStage(heroId, usePart4Boost = false) {
     heroCls: hero.clsId,
     heroAssetKey: hero.assetKey,
     fromSociety,
-    prepDraught: hasRelic("eternal_alembic")
+    prepDraught: getDraughtConfig().enabled && hasRelic("eternal_alembic")
   });
   SoundEngine.playSFX("wax_seal");
   addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${stg.days}d)${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
@@ -2315,10 +2315,23 @@ function getDraughtIngId() {
   return (S && S.taproomLv >= 2) ? "herbs" : "hops";
 }
 
+function getDraughtConfig() {
+  const diff = getDiff();
+  if (diff.realLifeRules) {
+    return { enabled: false, riskMult: 1.0, riskPct: 0, injuryMercy: false, ingId: "herbs", ingCount: 0, goldCost: 0 };
+  }
+  const ingId = getDraughtIngId();
+  if (diff.id === "hard") {
+    return { enabled: true, riskMult: 0.80, riskPct: 20, injuryMercy: false, ingId, ingCount: 2, goldCost: 50 };
+  }
+  return { enabled: true, riskMult: 0.50, riskPct: 50, injuryMercy: true, ingId, ingCount: 1, goldCost: 0 };
+}
+
 function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   if (!hero || !msn) return { chance: 10, matches: 0, clashed: false, casRate: 0 };
+  const dCfg = getDraughtConfig();
   const prepMap = !!(prepOpts ? prepOpts.map : msn.prepMap);
-  const prepDraught = !!(prepOpts ? prepOpts.draught : msn.prepDraught);
+  const prepDraught = dCfg.enabled && !!(prepOpts ? prepOpts.draught : msn.prepDraught);
   if (msn.baseRate >= 100) {
     let matches = 0;
     (msn.reqTraits || []).forEach(t => { if (hero.traits.includes(t)) matches++; });
@@ -2354,7 +2367,7 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   // Real Life has NO 10% mercy floor — pure math down to 0%!
   const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
-  const draughtMult = prepDraught ? (diff.realLifeRules ? 0.75 : 0.5) : 1.0;
+  const draughtMult = prepDraught ? dCfg.riskMult : 1.0;
   const casMult = draughtMult * relicCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate };
@@ -2375,20 +2388,30 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   if (!msn.societyOnly && fromSociety && msn.kind !== "recon_30" && msn.kind !== "recon_40") {
     addLog("Active Society operatives run Society Weeklies, Recon, and Finale ops.", "#ff9494"); return;
   }
+  const dCfg = getDraughtConfig();
   const useMap = !!(prepOpts && prepOpts.map && msn.baseRate < 100);
-  const useDraught = !!(prepOpts && prepOpts.draught && (msn.casBase > 0 || msn.casClash > 0));
+  const useDraught = dCfg.enabled && !!(prepOpts && prepOpts.draught && (msn.casBase > 0 || msn.casClash > 0));
   const totalIntel = (msn.intelCost || 0) + (useMap ? 1 : 0);
-  const draughtIng = getDraughtIngId();
+  const draughtIng = dCfg.ingId;
   if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
   const freeDraught = hasRelic("eternal_alembic");
-  if (useDraught && !freeDraught && (S.pantry[draughtIng] || 0) < 1) {
+  if (useDraught && !freeDraught) {
     const ingObj = INGREDIENTS.find(g => g.id === draughtIng);
-    addLog(`Need 1 ${ingObj ? ingObj.name : draughtIng} in Pantry to pack a Healing Draught.`, "#ff9494");
-    return;
+    if ((S.pantry[draughtIng] || 0) < dCfg.ingCount) {
+      addLog(`Need ${dCfg.ingCount} ${ingObj ? ingObj.name : draughtIng} in Pantry to pack a Healing Draught.`, "#ff9494");
+      return;
+    }
+    if (dCfg.goldCost > 0 && S.gold < dCfg.goldCost) {
+      addLog(`Need ${dCfg.goldCost}g to pack a Healing Draught on Hard.`, "#ff9494");
+      return;
+    }
   }
 
   S.intel -= totalIntel;
-  if (useDraught && !freeDraught) S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - 1);
+  if (useDraught && !freeDraught) {
+    S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - dCfg.ingCount);
+    if (dCfg.goldCost > 0) S.gold = Math.max(0, S.gold - dCfg.goldCost);
+  }
   if (msn.kind === "recon_30") S.endgame.recon30Done = true;
   if (msn.kind === "recon_40") S.endgame.recon40Done = true;
 
@@ -2418,8 +2441,10 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
 function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   if (odds.casRate <= 0 || Math.random() * 100 >= odds.casRate) return "none";
   const diff = getDiff();
-  // Real Life: 100% fatal on casualty roll — NO injury mercy split from Healing Draughts!
-  if (!diff.realLifeRules && (diff.id === "easy" || msn.prepDraught) && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < (msn.prepDraught ? 0.65 : 0.50))) {
+  const dCfg = getDraughtConfig();
+  const draughtSaves = !!(dCfg.enabled && dCfg.injuryMercy && msn.prepDraught);
+  // Easy & Normal Draughts retain injury mercy; Hard Draughts (-20% risk only) & Real Life (no Draughts) have NO Draught injury mercy!
+  if (!diff.realLifeRules && (diff.id === "easy" || draughtSaves) && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < (draughtSaves ? 0.65 : 0.50))) {
     hero.injuredDays = 3;
     const msg = `🩹 ${hero.name} was injured on ${msn.title} (Recovering for 3 days).`;
     summaryLines.push(msg); addLog(msg, "#f3c852");
