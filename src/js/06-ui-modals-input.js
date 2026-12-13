@@ -1910,7 +1910,7 @@ function renderSocietyModal() {
                 <b>${op.title}</b>
                 <div style="margin:4px 0;">Favors: ${op.reqTraits.map(renderTraitBadge).join(" ")} <span class="badge weak">Hazard: ${op.hazard}</span></div>
                 <select data-action="finale-select" data-slot="${idx}" style="width:100%;margin-bottom:6px;" ${S.phase !== "setup" ? "disabled" : ""}>
-                  <option value="">-- Unassigned (Forfeit ${diff.realLifeRules ? "-4%" : "-3%"}) --</option>
+                  <option value="">-- Unassigned (Forfeit ${diff.realLifeRules ? "-4%" : (diff.id === "easy" ? "-2%" : "-3%")}) --</option>
                   ${avail.map(h => {
                     const o = calcMissionOdds(h, op, op.briefing);
                     return `<option value="${h.id}" ${op.heroId === h.id ? "selected" : ""}>${h.name} (Lv.${h.lv}) — ${o.chance}% Win / ${o.casRate}% Risk</option>`;

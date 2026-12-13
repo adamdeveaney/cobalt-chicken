@@ -3551,9 +3551,9 @@ const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 150, payoutMult: 1.25, costMult: 0.80,
     ingCosts: [5, 10, 15, 20, 25], fairTolUp: 0.15, patienceMult: 1.20,
-    msnMod: 8, msnCap: 97, casMult: 0.50, hirePerLv: 32, pourNarrow: 1.0,
+    msnMod: 10, msnCap: 99, casMult: 0.40, hirePerLv: 32, pourNarrow: 1.0,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "150g start, +25% payouts, -20% build costs, +8% mission odds, 0.5x casualty risk (50/50 injury split)."
+    desc: "150g start, +25% payouts, -20% build costs, +10% mission odds, 0.4x casualty risk (50/50 injury split)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 75, payoutMult: 1.00, costMult: 1.00,
@@ -9595,7 +9595,7 @@ function generateFinaleDayMissions() {
     "Seize Signal Tower", "Turn Palace Quartermaster", "Collapse Supply Bridge", "Secure Safe-House Network"
   ];
   const finCfg = {
-    easy:     { base: 25, casBase: 22, casClash: 50 },
+    easy:     { base: 29, casBase: 18, casClash: 42 },
     normal:   { base: 28, casBase: 25, casClash: 56 },
     hard:     { base: 24, casBase: 27, casClash: 60 },
     reallife: { base: 22, casBase: 32, casClash: 68 }
@@ -9637,7 +9637,7 @@ function resolveFinaleDayAt8PM(lines) {
   const rl = diff.realLifeRules;
   const maxCap = 100;
   const winGain = 2;
-  const lossPen = rl ? 4 : 3;
+  const lossPen = rl ? 4 : (S.diffId === "easy" ? 2 : 3);
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
   S.society.active.forEach(h => {
@@ -9929,7 +9929,7 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      const startMap = { easy: 18, normal: 19, hard: 14, reallife: 10 };
+      const startMap = { easy: 22, normal: 19, hard: 14, reallife: 10 };
       let startProb = startMap[S.diffId] || 17;
       if (!diff.realLifeRules) {
         const cleanZero = S.diffId === "hard" ? 8 : 10;
@@ -10215,7 +10215,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
   }
 
-  const startMap = { easy: 18, normal: 19, hard: 14, reallife: 10 };
+  const startMap = { easy: 22, normal: 19, hard: 14, reallife: 10 };
   let startProb = startMap[diffId] || 17;
   if (!rl) {
     const cleanZero = diffId === "hard" ? 8 : 10;
@@ -10228,13 +10228,13 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let prob = startProb;
   const maxCap = 100;
   const finCfg = {
-    easy:     { base: 25, casBase: 22, casClash: 50 },
+    easy:     { base: 29, casBase: 18, casClash: 42 },
     normal:   { base: 28, casBase: 25, casClash: 56 },
     hard:     { base: 24, casBase: 27, casClash: 60 },
     reallife: { base: 22, casBase: 32, casClash: 68 }
   }[diffId] || { base: 28, casBase: 25, casClash: 56 };
   const winGain = 2;
-  const lossPen = rl ? 4 : 3;
+  const lossPen = rl ? 4 : (diffId === "easy" ? 2 : 3);
   socActive.forEach(h => { h.restDays = 0; });
   for (let day = 0; day < 14; day++) {
     let bowUsed = false;
@@ -14777,7 +14777,7 @@ function renderSocietyModal() {
                 <b>${op.title}</b>
                 <div style="margin:4px 0;">Favors: ${op.reqTraits.map(renderTraitBadge).join(" ")} <span class="badge weak">Hazard: ${op.hazard}</span></div>
                 <select data-action="finale-select" data-slot="${idx}" style="width:100%;margin-bottom:6px;" ${S.phase !== "setup" ? "disabled" : ""}>
-                  <option value="">-- Unassigned (Forfeit ${diff.realLifeRules ? "-4%" : "-3%"}) --</option>
+                  <option value="">-- Unassigned (Forfeit ${diff.realLifeRules ? "-4%" : (diff.id === "easy" ? "-2%" : "-3%")}) --</option>
                   ${avail.map(h => {
                     const o = calcMissionOdds(h, op, op.briefing);
                     return `<option value="${h.id}" ${op.heroId === h.id ? "selected" : ""}>${h.name} (Lv.${h.lv}) — ${o.chance}% Win / ${o.casRate}% Risk</option>`;

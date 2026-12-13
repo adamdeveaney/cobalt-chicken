@@ -6,9 +6,9 @@ const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 150, payoutMult: 1.25, costMult: 0.80,
     ingCosts: [5, 10, 15, 20, 25], fairTolUp: 0.15, patienceMult: 1.20,
-    msnMod: 8, msnCap: 97, casMult: 0.50, hirePerLv: 32, pourNarrow: 1.0,
+    msnMod: 10, msnCap: 99, casMult: 0.40, hirePerLv: 32, pourNarrow: 1.0,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "150g start, +25% payouts, -20% build costs, +8% mission odds, 0.5x casualty risk (50/50 injury split)."
+    desc: "150g start, +25% payouts, -20% build costs, +10% mission odds, 0.4x casualty risk (50/50 injury split)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 75, payoutMult: 1.00, costMult: 1.00,

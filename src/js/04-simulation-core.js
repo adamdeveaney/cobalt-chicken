@@ -2797,7 +2797,7 @@ function generateFinaleDayMissions() {
     "Seize Signal Tower", "Turn Palace Quartermaster", "Collapse Supply Bridge", "Secure Safe-House Network"
   ];
   const finCfg = {
-    easy:     { base: 25, casBase: 22, casClash: 50 },
+    easy:     { base: 29, casBase: 18, casClash: 42 },
     normal:   { base: 28, casBase: 25, casClash: 56 },
     hard:     { base: 24, casBase: 27, casClash: 60 },
     reallife: { base: 22, casBase: 32, casClash: 68 }
@@ -2839,7 +2839,7 @@ function resolveFinaleDayAt8PM(lines) {
   const rl = diff.realLifeRules;
   const maxCap = 100;
   const winGain = 2;
-  const lossPen = rl ? 4 : 3;
+  const lossPen = rl ? 4 : (S.diffId === "easy" ? 2 : 3);
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
   S.society.active.forEach(h => {
@@ -3131,7 +3131,7 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      const startMap = { easy: 18, normal: 19, hard: 14, reallife: 10 };
+      const startMap = { easy: 22, normal: 19, hard: 14, reallife: 10 };
       let startProb = startMap[S.diffId] || 17;
       if (!diff.realLifeRules) {
         const cleanZero = S.diffId === "hard" ? 8 : 10;
@@ -3417,7 +3417,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
   }
 
-  const startMap = { easy: 18, normal: 19, hard: 14, reallife: 10 };
+  const startMap = { easy: 22, normal: 19, hard: 14, reallife: 10 };
   let startProb = startMap[diffId] || 17;
   if (!rl) {
     const cleanZero = diffId === "hard" ? 8 : 10;
@@ -3430,13 +3430,13 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let prob = startProb;
   const maxCap = 100;
   const finCfg = {
-    easy:     { base: 25, casBase: 22, casClash: 50 },
+    easy:     { base: 29, casBase: 18, casClash: 42 },
     normal:   { base: 28, casBase: 25, casClash: 56 },
     hard:     { base: 24, casBase: 27, casClash: 60 },
     reallife: { base: 22, casBase: 32, casClash: 68 }
   }[diffId] || { base: 28, casBase: 25, casClash: 56 };
   const winGain = 2;
-  const lossPen = rl ? 4 : 3;
+  const lossPen = rl ? 4 : (diffId === "easy" ? 2 : 3);
   socActive.forEach(h => { h.restDays = 0; });
   for (let day = 0; day < 14; day++) {
     let bowUsed = false;
