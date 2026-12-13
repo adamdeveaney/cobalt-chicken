@@ -1297,7 +1297,7 @@ function renderUpgradeModal() {
           <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release.</div>
+            <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — sloppy pours still spill on Real Life." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release."}</div>
           </div>
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
@@ -1897,7 +1897,7 @@ function renderSocietyModal() {
       <div class="menu-card society-card" style="border-color:var(--gold);margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
           <b style="font-size:14px;color:var(--gold);">⚔️ WEEKS 51–52 COUP FINALE — Overthrow Probability: ${S.endgame.overthrowProb}%</b>
-          <span class="badge soc">${diff.realLifeRules ? "Real Life: Always Rolls Final Dice (95% Cap)" : "85%+ = Automatic Decisive Victory!"}</span>
+          <span class="badge soc">${diff.realLifeRules ? "Real Life: Pure RNG — Always Rolls 1–100 (No Caveats)" : "85%+ = Automatic Decisive Victory!"}</span>
         </div>
         <div style="color:var(--muted);margin:4px 0 8px 0;">Assign 2 Active Petal & Thorn operatives daily. Dispatched operatives take a mandatory <b>1-Day Rest Cooldown</b> tomorrow.</div>
         <div class="menu-grid">
@@ -2126,7 +2126,7 @@ function renderCompendiumModal() {
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
-      <div class="p-muted" style="margin:3px 0 6px 0;">Rare 5-part class quests appear Weeks 22–44 for veteran Lv.6+ operatives with clean traits (max 2 per campaign). Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Ultra-rare 5-part quests (≤20% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 22–44 for clean-trait veteran Lv.6+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
       <div class="relic-vault-grid">
         ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
           const got = META.artifacts && META.artifacts[q.artifactId];

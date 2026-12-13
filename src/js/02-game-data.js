@@ -6,30 +6,30 @@ const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 150, payoutMult: 1.25, costMult: 0.80,
     ingCosts: [5, 10, 15, 20, 25], fairTolUp: 0.15, patienceMult: 1.20,
-    msnMod: 10, msnCap: 99, casMult: 0.50, hirePerLv: 32, pourNarrow: 1.0,
+    msnMod: 8, msnCap: 97, casMult: 0.50, hirePerLv: 32, pourNarrow: 1.0,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "150g start, +25% payouts, -20% build costs, 25% market costs, +10% mission odds, 0.5x casualty risk (50/50 injury split)."
+    desc: "150g start, +25% payouts, -20% build costs, +8% mission odds, 0.5x casualty risk (50/50 injury split)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 75, payoutMult: 1.00, costMult: 1.00,
     ingCosts: [8, 16, 24, 32, 40], fairTolUp: 0.08, patienceMult: 1.00,
-    msnMod: 0, msnCap: 99, casMult: 1.00, hirePerLv: 40, pourNarrow: 1.0,
+    msnMod: 0, msnCap: 96, casMult: 0.90, hirePerLv: 40, pourNarrow: 1.0,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "75g start, baseline v2.1 payouts & costs, 40% market costs, standard ±8% Fair pricing window."
+    desc: "75g start, standard payouts & costs, ±8% Fair pricing window, balanced Cover & Coup challenge."
   },
   hard: {
-    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 40, payoutMult: 0.85, costMult: 1.20,
+    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 40, payoutMult: 0.85, costMult: 1.25,
     ingCosts: [11, 22, 33, 44, 55], fairTolUp: 0.00, patienceMult: 0.85,
-    msnMod: -8, msnCap: 99, casMult: 1.25, hirePerLv: 48, pourNarrow: 0.90,
+    msnMod: -6, msnCap: 94, casMult: 1.20, hirePerLv: 48, pourNarrow: 0.88,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "40g start, -15% payouts, +20% build costs, 55% market costs, 1.2x fatal casualties. Clearing Hard unlocks Real Life."
+    desc: "40g start, -15% payouts, +25% build costs, -6% mission odds, 1.2x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
-    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.75, costMult: 1.35,
+    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.72, costMult: 1.40,
     ingCosts: [16, 24, 36, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
-    msnMod: -15, msnCap: 95, casMult: 1.50, hirePerLv: 54, pourNarrow: 0.70,
+    msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 54, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
-    desc: "Ironman Challenge: 20g start, -25% payouts, +35% costs, -30% pour zones, Alchemist Tap & Stipends disabled, 1.5x fatal casualties, 20% 1-shot Recon, no 85% auto-win."
+    desc: "Brutal Pure RNG (No Caveats): 20g start, -28% payouts, +40% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no tap safety floors/briefings/stipends/auto-wins."
   }
 };
 

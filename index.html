@@ -3023,30 +3023,30 @@ const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 150, payoutMult: 1.25, costMult: 0.80,
     ingCosts: [5, 10, 15, 20, 25], fairTolUp: 0.15, patienceMult: 1.20,
-    msnMod: 10, msnCap: 99, casMult: 0.50, hirePerLv: 32, pourNarrow: 1.0,
+    msnMod: 8, msnCap: 97, casMult: 0.50, hirePerLv: 32, pourNarrow: 1.0,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "150g start, +25% payouts, -20% build costs, 25% market costs, +10% mission odds, 0.5x casualty risk (50/50 injury split)."
+    desc: "150g start, +25% payouts, -20% build costs, +8% mission odds, 0.5x casualty risk (50/50 injury split)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 75, payoutMult: 1.00, costMult: 1.00,
     ingCosts: [8, 16, 24, 32, 40], fairTolUp: 0.08, patienceMult: 1.00,
-    msnMod: 0, msnCap: 99, casMult: 1.00, hirePerLv: 40, pourNarrow: 1.0,
+    msnMod: 0, msnCap: 96, casMult: 0.90, hirePerLv: 40, pourNarrow: 1.0,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "75g start, baseline v2.1 payouts & costs, 40% market costs, standard ±8% Fair pricing window."
+    desc: "75g start, standard payouts & costs, ±8% Fair pricing window, balanced Cover & Coup challenge."
   },
   hard: {
-    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 40, payoutMult: 0.85, costMult: 1.20,
+    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 40, payoutMult: 0.85, costMult: 1.25,
     ingCosts: [11, 22, 33, 44, 55], fairTolUp: 0.00, patienceMult: 0.85,
-    msnMod: -8, msnCap: 99, casMult: 1.25, hirePerLv: 48, pourNarrow: 0.90,
+    msnMod: -6, msnCap: 94, casMult: 1.20, hirePerLv: 48, pourNarrow: 0.88,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "40g start, -15% payouts, +20% build costs, 55% market costs, 1.2x fatal casualties. Clearing Hard unlocks Real Life."
+    desc: "40g start, -15% payouts, +25% build costs, -6% mission odds, 1.2x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
-    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.75, costMult: 1.35,
+    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.72, costMult: 1.40,
     ingCosts: [16, 24, 36, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
-    msnMod: -15, msnCap: 95, casMult: 1.50, hirePerLv: 54, pourNarrow: 0.70,
+    msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 54, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
-    desc: "Ironman Challenge: 20g start, -25% payouts, +35% costs, -30% pour zones, Alchemist Tap & Stipends disabled, 1.5x fatal casualties, 20% 1-shot Recon, no 85% auto-win."
+    desc: "Brutal Pure RNG (No Caveats): 20g start, -28% payouts, +40% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no tap safety floors/briefings/stipends/auto-wins."
   }
 };
 
@@ -6568,12 +6568,14 @@ function buildDefaultCampaignState(diffId) {
     seenRegimePatrol: false,
     legendary: {
       active: null,        // { questId, heroId, stageIdx, retryAvailable, spawnedWeek }
-      completed: [],       // artifactIds earned this run
+      completed: [],       // artifactIds earned this run (max 1 during 52-week campaign)
       failed: [],          // questIds lost this run
+      questSpawnedThisRun: false,
       vesperaDone: false,
       aegisUsed: false,
       bowRetryWeek: 0
     },
+    hotLeadWonThisWeek: false,
     secrets: {
       unlockedRecipes: [],
       winterCiderPerfects: 0,
@@ -6674,9 +6676,11 @@ function migrateAndNormalizeState(raw) {
   }
   m.seenTutorials = raw.seenTutorials || {};
   m.seenRegimePatrol = !!(raw.seenRegimePatrol || (raw.suspicion || 0) > 0);
-  m.legendary = Object.assign({ active: null, completed: [], failed: [], vesperaDone: false, aegisUsed: false, bowRetryWeek: 0 }, raw.legendary || {});
+  m.legendary = Object.assign({ active: null, completed: [], failed: [], questSpawnedThisRun: false, vesperaDone: false, aegisUsed: false, bowRetryWeek: 0 }, raw.legendary || {});
+  if (m.legendary.completed && m.legendary.completed.length > 0) m.legendary.questSpawnedThisRun = true;
   if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
   if (!Array.isArray(m.legendary.failed)) m.legendary.failed = [];
+  m.hotLeadWonThisWeek = !!raw.hotLeadWonThisWeek;
   m.secrets = Object.assign({ unlockedRecipes: [], winterCiderPerfects: 0, bandsBookedSet: [], cobaltChoirUnlocked: false, strangersMet: [], strangerCoupBonus: 0, hearthFound: false, signClicks: 0, signLuckyDone: false, candleVowUsed: false }, raw.secrets || {});
   if (!Array.isArray(m.secrets.unlockedRecipes)) m.secrets.unlockedRecipes = [];
   if (!Array.isArray(m.secrets.bandsBookedSet)) m.secrets.bandsBookedSet = [];
@@ -7057,48 +7061,34 @@ function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
   const bsBonus = [0, 5, 10, 15][S ? S.blacksmithLv : 0] || 0;
   const boostBonus = (stageIdx === 3 && usePart4Boost) ? 15 : 0;
   const raw = stg.baseChance + (hero.lv * 2.5) + Math.min(20, matches * 10) - (clashed ? 25 : 0) + (campusMet ? 12 : 0) + bsBonus + boostBonus + diff.msnMod - (stageIdx * 3);
-  const chance = Math.max(15, Math.min(diff.msnCap, Math.round(raw)));
+  const chance = Math.max(diff.realLifeRules ? 0 : 15, Math.min(diff.msnCap, Math.round(raw)));
   const riskBase = { low: 5, medium: 12, high: 22, extreme: 32 }[stg.risk] || 15;
   let casRate = Math.round((clashed ? riskBase * 1.9 : riskBase) * diff.casMult);
-  if (stageIdx === 3 && usePart4Boost) casRate = Math.round(casRate * 0.5);
+  if (stageIdx === 3 && usePart4Boost) casRate = Math.round(casRate * (diff.realLifeRules ? 0.75 : 0.5));
   if (hasRelic("umbral_signet") && (qDef.traits || []).includes("Stealth")) casRate = Math.round(casRate * 0.5);
-  return { chance, matches, clashed, casRate: Math.min(95, casRate), campusMet };
+  return { chance, matches, clashed, casRate: Math.min(diff.realLifeRules ? 100 : 95, casRate), campusMet };
 }
 
-function checkLegendaryQuestTrigger(isHotLeadBonus = false) {
+function checkLegendaryQuestTrigger() {
   if (!S || !S.legendary || S.taproomLv < 3) return false;
-  if (!S.endlessMode && (S.week < 22 || S.week > 47)) return false;
+  if (!S.endlessMode && (S.week < 22 || S.week > 44)) return false;
   if (S.legendary.active) return false;
   if (typeof LEGENDARY_QUESTS === "undefined") return false;
 
+  // STRICT CAMPAIGN CAP: Max 1 Legendary Relic (and max 1 discovery attempt) per 52-week run!
+  // Uncapped in Liberated Endless Mode (Wk 53+) so collectors can finish their Vault post-game.
+  if (!S.endlessMode) {
+    if ((S.legendary.completed || []).length >= 1 || S.legendary.questSpawnedThisRun) return false;
+  }
+
   const allHeroes = [...(S.guild || []), ...(S.society ? S.society.active : [])];
 
-  // 1. HIDDEN 11TH QUEST: Vespera's True Heritage ("The First Cobalt Rose") at Week 40+, Lv.9+, Suspicion <= 2!
-  if ((S.week >= 40 || S.endlessMode) && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera")) {
-    const vesp = allHeroes.find(h => h.isVespera && h.lv >= 9 && h.injuredDays === 0);
-    if (vesp) {
-      S.legendary.active = { questId: "leg_vespera", heroId: vesp.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
-      addLog(`🌹 SECRET LEGENDARY QUEST UNLOCKED: Vespera beckons you to the Sanctum — "${LEGENDARY_QUESTS.find(q => q.id === "leg_vespera").title}" (5 Parts)!`, "#e6a8ff");
-      if (typeof showSystemToast === "function") {
-        showSystemToast("SECRET QUEST UNLOCKED", "🌹 The First Cobalt Rose", "Vespera has trusted you with her true lineage! Open <b>Missions</b> to begin Part I of her 5-part Legendary Quest.");
-      }
-      SoundEngine.playSFX("society");
-      saveActiveRun();
-      return true;
-    }
-  }
+  // Eligible Vespera hidden quest (Wk 40+, Lv.9+, Susp <= 2)
+  const vespHero = ((S.week >= 40 || S.endlessMode) && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera"))
+    ? allHeroes.find(h => h.isVespera && h.lv >= 9 && h.injuredDays === 0)
+    : null;
 
-  // 2. CLASS LEGENDARY QUESTS (Weeks 22–44, max 2 class relics per campaign; uncapped in Liberated Endless Mode!)
-  if (!S.endlessMode) {
-    if (S.week > 44) return false;
-    const classRelicsDone = (S.legendary.completed || []).filter(id => id !== "first_cobalt_rose").length;
-    if (classRelicsDone >= 2) return false;
-  }
-
-  const rollChance = S.endlessMode ? 0.38 : (isHotLeadBonus ? 0.28 : 0.17);
-  if (Math.random() > rollChance) return false;
-
-  // Eligible clean-trait veteran heroes (Lv.6+, 3+ missions won, weakness does NOT clash with class traits or quest hazard!)
+  // Eligible clean-trait veteran class heroes (Lv.6+, 3+ missions won, weakness does NOT clash with class traits or quest hazard!)
   const candidates = [];
   allHeroes.forEach(h => {
     if (!h || h.isVespera || h.lv < 6 || h.injuredDays > 0) return;
@@ -7110,7 +7100,28 @@ function checkLegendaryQuestTrigger(isHotLeadBonus = false) {
     candidates.push({ hero: h, qDef });
   });
 
-  if (!candidates.length) return false;
+  if (!vespHero && !candidates.length) return false;
+
+  // Per-week discovery roll: 0.75% base / 0.90% after winning a Hot Lead that week.
+  // Across 23 eligible weeks (Wk 22–44), cumulative per-run probability is strictly <= 20% (~16–19%)!
+  const rollChance = S.endlessMode ? 0.35 : (S.hotLeadWonThisWeek ? 0.009 : 0.0075);
+  if (Math.random() > rollChance) return false;
+
+  if (!S.endlessMode) S.legendary.questSpawnedThisRun = true;
+
+  // If Vespera qualifies (Wk 40+), 40% share of the rare discovery goes to her secret quest (100% if no class hero qualifies)
+  if (vespHero && (!candidates.length || Math.random() < 0.40)) {
+    const vDef = LEGENDARY_QUESTS.find(q => q.id === "leg_vespera");
+    S.legendary.active = { questId: "leg_vespera", heroId: vespHero.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
+    addLog(`🌹 SECRET LEGENDARY QUEST UNLOCKED: Vespera beckons you to the Sanctum — "${vDef ? vDef.title : "The First Cobalt Rose"}" (5 Parts)!`, "#e6a8ff");
+    if (typeof showSystemToast === "function") {
+      showSystemToast("SECRET QUEST UNLOCKED", "🌹 The First Cobalt Rose", "Vespera has trusted you with her true lineage! Open <b>Missions</b> to begin Part I of her 5-part Legendary Quest.");
+    }
+    SoundEngine.playSFX("society");
+    saveActiveRun();
+    return true;
+  }
+
   const pick = candidates[Math.floor(Math.random() * candidates.length)];
   S.legendary.active = {
     questId: pick.qDef.id,
@@ -7431,7 +7442,7 @@ function resolveTavernIncident() {
   const inc = S.tavernIncident;
   S.tavernIncident = null;
   S.gold += 12;
-  const canCool = S.suspicion > 0 && S.brawlSuspWeek !== S.week;
+  const canCool = !getDiff().realLifeRules && S.suspicion > 0 && S.brawlSuspWeek !== S.week;
   if (canCool) {
     S.brawlSuspWeek = S.week;
     adjustSuspicion(-1, `${inc.title} swiftly quelled`);
@@ -7522,9 +7533,13 @@ function getNextWaitingPatron() {
 }
 
 function getPourZones() {
-  const narrow = getDiff().pourNarrow || 1.0;
-  const goodW = Math.round(28 * narrow);
-  const perfW = Math.round(11 * narrow);
+  const diff = getDiff();
+  const narrow = diff.pourNarrow || 1.0;
+  // On Real Life, Brass Tap slightly widens pour zones instead of granting an auto-Good sloppy safety floor!
+  const rlBrassGood = (diff.realLifeRules && S && S.tapTier >= 2) ? 4 : 0;
+  const rlBrassPerf = (diff.realLifeRules && S && S.tapTier >= 2) ? 2 : 0;
+  const goodW = Math.round(28 * narrow) + rlBrassGood;
+  const perfW = Math.round(11 * narrow) + rlBrassPerf;
   const center = 76;
   return {
     goodStart: center - Math.floor(goodW / 2),
@@ -7604,7 +7619,7 @@ function releaseHoldServe() {
   if (S.tapTier === 3 && !getDiff().realLifeRules) quality = "perfect";
   else if (pct >= zones.perfStart && pct <= zones.perfEnd) quality = "perfect";
   else if (pct >= zones.goodStart && pct <= zones.goodEnd) quality = "good";
-  else if (S.tapTier >= 2) quality = "good";
+  else if (S.tapTier >= 2 && !getDiff().realLifeRules) quality = "good";
 
   completeServePatron(patron, quality);
 }
@@ -8379,7 +8394,7 @@ function generateWeeklyBoard() {
       title: `🎯 MILESTONE (Wk 30): Scout Regime Weak Point`,
       brief: `Infiltrate Whisper Ridge Watch to uncover Varek's key Coup Strength Trait (+15% Win on all Week 51–52 Finale Ops!).`,
       region: "Whisper Ridge", landmark: "the watchtower war-room",
-      days: 7, intelCost: 6, baseRate: rl ? 20 : 30, reqTraits: ["Stealth", "Education"],
+      days: 7, intelCost: 6, baseRate: rl ? 16 : 26, reqTraits: ["Stealth", "Education"],
       hazard: "Strength", casBase: 35, casClash: 65, goldReward: 200, xp: 450
     };
     m.launchSusp = getMissionLaunchSusp(m);
@@ -8391,7 +8406,7 @@ function generateWeeklyBoard() {
       title: `🎯 MILESTONE (Wk 40): Capitol Hazard Infiltration`,
       brief: `Map the Ironspire garrison traps to expose Varek's lethal Finale Hazard before the Week 51 uprising begins.`,
       region: "Ironspire Approaches", landmark: "the inner gatehouse",
-      days: 7, intelCost: 6, baseRate: rl ? 20 : 30, reqTraits: ["Charisma", "Stealth"],
+      days: 7, intelCost: 6, baseRate: rl ? 16 : 26, reqTraits: ["Charisma", "Stealth"],
       hazard: "Survival", casBase: 35, casClash: 65, goldReward: 200, xp: 450
     };
     m.launchSusp = getMissionLaunchSusp(m);
@@ -8440,9 +8455,11 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   }
 
   const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds;
-  const chance = Math.max(10, Math.min(diff.msnCap, Math.round(raw)));
+  // Real Life has NO 10% mercy floor — pure math down to 0%!
+  const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
-  const casMult = (prepDraught ? 0.5 : 1.0) * relicCasMult;
+  const draughtMult = prepDraught ? (diff.realLifeRules ? 0.75 : 0.5) : 1.0;
+  const casMult = draughtMult * relicCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate };
 }
@@ -8505,7 +8522,8 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
 function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   if (odds.casRate <= 0 || Math.random() * 100 >= odds.casRate) return "none";
   const diff = getDiff();
-  if ((diff.id === "easy" || msn.prepDraught) && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < (msn.prepDraught ? 0.65 : 0.50))) {
+  // Real Life: 100% fatal on casualty roll — NO injury mercy split from Healing Draughts!
+  if (!diff.realLifeRules && (diff.id === "easy" || msn.prepDraught) && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < (msn.prepDraught ? 0.65 : 0.50))) {
     hero.injuredDays = 3;
     const msg = `🩹 ${hero.name} was injured on ${msn.title} (Recovering for 3 days).`;
     summaryLines.push(msg); addLog(msg, "#f3c852");
@@ -8703,7 +8721,7 @@ function resolveCompletedMissions(summaryLines) {
         S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + m.hotLead.bonusIng;
         rewardTxt += `+${m.hotLead.bonusIng} ${topIng.name} (Hot Lead) `;
       }
-      if (m.hotLead) checkLegendaryQuestTrigger(true);
+      if (m.hotLead) S.hotLeadWonThisWeek = true;
       // Two-Stage Chain Operation Unlock (~40% on completed Weekly / Society Heists!)
       let chainNote = "";
       if ((m.kind === "std_weekly" || m.kind === "society_weekly") && m.chainTitle && Math.random() < 0.42) {
@@ -9048,16 +9066,22 @@ function generateFinaleDayMissions() {
     "Intercept Marshal Dispatches", "Arm Underground Cell", "Infiltrate Treasury Vault",
     "Seize Signal Tower", "Turn Palace Quartermaster", "Collapse Supply Bridge", "Secure Safe-House Network"
   ];
+  const finCfg = {
+    easy:     { base: 25, casBase: 22, casClash: 50 },
+    normal:   { base: 28, casBase: 25, casClash: 56 },
+    hard:     { base: 24, casBase: 27, casClash: 60 },
+    reallife: { base: 22, casBase: 32, casClash: 68 }
+  }[S.diffId] || { base: 28, casBase: 25, casClash: 56 };
   const dayNum = (S.week - 51) * 7 + S.dayIdx + 1;
   S.endgame.finaleMissionsToday = [0, 1].map(slot => {
     const t2 = others[Math.floor(Math.random() * others.length)] || TRAITS[0];
     return {
       id: `fin_d${dayNum}_s${slot}`,
       title: `Day ${dayNum} Op #${slot + 1}: ${titles[(dayNum * 2 + slot) % titles.length]}`,
-      baseRate: rl ? 20 : (S.diffId === "hard" ? 24 : 28),
+      baseRate: finCfg.base,
       reqTraits: [sTrait, t2],
       hazard: Math.random() < 0.65 ? wHazard : others[(slot + 1) % others.length],
-      casBase: 30, casClash: 65,
+      casBase: finCfg.casBase, casClash: finCfg.casClash,
       heroId: null, briefing: false
     };
   });
@@ -9083,13 +9107,9 @@ function assignFinaleOperative(slotIdx, heroId, toggleBriefing = false) {
 function resolveFinaleDayAt8PM(lines) {
   const diff = getDiff();
   const rl = diff.realLifeRules;
-  // Relics lift Real Life ceiling (+5% per class relic, +8% for Vespera's First Rose, up to 100%)
-  const relicCapLift = (S.legendary && S.legendary.completed)
-    ? S.legendary.completed.reduce((sum, id) => sum + (id === "first_cobalt_rose" ? 8 : 5), 0)
-    : 0;
-  const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
+  const maxCap = 100;
   const winGain = 2;
-  const lossPen = (rl || S.diffId === "hard") ? 4 : 3;
+  const lossPen = rl ? 4 : 3;
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
   S.society.active.forEach(h => {
@@ -9194,10 +9214,16 @@ function endShiftAt8PM() {
       lines.push(`🏰 Campus & Passive Income: +${campusGold}g stations${nonActGold ? `, +${nonActGold}g Non-Active Society` : ""}${boardingGold ? `, +${boardingGold}g Stables boarding` : ""}.`);
     }
 
-    const reqCover = diff.realLifeRules ? 2 : 1;
-    if (S.suspicion > 0 && coverAlignedCount >= reqCover) {
-      adjustSuspicion(-1, "Campus Floor/Stage cover pacified patrols");
-      lines.push(`🕵️ Idle Campus Cover cleared -1 Suspicion Segment.`);
+    // Idle Campus Cover: Easy (1+ hero, 100%), Normal (2+ heroes 100%, or 1 at 40%), Hard (2+ heroes at 50%), Real Life (disabled — must run active Cover/Counter-Ops!)
+    if (S.suspicion > 0 && !diff.realLifeRules) {
+      let coverCleared = false;
+      if (diff.id === "easy" && coverAlignedCount >= 1) coverCleared = true;
+      else if (diff.id === "normal" && (coverAlignedCount >= 2 || (coverAlignedCount === 1 && Math.random() < 0.40))) coverCleared = true;
+      else if (diff.id === "hard" && coverAlignedCount >= 2 && Math.random() < 0.50) coverCleared = true;
+      if (coverCleared) {
+        adjustSuspicion(-1, "Campus Floor/Stage cover pacified patrols");
+        lines.push(`🕵️ Idle Campus Cover cleared -1 Suspicion Segment.`);
+      }
     }
     if (S.dayIdx === 6 && isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "lowtide" || S.bookedBand === "cobalt_choir") && S.suspicion > 0) {
       adjustSuspicion(-1, S.bookedBand === "cobalt_choir" ? "The Cobalt Choir's rebel anthem rallied the tavern" : "Weekend cover band dispersed Regime informants");
@@ -9375,15 +9401,18 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      let startProb = diff.realLifeRules ? 10 : 15;
+      const startMap = { easy: 18, normal: 19, hard: 14, reallife: 10 };
+      let startProb = startMap[S.diffId] || 17;
       if (!diff.realLifeRules) {
-        if (S.suspicion === 0) startProb += 12;
-        else if (S.suspicion <= 4) startProb += 5;
+        const cleanZero = S.diffId === "hard" ? 8 : 10;
+        const cleanLow  = S.diffId === "hard" ? 3 : 4;
+        if (S.suspicion === 0) startProb += cleanZero;
+        else if (S.suspicion <= 4) startProb += cleanLow;
       }
-      // Legendary Relics + Secret Bonuses at Week 51 Coup Launch!
+      // Legendary Relic (max 1 per campaign) + Secret Bonuses at Week 51 Coup Launch!
       let relicStart = 0;
       (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
-        relicStart += (artId === "first_cobalt_rose" ? 8 : 6);
+        relicStart += (artId === "first_cobalt_rose" ? 10 : 8);
       });
       if (hasRelic("cipher_codex") && S.intel > 0) {
         const intelBonus = Math.min(10, S.intel * 2);
@@ -9394,13 +9423,24 @@ function advanceToNextMorning() {
       startProb = Math.min(82, startProb + relicStart + secretBonus);
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
-      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relics!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
+      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relic!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
     } else if (!isFinaleMode()) {
       refreshSundayRecruits();
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
       if (S.stablesBuilt) refreshHorseMarket();
-      if (S.guildUnlocked) checkLegendaryQuestTrigger(false);
+      if (S.guildUnlocked) checkLegendaryQuestTrigger();
+      S.hotLeadWonThisWeek = false;
+      // Real Life: Unpredictable Regime Crackdown / Garrison Inspection RNG (Wk 10+)
+      if (getDiff().realLifeRules && !S.endlessMode && S.week >= 10 && Math.random() < 0.11) {
+        const spike = Math.random() < 0.20 ? 2 : 1;
+        adjustSuspicion(spike, "Unannounced Red Banner garrison inspection");
+        if (S.phase === "gameover") return;
+        addLog(`⚠️ REGIME CRACKDOWN! Varek's patrol swept the road at dawn (+${spike} Suspicion).`, "#ff7a7a");
+        if (typeof showSystemToast === "function") {
+          showSystemToast("REGIME CRACKDOWN", `⚠️ Garrison Sweep (+${spike} Suspicion)`, "Red Banner inspectors searched the trade road unexpectedly! Run Cover or Counter-Ops to stay ahead of a raid.");
+        }
+      }
     }
   }
 
@@ -9508,12 +9548,13 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1;
   let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
   const eg = rollEndgameTraits();
+  const others = TRAITS.filter(t => t !== eg.strengthTrait && t !== eg.hazardWeakness);
   let recon30 = false, recon40 = false;
   const guild = [rollHero("Assassin", 1, true)];
   const socActive = [];
   let horses = [];
-  let classRelics = 0, vesperaRelic = false, strangerBonus = 0, hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false;
-  let aegisUsed = false;
+  let relicSpawned = false, relicWon = false, vesperaRelic = false, strangerBonus = 0;
+  let hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false, aegisUsed = false;
 
   const avgOrderByLv = [0, 6.0, 10.5, 16.5, 22.5, 30.0];
   const avgIngShareByLv = [0, 0.33, 0.42, 0.44, 0.46, 0.47];
@@ -9521,9 +9562,14 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
 
   for (let wk = 1; wk <= 50; wk++) {
     let brawlCooledThisWk = false;
+    const hotLeadWk = wk >= 5 && Math.random() < 0.55 * skillRate;
     const cap = TAPROOM_TIERS[tapLv].guildCap;
     if (guild.length < Math.min(cap, tapLv * 2 + 2) && gold > 160) {
-      const unlocked = CLASSES.filter(c => c.reqTapLv <= tapLv && (!c.reqAddon || (c.reqAddon === "stage" && stage) || (c.reqAddon === "stables" && stables) || (c.reqAddon === "blacksmith" && bsLv >= 1)));
+      let unlocked = CLASSES.filter(c => c.reqTapLv <= tapLv && (!c.reqAddon || (c.reqAddon === "stage" && stage) || (c.reqAddon === "stables" && stables) || (c.reqAddon === "blacksmith" && bsLv >= 1)));
+      if (recon30 && Math.random() < skillRate) {
+        const aligned = unlocked.filter(c => (c.traits || []).includes(eg.strengthTrait));
+        if (aligned.length) unlocked = aligned;
+      }
       const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || CLASSES[0];
       const lv = 1 + Math.floor(Math.random() * tapLv);
       const cost = diff.hirePerLv * lv;
@@ -9547,31 +9593,48 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (horses.length > 6) { const sold = horses.pop(); gold += getHorseVal(sold).sell; }
     }
 
-    if (tapLv >= 3 && wk >= 22 && wk <= 44 && classRelics < 2) {
-      if ([...guild, ...socActive].some(h => !h.isVespera && h.lv >= 6) && Math.random() < 0.17 * skillRate) {
-        const compRate = diffId === "easy" ? 0.80 : (diffId === "normal" ? 0.65 : (diffId === "hard" ? 0.48 : 0.30));
-        if (Math.random() < compRate) {
-          classRelics++;
-          const r = Math.random();
-          if (r < 0.12) hasWardens = true; else if (r < 0.24) hasAegis = true; else if (r < 0.36) hasBow = true; else if (r < 0.48) hasCodex = true;
+    // Strict max 1 relic per campaign & <=20% cumulative discovery chance (Wk 22-44)
+    if (tapLv >= 3 && wk >= 22 && wk <= 44 && !relicSpawned) {
+      const allH = [...guild, ...socActive];
+      const hasCls = allH.some(h => !h.isVespera && h.lv >= 6);
+      const hasVesp = wk >= 40 && susp <= 2 && allH.some(h => h.isVespera && h.lv >= 9);
+      if (hasCls || hasVesp) {
+        const wkRoll = hotLeadWk ? 0.009 : 0.0075;
+        if (Math.random() < wkRoll) {
+          relicSpawned = true;
+          const isV = hasVesp && (!hasCls || Math.random() < 0.40);
+          const compRate = diffId === "easy" ? 0.72 : (diffId === "normal" ? 0.56 : (diffId === "hard" ? 0.40 : 0.22));
+          if (Math.random() < compRate) {
+            relicWon = true;
+            vesperaRelic = isV;
+            if (!isV) {
+              const r = Math.random();
+              if (r < 0.12) hasWardens = true; else if (r < 0.24) hasAegis = true; else if (r < 0.36) hasBow = true; else if (r < 0.48) hasCodex = true;
+            }
+          }
         }
       }
     }
-    if (tapLv >= 3 && wk >= 40 && wk <= 46 && !vesperaRelic && susp <= 2) {
-      if ([...guild, ...socActive].some(h => h.isVespera && h.lv >= 9) && Math.random() < (skillRate >= 0.8 ? 0.55 : 0.20)) vesperaRelic = true;
+
+    // Real Life: Unpredictable Regime Crackdown / Patrol Inspection RNG (Wk 10+)
+    if (rl && wk >= 10 && Math.random() < 0.11) {
+      susp += (Math.random() < 0.20 ? 2 : 1);
+      if (susp >= 10) return { won: false, raided: true, startProb: 0, endProb: 0, gold, lv3Week, lv5Week, relicSpawned, relics: relicWon ? 1 : 0 };
     }
 
     if (wk === 30 && intel >= 6) {
       intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
-      const odds = Math.min(diff.msnCap, (rl ? 20 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod);
+      const raw = (rl ? 16 : 26) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod;
+      const odds = Math.max(rl ? 0 : 10, Math.min(diff.msnCap, raw));
       if (Math.random() * 100 < odds) recon30 = true;
       else if (!rl && (diffId === "easy" || Math.random() * 100 >= 35 * diff.casMult)) { recon30 = true; susp += 2; }
     }
     if (wk === 40 && intel >= 6) {
       intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
-      const odds = Math.min(diff.msnCap, (rl ? 20 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod);
+      const raw = (rl ? 16 : 26) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod;
+      const odds = Math.max(rl ? 0 : 10, Math.min(diff.msnCap, raw));
       if (Math.random() * 100 < odds) recon40 = true;
       else if (!rl && (diffId === "easy" || Math.random() * 100 >= 35 * diff.casMult)) { recon40 = true; susp += 2; }
     }
@@ -9584,7 +9647,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       const sRatio = susp >= 7 ? 0.75 : (susp >= 4 ? 0.45 : (susp >= 2 ? 0.20 : 0));
       const civs = Math.round(customers * (1 - sRatio));
       const tipProb = Math.min(0.94, 0.42 + tapLv * 0.04 + (stage ? 0.10 + tapLv * 0.025 : 0));
-      const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 ? 0.42 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.14 : 0.04));
+      const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 && !rl ? 0.42 : (skillRate * 0.34))) + (skillRate >= 0.8 ? 0.12 : 0.04));
       const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
       const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
       const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * diff.payoutMult);
@@ -9595,51 +9658,84 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
 
       if (wk >= 2 && Math.random() < 0.26 * skillRate) {
         gold += 12;
-        if (susp > 0 && !brawlCooledThisWk) { susp = Math.max(0, susp - 1); brawlCooledThisWk = true; }
+        if (!rl && susp > 0 && !brawlCooledThisWk) { susp = Math.max(0, susp - 1); brawlCooledThisWk = true; }
       }
-      if (wk >= 10 && strangerBonus < 6 && Math.random() < 0.03 * skillRate) strangerBonus += 3;
-      intel += Math.round(civs * (tapTier === 3 && !rl ? 0.34 : 0.20) * skillRate);
+      if (wk >= 10 && strangerBonus < 6 && Math.random() < 0.025 * skillRate) strangerBonus += 3;
+      intel += Math.round(civs * (tapTier === 3 && !rl ? 0.30 : 0.18) * skillRate);
       guild.forEach(h => grantHeroXP(h, 48));
       if (d === 6) socActive.forEach(h => grantHeroXP(h, 30));
 
-      if (Math.random() < (rl ? 0.18 : 0.10) * (1.25 - skillRate * 0.55)) susp += (hasWardens && Math.random() < 0.5) ? 0 : 1;
-      if (susp > 0 && Math.random() < skillRate * 0.48) susp = Math.max(0, susp - 1);
-      if (susp >= 10) return { won: false, raided: true, startProb: 0, endProb: 0, gold, lv3Week, lv5Week, relics: classRelics + (vesperaRelic ? 1 : 0) };
+      const suspGain = (rl ? 0.18 : (diffId === "hard" ? 0.14 : 0.10)) * (1.30 - skillRate * 0.58);
+      if (Math.random() < suspGain) susp += (hasWardens && Math.random() < 0.5) ? 0 : 1;
+      let coverRate = skillRate * (rl ? 0.32 : (diffId === "hard" ? 0.38 : (diffId === "normal" ? 0.46 : 0.56)));
+      if (rl && susp >= 6) coverRate += 0.14 * skillRate;
+      if (susp > 0 && Math.random() < coverRate) susp = Math.max(0, susp - 1);
+      if (susp >= 10) return { won: false, raided: true, startProb: 0, endProb: 0, gold, lv3Week, lv5Week, relicSpawned, relics: relicWon ? 1 : 0 };
     }
     if (tapLv >= 3 && socActive.length < 5) {
-      const candIdx = guild.findIndex(h => h.lv >= 7 && (!recon40 || h.weakness !== eg.hazardWeakness || wk >= 46));
-      if (candIdx >= 0) socActive.push(guild.splice(candIdx, 1)[0]);
+      const cands = guild.map((h, i) => ({ h, i })).filter(x => x.h.lv >= 7);
+      if (cands.length) {
+        if (Math.random() < skillRate) {
+          cands.sort((a, b) => {
+            const sa = (recon30 && a.h.traits.includes(eg.strengthTrait) ? 1 : 0) - (recon40 && a.h.weakness === eg.hazardWeakness ? 2 : 0);
+            const sb = (recon30 && b.h.traits.includes(eg.strengthTrait) ? 1 : 0) - (recon40 && b.h.weakness === eg.hazardWeakness ? 2 : 0);
+            return sb - sa;
+          });
+        }
+        socActive.push(guild.splice(cands[0].i, 1)[0]);
+      }
     }
   }
 
-  let startProb = rl ? 10 : (15 + (susp === 0 ? 12 : (susp <= 4 ? 5 : 0)));
-  startProb = Math.min(82, startProb + classRelics * 6 + (vesperaRelic ? 8 : 0) + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
+  const startMap = { easy: 18, normal: 19, hard: 14, reallife: 10 };
+  let startProb = startMap[diffId] || 17;
+  if (!rl) {
+    const cleanZero = diffId === "hard" ? 8 : 10;
+    const cleanLow  = diffId === "hard" ? 3 : 4;
+    if (susp === 0) startProb += cleanZero;
+    else if (susp <= 4) startProb += cleanLow;
+  }
+  const relicStart = relicWon ? (vesperaRelic ? 10 : 8) : 0;
+  startProb = Math.min(82, startProb + relicStart + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
   let prob = startProb;
-  const relicCapLift = classRelics * 5 + (vesperaRelic ? 8 : 0);
-  const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
+  const maxCap = 100;
+  const finCfg = {
+    easy:     { base: 25, casBase: 22, casClash: 50 },
+    normal:   { base: 28, casBase: 25, casClash: 56 },
+    hard:     { base: 24, casBase: 27, casClash: 60 },
+    reallife: { base: 22, casBase: 32, casClash: 68 }
+  }[diffId] || { base: 28, casBase: 25, casClash: 56 };
   const winGain = 2;
-  const lossPen = (rl || diffId === "hard") ? 4 : 3;
+  const lossPen = rl ? 4 : 3;
   socActive.forEach(h => { h.restDays = 0; });
   for (let day = 0; day < 14; day++) {
     let bowUsed = false;
     const avail = socActive.filter(h => h.restDays === 0);
     socActive.forEach(h => { if (h.restDays > 0) h.restDays = 0; });
     for (let op = 0; op < 2; op++) {
-      const hero = avail.shift();
-      if (!hero) { prob = Math.max(0, prob - lossPen); continue; }
-      hero.restDays = 1;
+      if (!avail.length) { prob = Math.max(0, prob - lossPen); continue; }
+      const t2 = others[Math.floor(Math.random() * others.length)] || TRAITS[0];
+      const opTraits = [eg.strengthTrait, t2];
+      const opHazard = Math.random() < 0.65 ? eg.hazardWeakness : others[(op + 1) % others.length];
       const brief = !rl && intel >= 3;
+      const relOp = relicWon ? (vesperaRelic ? 10 : 6) : 0;
+      const evalHero = (h) => {
+        const m = opTraits.reduce((s, t) => s + (h.traits.includes(t) ? 1 : 0), 0);
+        const cl = h.weakness === opHazard;
+        const raw = finCfg.base + h.lv * 3 + Math.min(30, m * 15) - (cl ? 25 : 0) + bsLv * 5 + diff.msnMod + (brief ? 10 : 0) + relOp;
+        return { chance: Math.max(rl ? 0 : 10, Math.min(diff.msnCap, Math.round(raw))), clashed: cl };
+      };
+      if (Math.random() < skillRate) avail.sort((a, b) => evalHero(b).chance - evalHero(a).chance);
+      const hero = avail.shift();
+      hero.restDays = 1;
       if (brief) intel -= 3;
-      const matches = (hero.traits.includes(eg.strengthTrait) ? 1 : 0) + (Math.random() < (recon30 ? 0.55 : 0.25) ? 1 : 0);
-      const clashed = hero.weakness === eg.hazardWeakness && Math.random() < (recon40 ? 0.15 : 0.65);
-      const relOp = (vesperaRelic ? 10 : 0) + (classRelics > 0 ? 6 : 0);
-      const chance = Math.max(10, Math.min(diff.msnCap, (rl ? 20 : (diffId === "hard" ? 24 : 28)) + hero.lv * 3 + matches * 15 - (clashed ? 25 : 0) + bsLv * 5 + diff.msnMod + (brief ? 10 : 0) + relOp));
+      const { chance, clashed } = evalHero(hero);
       let ok = Math.random() * 100 < chance;
       if (!ok && hasBow && !bowUsed) { bowUsed = true; ok = Math.random() * 100 < chance; }
       if (ok) prob = Math.min(maxCap, prob + winGain);
       else {
         prob = Math.max(0, prob - lossPen);
-        const cas = Math.min(100, (clashed ? 65 : 30) * diff.casMult);
+        const cas = Math.min(100, (clashed ? finCfg.casClash : finCfg.casBase) * diff.casMult);
         if (Math.random() * 100 < cas && (diffId !== "easy" || Math.random() >= 0.5)) {
           if (hasAegis && !aegisUsed) aegisUsed = true;
           else {
@@ -9654,7 +9750,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   if (!rl && prob >= 85) won = true;
   else if (!rl && prob < 25) won = false;
   else won = Math.random() * 100 < prob;
-  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, relics: classRelics + (vesperaRelic ? 1 : 0) };
+  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, relicSpawned, relics: relicWon ? 1 : 0 };
 }
 
 function runCampaignSimulation() {
@@ -13540,7 +13636,7 @@ function renderUpgradeModal() {
           <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release.</div>
+            <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — sloppy pours still spill on Real Life." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release."}</div>
           </div>
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
@@ -14140,7 +14236,7 @@ function renderSocietyModal() {
       <div class="menu-card society-card" style="border-color:var(--gold);margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
           <b style="font-size:14px;color:var(--gold);">⚔️ WEEKS 51–52 COUP FINALE — Overthrow Probability: ${S.endgame.overthrowProb}%</b>
-          <span class="badge soc">${diff.realLifeRules ? "Real Life: Always Rolls Final Dice (95% Cap)" : "85%+ = Automatic Decisive Victory!"}</span>
+          <span class="badge soc">${diff.realLifeRules ? "Real Life: Pure RNG — Always Rolls 1–100 (No Caveats)" : "85%+ = Automatic Decisive Victory!"}</span>
         </div>
         <div style="color:var(--muted);margin:4px 0 8px 0;">Assign 2 Active Petal & Thorn operatives daily. Dispatched operatives take a mandatory <b>1-Day Rest Cooldown</b> tomorrow.</div>
         <div class="menu-grid">
@@ -14369,7 +14465,7 @@ function renderCompendiumModal() {
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
-      <div class="p-muted" style="margin:3px 0 6px 0;">Rare 5-part class quests appear Weeks 22–44 for veteran Lv.6+ operatives with clean traits (max 2 per campaign). Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Ultra-rare 5-part quests (≤20% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 22–44 for clean-trait veteran Lv.6+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
       <div class="relic-vault-grid">
         ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
           const got = META.artifacts && META.artifacts[q.artifactId];
