@@ -1302,7 +1302,7 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   // Ornate carved-oak & gilded-brass Courtyard status plaque (shifted cleanly below HUD on Mobile!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
-  const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge Lv.${S.blacksmithLv}   ✦   Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`;
+  const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge: ${S.blacksmithLv > 0 ? `Lv.${S.blacksmithLv}` : "Unbuilt"}   ✦   Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`;
   const isMobLayout = !!(typeof document !== "undefined" && ((document.documentElement && document.documentElement.classList.contains("mobile-edition")) || (document.body && document.body.classList.contains("mobile-edition"))));
   const px = isMobLayout ? 18 : 10;
   const py = isMobLayout ? 56 : 10;
