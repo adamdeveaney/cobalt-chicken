@@ -1077,6 +1077,8 @@ function triggerCanvasEasterEgg(kind) {
 
 function adjustSuspicion(delta, reason = "") {
   if (!S || isFinaleMode() || S.endlessMode || S.phase === "gameover") return;
+  // Calm Level 1 intro: Regime Suspicion only begins accumulating once you expand to Taproom Level 2+!
+  if (delta > 0 && (S.taproomLv || 1) < 2) return;
   // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
   if (delta > 0 && hasRelic("wardens_ring")) {
     const halved = Math.floor(delta / 2) + ((delta % 2 === 1 && Math.random() < 0.5) ? 1 : 0);
@@ -1202,7 +1204,8 @@ function spawnPatron(forceType = null) {
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
-  if (!S.endlessMode) {
+  // Regime Soldiers & Officers only start patrolling inside the bar once you reach Taproom Level 3+!
+  if (!S.endlessMode && (S.taproomLv || 1) >= 3) {
     if (effSusp >= 7) soldierChance = 0.75;
     else if (effSusp >= 4) soldierChance = 0.45;
     else if (effSusp >= 2) soldierChance = 0.20;
@@ -2677,13 +2680,13 @@ function buyUpgrade(upgKey) {
       openStoryDispatch("society_founded");
       return;
     }
-  } else if (upgKey === "tap_brass" && S.tapTier === 1) {
+  } else if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(150);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
     addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
-  } else if (upgKey === "tap_alch" && S.tapTier === 2 && !diff.realLifeRules) {
+  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.taproomLv >= 3 && !diff.realLifeRules) {
     const cost = getUpgradePrice(1400);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 3;
@@ -3173,6 +3176,70 @@ function claimNightlyStipend(choice) {
   saveActiveRun();
 }
 
+function getDistrictInfluenceStatus(d, st) {
+  const s = st || S;
+  if (!d || !s) return "fear";
+  if (s.phase === "victory" || s.endlessMode) return "free";
+  // During Weeks 51-52 Finale, align district map state directly with live Coup Overthrow Probability!
+  if (typeof isFinaleMode === "function" && isFinaleMode(s)) {
+    const prob = (s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25;
+    const thresholds = {
+      outskirts:     { ready: 0,  stir: 0  },
+      millbrook:     { ready: 25, stir: 10 },
+      whisper_ridge: { ready: 42, stir: 22 },
+      harbor:        { ready: 58, stir: 36 },
+      garrison:      { ready: 72, stir: 52 },
+      citadel:       { ready: 85, stir: 68 }
+    };
+    const th = thresholds[d.id] || { ready: 60, stir: 35 };
+    if (prob >= th.ready) return "ready";
+    if (prob >= th.stir) return "stirring";
+    return "fear";
+  }
+  return d.statusFn ? d.statusFn(s) : "fear";
+}
+
+function getKingdomInfluenceSummary(st) {
+  const s = st || S;
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+  let readyCnt = 0, stirCnt = 0, fearCnt = 0, freeCnt = 0;
+  let mapBonus = 0;
+  districts.forEach(d => {
+    const status = getDistrictInfluenceStatus(d, s);
+    if (status === "free") freeCnt++;
+    else if (status === "ready") { readyCnt++; if (d.id !== "citadel") mapBonus += 3; }
+    else if (status === "stirring") { stirCnt++; if (d.id !== "citadel") mapBonus += 1; }
+    else fearCnt++;
+  });
+  const diff = (typeof DIFFICULTIES !== "undefined" && s && DIFFICULTIES[s.diffId]) ? DIFFICULTIES[s.diffId] : (typeof getDiff === "function" ? getDiff() : { id: "normal", realLifeRules: false });
+  let coupOdds = 0;
+  if (s && (s.phase === "victory" || s.endlessMode)) {
+    coupOdds = 100;
+  } else if (s && typeof isFinaleMode === "function" && isFinaleMode(s)) {
+    coupOdds = Math.round((s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25);
+  } else if (s) {
+    // Exact same formula used when Week 51 Coup Finale starts — Map Influence directly drives your starting Coup %!
+    const baseMap = { easy: 10, normal: 7, hard: 4, reallife: 2 };
+    let p = (baseMap[s.diffId] ?? 7) + mapBonus;
+    if (!diff.realLifeRules) {
+      const cleanZero = s.diffId === "hard" ? 8 : 10;
+      const cleanLow  = s.diffId === "hard" ? 3 : 4;
+      if ((s.suspicion || 0) === 0) p += cleanZero;
+      else if ((s.suspicion || 0) <= 4) p += cleanLow;
+    }
+    let relicStart = 0;
+    (s.legendary && s.legendary.completed ? s.legendary.completed : []).forEach(artId => {
+      relicStart += (artId === "first_cobalt_rose" ? 10 : 8);
+    });
+    if (typeof hasRelic === "function" && hasRelic("cipher_codex") && (s.intel || 0) > 0) {
+      relicStart += Math.min(10, s.intel * 2);
+    }
+    const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
+    coupOdds = Math.min(82, Math.max(0, Math.round(p + relicStart + secretBonus)));
+  }
+  return { total: districts.length, readyCnt, stirCnt, fearCnt, freeCnt, mapBonus, coupOdds };
+}
+
 function resolveWeek52Coup() {
   const diff = getDiff();
   const prob = S.endgame.overthrowProb;
@@ -3284,29 +3351,11 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      const startMap = { easy: 22, normal: 19, hard: 14, reallife: 10 };
-      let startProb = startMap[S.diffId] || 17;
-      if (!diff.realLifeRules) {
-        const cleanZero = S.diffId === "hard" ? 8 : 10;
-        const cleanLow  = S.diffId === "hard" ? 3 : 4;
-        if (S.suspicion === 0) startProb += cleanZero;
-        else if (S.suspicion <= 4) startProb += cleanLow;
-      }
-      // Legendary Relic (max 1 per campaign) + Secret Bonuses at Week 51 Coup Launch!
-      let relicStart = 0;
-      (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
-        relicStart += (artId === "first_cobalt_rose" ? 10 : 8);
-      });
-      if (hasRelic("cipher_codex") && S.intel > 0) {
-        const intelBonus = Math.min(10, S.intel * 2);
-        relicStart += intelBonus;
-        addLog(`📜 Royal Cipher Codex decoded ${S.intel} leftover Intel into +${intelBonus}% Coup Probability!`, "#92d8ff");
-      }
-      const secretBonus = Math.min(8, S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 4 : 0);
-      startProb = Math.min(82, startProb + relicStart + secretBonus);
+      const infSum = getKingdomInfluenceSummary(S);
+      const startProb = infSum.coupOdds;
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
-      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relic!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
+      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Coup Probability: ${startProb}% (${infSum.readyCnt}/${infSum.total} districts Ready to Rise → +${infSum.mapBonus}% Revolutionary Influence!).`, "#ff9ebb");
     } else if (!isFinaleMode()) {
       refreshSundayRecruits();
       generateWeeklyBoard();

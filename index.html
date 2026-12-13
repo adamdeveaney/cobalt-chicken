@@ -2798,7 +2798,7 @@ table.sim-table th {
 <div class="modal-backdrop" id="modal-map">
   <div class="modal skin-parchment map-modal">
     <h2>
-      <span>🗺️ Kingdom Rebellion Map — Province of the Cobalt Rose</span>
+      <span>🗺️ Kingdom Influence Map — Fear vs. Revolution</span>
       <button class="btn" data-action="close-modals">✕ Close</button>
     </h2>
     <div id="map-modal-body"></div>
@@ -3134,9 +3134,9 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v10: Raised live band performers squarely onto upper-middle wooden stage deck)
+// Integrated hand-mapped coordinates (v11: Enlarged courtyard horses grounded cleanly on sunlit grass paddock)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 10,
+  coordsVersion: 11,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -3242,12 +3242,12 @@ const DEFAULT_MAP_COORDS = {
       { id: "STABLE_2", x: 752, y: 312, clock: 10 }
     ],
     horseSlots: [
-      { id: "HORSE_1", x: 718, y: 274, clock: 7  },
-      { id: "HORSE_2", x: 786, y: 356, clock: 7  },
-      { id: "HORSE_3", x: 882, y: 344, clock: 7  },
-      { id: "HORSE_4", x: 634, y: 368, clock: 9  },
-      { id: "HORSE_5", x: 486, y: 352, clock: 10 },
-      { id: "HORSE_6", x: 868, y: 392, clock: 9  }
+      { id: "HORSE_1", x: 658, y: 344, clock: 4  },
+      { id: "HORSE_2", x: 786, y: 332, clock: 8  },
+      { id: "HORSE_3", x: 584, y: 350, clock: 4  },
+      { id: "HORSE_4", x: 722, y: 348, clock: 8  },
+      { id: "HORSE_5", x: 518, y: 356, clock: 4  },
+      { id: "HORSE_6", x: 842, y: 340, clock: 8  }
     ]
   },
   // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (front COUNCIL_4/5 tucked behind Sanctum_ChairBacks!)
@@ -3957,37 +3957,43 @@ const VIP_REGULARS = [
   }
 ];
 
-/* --- INTERACTIVE KINGDOM REBELLION MAP DISTRICTS --- */
+/* --- INTERACTIVE KINGDOM INFLUENCE MAP DISTRICTS (FEAR VS. REVOLUTION) --- */
 const KINGDOM_DISTRICTS = [
   {
     id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 127, y: 235,
-    desc: "Your roadside stronghold — safe haven for the Guild and Petal & Thorn.",
-    statusFn: () => "liberated"
+    desc: "The spark of the rebellion — a warm tavern front where travelers whisper freely and operatives rally.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : "ready"
   },
   {
     id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
-    desc: "Farming hamlets supplying hops & grain. Won over by building Guild presence & Taproom Lv.2+.",
-    statusFn: (s) => (s.taproomLv >= 3 || s.week >= 12) ? "liberated" : ((s.guildUnlocked || s.taproomLv >= 2) ? "contested" : "regime")
+    desc: "Farming hamlets crushed by grain levies. Guild deeds & Taproom Lv.2+ turn quiet fear into readiness to rise.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 3 || s.week >= 12) ? "ready" : ((s.guildUnlocked || s.taproomLv >= 2) ? "stirring" : "fear"))
   },
   {
     id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
-    desc: "Northern lookout posts & signal beacons. Weakened by Week 30 Recon & Stables/Forge expansion.",
-    statusFn: (s) => (s.endgame && s.endgame.recon30Done) ? "liberated" : ((s.week >= 20 || s.blacksmithLv >= 1) ? "contested" : "regime")
+    desc: "Northern hill country held in fear by patrol towers. Week 30 Recon & Forge/Stables prep the hillfolk to rise up.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon30Done) ? "ready" : ((s.week >= 20 || s.blacksmithLv >= 1 || s.stablesBuilt) ? "stirring" : "fear"))
   },
   {
     id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
-    desc: "River trade & smuggling routes. Swayed by thriving tavern cover, Stage bands & Taproom Lv.4+.",
-    statusFn: (s) => (s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "liberated" : ((s.stageBuilt || s.taproomLv >= 3) ? "contested" : "regime")
+    desc: "River piers stifled by Red Banner tolls. Thriving tavern fame, weekend bands & Taproom Lv.4+ rally the dockworkers.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "ready" : ((s.stageBuilt || s.taproomLv >= 3) ? "stirring" : "fear"))
   },
   {
     id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
-    desc: "Red Banner barracks ringing the inner walls. Infiltrated via Week 40 Capitol Recon & Lv.7+ Council.",
-    statusFn: (s) => (s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "liberated" : ((s.endgame && s.endgame.recon30Done) || s.week >= 35 ? "contested" : "regime")
+    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 40 Capitol Recon & an active Council sow silent mutiny.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "ready" : (((s.endgame && s.endgame.recon30Done) || s.week >= 35 || (s.society && s.society.active.length >= 3)) ? "stirring" : "fear"))
   },
   {
     id: "citadel", name: "Citadel of Varek", x: 536, y: 109,
-    desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
-    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "liberated" : (s.week >= 51 ? "contested" : "regime")
+    desc: "The usurper's seat of fear. Stays locked in iron control until your uprising momentum peaks in Weeks 51–52!",
+    statusFn: (s) => {
+      if (s.phase === "victory" || s.endlessMode) return "free";
+      const prob = (s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 0;
+      if (s.week >= 51 && prob >= 75) return "ready";
+      if (s.week >= 51 || (s.endgame && s.endgame.recon30Done && s.endgame.recon40Done)) return "stirring";
+      return "fear";
+    }
   }
 ];
 
@@ -7609,6 +7615,8 @@ function triggerCanvasEasterEgg(kind) {
 
 function adjustSuspicion(delta, reason = "") {
   if (!S || isFinaleMode() || S.endlessMode || S.phase === "gameover") return;
+  // Calm Level 1 intro: Regime Suspicion only begins accumulating once you expand to Taproom Level 2+!
+  if (delta > 0 && (S.taproomLv || 1) < 2) return;
   // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
   if (delta > 0 && hasRelic("wardens_ring")) {
     const halved = Math.floor(delta / 2) + ((delta % 2 === 1 && Math.random() < 0.5) ? 1 : 0);
@@ -7734,7 +7742,8 @@ function spawnPatron(forceType = null) {
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
-  if (!S.endlessMode) {
+  // Regime Soldiers & Officers only start patrolling inside the bar once you reach Taproom Level 3+!
+  if (!S.endlessMode && (S.taproomLv || 1) >= 3) {
     if (effSusp >= 7) soldierChance = 0.75;
     else if (effSusp >= 4) soldierChance = 0.45;
     else if (effSusp >= 2) soldierChance = 0.20;
@@ -9209,13 +9218,13 @@ function buyUpgrade(upgKey) {
       openStoryDispatch("society_founded");
       return;
     }
-  } else if (upgKey === "tap_brass" && S.tapTier === 1) {
+  } else if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(150);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
     addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
-  } else if (upgKey === "tap_alch" && S.tapTier === 2 && !diff.realLifeRules) {
+  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.taproomLv >= 3 && !diff.realLifeRules) {
     const cost = getUpgradePrice(1400);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 3;
@@ -9705,6 +9714,70 @@ function claimNightlyStipend(choice) {
   saveActiveRun();
 }
 
+function getDistrictInfluenceStatus(d, st) {
+  const s = st || S;
+  if (!d || !s) return "fear";
+  if (s.phase === "victory" || s.endlessMode) return "free";
+  // During Weeks 51-52 Finale, align district map state directly with live Coup Overthrow Probability!
+  if (typeof isFinaleMode === "function" && isFinaleMode(s)) {
+    const prob = (s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25;
+    const thresholds = {
+      outskirts:     { ready: 0,  stir: 0  },
+      millbrook:     { ready: 25, stir: 10 },
+      whisper_ridge: { ready: 42, stir: 22 },
+      harbor:        { ready: 58, stir: 36 },
+      garrison:      { ready: 72, stir: 52 },
+      citadel:       { ready: 85, stir: 68 }
+    };
+    const th = thresholds[d.id] || { ready: 60, stir: 35 };
+    if (prob >= th.ready) return "ready";
+    if (prob >= th.stir) return "stirring";
+    return "fear";
+  }
+  return d.statusFn ? d.statusFn(s) : "fear";
+}
+
+function getKingdomInfluenceSummary(st) {
+  const s = st || S;
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
+  let readyCnt = 0, stirCnt = 0, fearCnt = 0, freeCnt = 0;
+  let mapBonus = 0;
+  districts.forEach(d => {
+    const status = getDistrictInfluenceStatus(d, s);
+    if (status === "free") freeCnt++;
+    else if (status === "ready") { readyCnt++; if (d.id !== "citadel") mapBonus += 3; }
+    else if (status === "stirring") { stirCnt++; if (d.id !== "citadel") mapBonus += 1; }
+    else fearCnt++;
+  });
+  const diff = (typeof DIFFICULTIES !== "undefined" && s && DIFFICULTIES[s.diffId]) ? DIFFICULTIES[s.diffId] : (typeof getDiff === "function" ? getDiff() : { id: "normal", realLifeRules: false });
+  let coupOdds = 0;
+  if (s && (s.phase === "victory" || s.endlessMode)) {
+    coupOdds = 100;
+  } else if (s && typeof isFinaleMode === "function" && isFinaleMode(s)) {
+    coupOdds = Math.round((s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25);
+  } else if (s) {
+    // Exact same formula used when Week 51 Coup Finale starts — Map Influence directly drives your starting Coup %!
+    const baseMap = { easy: 10, normal: 7, hard: 4, reallife: 2 };
+    let p = (baseMap[s.diffId] ?? 7) + mapBonus;
+    if (!diff.realLifeRules) {
+      const cleanZero = s.diffId === "hard" ? 8 : 10;
+      const cleanLow  = s.diffId === "hard" ? 3 : 4;
+      if ((s.suspicion || 0) === 0) p += cleanZero;
+      else if ((s.suspicion || 0) <= 4) p += cleanLow;
+    }
+    let relicStart = 0;
+    (s.legendary && s.legendary.completed ? s.legendary.completed : []).forEach(artId => {
+      relicStart += (artId === "first_cobalt_rose" ? 10 : 8);
+    });
+    if (typeof hasRelic === "function" && hasRelic("cipher_codex") && (s.intel || 0) > 0) {
+      relicStart += Math.min(10, s.intel * 2);
+    }
+    const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
+    coupOdds = Math.min(82, Math.max(0, Math.round(p + relicStart + secretBonus)));
+  }
+  return { total: districts.length, readyCnt, stirCnt, fearCnt, freeCnt, mapBonus, coupOdds };
+}
+
 function resolveWeek52Coup() {
   const diff = getDiff();
   const prob = S.endgame.overthrowProb;
@@ -9816,29 +9889,11 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      const startMap = { easy: 22, normal: 19, hard: 14, reallife: 10 };
-      let startProb = startMap[S.diffId] || 17;
-      if (!diff.realLifeRules) {
-        const cleanZero = S.diffId === "hard" ? 8 : 10;
-        const cleanLow  = S.diffId === "hard" ? 3 : 4;
-        if (S.suspicion === 0) startProb += cleanZero;
-        else if (S.suspicion <= 4) startProb += cleanLow;
-      }
-      // Legendary Relic (max 1 per campaign) + Secret Bonuses at Week 51 Coup Launch!
-      let relicStart = 0;
-      (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
-        relicStart += (artId === "first_cobalt_rose" ? 10 : 8);
-      });
-      if (hasRelic("cipher_codex") && S.intel > 0) {
-        const intelBonus = Math.min(10, S.intel * 2);
-        relicStart += intelBonus;
-        addLog(`📜 Royal Cipher Codex decoded ${S.intel} leftover Intel into +${intelBonus}% Coup Probability!`, "#92d8ff");
-      }
-      const secretBonus = Math.min(8, S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 4 : 0);
-      startProb = Math.min(82, startProb + relicStart + secretBonus);
+      const infSum = getKingdomInfluenceSummary(S);
+      const startProb = infSum.coupOdds;
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
-      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relic!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
+      addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Coup Probability: ${startProb}% (${infSum.readyCnt}/${infSum.total} districts Ready to Rise → +${infSum.mapBonus}% Revolutionary Influence!).`, "#ff9ebb");
     } else if (!isFinaleMode()) {
       refreshSundayRecruits();
       generateWeeklyBoard();
@@ -10487,17 +10542,9 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillRect(0, 155, 960, 295);
   }
 
-  // Living Taproom Trophy Wall (subtle, hand-toned mementos positioned on stonework & balcony!)
+  // Living Taproom Trophy Wall (subtle NG+ Liberator's Cobalt Rose Pennant on Upstairs Balcony)
   if (S) {
     ctx.save();
-    // 1. Golden Tankard Plaque on Hearth Chimney Mantle (1,000g+ lifetime gold)
-    if ((S.stats && S.stats.totalGoldEarned >= 1000) || (META.achievements && META.achievements.gold_1000)) {
-      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#d9a940"; ctx.lineWidth = 1.4;
-      ctx.fillRect(114, 178, 22, 24); ctx.strokeRect(114, 178, 22, 24);
-      ctx.fillStyle = "#ffe58f"; ctx.fillRect(120, 184, 10, 11);
-      ctx.fillStyle = "#fff8d6"; ctx.fillRect(121, 183, 8, 3);
-    }
-    // 2. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
     const totalWins = META && META.victories ? Object.values(META.victories).reduce((a, b) => a + (b || 0), 0) : 0;
     const relicCount = META && META.artifacts ? Object.keys(META.artifacts).length : 0;
     if (totalWins > 0 || relicCount >= 10) {
@@ -10751,8 +10798,9 @@ function drawTaproomScene(ctx, dt) {
         ctx.fillText(isBooked ? "🎶 Band Booked" : "🎸 Book Band", sBtn.x + sBtn.w / 2, sBtn.y + 15.5);
         ctx.fillStyle = isBooked ? "#ffe184" : "#a8f2be";
         ctx.font = "bold 9px 'Bitter', Georgia, serif";
+        const shortBandName = bookedObj ? bookedObj.name.replace(/^The\s+/i, "").slice(0, 14) : "";
         const subLbl = isBooked
-          ? (bookedObj ? `Thu–Sat · ${bookedObj.name.split(" ")[0]}` : "Thu–Sat Live")
+          ? (shortBandName ? `Thu–Sat · ${shortBandName}` : "Thu–Sat Live")
           : (S.dayIdx <= 4 ? "Tap for Thu–Sat Show" : "Next Booking Sun");
         ctx.fillText(subLbl, sBtn.x + sBtn.w / 2, sBtn.y + 28.5);
         ctx.restore();
@@ -11541,11 +11589,30 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     });
   }
 
-  // Owned Warhorses in mapped stalls/paddocks (HORSE_1..6)
+  // Owned Warhorses in sunlit courtyard grass paddock (Max 2 displayed outside: active breeding pair, else top 2 highest-star!)
   const hSheet = LOADED_ASSETS.Horses;
   const hSlots = cy.horseSlots || DEFAULT_MAP_COORDS.courtyard.horseSlots;
-  S.horses.forEach((h, i) => {
-    const sl = hSlots[i % hSlots.length];
+  let displayHorses = [];
+  const activePair = (S.breedingPairs && S.breedingPairs.length > 0) ? S.breedingPairs[0] : null;
+  if (activePair) {
+    const sire = S.horses.find(h => h.id === activePair.sireId);
+    const dam  = S.horses.find(h => h.id === activePair.damId);
+    if (sire) displayHorses.push(sire);
+    if (dam)  displayHorses.push(dam);
+  }
+  if (!displayHorses.length) {
+    displayHorses = [...S.horses]
+      .sort((a, b) => (b.stars - a.stars) || ((b.gen || 1) - (a.gen || 1)))
+      .slice(0, 2);
+  } else if (displayHorses.length < 2) {
+    const extra = [...S.horses]
+      .filter(h => !displayHorses.some(d => d.id === h.id))
+      .sort((a, b) => b.stars - a.stars)[0];
+    if (extra) displayHorses.push(extra);
+  }
+  displayHorses.slice(0, 2).forEach((h, i) => {
+    const sl = hSlots[i] || { x: 658 + i * 128, y: 342 - i * 10, clock: i === 0 ? 4 : 8 };
+    const isBreed = !!(activePair && (h.id === activePair.sireId || h.id === activePair.damId));
     queue.push({
       footY: sl.y,
       draw: () => {
@@ -11559,14 +11626,27 @@ function drawCourtyardScene(ctx, dt = 0.016) {
           ctx.imageSmoothingQuality = "high";
           ctx.translate(Math.round(sl.x), Math.round(sl.y));
           if (sl.clock >= 7 && sl.clock <= 11) ctx.scale(-1, 1);
-          ctx.fillStyle = "rgba(0,0,0,0.4)";
-          ctx.beginPath(); ctx.ellipse(0, -2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.drawImage(hSheet, col * sw + 2, row * sh + 2, sw - 4, sh - 4, -34, -64, 68, 68);
+          ctx.fillStyle = "rgba(0,0,0,0.42)";
+          ctx.beginPath(); ctx.ellipse(0, -3, 33, 9, 0, 0, Math.PI * 2); ctx.fill();
+          // 1.53x upscaled majestic warhorse (104x104) grounded squarely on courtyard grass!
+          ctx.drawImage(hSheet, col * sw + 2, row * sh + 2, sw - 4, sh - 4, -52, -98, 104, 104);
           ctx.restore();
         }
-        ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+        const tag = `${isBreed ? "💕 " : ""}${h.name} ${h.stars.toFixed(1)}★`;
+        ctx.save();
+        ctx.font = "bold 10.5px Bitter, Georgia, serif";
+        const tw = Math.ceil(ctx.measureText(tag).width) + 12;
+        ctx.fillStyle = "rgba(18, 10, 5, 0.80)";
+        ctx.strokeStyle = h.stars >= 4.0 ? "#f3c852" : "rgba(212, 166, 68, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(Math.round(sl.x - tw / 2), Math.round(sl.y + 3), tw, 15, 4);
+        else ctx.rect(Math.round(sl.x - tw / 2), Math.round(sl.y + 3), tw, 15);
+        ctx.fill(); ctx.stroke();
+        ctx.textAlign = "center";
         ctx.fillStyle = h.stars >= 4.0 ? "#ffe58f" : "#f4eadc";
-        ctx.fillText(`${h.name} ${h.stars.toFixed(1)}★`, sl.x, sl.y + 13);
+        ctx.fillText(tag, sl.x, sl.y + 13.5);
+        ctx.restore();
       }
     });
   });
@@ -12951,19 +13031,22 @@ function renderKingdomMapCanvas(ctx, selectedId, overrideStatuses = null) {
     ctx.setLineDash([]);
   }
 
-  // Draw all 6 District Wax-Seal Medallions colored by live rebellion control directly over the 6 hand-inked landmarks!
+  // Draw all 6 District Wax-Seal Medallions colored by live Influence (Regime Fear vs. Ready to Rise)!
   const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
   districts.forEach(d => {
-    const status = (overrideStatuses && overrideStatuses[d.id])
+    const rawStatus = (overrideStatuses && overrideStatuses[d.id])
       ? overrideStatuses[d.id]
-      : (st.endlessMode ? "liberated" : (d.statusFn ? d.statusFn(st) : "regime"));
+      : (typeof getDistrictInfluenceStatus === "function" ? getDistrictInfluenceStatus(d, st) : (d.statusFn ? d.statusFn(st) : "fear"));
+    // Support both new ("ready"/"stirring"/"fear"/"free") and legacy ("liberated"/"contested"/"regime") override tokens
+    const status = rawStatus === "liberated" ? "free" : (rawStatus === "contested" ? "stirring" : (rawStatus === "regime" ? "fear" : rawStatus));
     const isSel = selectedId === d.id;
-    const fillCol = status === "liberated" ? "#1e4fa3" : (status === "contested" ? "#c27416" : "#961b24");
-    const rimCol  = isSel ? "#fff6b8" : (status === "liberated" ? "#f5d064" : (status === "contested" ? "#ffe099" : "#ff9494"));
-    const glyph   = status === "liberated" ? "✦" : (status === "contested" ? "⚔" : "⚑");
+    const isRev = status === "ready" || status === "free";
+    const fillCol = isRev ? "#1e4fa3" : (status === "stirring" ? "#c27416" : "#961b24");
+    const rimCol  = isSel ? "#fff6b8" : (isRev ? "#f5d064" : (status === "stirring" ? "#ffe099" : "#ff9494"));
+    const glyph   = status === "free" ? "👑" : (status === "ready" ? "✦" : (status === "stirring" ? "🔥" : "⚑"));
 
-    if (isSel || d.id === "outskirts" || (overrideStatuses && status === "liberated")) {
-      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.34)" : "rgba(243, 200, 82, 0.32)";
+    if (isSel || d.id === "outskirts" || (overrideStatuses && isRev)) {
+      ctx.fillStyle = isRev ? "rgba(62, 134, 245, 0.34)" : "rgba(243, 200, 82, 0.32)";
       ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 23 : 20, 0, Math.PI * 2); ctx.fill();
     }
     // Subtle drop shadow + stamped wax-seal pin
@@ -13948,7 +14031,7 @@ function renderHUD(force = false) {
   const intelPill = document.getElementById("hud-intel-pill");
   if (intelPill) intelPill.style.display = (S.guildUnlocked || S.intel > 0) ? "inline-flex" : "none";
 
-  const showSusp = !finMode && !S.endlessMode && (S.seenRegimePatrol || S.suspicion > 0 || S.week >= 2);
+  const showSusp = !finMode && !S.endlessMode && ((S.taproomLv || 1) >= 2 || S.suspicion > 0);
   if (finMode) {
     if (suspWrap) suspWrap.style.display = "none";
     if (ovPill) ovPill.style.display = "inline-flex";
@@ -14451,7 +14534,7 @@ function renderUpgradeModal() {
         <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>
       </div>`);
   }
-  if (S.tapTier === 1) {
+  if (S.tapTier === 1 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(150);
     cards.push(`
       <div class="menu-card">
@@ -14464,7 +14547,7 @@ function renderUpgradeModal() {
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
       </div>`);
-  } else if (S.tapTier === 2 && !rl) {
+  } else if (S.tapTier === 2 && S.taproomLv >= 3 && !rl) {
     const cost = getUpgradePrice(1400);
     cards.push(`
       <div class="menu-card">
@@ -15242,25 +15325,37 @@ function renderKingdomMapModal(selId) {
   const body = document.getElementById("map-modal-body");
   if (!body || !S) return;
   const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
-  let libCnt = 0, conCnt = 0;
-  districts.forEach(d => {
-    const st = d.statusFn ? d.statusFn(S) : "regime";
-    if (st === "liberated") libCnt++;
-    else if (st === "contested") conCnt++;
-  });
-  const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
-  const selStatus = sel && sel.statusFn ? sel.statusFn(S) : "regime";
-  const statusLabel = selStatus === "liberated"
-    ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">🌹 LIBERATED / ALLIED</span>`
-    : (selStatus === "contested"
-      ? `<span class="badge" style="background:#8f500e;color:#fff0bd;border-color:#f3c852;">⚔️ CONTESTED</span>`
-      : `<span class="badge" style="background:#7a161c;color:#ffc4c4;border-color:#ff7878;">🚩 REGIME OCCUPIED</span>`);
+  const inf = (typeof getKingdomInfluenceSummary === "function")
+    ? getKingdomInfluenceSummary(S)
+    : { total: districts.length, readyCnt: 1, stirCnt: 0, fearCnt: 5, freeCnt: 0, mapBonus: 3, coupOdds: 20 };
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode(S) : (S.week >= 51 && !S.endlessMode);
 
-  const pct = Math.round(((libCnt + conCnt * 0.45) / Math.max(1, districts.length)) * 100);
+  const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
+  const selStatus = sel && typeof getDistrictInfluenceStatus === "function" ? getDistrictInfluenceStatus(sel, S) : "fear";
+  const statusLabel = selStatus === "free"
+    ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">👑 FREE PROVINCE</span>`
+    : (selStatus === "ready"
+      ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">🌹 READY TO RISE</span>`
+      : (selStatus === "stirring"
+        ? `<span class="badge" style="background:#8f500e;color:#fff0bd;border-color:#f3c852;">🔥 RESTLESS WHISPERS</span>`
+        : `<span class="badge" style="background:#7a161c;color:#ffc4c4;border-color:#ff7878;">🚩 REGIME FEAR</span>`));
+
+  const oddsLabel = S.endlessMode
+    ? `<b style="color:#1b6b36;">👑 Realm Freed (100%)</b>`
+    : (finMode
+      ? `<b style="color:#8b1e28;">⚔️ Live Coup Odds: ${inf.coupOdds}%</b>`
+      : `<b style="color:#1c4791;">🌹 Projected Wk 51 Coup Odds: ${inf.coupOdds}%</b> <span style="color:#5c3a1a;">(+${inf.mapBonus}% from Map)</span>`);
+  const summaryCounts = S.endlessMode
+    ? `<b>${inf.total}/${inf.total} Provinces Free</b>`
+    : `<b>${inf.readyCnt}/${inf.total} Ready to Rise</b> · ${inf.stirCnt} Stirring · ${inf.fearCnt} In Fear`;
+
   body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">
-      <span><b>Rebellion Reach:</b> ${libCnt}/${districts.length} Allied · ${conCnt} Contested (${pct}%)</span>
-      <span style="font-size:11px;color:#5c3a1a;">🌹 Allied · ⚔️ Contested · 🚩 Regime — Click any district</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;">
+      <span>${summaryCounts}</span>
+      <span>${oddsLabel}</span>
+    </div>
+    <div style="font-size:10.5px;color:#5c3a1a;text-align:center;margin-bottom:6px;">
+      🌹 Ready to Rise (+3% Coup) · 🔥 Restless Whispers (+1% Coup) · 🚩 Regime Fear — Tap any province
     </div>
     <canvas id="kingdom-map-canvas" width="620" height="340"></canvas>
     ${sel ? `

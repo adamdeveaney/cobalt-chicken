@@ -681,37 +681,43 @@ const VIP_REGULARS = [
   }
 ];
 
-/* --- INTERACTIVE KINGDOM REBELLION MAP DISTRICTS --- */
+/* --- INTERACTIVE KINGDOM INFLUENCE MAP DISTRICTS (FEAR VS. REVOLUTION) --- */
 const KINGDOM_DISTRICTS = [
   {
     id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 127, y: 235,
-    desc: "Your roadside stronghold — safe haven for the Guild and Petal & Thorn.",
-    statusFn: () => "liberated"
+    desc: "The spark of the rebellion — a warm tavern front where travelers whisper freely and operatives rally.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : "ready"
   },
   {
     id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
-    desc: "Farming hamlets supplying hops & grain. Won over by building Guild presence & Taproom Lv.2+.",
-    statusFn: (s) => (s.taproomLv >= 3 || s.week >= 12) ? "liberated" : ((s.guildUnlocked || s.taproomLv >= 2) ? "contested" : "regime")
+    desc: "Farming hamlets crushed by grain levies. Guild deeds & Taproom Lv.2+ turn quiet fear into readiness to rise.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 3 || s.week >= 12) ? "ready" : ((s.guildUnlocked || s.taproomLv >= 2) ? "stirring" : "fear"))
   },
   {
     id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
-    desc: "Northern lookout posts & signal beacons. Weakened by Week 30 Recon & Stables/Forge expansion.",
-    statusFn: (s) => (s.endgame && s.endgame.recon30Done) ? "liberated" : ((s.week >= 20 || s.blacksmithLv >= 1) ? "contested" : "regime")
+    desc: "Northern hill country held in fear by patrol towers. Week 30 Recon & Forge/Stables prep the hillfolk to rise up.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon30Done) ? "ready" : ((s.week >= 20 || s.blacksmithLv >= 1 || s.stablesBuilt) ? "stirring" : "fear"))
   },
   {
     id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
-    desc: "River trade & smuggling routes. Swayed by thriving tavern cover, Stage bands & Taproom Lv.4+.",
-    statusFn: (s) => (s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "liberated" : ((s.stageBuilt || s.taproomLv >= 3) ? "contested" : "regime")
+    desc: "River piers stifled by Red Banner tolls. Thriving tavern fame, weekend bands & Taproom Lv.4+ rally the dockworkers.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "ready" : ((s.stageBuilt || s.taproomLv >= 3) ? "stirring" : "fear"))
   },
   {
     id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
-    desc: "Red Banner barracks ringing the inner walls. Infiltrated via Week 40 Capitol Recon & Lv.7+ Council.",
-    statusFn: (s) => (s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "liberated" : ((s.endgame && s.endgame.recon30Done) || s.week >= 35 ? "contested" : "regime")
+    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 40 Capitol Recon & an active Council sow silent mutiny.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "ready" : (((s.endgame && s.endgame.recon30Done) || s.week >= 35 || (s.society && s.society.active.length >= 3)) ? "stirring" : "fear"))
   },
   {
     id: "citadel", name: "Citadel of Varek", x: 536, y: 109,
-    desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
-    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "liberated" : (s.week >= 51 ? "contested" : "regime")
+    desc: "The usurper's seat of fear. Stays locked in iron control until your uprising momentum peaks in Weeks 51–52!",
+    statusFn: (s) => {
+      if (s.phase === "victory" || s.endlessMode) return "free";
+      const prob = (s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 0;
+      if (s.week >= 51 && prob >= 75) return "ready";
+      if (s.week >= 51 || (s.endgame && s.endgame.recon30Done && s.endgame.recon40Done)) return "stirring";
+      return "fear";
+    }
   }
 ];
 

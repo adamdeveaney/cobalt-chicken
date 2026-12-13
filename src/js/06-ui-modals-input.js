@@ -946,7 +946,7 @@ function renderHUD(force = false) {
   const intelPill = document.getElementById("hud-intel-pill");
   if (intelPill) intelPill.style.display = (S.guildUnlocked || S.intel > 0) ? "inline-flex" : "none";
 
-  const showSusp = !finMode && !S.endlessMode && (S.seenRegimePatrol || S.suspicion > 0 || S.week >= 2);
+  const showSusp = !finMode && !S.endlessMode && ((S.taproomLv || 1) >= 2 || S.suspicion > 0);
   if (finMode) {
     if (suspWrap) suspWrap.style.display = "none";
     if (ovPill) ovPill.style.display = "inline-flex";
@@ -1449,7 +1449,7 @@ function renderUpgradeModal() {
         <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>
       </div>`);
   }
-  if (S.tapTier === 1) {
+  if (S.tapTier === 1 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(150);
     cards.push(`
       <div class="menu-card">
@@ -1462,7 +1462,7 @@ function renderUpgradeModal() {
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
       </div>`);
-  } else if (S.tapTier === 2 && !rl) {
+  } else if (S.tapTier === 2 && S.taproomLv >= 3 && !rl) {
     const cost = getUpgradePrice(1400);
     cards.push(`
       <div class="menu-card">
@@ -2240,25 +2240,37 @@ function renderKingdomMapModal(selId) {
   const body = document.getElementById("map-modal-body");
   if (!body || !S) return;
   const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
-  let libCnt = 0, conCnt = 0;
-  districts.forEach(d => {
-    const st = d.statusFn ? d.statusFn(S) : "regime";
-    if (st === "liberated") libCnt++;
-    else if (st === "contested") conCnt++;
-  });
-  const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
-  const selStatus = sel && sel.statusFn ? sel.statusFn(S) : "regime";
-  const statusLabel = selStatus === "liberated"
-    ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">🌹 LIBERATED / ALLIED</span>`
-    : (selStatus === "contested"
-      ? `<span class="badge" style="background:#8f500e;color:#fff0bd;border-color:#f3c852;">⚔️ CONTESTED</span>`
-      : `<span class="badge" style="background:#7a161c;color:#ffc4c4;border-color:#ff7878;">🚩 REGIME OCCUPIED</span>`);
+  const inf = (typeof getKingdomInfluenceSummary === "function")
+    ? getKingdomInfluenceSummary(S)
+    : { total: districts.length, readyCnt: 1, stirCnt: 0, fearCnt: 5, freeCnt: 0, mapBonus: 3, coupOdds: 20 };
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode(S) : (S.week >= 51 && !S.endlessMode);
 
-  const pct = Math.round(((libCnt + conCnt * 0.45) / Math.max(1, districts.length)) * 100);
+  const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
+  const selStatus = sel && typeof getDistrictInfluenceStatus === "function" ? getDistrictInfluenceStatus(sel, S) : "fear";
+  const statusLabel = selStatus === "free"
+    ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">👑 FREE PROVINCE</span>`
+    : (selStatus === "ready"
+      ? `<span class="badge" style="background:#1c4791;color:#ffe89e;border-color:#f3c852;">🌹 READY TO RISE</span>`
+      : (selStatus === "stirring"
+        ? `<span class="badge" style="background:#8f500e;color:#fff0bd;border-color:#f3c852;">🔥 RESTLESS WHISPERS</span>`
+        : `<span class="badge" style="background:#7a161c;color:#ffc4c4;border-color:#ff7878;">🚩 REGIME FEAR</span>`));
+
+  const oddsLabel = S.endlessMode
+    ? `<b style="color:#1b6b36;">👑 Realm Freed (100%)</b>`
+    : (finMode
+      ? `<b style="color:#8b1e28;">⚔️ Live Coup Odds: ${inf.coupOdds}%</b>`
+      : `<b style="color:#1c4791;">🌹 Projected Wk 51 Coup Odds: ${inf.coupOdds}%</b> <span style="color:#5c3a1a;">(+${inf.mapBonus}% from Map)</span>`);
+  const summaryCounts = S.endlessMode
+    ? `<b>${inf.total}/${inf.total} Provinces Free</b>`
+    : `<b>${inf.readyCnt}/${inf.total} Ready to Rise</b> · ${inf.stirCnt} Stirring · ${inf.fearCnt} In Fear`;
+
   body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">
-      <span><b>Rebellion Reach:</b> ${libCnt}/${districts.length} Allied · ${conCnt} Contested (${pct}%)</span>
-      <span style="font-size:11px;color:#5c3a1a;">🌹 Allied · ⚔️ Contested · 🚩 Regime — Click any district</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;">
+      <span>${summaryCounts}</span>
+      <span>${oddsLabel}</span>
+    </div>
+    <div style="font-size:10.5px;color:#5c3a1a;text-align:center;margin-bottom:6px;">
+      🌹 Ready to Rise (+3% Coup) · 🔥 Restless Whispers (+1% Coup) · 🚩 Regime Fear — Tap any province
     </div>
     <canvas id="kingdom-map-canvas" width="620" height="340"></canvas>
     ${sel ? `

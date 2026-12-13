@@ -282,17 +282,9 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillRect(0, 155, 960, 295);
   }
 
-  // Living Taproom Trophy Wall (subtle, hand-toned mementos positioned on stonework & balcony!)
+  // Living Taproom Trophy Wall (subtle NG+ Liberator's Cobalt Rose Pennant on Upstairs Balcony)
   if (S) {
     ctx.save();
-    // 1. Golden Tankard Plaque on Hearth Chimney Mantle (1,000g+ lifetime gold)
-    if ((S.stats && S.stats.totalGoldEarned >= 1000) || (META.achievements && META.achievements.gold_1000)) {
-      ctx.fillStyle = "#3a1f0e"; ctx.strokeStyle = "#d9a940"; ctx.lineWidth = 1.4;
-      ctx.fillRect(114, 178, 22, 24); ctx.strokeRect(114, 178, 22, 24);
-      ctx.fillStyle = "#ffe58f"; ctx.fillRect(120, 184, 10, 11);
-      ctx.fillStyle = "#fff8d6"; ctx.fillRect(121, 183, 8, 3);
-    }
-    // 2. Permanent NG+ Liberator's Cobalt Rose Pennant hanging from Upstairs Balcony!
     const totalWins = META && META.victories ? Object.values(META.victories).reduce((a, b) => a + (b || 0), 0) : 0;
     const relicCount = META && META.artifacts ? Object.keys(META.artifacts).length : 0;
     if (totalWins > 0 || relicCount >= 10) {
@@ -546,8 +538,9 @@ function drawTaproomScene(ctx, dt) {
         ctx.fillText(isBooked ? "🎶 Band Booked" : "🎸 Book Band", sBtn.x + sBtn.w / 2, sBtn.y + 15.5);
         ctx.fillStyle = isBooked ? "#ffe184" : "#a8f2be";
         ctx.font = "bold 9px 'Bitter', Georgia, serif";
+        const shortBandName = bookedObj ? bookedObj.name.replace(/^The\s+/i, "").slice(0, 14) : "";
         const subLbl = isBooked
-          ? (bookedObj ? `Thu–Sat · ${bookedObj.name.split(" ")[0]}` : "Thu–Sat Live")
+          ? (shortBandName ? `Thu–Sat · ${shortBandName}` : "Thu–Sat Live")
           : (S.dayIdx <= 4 ? "Tap for Thu–Sat Show" : "Next Booking Sun");
         ctx.fillText(subLbl, sBtn.x + sBtn.w / 2, sBtn.y + 28.5);
         ctx.restore();
@@ -1336,11 +1329,30 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     });
   }
 
-  // Owned Warhorses in mapped stalls/paddocks (HORSE_1..6)
+  // Owned Warhorses in sunlit courtyard grass paddock (Max 2 displayed outside: active breeding pair, else top 2 highest-star!)
   const hSheet = LOADED_ASSETS.Horses;
   const hSlots = cy.horseSlots || DEFAULT_MAP_COORDS.courtyard.horseSlots;
-  S.horses.forEach((h, i) => {
-    const sl = hSlots[i % hSlots.length];
+  let displayHorses = [];
+  const activePair = (S.breedingPairs && S.breedingPairs.length > 0) ? S.breedingPairs[0] : null;
+  if (activePair) {
+    const sire = S.horses.find(h => h.id === activePair.sireId);
+    const dam  = S.horses.find(h => h.id === activePair.damId);
+    if (sire) displayHorses.push(sire);
+    if (dam)  displayHorses.push(dam);
+  }
+  if (!displayHorses.length) {
+    displayHorses = [...S.horses]
+      .sort((a, b) => (b.stars - a.stars) || ((b.gen || 1) - (a.gen || 1)))
+      .slice(0, 2);
+  } else if (displayHorses.length < 2) {
+    const extra = [...S.horses]
+      .filter(h => !displayHorses.some(d => d.id === h.id))
+      .sort((a, b) => b.stars - a.stars)[0];
+    if (extra) displayHorses.push(extra);
+  }
+  displayHorses.slice(0, 2).forEach((h, i) => {
+    const sl = hSlots[i] || { x: 658 + i * 128, y: 342 - i * 10, clock: i === 0 ? 4 : 8 };
+    const isBreed = !!(activePair && (h.id === activePair.sireId || h.id === activePair.damId));
     queue.push({
       footY: sl.y,
       draw: () => {
@@ -1354,14 +1366,27 @@ function drawCourtyardScene(ctx, dt = 0.016) {
           ctx.imageSmoothingQuality = "high";
           ctx.translate(Math.round(sl.x), Math.round(sl.y));
           if (sl.clock >= 7 && sl.clock <= 11) ctx.scale(-1, 1);
-          ctx.fillStyle = "rgba(0,0,0,0.4)";
-          ctx.beginPath(); ctx.ellipse(0, -2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.drawImage(hSheet, col * sw + 2, row * sh + 2, sw - 4, sh - 4, -34, -64, 68, 68);
+          ctx.fillStyle = "rgba(0,0,0,0.42)";
+          ctx.beginPath(); ctx.ellipse(0, -3, 33, 9, 0, 0, Math.PI * 2); ctx.fill();
+          // 1.53x upscaled majestic warhorse (104x104) grounded squarely on courtyard grass!
+          ctx.drawImage(hSheet, col * sw + 2, row * sh + 2, sw - 4, sh - 4, -52, -98, 104, 104);
           ctx.restore();
         }
-        ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+        const tag = `${isBreed ? "💕 " : ""}${h.name} ${h.stars.toFixed(1)}★`;
+        ctx.save();
+        ctx.font = "bold 10.5px Bitter, Georgia, serif";
+        const tw = Math.ceil(ctx.measureText(tag).width) + 12;
+        ctx.fillStyle = "rgba(18, 10, 5, 0.80)";
+        ctx.strokeStyle = h.stars >= 4.0 ? "#f3c852" : "rgba(212, 166, 68, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(Math.round(sl.x - tw / 2), Math.round(sl.y + 3), tw, 15, 4);
+        else ctx.rect(Math.round(sl.x - tw / 2), Math.round(sl.y + 3), tw, 15);
+        ctx.fill(); ctx.stroke();
+        ctx.textAlign = "center";
         ctx.fillStyle = h.stars >= 4.0 ? "#ffe58f" : "#f4eadc";
-        ctx.fillText(`${h.name} ${h.stars.toFixed(1)}★`, sl.x, sl.y + 13);
+        ctx.fillText(tag, sl.x, sl.y + 13.5);
+        ctx.restore();
       }
     });
   });
@@ -2746,19 +2771,22 @@ function renderKingdomMapCanvas(ctx, selectedId, overrideStatuses = null) {
     ctx.setLineDash([]);
   }
 
-  // Draw all 6 District Wax-Seal Medallions colored by live rebellion control directly over the 6 hand-inked landmarks!
+  // Draw all 6 District Wax-Seal Medallions colored by live Influence (Regime Fear vs. Ready to Rise)!
   const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
   districts.forEach(d => {
-    const status = (overrideStatuses && overrideStatuses[d.id])
+    const rawStatus = (overrideStatuses && overrideStatuses[d.id])
       ? overrideStatuses[d.id]
-      : (st.endlessMode ? "liberated" : (d.statusFn ? d.statusFn(st) : "regime"));
+      : (typeof getDistrictInfluenceStatus === "function" ? getDistrictInfluenceStatus(d, st) : (d.statusFn ? d.statusFn(st) : "fear"));
+    // Support both new ("ready"/"stirring"/"fear"/"free") and legacy ("liberated"/"contested"/"regime") override tokens
+    const status = rawStatus === "liberated" ? "free" : (rawStatus === "contested" ? "stirring" : (rawStatus === "regime" ? "fear" : rawStatus));
     const isSel = selectedId === d.id;
-    const fillCol = status === "liberated" ? "#1e4fa3" : (status === "contested" ? "#c27416" : "#961b24");
-    const rimCol  = isSel ? "#fff6b8" : (status === "liberated" ? "#f5d064" : (status === "contested" ? "#ffe099" : "#ff9494"));
-    const glyph   = status === "liberated" ? "✦" : (status === "contested" ? "⚔" : "⚑");
+    const isRev = status === "ready" || status === "free";
+    const fillCol = isRev ? "#1e4fa3" : (status === "stirring" ? "#c27416" : "#961b24");
+    const rimCol  = isSel ? "#fff6b8" : (isRev ? "#f5d064" : (status === "stirring" ? "#ffe099" : "#ff9494"));
+    const glyph   = status === "free" ? "👑" : (status === "ready" ? "✦" : (status === "stirring" ? "🔥" : "⚑"));
 
-    if (isSel || d.id === "outskirts" || (overrideStatuses && status === "liberated")) {
-      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.34)" : "rgba(243, 200, 82, 0.32)";
+    if (isSel || d.id === "outskirts" || (overrideStatuses && isRev)) {
+      ctx.fillStyle = isRev ? "rgba(62, 134, 245, 0.34)" : "rgba(243, 200, 82, 0.32)";
       ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 23 : 20, 0, Math.PI * 2); ctx.fill();
     }
     // Subtle drop shadow + stamped wax-seal pin

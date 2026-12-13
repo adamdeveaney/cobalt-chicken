@@ -313,9 +313,9 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v10: Raised live band performers squarely onto upper-middle wooden stage deck)
+// Integrated hand-mapped coordinates (v11: Enlarged courtyard horses grounded cleanly on sunlit grass paddock)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 10,
+  coordsVersion: 11,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -421,12 +421,12 @@ const DEFAULT_MAP_COORDS = {
       { id: "STABLE_2", x: 752, y: 312, clock: 10 }
     ],
     horseSlots: [
-      { id: "HORSE_1", x: 718, y: 274, clock: 7  },
-      { id: "HORSE_2", x: 786, y: 356, clock: 7  },
-      { id: "HORSE_3", x: 882, y: 344, clock: 7  },
-      { id: "HORSE_4", x: 634, y: 368, clock: 9  },
-      { id: "HORSE_5", x: 486, y: 352, clock: 10 },
-      { id: "HORSE_6", x: 868, y: 392, clock: 9  }
+      { id: "HORSE_1", x: 658, y: 344, clock: 4  },
+      { id: "HORSE_2", x: 786, y: 332, clock: 8  },
+      { id: "HORSE_3", x: 584, y: 350, clock: 4  },
+      { id: "HORSE_4", x: 722, y: 348, clock: 8  },
+      { id: "HORSE_5", x: 518, y: 356, clock: 4  },
+      { id: "HORSE_6", x: 842, y: 340, clock: 8  }
     ]
   },
   // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (front COUNCIL_4/5 tucked behind Sanctum_ChairBacks!)
