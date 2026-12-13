@@ -899,7 +899,7 @@ function renderHUD(force = false) {
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.horses.length,
     S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}` : "",
-    holdState.latched
+    holdState.latched, holdState.priorityPatronId || ""
   ].join("|");
   if (!force && hash === lastHudHash) return;
   lastHudHash = hash;
@@ -1079,7 +1079,9 @@ function renderHUD(force = false) {
     } else if (S.phase === "service") {
       if (nextP) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
-        stTxt.innerHTML = `<b>Waiting (${S.patrons.filter(p => p.state === "waiting").length}):</b> Wants <b>${nextP.isSwill ? "House Swill" : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
+        const prioTag = (holdState.priorityPatronId === nextP.id) ? ' <span style="color:#7be0ff;">[🎯 NEXT]</span>' : "";
+        const vipTag = nextP.vipId ? ` <span style="color:#ffe57a;">[${nextP.roleLabel}]</span>` : "";
+        stTxt.innerHTML = `<b>Waiting (${S.patrons.filter(p => p.state === "waiting").length}):</b> Wants <b>${nextP.isSwill ? "House Swill" : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
       } else {
         stTxt.innerHTML = `<b>Tavern Open:</b> Listening for footsteps along the trade road...`;
       }
@@ -2847,7 +2849,15 @@ function bindAllEvents() {
         }
         if (hit && hit.kind === "patron" && hit.data.state === "waiting") {
           inspectedEntity = hit; renderInspectCard();
-          beginHoldServe(hit.id);
+          beginHoldServe(hit.id, true);
+          return;
+        }
+        if (hit && hit.kind === "patron" && hit.data.state === "entering") {
+          inspectedEntity = hit; renderInspectCard();
+          holdState.priorityPatronId = hit.id;
+          SoundEngine.playSFX("ui_click");
+          addFloatText(hit.data.x, hit.data.y - 84, "🎯 Queued First!", "#7be0ff");
+          renderHUD(true);
           return;
         }
         if (hit && (hit.kind === "hero" || hit.kind === "society")) {

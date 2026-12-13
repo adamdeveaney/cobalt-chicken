@@ -17,6 +17,8 @@ const holdState = {
   active: false,
   latched: false,
   targetPatronId: null,
+  priorityPatronId: null,
+  startedFromCanvas: false,
   pct: 0,
   dir: 1,
   tickAccum: 0
@@ -1201,6 +1203,8 @@ function startServiceShift() {
   manualPaused = false;
   holdState.active = false;
   holdState.latched = false;
+  holdState.priorityPatronId = null;
+  holdState.startedFromCanvas = false;
   addLog(`Doors opened at 8:00 AM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
   const bandObj = (isWeekendBandActive() && S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
   window._shiftBannerText = `☀️ Week ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}${bandObj ? ` — 🎸 ${bandObj.name} Live!` : " — Doors Open!"}`;
@@ -1213,6 +1217,14 @@ function getNextWaitingPatron() {
   if (!S) return null;
   const waiting = S.patrons.filter(p => p.state === "waiting");
   if (!waiting.length) return null;
+  if (holdState.priorityPatronId) {
+    const prio = waiting.find(p => p.id === holdState.priorityPatronId);
+    if (prio) return prio;
+    // Clear priority only if that patron is no longer entering or waiting
+    if (!S.patrons.some(p => p.id === holdState.priorityPatronId && p.state === "entering")) {
+      holdState.priorityPatronId = null;
+    }
+  }
   waiting.sort((a, b) => {
     const ra = (a.patience / a.maxPatience) - (a.isSoldier && a.patience < 6 ? 0.25 : 0);
     const rb = (b.patience / b.maxPatience) - (b.isSoldier && b.patience < 6 ? 0.25 : 0);
@@ -1234,7 +1246,7 @@ function getPourZones() {
   };
 }
 
-function beginHoldServe(targetPatronId = null) {
+function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   if (!S || S.phase !== "service" || isSimulationPaused()) return;
   const target = targetPatronId
     ? S.patrons.find(p => p.id === targetPatronId && p.state === "waiting")
@@ -1244,6 +1256,7 @@ function beginHoldServe(targetPatronId = null) {
     if (S.patrons.some(p => p.state === "entering")) {
       holdState.latched = true;
       holdState.active = false;
+      holdState.startedFromCanvas = false;
       const st = document.getElementById("serve-status-text");
       if (st) st.innerHTML = `<b style="color:var(--gold);">Tap Ready:</b> Holding latch — will begin pouring the instant your guest sits!`;
     }
@@ -1253,6 +1266,7 @@ function beginHoldServe(targetPatronId = null) {
   holdState.latched = false;
   holdState.active = true;
   holdState.targetPatronId = target.id;
+  holdState.startedFromCanvas = !!fromCanvas;
   holdState.pct = 0;
   holdState.dir = 1;
   holdState.tickAccum = 0;
@@ -1264,6 +1278,7 @@ function beginHoldServe(targetPatronId = null) {
 
   if (S.tapTier === 3 && !getDiff().realLifeRules) {
     holdState.pct = 76;
+    holdState.startedFromCanvas = false;
     releaseHoldServe();
   }
 }
@@ -1272,15 +1287,29 @@ function releaseHoldServe() {
   holdState.latched = false;
   if (!holdState.active) return;
   const pct = holdState.pct;
+  const fromCanvas = holdState.startedFromCanvas;
   holdState.active = false;
+  holdState.startedFromCanvas = false;
   barkeepAnim.pose = "idle";
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x || 536;
   barkeepAnim.clock = MAP_COORDS.barkeepHome.clock || 6;
 
   if (!S || S.phase !== "service") return;
-  const patron = S.patrons.find(p => p.id === holdState.targetPatronId && p.state === "waiting") || getNextWaitingPatron();
+  const targetId = holdState.targetPatronId;
+  const patron = S.patrons.find(p => p.id === targetId && p.state === "waiting") || getNextWaitingPatron();
   holdState.targetPatronId = null;
   if (!patron) return;
+
+  // Quick-click (<16% fill) directly on a patron locks them as Priority Serve First without spilling a Sloppy drink!
+  if (fromCanvas && pct < 16 && !(S.tapTier === 3 && !getDiff().realLifeRules)) {
+    holdState.priorityPatronId = patron.id;
+    SoundEngine.playSFX("ui_click");
+    addFloatText(patron.x, patron.y - 84, "🎯 Serve First!", "#7be0ff");
+    if (typeof renderHUD === "function") renderHUD(true);
+    return;
+  }
+
+  if (holdState.priorityPatronId === patron.id) holdState.priorityPatronId = null;
 
   const zones = getPourZones();
   let quality = "sloppy";

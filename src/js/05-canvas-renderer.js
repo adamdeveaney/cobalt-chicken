@@ -573,8 +573,8 @@ function drawTaproomScene(ctx, dt) {
     });
   });
 
-  // Identify whichever waiting patron SPACE / Hold-to-Serve will target next for the glowing reticle!
-  const nextAutoTarget = (typeof pickNextWaitingPatron === "function") ? pickNextWaitingPatron() : null;
+  // Identify whichever waiting patron SPACE / Hold-to-Serve will target next for the single unified reticle!
+  const nextAutoTarget = (typeof getNextWaitingPatron === "function") ? getNextWaitingPatron() : null;
   const activeTargetId = holdState.active ? holdState.targetPatronId : (nextAutoTarget ? nextAutoTarget.id : null);
 
   // Walking & Seated Patrons (seamless swap into seated/drinking sprites on stools & chairs!)
@@ -586,36 +586,62 @@ function drawTaproomScene(ctx, dt) {
       : (SPRITE_RENDER_CFG.stoolHipOffset ?? SPRITE_RENDER_CFG.hipOffset);
     const drawY = isSeated ? p.y + seatHip : p.y;
     const isTarget = holdState.active && holdState.targetPatronId === p.id;
+    const isPriority = !!(holdState.priorityPatronId && holdState.priorityPatronId === p.id && (p.state === "waiting" || p.state === "entering"));
     const isNextTarget = !holdState.active && p.state === "waiting" && activeTargetId === p.id;
-    const isSel = isTarget || (inspectedEntity && inspectedEntity.id === p.id) || (hoveredEntity && hoveredEntity.id === p.id);
+    const isSel = isTarget || isPriority || (inspectedEntity && inspectedEntity.id === p.id) || (hoveredEntity && hoveredEntity.id === p.id);
 
     renderQueue.push({
       footY: p.y,
       draw: () => {
-        // Subtle pulsing ground target reticle under the next-to-serve patron!
-        if (isTarget || isNextTarget) {
-          const pulse = 0.65 + 0.35 * Math.sin(now * (isTarget ? 11 : 6));
+        // Soft radial golden floor aura beneath VIP Regulars (entering, waiting, and drinking — never a second hard ring!)
+        if (p.vipId && !SPRITE_RENDER_CFG.reducedEffects) {
+          ctx.save();
+          const va = 0.24 + 0.10 * Math.sin(now * 4 + idx);
+          const vg = ctx.createRadialGradient(p.x, drawY + 1, 2, p.x, drawY + 1, 28);
+          vg.addColorStop(0, `rgba(255, 224, 110, ${(va * 1.4).toFixed(3)})`);
+          vg.addColorStop(0.55, `rgba(243, 190, 62, ${va.toFixed(3)})`);
+          vg.addColorStop(1, "rgba(243, 190, 62, 0)");
+          ctx.fillStyle = vg;
+          ctx.beginPath();
+          ctx.ellipse(p.x, drawY + 1, 28, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        const hasReticle = isTarget || isPriority || isNextTarget;
+        // SINGLE unified ground target reticle under active-pour, priority-pinned, or next-to-serve patron!
+        if (hasReticle) {
+          const pulse = 0.68 + 0.32 * Math.sin(now * (isTarget ? 11 : 6));
           ctx.save();
           ctx.strokeStyle = p.isSoldier
             ? `rgba(255, 100, 100, ${pulse.toFixed(2)})`
-            : (isTarget ? `rgba(255, 232, 118, ${pulse.toFixed(2)})` : `rgba(243, 200, 82, ${(pulse * 0.78).toFixed(2)})`);
-          ctx.lineWidth = isTarget ? 2.4 : 1.7;
+            : (isTarget
+              ? `rgba(255, 232, 118, ${pulse.toFixed(2)})`
+              : (isPriority
+                ? `rgba(123, 224, 255, ${pulse.toFixed(2)})`
+                : `rgba(243, 200, 82, ${(pulse * 0.72).toFixed(2)})`));
+          ctx.lineWidth = isTarget ? 2.6 : (isPriority ? 2.2 : 1.6);
           ctx.beginPath();
-          ctx.ellipse(p.x, p.y + 2, 17 + (isTarget ? 2 : 0), 6.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(p.x, drawY + 2, isTarget ? 21 : (isPriority ? 20 : 18), isTarget ? 7.8 : 6.8, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
         const drinkBob = (p.state === "drinking") ? Math.sin(now * 6 + idx) * -1.2 : 0;
-        const isPourTarget = !!(holdState && holdState.active && holdState.patronId === p.id);
-        if ((isPourTarget || (isSel && p.state === "waiting")) && !SPRITE_RENDER_CFG.reducedEffects) {
+        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, !hasReticle && isSel);
+        // Subtle rising golden starlight sparkles around VIP Regulars!
+        if (p.vipId && !SPRITE_RENDER_CFG.reducedEffects) {
           ctx.save();
-          const tp = 0.65 + 0.35 * Math.sin(now * 10);
-          ctx.strokeStyle = isPourTarget ? `rgba(255, 224, 96, ${tp.toFixed(2)})` : "rgba(243, 200, 82, 0.55)";
-          ctx.lineWidth = isPourTarget ? 2.6 : 1.8;
-          ctx.beginPath(); ctx.ellipse(p.x, drawY + 2, 22, 8, 0, 0, Math.PI * 2); ctx.stroke();
+          for (let sp = 0; sp < 3; sp++) {
+            const ph = (now * 0.75 + idx * 0.37 + sp * 0.33) % 1;
+            const sx = p.x + Math.sin(now * 2.5 + sp * 2.1 + idx) * 16;
+            const sy = drawY - 12 - ph * 64;
+            const sa = Math.sin(ph * Math.PI) * 0.85;
+            ctx.fillStyle = `rgba(255, 238, 150, ${sa.toFixed(2)})`;
+            ctx.font = "bold 9px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("✦", sx, sy);
+          }
           ctx.restore();
         }
-        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, isSel || isPourTarget);
         // Served Frothy Tankard resting cleanly in front of drinking patrons!
         if (p.state === "drinking" && !p.isSwill) {
           const mOffX = (p.clock === 3 || p.clock === 4) ? 14 : ((p.clock === 8 || p.clock === 9) ? -14 : 11);
@@ -708,17 +734,32 @@ function drawTaproomScene(ctx, dt) {
             ctx.fillText("💢", mx + medR + 4, my - medR + 4);
           }
 
-          // VIP Gold Crown Tag OR Pulsing Crimson Soldier Shield Crest perched cleanly on top rim
+          // Prominent VIP Gold Star & Name Ribbon OR Pulsing Crimson Soldier Shield Crest perched cleanly on top rim
           if (p.vipId) {
-            const vPulse = 0.82 + 0.18 * Math.sin(now * 6);
-            ctx.fillStyle = `rgba(38, 22, 6, ${vPulse.toFixed(2)})`;
-            ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 1.2;
+            const vPulse = 0.86 + 0.14 * Math.sin(now * 5.5);
+            // Outer warm golden shimmer ring around VIP order medallion
+            ctx.strokeStyle = `rgba(255, 228, 108, ${(vPulse * 0.85).toFixed(2)})`;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(mx - 17, my - medR - 13, 34, 12, 4);
-            else ctx.rect(mx - 17, my - medR - 13, 34, 12);
+            ctx.arc(mx, my, medR + 3.2, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const shortName = (p.roleLabel || "VIP").replace(/^★\s*/, "").trim().split(/\s+/).slice(-1)[0];
+            const tagTxt = `★ VIP · ${shortName}`;
+            ctx.font = "bold 9.5px Bitter, Georgia, serif";
+            const tw = Math.max(46, Math.ceil(ctx.measureText(tagTxt).width) + 12);
+            const rx = Math.round(mx - tw / 2);
+            const ry = Math.round(my - medR - 17);
+            ctx.fillStyle = "rgba(42, 22, 5, 0.94)";
+            ctx.strokeStyle = "#ffe57a";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(rx, ry, tw, 14, 5);
+            else ctx.rect(rx, ry, tw, 14);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#ffe58f"; ctx.font = "bold 8.5px sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("★ VIP", mx, my - medR - 4);
+            ctx.fillStyle = "#fff09e";
+            ctx.textAlign = "center";
+            ctx.fillText(tagTxt, mx, ry + 10.2);
           } else if (p.isSoldier) {
             const pulse = 0.70 + 0.30 * Math.sin(now * 8);
             ctx.fillStyle = `rgba(220, 32, 48, ${pulse.toFixed(2)})`;
@@ -735,16 +776,55 @@ function drawTaproomScene(ctx, dt) {
             ctx.lineWidth = 1;
             ctx.stroke();
           }
+          // Compact "NEXT" priority pill below medallion when manually targeted to serve first!
+          if (isPriority && !isTarget) {
+            ctx.fillStyle = "rgba(12, 34, 48, 0.92)";
+            ctx.strokeStyle = "#7be0ff";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - 18, my + medR + 5, 36, 11, 4);
+            else ctx.rect(mx - 18, my + medR + 5, 36, 11);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#b5f0ff";
+            ctx.font = "bold 7.8px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("NEXT", mx, my + medR + 13);
+          }
           ctx.restore();
-        } else if (p.bubbleText) {
-          ctx.save();
-          ctx.font = "bold 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillStyle = "rgba(0,0,0,0.82)";
-          ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - 5);
-          ctx.fillStyle = "#ffe58f";
-          ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - 6);
-          ctx.restore();
+        } else {
+          // Always show bobbing Golden VIP Star & Nameplate while entering or drinking so VIPs stand out immediately!
+          if (p.vipId) {
+            const bob = Math.sin(now * 4 + idx) * 1.6;
+            const shortName = (p.roleLabel || "VIP").replace(/^★\s*/, "").trim().split(/\s+/).slice(-1)[0];
+            const tagTxt = `★ VIP · ${shortName}`;
+            ctx.save();
+            ctx.font = "bold 9.5px Bitter, Georgia, serif";
+            const tw = Math.max(46, Math.ceil(ctx.measureText(tagTxt).width) + 12);
+            const rx = Math.round(p.x - tw / 2);
+            const ry = Math.round(drawY - SPRITE_RENDER_CFG.renderHeight - 16 + bob);
+            ctx.fillStyle = "rgba(42, 22, 5, 0.90)";
+            ctx.strokeStyle = "#ffe57a";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(rx, ry, tw, 14, 5);
+            else ctx.rect(rx, ry, tw, 14);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff09e";
+            ctx.textAlign = "center";
+            ctx.fillText(tagTxt, p.x, ry + 10.2);
+            ctx.restore();
+          }
+          if (p.bubbleText) {
+            ctx.save();
+            ctx.font = "bold 11px sans-serif";
+            ctx.textAlign = "center";
+            const bOff = p.vipId ? 24 : 5;
+            ctx.fillStyle = "rgba(0,0,0,0.82)";
+            ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - bOff);
+            ctx.fillStyle = "#ffe58f";
+            ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - bOff - 1);
+            ctx.restore();
+          }
         }
       }
     });
@@ -1584,8 +1664,8 @@ function findEntityAtCanvas(cx, cy) {
     }
     for (let i = S.patrons.length - 1; i >= 0; i--) {
       const p = S.patrons[i];
-      // Covers full 96px tall sprite + circular order medallion overhead!
-      if (Math.abs(p.x - cx) < 34 && cy >= p.y - 104 && cy <= p.y + 12) {
+      // Covers full 96px tall sprite + circular order medallion & VIP star overhead!
+      if (Math.abs(p.x - cx) < 36 && cy >= p.y - 122 && cy <= p.y + 22) {
         return { kind: "patron", id: p.id, data: p };
       }
     }
