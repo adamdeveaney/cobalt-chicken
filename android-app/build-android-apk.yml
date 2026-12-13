@@ -107,27 +107,27 @@ jobs:
 
       - name: Package final APK
         run: |
-          cp android-app/android/app/build/outputs/apk/debug/app-debug.apk CobaltChicken-Android.apk
-          ls -lh CobaltChicken-Android.apk
+          cp android-app/android/app/build/outputs/apk/debug/app-debug.apk YearOfThorns-Android.apk
+          ls -lh YearOfThorns-Android.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CobaltChicken-Android-APK
-          path: CobaltChicken-Android.apk
+          name: YearOfThorns-Android-APK
+          path: YearOfThorns-Android.apk
 
       - name: Publish latest APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "The Cobalt Chicken — Latest Android APK"
+          name: "The Year of Thorns — Latest Android APK"
           body: |
             ### Native Offline Android Edition (`.apk`)
-            Download **`CobaltChicken-Android.apk`** below on your Android phone and tap it to install!
+            Download **`YearOfThorns-Android.apk`** below on your Android phone and tap it to install!
             - **100% Offline:** All HD-2D art, sprites, and music are bundled inside the app.
             - **True Immersive Landscape:** No browser bars, automatic landscape lock, persistent local saves.
             - **Note:** If Android asks, tap *Allow from this source* to sideload the APK.
             - **Web / iPhone Edition:** Play in Safari → Share → Add to Home Screen at https://adamdeveaney.github.io/cobalt-chicken/mobile.html
-          files: CobaltChicken-Android.apk
+          files: YearOfThorns-Android.apk
           make_latest: true
           overwrite_files: true

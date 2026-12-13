@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cobalt Chicken">
+<meta name="apple-mobile-web-app-title" content="Year of Thorns">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="src/ui/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="src/ui/icon-192.png">
-<title>The Guild: The Cobalt Chicken</title>
+<title>The Year of Thorns</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bitter:ital,wght@0,600;0,700;0,800;1,500&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
@@ -227,8 +227,9 @@ canvas#title-canvas {
 }
 .crest-title {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 21px;
-  letter-spacing: 0.1em;
+  font-size: 17.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
   margin: 1px 0 0 0;
   line-height: 1.08;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96), 0 0 14px rgba(0, 0, 0, 0.9);
@@ -2430,7 +2431,7 @@ table.sim-table th {
         <div class="crest-box">
           <div class="title-time-pill" id="title-time-badge">🌸 Spring · 🌅 Dawn</div>
           <div id="title-victory-crest" style="display:none;font-size:10px;font-weight:800;color:#ffe58f;background:linear-gradient(90deg,rgba(140,34,46,0.85),rgba(176,120,24,0.85));border:1px solid #ffe28a;border-radius:12px;padding:1px 9px;margin:2px auto;width:fit-content;">🏆 Liberator of the Realm</div>
-          <h1 class="crest-title gold-emboss">THE GUILD</h1>
+          <h1 class="crest-title gold-emboss">THE YEAR OF THORNS</h1>
           <div class="crest-sub">The Cobalt Chicken • Outskirts of the Realm</div>
           <div class="ornament-rule" style="margin:6px 14px 2px 14px;"><span>✦</span></div>
         </div>
@@ -2444,7 +2445,7 @@ table.sim-table th {
           </div>
           <div style="display:flex;gap:5px;" id="title-download-row">
             <button class="btn sm gold" id="btn-install-pwa" data-action="install-pwa" style="flex:1;" title="Install Web App on Android Chrome or iPhone Safari">📲 Install</button>
-            <a class="btn sm primary" id="btn-download-apk" href="https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/CobaltChicken-Android.apk" target="_blank" rel="noopener" style="flex:1;text-decoration:none;" title="Download Standalone Offline Android App (.apk)">🤖 Android APK</a>
+            <a class="btn sm primary" id="btn-download-apk" href="https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/YearOfThorns-Android.apk" target="_blank" rel="noopener" style="flex:1;text-decoration:none;" title="Download Standalone Offline Android App (.apk)">🤖 Android APK</a>
           </div>
         </div>
       </div>
@@ -2479,7 +2480,7 @@ table.sim-table th {
   <div class="portrait-gate-card">
     <div style="font-size:34px;margin-bottom:6px;">📱 ↻</div>
     <h2 style="font-family:'Cinzel',Georgia,serif;color:var(--gold);margin:0 0 6px 0;font-size:18px;">Rotate to Landscape</h2>
-    <p style="font-size:13px;color:var(--text);line-height:1.45;margin:0 0 14px 0;">The Cobalt Chicken Mobile Edition fits the entire tavern, pour meter &amp; controls onto one zero-scroll widescreen canvas in <b>Landscape</b>.</p>
+    <p style="font-size:13px;color:var(--text);line-height:1.45;margin:0 0 14px 0;">The Year of Thorns Mobile Edition fits the entire tavern, pour meter &amp; controls onto one zero-scroll widescreen canvas in <b>Landscape</b>.</p>
     <div style="display:flex;flex-direction:column;gap:8px;">
       <button class="btn gold" data-action="toggle-fullscreen">⛶ Lock Landscape &amp; Fullscreen</button>
       <button class="btn sm" data-action="dismiss-rotate-tip">Continue in Portrait Anyway</button>
@@ -2698,7 +2699,7 @@ table.sim-table th {
 <div class="modal-backdrop" id="modal-society">
   <div class="modal skin-society">
     <h2>
-      <span style="color:#ff9ebb;">🌹 Petal and Thorn — Inner Circle & Endgame Command</span>
+      <span style="color:#ff9ebb;">🌹 Petal and Thorn — The Thornbound &amp; Endgame Command</span>
       <div style="display:flex;gap:5px;">
         <button class="btn society" data-action="switch-room-close" data-room="sanctum">👁️ View Sanctum</button>
         <button class="btn" data-action="close-modals">✕ Close</button>
@@ -3464,7 +3465,7 @@ const STORY_DISPATCHES = {
     paragraphs: [
       "With The Cobalt Chicken thriving and the upstairs rafters fortified, Vespera asks you to bolt the front door after hours and follow her up the stairs. Behind a false timber panel lies a candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
-      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Prepare your Inner Circle carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (max 1 initiation per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
     ],
     deadVariant: {
       kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
@@ -3473,13 +3474,13 @@ const STORY_DISPATCHES = {
       paragraphs: [
         "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
         "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
-        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Carry her blueprint through to the end—your Inner Circle alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (max 1 initiation per week). Carry her blueprint through to the end—your Thornbound alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
       ]
     },
     tiles: [
-      { ico: "society",   title: "Swear In Lv.7+ Heroes", desc: "Initiate up to 5 elite operatives into Petal & Thorn (1/week)" },
+      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.7+ operatives into Petal & Thorn (1/week)" },
       { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 30 & Week 40 Capital Recon" },
-      { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Inner Circle" },
+      { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Thornbound" },
       { ico: "Strength",  title: "Weeks 51–52 Uprising",   desc: "Push Overthrow Probability to 85%+ to topple High Marshal Varek" }
     ]
   },
@@ -3502,15 +3503,15 @@ const STORY_DISPATCHES = {
   week40_recon: {
     kicker: "WEEK 40 · URGENT COUNTER-INTELLIGENCE",
     title: "The Marshal's Countermeasures",
-    cta: "Prepare the Inner Circle →",
+    cta: "Prepare the Thornbound →",
     paragraphs: [
       "Ten weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
-      "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into a fatal ambush."
+      "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into a fatal ambush."
     ],
     deadVariant: {
       paragraphs: [
         "Ten weeks remain before the uprising Vespera planned. Just as her margin warnings predicted, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
-        "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into the fatal ambush she feared."
+        "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into the fatal ambush she feared."
       ]
     },
     tiles: null
@@ -3521,12 +3522,12 @@ const STORY_DISPATCHES = {
     cta: "Command the Uprising →",
     paragraphs: [
       "You bar the heavy oak doors of The Cobalt Chicken and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and whispered secrets have led to this moment.",
-      "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
+      "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Thornbound will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
     ],
     deadVariant: {
       paragraphs: [
         "You bar the heavy oak doors of The Cobalt Chicken, light a vigil candle beside Vespera's memorial, and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and the covert plans she left behind have led to this moment.",
-        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
+        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Thornbound will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
       ]
     },
     tiles: null
@@ -4375,7 +4376,7 @@ const LEGENDARY_QUESTS = [
     title: "The Unfinished Ballad",
     artifactId: "gilded_lute", artifactName: "Gilded Lute of Dawn", artifactIcon: "🪕", relicIdx: 4, artifactColor: "#ffd966",
     passiveTag: "+10% All Ops Morale (Finale Days 1–3)",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Inner Circle operatives with +10% odds on Finale Days 1–3.",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Thornbound operatives with +10% odds on Finale Days 1–3.",
     traits: ["Stealth", "Charisma"], hazard: "Survival",
     campusReq: { kind: "stage", min: 1, label: "Live Music Stage Built" },
     part4Cost: { intel: 3, gold: 100, label: "Hire Decoy Troupe (-3 Intel, -100g -> +15% Odds & Half Risk)" },
@@ -4392,7 +4393,7 @@ const LEGENDARY_QUESTS = [
     title: "Oath of the Sunken Keep",
     artifactId: "cobalt_aegis", artifactName: "Cobalt-Forged Aegis", artifactIcon: "🛡️", relicIdx: 5, artifactColor: "#66b8ff",
     passiveTag: "Blocks 1st Fatal Coup Wound",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Inner Circle hero would suffer.",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Thornbound hero would suffer.",
     traits: ["Strength", "Survival"], hazard: "Stealth",
     campusReq: { kind: "stables", min: 1, label: "Warhorse Stables Built (Heavy Charger)" },
     part4Cost: { intel: 2, gold: 150, label: "Hire Bridge Sappers (-2 Intel, -150g -> +15% Odds & Half Risk)" },
@@ -4442,8 +4443,8 @@ const LEGENDARY_QUESTS = [
     id: "leg_smith", clsId: "Smith",
     title: "Hammer of the Old Crown",
     artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", relicIdx: 8, artifactColor: "#f0a858",
-    passiveTag: "+1 Virtual Level to Inner Circle",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits the entire Inner Circle with masterwork arms (+1 virtual Level in Weeks 51–52).",
+    passiveTag: "+1 Virtual Level to Thornbound",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits all Thornbound with masterwork arms (+1 virtual Level in Weeks 51–52).",
     traits: ["Strength", "Education"], hazard: "Stealth",
     campusReq: { kind: "blacksmith", min: 3, label: "Blacksmith Lv.3 Built" },
     part4Cost: { intel: 2, gold: 160, label: "Smuggle Meteoric Iron (-2 Intel, -160g -> +15% Odds & Half Risk)" },
@@ -9685,7 +9686,7 @@ function resolveHorseBreeding(summaryLines) {
 function initiateIntoSociety(heroId) {
   if (!S || S.taproomLv < 3) return;
   if (S.society.initiatedThisWeek) { addLog("Max 1 Petal & Thorn initiation per calendar week.", "#ff9494"); return; }
-  if (S.society.active.length >= 5) { addLog("All 5 Active Inner Circle seats are filled.", "#ff9494"); return; }
+  if (S.society.active.length >= 5) { addLog("All 5 Active Thornbound seats are filled.", "#ff9494"); return; }
   const idx = S.guild.findIndex(h => h.id === heroId);
   if (idx < 0) return;
   const h = S.guild[idx];
@@ -9900,7 +9901,7 @@ function endShiftAt8PM() {
       const needed = 5 - S.society.active.length;
       if (needed > 0 && S.endgame.week46WarnedWeek !== S.week) {
         S.endgame.week46WarnedWeek = S.week;
-        const warnMsg = `⚠️ INNER CIRCLE WARNING: Petal & Thorn has ${S.society.active.length}/5 Active members with ${weeksLeft} week(s) left before Week 51!`;
+        const warnMsg = `⚠️ THORNBOUND WARNING: Petal & Thorn has ${S.society.active.length}/5 Active Thornbound with ${weeksLeft} week(s) left before Week 51!`;
         lines.push(warnMsg); addLog(warnMsg, "#ff6b6b");
       }
     }
@@ -12234,6 +12235,8 @@ function drawSanctumScene(ctx) {
 
 const TAVERN_WALL_SIGN_IMG = new Image();
 TAVERN_WALL_SIGN_IMG.src = "src/ui/tavern_wall_sign.png?v=3";
+const TITLE_BANNER_THORNS_IMG = new Image();
+TITLE_BANNER_THORNS_IMG.src = "src/ui/title_banner_thorns.png?v=1";
 
 function renderTitleCanvas(dt = 0.016) {
   const c = document.getElementById("title-canvas");
@@ -12319,11 +12322,27 @@ function renderTitleCanvas(dt = 0.016) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 450);
   }
 
-  // Render ornate Title Plaque (& Petal & Thorn Rose Crest ONLY once Secret Society is unlocked!)
+  // Render ornate "THE YEAR OF THORNS" Title Banner (& Petal & Thorn Rose Crest ONLY once Secret Society is unlocked!)
+  if (TITLE_BANNER_THORNS_IMG.complete && TITLE_BANNER_THORNS_IMG.naturalWidth > 0) {
+    const bw = 432;
+    const bh = Math.round(bw * (TITLE_BANNER_THORNS_IMG.naturalHeight / TITLE_BANNER_THORNS_IMG.naturalWidth));
+    const bx = 468;
+    const by = 16;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.drawImage(TITLE_BANNER_THORNS_IMG, bx, by, bw, bh);
+    ctx.restore();
+  }
   const crestImg = LOADED_ASSETS.ui_intro_crest;
   if (crestImg) {
     const cr = UI_SLICE_DEFAULTS.ui_intro_crest;
-    drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
+    if (!(TITLE_BANNER_THORNS_IMG.complete && TITLE_BANNER_THORNS_IMG.naturalWidth > 0)) {
+      drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
+    }
     const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= 51 || S.endlessMode)));
     if (showSocietyRose) {
       ctx.save();
@@ -13760,28 +13779,28 @@ const TUTORIAL_POPUPS = {
   },
   secret_society: {
     kicker: "TAPROOM LEVEL 3 · UPSTAIRS SANCTUM",
-    title: "Petal & Thorn & Influence Map",
-    caption: "Live Demo: Swear 5 Lv.7+ heroes into the Sanctum Inner Circle & track Kingdom Influence toward the uprising!",
-    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must build a 5-hero <b>Inner Circle</b> and stir the realm toward revolution.",
-    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Build a 5-hero <b>Inner Circle</b> and stir the realm to finish what she began.",
+    title: "Petal & Thorn — The Thornbound",
+    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound & track Kingdom Influence toward the uprising!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b> and stir the realm to finish what she began.",
     steps: [
-      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear in <b>Lv.7+ operatives</b> into your 5-seat Inner Circle (max 1 initiation per week).",
+      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, max 1 initiation per week).",
       "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!",
       "Save <b>Whispered Intel</b> for <b>Week 30</b> &amp; <b>Week 40</b> Capital Recon milestones before the Week 51 uprising."
     ],
-    tip: "<b>Note:</b> Fallen Inner Circle operatives are honored with clickable memorial candles along the Sanctum bench."
+    tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench."
   },
   recon_finale: {
     kicker: "ENDGAME · RECON & WEEKS 51–52 COUP",
     title: "Capital Recon & Coup Finale",
     caption: "Live Demo: Complete Week 30 & Week 40 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
-    body: "The final stretch of your 52-week campaign is decided by intelligence, preparation, and your 5-seat Inner Circle during the <b>Night of the Cobalt Rose</b>.",
+    body: "The final stretch of your 52-week campaign is decided by intelligence, preparation, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
       "<b>Week 30 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
       "<b>Week 40 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
       "<b>Weeks 51–52 Finale:</b> The taproom bars its doors for 14 days of <b>28 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
-    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Inner Circle operatives rotating so no hero is forced to sit out key strikes."
+    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating so no operative is forced to sit out key strikes."
   },
   legendary_quests: {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
@@ -13943,7 +13962,7 @@ function showSystemToast(kicker, title, bodyHtml) {
   toast.classList.remove("hidden");
 }
 
-const ANDROID_APK_URL = "https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/CobaltChicken-Android.apk";
+const ANDROID_APK_URL = "https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/YearOfThorns-Android.apk";
 let deferredPwaPrompt = null;
 
 function isNativeApk() {
@@ -14025,7 +14044,7 @@ async function toggleMobileFullscreen() {
   showSystemToast(
     "📱 FULLSCREEN ON IPHONE / MOBILE",
     "Add to Home Screen for True Fullscreen",
-    "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!"
+    "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>The Year of Thorns</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!"
   );
 }
 
@@ -14113,7 +14132,7 @@ function showNextFallenHeroModal(thenOpenEod = false) {
     return false;
   }
   window._fallenThenEod = !!thenOpenEod;
-  const orderName = f.fromSociety ? "Petal & Thorn Inner Circle" : "The Adventurers Guild";
+  const orderName = f.fromSociety ? "Petal & Thorn · The Thornbound" : "The Adventurers Guild";
   const tribute = f.isVespera
     ? `Vespera, founder of the Cobalt Chicken Guild, gave her life for a free realm. Her statue will stand forever in the courtyard.`
     : (f.fromSociety
@@ -14262,7 +14281,7 @@ function showGameOverModal(won, title, detail) {
 
   const circleHTML = survivors.length ? `
     <div class="menu-card" style="margin-top:8px;">
-      <b style="color:#ff9ebb;">🌹 The Inner Circle of Petal &amp; Thorn (${survivors.length}/5 Survivors)</b>
+      <b style="color:#ff9ebb;">🌹 The Thornbound of Petal &amp; Thorn (${survivors.length}/5 Survivors)</b>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
         ${survivors.map(h => {
           const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
@@ -14315,7 +14334,7 @@ function showGameOverModal(won, title, detail) {
         <div class="herald-subhead">${subhead}</div>
         <div class="herald-cols">
           <p><span class="herald-dropcap">B</span>y dawn of Week 52, crimson banners lay trampled along the Citadel stairs as citizens toasted <b>The Cobalt Chicken</b> — the unassuming outskirts alehouse that sheltered <b>Petal &amp; Thorn</b> under High Marshal Varek's very nose.</p>
-          <p>Witnesses credited Inner Circle heroes <b>${survivorNames}</b> with turning the tide after <b>${st.missionsWon}</b> covert operations. Across the year, the inn poured <b>${st.totalServed.toLocaleString()}</b> tankards (<b>${st.totalPerfects}</b> flawless, peak streak <b>×${st.bestStreak}</b>) while peaking at only <b>${S.peakSuspicion || 0}/10</b> Regime Suspicion${lastBand ? ` — with victory celebrations headlined by <b>${lastBand.name}</b>` : ""}.</p>
+          <p>Witnesses credited Thornbound heroes <b>${survivorNames}</b> with turning the tide after <b>${st.missionsWon}</b> covert operations. Across the year, the inn poured <b>${st.totalServed.toLocaleString()}</b> tankards (<b>${st.totalPerfects}</b> flawless, peak streak <b>×${st.bestStreak}</b>) while peaking at only <b>${S.peakSuspicion || 0}/10</b> Regime Suspicion${lastBand ? ` — with victory celebrations headlined by <b>${lastBand.name}</b>` : ""}.</p>
         </div>
         ${relicStrip}
       </div>`;
@@ -15937,10 +15956,10 @@ function renderSocietyModal() {
   body.innerHTML = `
     ${finaleSection}${reconBox}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-      <b>🌹 Active Inner Circle (${S.society.active.length}/5 Exclusive Finale Squad)</b>
+      <b>🌹 Active Thornbound (${S.society.active.length}/5 Exclusive Finale Squad)</b>
       <span style="font-size:11px;color:var(--muted);">Initiation this week: ${S.society.initiatedThisWeek ? "Used (1/1)" : "Open (0/1)"}</span>
     </div>
-    <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Inner Circle Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
+    <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Thornbound Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
     <div class="menu-grid" style="margin-bottom:10px;">
       ${S.society.active.map(h => {
         const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
@@ -15955,18 +15974,18 @@ function renderSocietyModal() {
           </div>
           ${!finMode ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
         </div>`;
-      }).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
+      }).join("") || `<div class="menu-card society-card">No Thornbound sworn in yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
     </div>
     ${!finMode && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
-        <b>⚔️ Eligible Lv.7+ Guild Operatives Ready for Initiation:</b>
+        <b>⚔️ Eligible Lv.7+ Operatives Ready to Become Thornbound:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${(S.society.initiatedThisWeek || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Initiate Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
+          ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${(S.society.initiatedThisWeek || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Swear In Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
         </div>
       </div>` : ""}
     <div class="menu-grid">
       <div class="menu-card"><b>🪙 Non-Active Cover (${S.society.nonActive.length}/5 • +${diff.nonActiveGold}g/d each)</b><div style="color:var(--muted);margin-top:4px;">${S.society.nonActive.map(h => `${h.name} (Lv.${h.lv} ${h.clsId})`).join(", ") || "None"}</div></div>
-      <div class="menu-card society-card"><b>🕯️ Bench of the Fallen (${S.society.fallen.length} Candles Lit)</b><div style="color:#ff9ebb;margin-top:4px;">${S.society.fallen.map(f => `🕯️ ${f.name} (Lv.${f.lv} ${f.clsId}, Wk ${f.weekDied})`).join("<br>") || "No fallen Inner Circle members."}</div></div>
+      <div class="menu-card society-card"><b>🕯️ Bench of the Fallen (${S.society.fallen.length} Candles Lit)</b><div style="color:#ff9ebb;margin-top:4px;">${S.society.fallen.map(f => `🕯️ ${f.name} (Lv.${f.lv} ${f.clsId}, Wk ${f.weekDied})`).join("<br>") || "No fallen Thornbound."}</div></div>
     </div>`;
 }
 
@@ -16672,7 +16691,7 @@ function bindAllEvents() {
           }).catch(() => {});
         } else {
           showSystemToast(
-            "📲 INSTALL COBALT CHICKEN",
+            "📲 INSTALL THE YEAR OF THORNS",
             "Add to Home Screen (No Browser Bars!)",
             "<b>Android Chrome:</b> Tap <b>⋮ Menu → Install App</b> (or use the green <b>🤖 Android APK</b> button for a 100% offline native app!).<br><br><b>iPhone / iPad Safari:</b> Tap <b>Share (⎋) → Add to Home Screen</b>, then launch from your Home Screen.<br><br><i>Tip: If opened inside Discord/Messenger, tap Open in Chrome or Safari first.</i>"
           );

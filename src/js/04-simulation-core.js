@@ -2977,7 +2977,7 @@ function resolveHorseBreeding(summaryLines) {
 function initiateIntoSociety(heroId) {
   if (!S || S.taproomLv < 3) return;
   if (S.society.initiatedThisWeek) { addLog("Max 1 Petal & Thorn initiation per calendar week.", "#ff9494"); return; }
-  if (S.society.active.length >= 5) { addLog("All 5 Active Inner Circle seats are filled.", "#ff9494"); return; }
+  if (S.society.active.length >= 5) { addLog("All 5 Active Thornbound seats are filled.", "#ff9494"); return; }
   const idx = S.guild.findIndex(h => h.id === heroId);
   if (idx < 0) return;
   const h = S.guild[idx];
@@ -3192,7 +3192,7 @@ function endShiftAt8PM() {
       const needed = 5 - S.society.active.length;
       if (needed > 0 && S.endgame.week46WarnedWeek !== S.week) {
         S.endgame.week46WarnedWeek = S.week;
-        const warnMsg = `⚠️ INNER CIRCLE WARNING: Petal & Thorn has ${S.society.active.length}/5 Active members with ${weeksLeft} week(s) left before Week 51!`;
+        const warnMsg = `⚠️ THORNBOUND WARNING: Petal & Thorn has ${S.society.active.length}/5 Active Thornbound with ${weeksLeft} week(s) left before Week 51!`;
         lines.push(warnMsg); addLog(warnMsg, "#ff6b6b");
       }
     }

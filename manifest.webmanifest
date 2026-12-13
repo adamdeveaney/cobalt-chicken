@@ -1,7 +1,7 @@
 {
-  "name": "The Guild: The Cobalt Chicken",
-  "short_name": "Cobalt Chicken",
-  "description": "Medieval tavern management & covert resistance RPG. Pour true, grow the Adventurers Guild, and lead Petal and Thorn.",
+  "name": "The Year of Thorns",
+  "short_name": "Year of Thorns",
+  "description": "Medieval tavern management & covert resistance RPG. Run The Cobalt Chicken and lead the Thornbound of Petal and Thorn.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

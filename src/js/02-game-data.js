@@ -75,7 +75,7 @@ const STORY_DISPATCHES = {
     paragraphs: [
       "With The Cobalt Chicken thriving and the upstairs rafters fortified, Vespera asks you to bolt the front door after hours and follow her up the stairs. Behind a false timber panel lies a candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
-      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Prepare your Inner Circle carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (max 1 initiation per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
     ],
     deadVariant: {
       kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
@@ -84,13 +84,13 @@ const STORY_DISPATCHES = {
       paragraphs: [
         "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
         "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
-        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Carry her blueprint through to the end—your Inner Circle alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (max 1 initiation per week). Carry her blueprint through to the end—your Thornbound alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
       ]
     },
     tiles: [
-      { ico: "society",   title: "Swear In Lv.7+ Heroes", desc: "Initiate up to 5 elite operatives into Petal & Thorn (1/week)" },
+      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.7+ operatives into Petal & Thorn (1/week)" },
       { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 30 & Week 40 Capital Recon" },
-      { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Inner Circle" },
+      { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Thornbound" },
       { ico: "Strength",  title: "Weeks 51–52 Uprising",   desc: "Push Overthrow Probability to 85%+ to topple High Marshal Varek" }
     ]
   },
@@ -113,15 +113,15 @@ const STORY_DISPATCHES = {
   week40_recon: {
     kicker: "WEEK 40 · URGENT COUNTER-INTELLIGENCE",
     title: "The Marshal's Countermeasures",
-    cta: "Prepare the Inner Circle →",
+    cta: "Prepare the Thornbound →",
     paragraphs: [
       "Ten weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
-      "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into a fatal ambush."
+      "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into a fatal ambush."
     ],
     deadVariant: {
       paragraphs: [
         "Ten weeks remain before the uprising Vespera planned. Just as her margin warnings predicted, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
-        "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into the fatal ambush she feared."
+        "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into the fatal ambush she feared."
       ]
     },
     tiles: null
@@ -132,12 +132,12 @@ const STORY_DISPATCHES = {
     cta: "Command the Uprising →",
     paragraphs: [
       "You bar the heavy oak doors of The Cobalt Chicken and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and whispered secrets have led to this moment.",
-      "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
+      "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Thornbound will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
     ],
     deadVariant: {
       paragraphs: [
         "You bar the heavy oak doors of The Cobalt Chicken, light a vigil candle beside Vespera's memorial, and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and the covert plans she left behind have led to this moment.",
-        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
+        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Thornbound will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
       ]
     },
     tiles: null
@@ -986,7 +986,7 @@ const LEGENDARY_QUESTS = [
     title: "The Unfinished Ballad",
     artifactId: "gilded_lute", artifactName: "Gilded Lute of Dawn", artifactIcon: "🪕", relicIdx: 4, artifactColor: "#ffd966",
     passiveTag: "+10% All Ops Morale (Finale Days 1–3)",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Inner Circle operatives with +10% odds on Finale Days 1–3.",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & inspires ALL Thornbound operatives with +10% odds on Finale Days 1–3.",
     traits: ["Stealth", "Charisma"], hazard: "Survival",
     campusReq: { kind: "stage", min: 1, label: "Live Music Stage Built" },
     part4Cost: { intel: 3, gold: 100, label: "Hire Decoy Troupe (-3 Intel, -100g -> +15% Odds & Half Risk)" },
@@ -1003,7 +1003,7 @@ const LEGENDARY_QUESTS = [
     title: "Oath of the Sunken Keep",
     artifactId: "cobalt_aegis", artifactName: "Cobalt-Forged Aegis", artifactIcon: "🛡️", relicIdx: 5, artifactColor: "#66b8ff",
     passiveTag: "Blocks 1st Fatal Coup Wound",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Inner Circle hero would suffer.",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & automatically blocks the FIRST fatal casualty any Thornbound hero would suffer.",
     traits: ["Strength", "Survival"], hazard: "Stealth",
     campusReq: { kind: "stables", min: 1, label: "Warhorse Stables Built (Heavy Charger)" },
     part4Cost: { intel: 2, gold: 150, label: "Hire Bridge Sappers (-2 Intel, -150g -> +15% Odds & Half Risk)" },
@@ -1053,8 +1053,8 @@ const LEGENDARY_QUESTS = [
     id: "leg_smith", clsId: "Smith",
     title: "Hammer of the Old Crown",
     artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", relicIdx: 8, artifactColor: "#f0a858",
-    passiveTag: "+1 Virtual Level to Inner Circle",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits the entire Inner Circle with masterwork arms (+1 virtual Level in Weeks 51–52).",
+    passiveTag: "+1 Virtual Level to Thornbound",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits all Thornbound with masterwork arms (+1 virtual Level in Weeks 51–52).",
     traits: ["Strength", "Education"], hazard: "Stealth",
     campusReq: { kind: "blacksmith", min: 3, label: "Blacksmith Lv.3 Built" },
     part4Cost: { intel: 2, gold: 160, label: "Smuggle Meteoric Iron (-2 Intel, -160g -> +15% Odds & Half Risk)" },

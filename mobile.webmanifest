@@ -1,7 +1,7 @@
 {
-  "name": "The Guild: The Cobalt Chicken (Mobile)",
-  "short_name": "Cobalt Chicken",
-  "description": "Zero-scroll landscape mobile edition of The Guild: The Cobalt Chicken.",
+  "name": "The Year of Thorns (Mobile)",
+  "short_name": "Year of Thorns",
+  "description": "Zero-scroll landscape mobile edition of The Year of Thorns.",
   "start_url": "./mobile.html",
   "scope": "./",
   "display": "fullscreen",

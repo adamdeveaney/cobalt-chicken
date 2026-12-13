@@ -1730,6 +1730,8 @@ function drawSanctumScene(ctx) {
 
 const TAVERN_WALL_SIGN_IMG = new Image();
 TAVERN_WALL_SIGN_IMG.src = "src/ui/tavern_wall_sign.png?v=3";
+const TITLE_BANNER_THORNS_IMG = new Image();
+TITLE_BANNER_THORNS_IMG.src = "src/ui/title_banner_thorns.png?v=1";
 
 function renderTitleCanvas(dt = 0.016) {
   const c = document.getElementById("title-canvas");
@@ -1815,11 +1817,27 @@ function renderTitleCanvas(dt = 0.016) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 450);
   }
 
-  // Render ornate Title Plaque (& Petal & Thorn Rose Crest ONLY once Secret Society is unlocked!)
+  // Render ornate "THE YEAR OF THORNS" Title Banner (& Petal & Thorn Rose Crest ONLY once Secret Society is unlocked!)
+  if (TITLE_BANNER_THORNS_IMG.complete && TITLE_BANNER_THORNS_IMG.naturalWidth > 0) {
+    const bw = 432;
+    const bh = Math.round(bw * (TITLE_BANNER_THORNS_IMG.naturalHeight / TITLE_BANNER_THORNS_IMG.naturalWidth));
+    const bx = 468;
+    const by = 16;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.drawImage(TITLE_BANNER_THORNS_IMG, bx, by, bw, bh);
+    ctx.restore();
+  }
   const crestImg = LOADED_ASSETS.ui_intro_crest;
   if (crestImg) {
     const cr = UI_SLICE_DEFAULTS.ui_intro_crest;
-    drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
+    if (!(TITLE_BANNER_THORNS_IMG.complete && TITLE_BANNER_THORNS_IMG.naturalWidth > 0)) {
+      drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
+    }
     const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= 51 || S.endlessMode)));
     if (showSocietyRose) {
       ctx.save();

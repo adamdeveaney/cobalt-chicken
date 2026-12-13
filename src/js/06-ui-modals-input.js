@@ -189,28 +189,28 @@ const TUTORIAL_POPUPS = {
   },
   secret_society: {
     kicker: "TAPROOM LEVEL 3 · UPSTAIRS SANCTUM",
-    title: "Petal & Thorn & Influence Map",
-    caption: "Live Demo: Swear 5 Lv.7+ heroes into the Sanctum Inner Circle & track Kingdom Influence toward the uprising!",
-    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must build a 5-hero <b>Inner Circle</b> and stir the realm toward revolution.",
-    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Build a 5-hero <b>Inner Circle</b> and stir the realm to finish what she began.",
+    title: "Petal & Thorn — The Thornbound",
+    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound & track Kingdom Influence toward the uprising!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b> and stir the realm to finish what she began.",
     steps: [
-      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear in <b>Lv.7+ operatives</b> into your 5-seat Inner Circle (max 1 initiation per week).",
+      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, max 1 initiation per week).",
       "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!",
       "Save <b>Whispered Intel</b> for <b>Week 30</b> &amp; <b>Week 40</b> Capital Recon milestones before the Week 51 uprising."
     ],
-    tip: "<b>Note:</b> Fallen Inner Circle operatives are honored with clickable memorial candles along the Sanctum bench."
+    tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench."
   },
   recon_finale: {
     kicker: "ENDGAME · RECON & WEEKS 51–52 COUP",
     title: "Capital Recon & Coup Finale",
     caption: "Live Demo: Complete Week 30 & Week 40 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
-    body: "The final stretch of your 52-week campaign is decided by intelligence, preparation, and your 5-seat Inner Circle during the <b>Night of the Cobalt Rose</b>.",
+    body: "The final stretch of your 52-week campaign is decided by intelligence, preparation, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
       "<b>Week 30 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
       "<b>Week 40 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
       "<b>Weeks 51–52 Finale:</b> The taproom bars its doors for 14 days of <b>28 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
-    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Inner Circle operatives rotating so no hero is forced to sit out key strikes."
+    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating so no operative is forced to sit out key strikes."
   },
   legendary_quests: {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
@@ -372,7 +372,7 @@ function showSystemToast(kicker, title, bodyHtml) {
   toast.classList.remove("hidden");
 }
 
-const ANDROID_APK_URL = "https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/CobaltChicken-Android.apk";
+const ANDROID_APK_URL = "https://github.com/adamdeveaney/cobalt-chicken/releases/latest/download/YearOfThorns-Android.apk";
 let deferredPwaPrompt = null;
 
 function isNativeApk() {
@@ -454,7 +454,7 @@ async function toggleMobileFullscreen() {
   showSystemToast(
     "📱 FULLSCREEN ON IPHONE / MOBILE",
     "Add to Home Screen for True Fullscreen",
-    "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>Cobalt Chicken</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!"
+    "On iPhone Safari, tap the <b>Share</b> button (<b>⎋</b>) → <b>Add to Home Screen</b>, then open <b>The Year of Thorns</b> from your Home Screen.<br><br>On Android Chrome, tap <b>⋮ Menu → Install App</b> to hide all browser bars permanently!"
   );
 }
 
@@ -542,7 +542,7 @@ function showNextFallenHeroModal(thenOpenEod = false) {
     return false;
   }
   window._fallenThenEod = !!thenOpenEod;
-  const orderName = f.fromSociety ? "Petal & Thorn Inner Circle" : "The Adventurers Guild";
+  const orderName = f.fromSociety ? "Petal & Thorn · The Thornbound" : "The Adventurers Guild";
   const tribute = f.isVespera
     ? `Vespera, founder of the Cobalt Chicken Guild, gave her life for a free realm. Her statue will stand forever in the courtyard.`
     : (f.fromSociety
@@ -691,7 +691,7 @@ function showGameOverModal(won, title, detail) {
 
   const circleHTML = survivors.length ? `
     <div class="menu-card" style="margin-top:8px;">
-      <b style="color:#ff9ebb;">🌹 The Inner Circle of Petal &amp; Thorn (${survivors.length}/5 Survivors)</b>
+      <b style="color:#ff9ebb;">🌹 The Thornbound of Petal &amp; Thorn (${survivors.length}/5 Survivors)</b>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
         ${survivors.map(h => {
           const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
@@ -744,7 +744,7 @@ function showGameOverModal(won, title, detail) {
         <div class="herald-subhead">${subhead}</div>
         <div class="herald-cols">
           <p><span class="herald-dropcap">B</span>y dawn of Week 52, crimson banners lay trampled along the Citadel stairs as citizens toasted <b>The Cobalt Chicken</b> — the unassuming outskirts alehouse that sheltered <b>Petal &amp; Thorn</b> under High Marshal Varek's very nose.</p>
-          <p>Witnesses credited Inner Circle heroes <b>${survivorNames}</b> with turning the tide after <b>${st.missionsWon}</b> covert operations. Across the year, the inn poured <b>${st.totalServed.toLocaleString()}</b> tankards (<b>${st.totalPerfects}</b> flawless, peak streak <b>×${st.bestStreak}</b>) while peaking at only <b>${S.peakSuspicion || 0}/10</b> Regime Suspicion${lastBand ? ` — with victory celebrations headlined by <b>${lastBand.name}</b>` : ""}.</p>
+          <p>Witnesses credited Thornbound heroes <b>${survivorNames}</b> with turning the tide after <b>${st.missionsWon}</b> covert operations. Across the year, the inn poured <b>${st.totalServed.toLocaleString()}</b> tankards (<b>${st.totalPerfects}</b> flawless, peak streak <b>×${st.bestStreak}</b>) while peaking at only <b>${S.peakSuspicion || 0}/10</b> Regime Suspicion${lastBand ? ` — with victory celebrations headlined by <b>${lastBand.name}</b>` : ""}.</p>
         </div>
         ${relicStrip}
       </div>`;
@@ -2366,10 +2366,10 @@ function renderSocietyModal() {
   body.innerHTML = `
     ${finaleSection}${reconBox}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-      <b>🌹 Active Inner Circle (${S.society.active.length}/5 Exclusive Finale Squad)</b>
+      <b>🌹 Active Thornbound (${S.society.active.length}/5 Exclusive Finale Squad)</b>
       <span style="font-size:11px;color:var(--muted);">Initiation this week: ${S.society.initiatedThisWeek ? "Used (1/1)" : "Open (0/1)"}</span>
     </div>
-    <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Inner Circle Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
+    <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Thornbound Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
     <div class="menu-grid" style="margin-bottom:10px;">
       ${S.society.active.map(h => {
         const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
@@ -2384,18 +2384,18 @@ function renderSocietyModal() {
           </div>
           ${!finMode ? `<button class="btn sm" data-action="retire-soc" data-id="${h.id}" ${(h.missionId || S.society.nonActive.length >= 5) ? "disabled" : ""}>Move to Non-Active Cover (+${diff.nonActiveGold}g/d)</button>` : ""}
         </div>`;
-      }).join("") || `<div class="menu-card society-card">No operatives initiated yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
+      }).join("") || `<div class="menu-card society-card">No Thornbound sworn in yet. Train Guild heroes to <b>Level 7+</b> to swear them in!</div>`}
     </div>
     ${!finMode && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
-        <b>⚔️ Eligible Lv.7+ Guild Operatives Ready for Initiation:</b>
+        <b>⚔️ Eligible Lv.7+ Operatives Ready to Become Thornbound:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${(S.society.initiatedThisWeek || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Initiate Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
+          ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${(S.society.initiatedThisWeek || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Swear In Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
         </div>
       </div>` : ""}
     <div class="menu-grid">
       <div class="menu-card"><b>🪙 Non-Active Cover (${S.society.nonActive.length}/5 • +${diff.nonActiveGold}g/d each)</b><div style="color:var(--muted);margin-top:4px;">${S.society.nonActive.map(h => `${h.name} (Lv.${h.lv} ${h.clsId})`).join(", ") || "None"}</div></div>
-      <div class="menu-card society-card"><b>🕯️ Bench of the Fallen (${S.society.fallen.length} Candles Lit)</b><div style="color:#ff9ebb;margin-top:4px;">${S.society.fallen.map(f => `🕯️ ${f.name} (Lv.${f.lv} ${f.clsId}, Wk ${f.weekDied})`).join("<br>") || "No fallen Inner Circle members."}</div></div>
+      <div class="menu-card society-card"><b>🕯️ Bench of the Fallen (${S.society.fallen.length} Candles Lit)</b><div style="color:#ff9ebb;margin-top:4px;">${S.society.fallen.map(f => `🕯️ ${f.name} (Lv.${f.lv} ${f.clsId}, Wk ${f.weekDied})`).join("<br>") || "No fallen Thornbound."}</div></div>
     </div>`;
 }
 
@@ -3101,7 +3101,7 @@ function bindAllEvents() {
           }).catch(() => {});
         } else {
           showSystemToast(
-            "📲 INSTALL COBALT CHICKEN",
+            "📲 INSTALL THE YEAR OF THORNS",
             "Add to Home Screen (No Browser Bars!)",
             "<b>Android Chrome:</b> Tap <b>⋮ Menu → Install App</b> (or use the green <b>🤖 Android APK</b> button for a 100% offline native app!).<br><br><b>iPhone / iPad Safari:</b> Tap <b>Share (⎋) → Add to Home Screen</b>, then launch from your Home Screen.<br><br><i>Tip: If opened inside Discord/Messenger, tap Open in Chrome or Safari first.</i>"
           );
