@@ -3266,9 +3266,9 @@ const UI_SLICE_DEFAULTS = {
     medallion:  { x: 0.7917, y: 0.4821, w: 0.1583, h: 0.3571 }
   },
   props: {
-    tapWood:       { x: 0.0529, y: 0.0692, w: 0.2442, h: 0.3025 },
-    tapBrass:      { x: 0.3900, y: 0.0441, w: 0.2367, h: 0.3471 },
-    tapAlch:       { x: 0.7142, y: 0.0273, w: 0.2171, h: 0.3834 },
+    tapWood:       { x: 0.0433, y: 0.0748, w: 0.2633, h: 0.2969 },
+    tapBrass:      { x: 0.3767, y: 0.0759, w: 0.2633, h: 0.3153 },
+    tapAlch:       { x: 0.6983, y: 0.0273, w: 0.2488, h: 0.3834 },
     vesperaStatue: { x: 0.0767, y: 0.4219, w: 0.2633, h: 0.5312 },
     candles: [
       { x: 0.5283, y: 0.6362, w: 0.09,   h: 0.1942 },
@@ -10431,44 +10431,60 @@ function drawTaproomScene(ctx, dt) {
     const tapRect = (S.tapTier === 3 && !rl)
       ? UI_SLICE_DEFAULTS.props.tapAlch
       : (S.tapTier >= 2 ? UI_SLICE_DEFAULTS.props.tapBrass : UI_SLICE_DEFAULTS.props.tapWood);
-    const tapH = S.tapTier === 3 && !rl ? 48 : (S.tapTier >= 2 ? 40 : 32);
+    const tapH = S.tapTier === 3 && !rl ? 44 : (S.tapTier >= 2 ? 39 : 33);
     const tapW = tapH * (tapRect.w * 2400) / (tapRect.h * 1792);
-    // Subtle perspective-tilted grounding shadow flush on the +6 deg wood bar top
+    // Subtle perspective-tilted grounding shadow flush on the +6 deg wood/marble bar top
     ctx.save();
     ctx.translate(tapPos.x, tapPos.y + 3);
     ctx.rotate(0.105);
-    ctx.fillStyle = "rgba(18, 8, 3, 0.32)";
+    ctx.fillStyle = "rgba(18, 8, 3, 0.34)";
     ctx.beginPath();
-    ctx.ellipse(0, 0, tapW * 0.48, 4.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, tapW * 0.48, 3.6, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
 
-    // Live animated golden ale pour stream & frothy foam droplets directly beneath the bartender-side (upper-right) brass spigot!
+    // Live animated golden ale pour stream & crisp frothy foam crown (or arcane shimmer on Tier 3 back-spigot Alchemist Tower!)
     if (holdState && holdState.active && !SPRITE_RENDER_CFG.reducedEffects) {
       const pct = holdState.pct || 0;
       const inGold = pct >= 75 && pct <= 92;
       const inGreen = pct >= 50 && pct < 75;
       const streamCol = inGold ? "#ffe97a" : (inGreen ? "#f5c84c" : "#d9922b");
-      const sx = tapPos.x + (S.tapTier === 3 && !rl ? tapW * 0.34 : (S.tapTier >= 2 ? tapW * 0.26 : tapW * 0.36));
-      const sy = tapPos.y - (S.tapTier === 3 && !rl ? 22 : (S.tapTier >= 2 ? 19 : 15));
       ctx.save();
-      ctx.strokeStyle = streamCol;
-      ctx.lineWidth = inGold ? 3 : 2.2;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + Math.sin(now * 28) * 1.4, sy + 14);
-      ctx.stroke();
-      // Frothy foam crown rising at the mug
-      ctx.fillStyle = inGold ? "#fff9d6" : "#f7ebd0";
-      const foamR = 3.2 + Math.sin(now * 24) * 1.1 + (pct / 100) * 2.2;
-      ctx.beginPath();
-      ctx.arc(sx, sy + 13, foamR, 0, Math.PI * 2);
-      ctx.fill();
-      if (inGold) {
+      if (S.tapTier === 3 && !rl) {
+        // Arcane bubbling shimmer rising from the emerald & cobalt glass flasks while pouring behind the cabinet!
+        const fx = tapPos.x;
+        const fy = tapPos.y - tapH + 14;
+        const glowA = 0.35 + 0.25 * Math.sin(now * 14);
+        ctx.fillStyle = `rgba(110, 255, 195, ${glowA.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(fx - 7, fy + 4, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(110, 185, 255, ${glowA.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(fx + 6, fy + 5, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fff4a8";
-        ctx.fillRect(sx - 6 + Math.sin(now * 19) * 3, sy + 4, 2, 2);
-        ctx.fillRect(sx + 5 + Math.cos(now * 23) * 3, sy + 7, 2, 2);
+        for (let i = 0; i < 4; i++) {
+          const ph = (now * 2.2 + i * 0.25) % 1;
+          ctx.fillRect(fx - 10 + i * 6 + Math.sin(now * 8 + i) * 2, fy + 4 - ph * 14, 2, 2);
+        }
+      } else {
+        const sx = tapPos.x + (S.tapTier >= 2 ? -tapW * 0.12 : tapW * 0.36);
+        const sy = tapPos.y - (S.tapTier >= 2 ? 15 : 13);
+        ctx.strokeStyle = streamCol;
+        ctx.lineWidth = inGold ? 2.4 : 1.8;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.sin(now * 28) * 1.1, sy + 10);
+        ctx.stroke();
+        // Crisp frothy foam crown rising at the mug
+        ctx.fillStyle = inGold ? "#fff9d6" : "#f7ebd0";
+        const foamR = 2.4 + Math.sin(now * 24) * 0.7 + (pct / 100) * 1.4;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 10, foamR, 0, Math.PI * 2);
+        ctx.fill();
+        if (inGold) {
+          ctx.fillStyle = "#fff4a8";
+          ctx.fillRect(sx - 5 + Math.sin(now * 19) * 2.5, sy + 2, 1.8, 1.8);
+          ctx.fillRect(sx + 4 + Math.cos(now * 23) * 2.5, sy + 5, 1.8, 1.8);
+        }
       }
       ctx.restore();
     }
