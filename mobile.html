@@ -665,6 +665,13 @@ canvas#game-canvas {
 .pour-meter-wrap.tier-alch .pour-fill {
   background: linear-gradient(90deg, rgba(32, 185, 102, 0.65), rgba(130, 255, 188, 0.88));
 }
+/* Visual Pour Button Evolution per Draft Tap Tier (Oak -> Brass -> Alchemist) */
+.hold-serve-btn.tap-tier-brass {
+  filter: drop-shadow(0 0 6px rgba(248, 210, 100, 0.45));
+}
+.hold-serve-btn.tap-tier-alch {
+  filter: drop-shadow(0 0 8px rgba(82, 232, 148, 0.58));
+}
 .pour-needle {
   position: absolute;
   top: 0;
@@ -2419,18 +2426,18 @@ canvas#game-canvas {
   bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px));
   left: max(14px, calc(env(safe-area-inset-left) + 6px));
   width: auto !important;
-  max-width: 112px !important;
+  max-width: 136px !important;
   z-index: 45;
-  padding: 3px !important;
-  gap: 3px !important;
+  padding: 4px !important;
+  gap: 4px !important;
   flex-direction: column !important;
   align-items: stretch !important;
   flex-wrap: nowrap !important;
-  background: rgba(16, 9, 5, 0.78);
+  background: rgba(16, 9, 5, 0.80);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  border: 1px solid rgba(212, 166, 68, 0.52);
-  border-radius: 7px;
+  border: 1px solid rgba(212, 166, 68, 0.55);
+  border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.72);
 }
 .room-tabs {
@@ -2439,18 +2446,30 @@ canvas#game-canvas {
   gap: 3px !important;
   width: 100%;
 }
+.room-tabs:empty { display: none; }
 .room-bar > div:last-child {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
 }
 .room-bar .btn {
   min-height: 24px !important;
   padding: 2px 6px !important;
-  font-size: 9.5px !important;
+  font-size: 9.8px !important;
   width: 100%;
   justify-content: flex-start;
+}
+/* 1.65x bigger, easy-to-tap primary Open Bar / End Shift button on Mobile! */
+.room-bar #btn-phase {
+  min-height: 40px !important;
+  min-width: 112px !important;
+  padding: 5px 11px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  justify-content: center !important;
+  border-width: 5px 8px 7px 8px !important;
+  border-image-width: 5px 8px 7px 8px !important;
 }
 #stage-band-badge { display: none; }
 
@@ -14067,7 +14086,14 @@ function renderHUD(force = false) {
   const tTap = document.getElementById("tab-room-taproom");
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
-  if (tTap) { tTap.innerHTML = `${pxIco("mug")}${isMob ? `Tap (${S.taproomLv}${suf})` : `Taproom (${S.taproomLv}${suf})`}`; tTap.classList.toggle("active", S.room === "taproom"); }
+  const rTabs = document.querySelector(".room-tabs");
+  if (rTabs) rTabs.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "flex";
+  if (tTap) {
+    tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${S.taproomLv}${suf})`}`;
+    // On Mobile, hide the room switcher when Taproom is the only unlocked room (clean bottom-left for the big Open/End button!)
+    tTap.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "inline-flex";
+    tTap.classList.toggle("active", S.room === "taproom");
+  }
   if (tCourt) { tCourt.innerHTML = `${pxIco("pine")}${isMob ? "Yard" : "Courtyard"}`; tCourt.style.display = courtUnlocked ? "inline-flex" : "none"; tCourt.classList.toggle("active", S.room === "courtyard"); }
   if (tabSanctum) { tabSanctum.innerHTML = `${pxIco("rose")}${isMob ? "Sanctum" : "Upstairs Sanctum"}`; tabSanctum.style.display = socUnlocked ? "inline-flex" : "none"; tabSanctum.classList.toggle("active", S.room === "sanctum"); }
 
@@ -14101,15 +14127,29 @@ function renderHUD(force = false) {
         btnPhase.className = "btn warn";
       }
     } else if (S.phase === "setup") {
-      btnPhase.innerHTML = `${pxIco("door")}${isMob ? "Open" : "Open Tavern (90s Shift)"}`;
+      btnPhase.innerHTML = `${pxIco("door")}${isMob ? "Open Bar" : "Open Tavern (90s Shift)"}`;
       btnPhase.className = "btn primary";
     } else {
-      btnPhase.textContent = isMob ? `🔔 End` : `🔔 End Shift Early (8:00 PM)`;
+      btnPhase.textContent = isMob ? `🔔 End Shift` : `🔔 End Shift Early (8:00 PM)`;
       btnPhase.className = "btn warn";
     }
   }
+  const rl = getDiff().realLifeRules;
   const holdBtn = document.getElementById("btn-hold-serve");
-  if (holdBtn) holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
+  if (holdBtn) {
+    const isAlch = S.tapTier === 3 && !rl;
+    const isBrass = S.tapTier === 2 || (S.tapTier >= 2 && rl);
+    holdBtn.className = isAlch
+      ? "btn primary hold-serve-btn tap-tier-alch"
+      : (isBrass ? "btn gold hold-serve-btn tap-tier-brass" : "btn hold-serve-btn tap-tier-oak");
+    if (isAlch) {
+      holdBtn.textContent = isMob ? "⚗️ AUTO-POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
+    } else if (isBrass) {
+      holdBtn.textContent = isMob ? "⚙️ BRASS POUR" : "⚙️ BRASS SERVE [SPACE]";
+    } else {
+      holdBtn.textContent = isMob ? "🍺 HOLD TO POUR" : "🍺 HOLD TO SERVE [SPACE]";
+    }
+  }
 
   const zones = getPourZones();
   const zG = document.getElementById("pour-zone-good");
@@ -14118,10 +14158,11 @@ function renderHUD(force = false) {
   if (zP) { zP.style.left = `${zones.perfStart}%`; zP.style.width = `${zones.perfEnd - zones.perfStart}%`; }
 
   const pmWrap = document.getElementById("pour-meter-wrap");
-  const rl = getDiff().realLifeRules;
   if (pmWrap) {
-    pmWrap.classList.toggle("tier-brass", S.tapTier === 2);
-    pmWrap.classList.toggle("tier-alch", S.tapTier === 3 && !rl);
+    const isAlch = S.tapTier === 3 && !rl;
+    const isBrass = S.tapTier === 2 || (S.tapTier >= 2 && rl);
+    pmWrap.classList.toggle("tier-brass", isBrass && !isAlch);
+    pmWrap.classList.toggle("tier-alch", isAlch);
   }
   const tapBadge = document.getElementById("tap-tier-badge");
   if (tapBadge) {
