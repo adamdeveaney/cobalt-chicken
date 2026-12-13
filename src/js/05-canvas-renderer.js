@@ -364,14 +364,14 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
     drawNormSlice(ctx, propsImg, tapRect, tapPos.x - tapW / 2, tapPos.y - tapH + 6, tapW, tapH);
 
-    // Live animated golden ale pour stream & frothy foam droplets directly beneath the left brass spigot!
+    // Live animated golden ale pour stream & frothy foam droplets directly beneath the bartender-side (upper-right) brass spigot!
     if (holdState && holdState.active && !SPRITE_RENDER_CFG.reducedEffects) {
       const pct = holdState.pct || 0;
       const inGold = pct >= 75 && pct <= 92;
       const inGreen = pct >= 50 && pct < 75;
       const streamCol = inGold ? "#ffe97a" : (inGreen ? "#f5c84c" : "#d9922b");
-      const sx = tapPos.x - (S.tapTier === 3 && !rl ? tapW * 0.28 : (S.tapTier >= 2 ? tapW * 0.24 : tapW * 0.34));
-      const sy = tapPos.y - (S.tapTier === 3 && !rl ? 19 : (S.tapTier >= 2 ? 15 : 10));
+      const sx = tapPos.x + (S.tapTier === 3 && !rl ? tapW * 0.34 : (S.tapTier >= 2 ? tapW * 0.26 : tapW * 0.36));
+      const sy = tapPos.y - (S.tapTier === 3 && !rl ? 22 : (S.tapTier >= 2 ? 19 : 15));
       ctx.save();
       ctx.strokeStyle = streamCol;
       ctx.lineWidth = inGold ? 3 : 2.2;
