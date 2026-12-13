@@ -1121,6 +1121,34 @@ function renderHUD(force = false) {
   renderOnboardingBanner();
 }
 
+const MENU_UNIT_PLURALS = {
+  cobalt_ale: "Ales",
+  flatbread: "Flatbreads",
+  woods_ale: "Ales",
+  berry_tart: "Tarts",
+  cider: "Ciders",
+  spiced_pastry: "Pastries",
+  amber_reserve: "Reserves",
+  berry_pie: "Pies",
+  moonwine: "Moonwines",
+  hearthfire_reserve: "Reserves",
+  cobalt_nightcap: "Nightcaps"
+};
+const ING_SHORT_NAMES = {
+  hops: "Hops",
+  herbs: "Herbs",
+  berries: "Berries",
+  spice: "Spice",
+  honey: "Honey"
+};
+function getMenuUnitPlural(m) {
+  return MENU_UNIT_PLURALS[m.id] || (m.cat === "drink" ? "Drinks" : "Dishes");
+}
+function getMenuYieldLabel(m) {
+  const ingText = m.ing.map(id => ING_SHORT_NAMES[id] || id).join("+");
+  return `+4 per ${ingText}`;
+}
+
 function renderDeck() {
   if (!S) return;
   const diffBadge = document.getElementById("diff-badge");
@@ -1143,11 +1171,18 @@ function renderDeck() {
       if (!m) return "";
       const stocked = canStockItem(m);
       const rem = S.servings[m.id] || 0;
+      const canPrep = m.ing.every(ingId => (S.pantry[ingId] || 0) >= 1);
+      const verb = m.cat === "drink" ? "Brew" : "Prep";
       const kr = S.knownReactions[m.id] && S.knownReactions[m.id].history ? S.knownReactions[m.id].history[S.prices[m.id]] : "";
       return `
         <div class="chalk-slot">
-          <span style="display:inline-flex;align-items:center;gap:5px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 18) : getIconHTML(m.iconIdx, m.emoji, 18)} <b>${m.name}</b> ${kr || ""}</span>
-          <span style="color:${stocked ? "var(--gold)" : "#ff8a8a"};">${S.prices[m.id]}g • ${stocked ? (rem > 0 ? `${rem}/4 tap` : "Auto") : "Out!"}</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            ${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 18) : getIconHTML(m.iconIdx, m.emoji, 18)}
+            <b>${m.name}</b> ${kr || ""}
+            <span style="color:${stocked ? "var(--gold)" : "#ff8a8a"};font-weight:700;">${rem} ${getMenuUnitPlural(m)}</span>
+            <span style="color:var(--muted);font-size:10.5px;">(${getMenuYieldLabel(m)} · ${S.prices[m.id]}g)</span>
+          </span>
+          <button class="btn sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${verb} +4</button>
         </div>`;
     }).join("");
   }
@@ -1165,9 +1200,12 @@ function renderDeck() {
       const qty = S.pantry[g.id] || 0;
       return `
         <div class="pantry-row">
-          <span style="display:inline-flex;align-items:center;gap:5px;">${getIconHTML(g.iconIdx, g.emoji, 18)} ${g.name}: <b style="color:var(--gold);">${qty}</b></span>
+          <span style="display:inline-flex;align-items:center;gap:5px;">
+            ${getIconHTML(g.iconIdx, g.emoji, 18)} ${g.name}: <b class="brew-count-num ${qty <= 0 ? "empty" : ""}">${qty}</b>
+            <span style="color:var(--muted);font-size:10.5px;">(makes 4/ea)</span>
+          </span>
           <div style="display:flex;gap:4px;">
-            <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>+1 (${cost}g)</button>
+            <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
             <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="5" ${S.gold < cost * 5 ? "disabled" : ""}>+5</button>
           </div>
         </div>`;
@@ -1227,30 +1265,28 @@ function renderMenuModal() {
   const locked = S.phase !== "setup";
   if (lockBanner) {
     lockBanner.innerHTML = locked
-      ? `<span style="color:var(--gold);">🔔 Doors are open — Chalkboard menu items are locked until tomorrow, but you can adjust prices live anytime (shift pauses while open).</span>`
-      : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. Each ingredient batch yields <b>4 servings</b>.`;
+      ? `<span style="color:var(--gold);">🔔 Doors are open — Chalkboard menu items are locked until tomorrow, but you can buy ingredients, brew/prep stock &amp; adjust prices live anytime (shift pauses while open).</span>`
+      : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. Buy ingredients &amp; brew or prep batches directly below.`;
   }
   const slotsBox = document.getElementById("chalkboard-slots-box");
   if (slotsBox) {
     const active = S.chalkboard.filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
     const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
     const rBtn = plan.items.length
-      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry (${plan.totalCost}g)</button>`
+      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock All to 5 (${plan.totalCost}g)</button>`
       : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
+    const autoChk = `<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--green);cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(16,42,24,0.65);border:1px solid rgba(102,214,132,0.4);">` +
+      `<input type="checkbox" id="chk-autostock-modal" ${S.autoStock ? "checked" : ""} style="margin:0;"> Auto-Brew on Empty</label>`;
     slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
-      `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">` +
       active.map(m => `<span class="badge" style="border-color:var(--gold);color:var(--gold);padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 16) : getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${S.prices[m.id]}g)</span>`).join("") +
-      `</div>${rBtn}</div>`;
+      `</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${autoChk}${rBtn}</div></div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
   grid.innerHTML = MENU_ITEMS.filter(m => (typeof isRecipeUnlocked === "function") ? isRecipeUnlocked(m) : (m.reqTapLv <= S.taproomLv)).map(m => {
     const onBoard = S.chalkboard.includes(m.id);
     const price = S.prices[m.id] || m.sweet;
-    const ingDesc = m.ing.map(id => {
-      const idx = INGREDIENTS.findIndex(x => x.id === id);
-      return `${INGREDIENTS[idx].name} (${getDiff().ingCosts[idx]}g)`;
-    }).join(" + ");
     const batchCost = m.ing.reduce((sum, id) => sum + getDiff().ingCosts[INGREDIENTS.findIndex(x => x.id === id)], 0);
     const kr = S.knownReactions[m.id] || {};
     const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
@@ -1268,18 +1304,58 @@ function renderMenuModal() {
       ? `<span style="color:#72e698;font-weight:700;">😊 Sweet Spot: ${kr.minFair === kr.maxFair ? `${kr.minFair}g` : `${kr.minFair}–${kr.maxFair}g`}</span>`
       : `<span style="color:var(--cyan);">📖 Price Discovery Ledger</span>`;
     const canPrep = m.ing.every(id => (S.pantry[id] || 0) >= 1);
+    const readyQty = S.servings[m.id] || 0;
+    const unitPlural = getMenuUnitPlural(m);
+    const yieldLabel = getMenuYieldLabel(m);
+    const verbIcon = m.cat === "drink" ? "🍺" : "🍳";
+    const verbWord = m.cat === "drink" ? "Brew" : "Prep";
+
+    const ingRowsHtml = m.ing.map(ingId => {
+      const idx = INGREDIENTS.findIndex(x => x.id === ingId);
+      const ingObj = INGREDIENTS[idx];
+      const cost = getDiff().ingCosts[idx];
+      const haveQty = S.pantry[ingId] || 0;
+      return `
+        <div class="brew-stock-row">
+          <span class="brew-stock-info">
+            ${getIconHTML(ingObj.iconIdx, ingObj.emoji, 18)}
+            <b>${ingObj.name}:</b>
+            <span class="brew-count-num ${haveQty <= 0 ? "empty" : ""}">${haveQty}</span>
+          </span>
+          <span class="brew-stock-btns">
+            <button class="btn sm" data-action="buy-ing" data-ing="${ingId}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
+            <button class="btn sm" data-action="buy-ing" data-ing="${ingId}" data-qty="5" ${S.gold < cost * 5 ? "disabled" : ""}>+5</button>
+          </span>
+        </div>`;
+    }).join("");
+
+    const readyRowHtml = `
+      <div class="brew-stock-row ready-row">
+        <span class="brew-stock-info">
+          ${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 18) : getIconHTML(m.iconIdx, m.emoji, 18)}
+          <b>${unitPlural}:</b>
+          <span class="brew-count-num ${readyQty <= 0 && !canPrep ? "empty" : ""}">${readyQty}</span>
+          <span class="brew-yield-tag">${yieldLabel}</span>
+        </span>
+        <span class="brew-stock-btns">
+          <button class="btn primary sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${verbIcon} ${verbWord} +4</button>
+        </span>
+      </div>`;
 
     return `
       <div class="menu-card" style="border-color:${onBoard ? "var(--gold)" : "#472b1b"};">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
           <b style="display:inline-flex;align-items:center;gap:5px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 22) : getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
-          <button class="btn ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${locked ? "disabled" : ""}>
+          <button class="btn sm ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${locked ? "disabled" : ""}>
             ${onBoard ? "✓ On Board" : "+ Add to Board"}
           </button>
         </div>
-        <div style="color:var(--muted);margin-bottom:5px;font-size:12px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • <span style="white-space:nowrap;">Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></span></div>
+        <div class="brew-stock-box">
+          ${ingRowsHtml}
+          ${readyRowHtml}
+        </div>
         <div class="price-meter-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">🤩 · 😊 · 😒 · 😡</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / 4).toFixed(2)}g/ea</span></div>
           <div class="price-meter-track">
             <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
             <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
@@ -1288,15 +1364,13 @@ function renderMenuModal() {
           </div>
           <div class="price-meter-pins">${pinsHtml}</div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <div style="display:flex;align-items:center;gap:4px;">
-            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" title="Decrease by 5g">-5</button>
-            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-1" title="Decrease by 1g">-</button>
-            <b style="color:var(--gold);min-width:34px;text-align:center;">${price}g</b>
-            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="1" title="Increase by 1g">+</button>
-            <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="5" title="Increase by 5g">+5</button>
-          </div>
-          <button class="btn" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>Brew/Prep +4</button>
+        <div style="display:flex;justify-content:center;align-items:center;gap:5px;margin-top:6px;">
+          <span style="font-size:11.5px;color:var(--muted);margin-right:2px;">Price:</span>
+          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" title="Decrease by 5g">-5</button>
+          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-1" title="Decrease by 1g">-</button>
+          <b style="color:var(--gold);min-width:38px;text-align:center;font-size:14px;">${price}g</b>
+          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="1" title="Increase by 1g">+</button>
+          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="5" title="Increase by 5g">+5</button>
         </div>
       </div>`;
   }).join("");
@@ -2511,6 +2585,7 @@ function bindAllEvents() {
         break;
       case "buy-ing":
         buyIngredient(btn.getAttribute("data-ing"), parseInt(btn.getAttribute("data-qty"), 10) || 1);
+        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
         renderAllUI();
         break;
       case "price-adj":
@@ -2824,7 +2899,12 @@ function bindAllEvents() {
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.id === "asset-folder-input") handleLocalFilesUpload(t.files);
-    else if (t.id === "chk-autostock" && S) { S.autoStock = t.checked; saveActiveRun(); renderDeck(); }
+    else if ((t.id === "chk-autostock" || t.id === "chk-autostock-modal") && S) {
+      S.autoStock = t.checked;
+      saveActiveRun();
+      renderDeck();
+      if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
+    }
     else if (t.id === "chk-reduced-fx") { META.reducedEffects = t.checked; SPRITE_RENDER_CFG.reducedEffects = t.checked; saveMetaProfile(); }
     else if (t.id === "chk-show-tips") { META.onboardingDismissed = !t.checked; saveMetaProfile(); renderOnboardingBanner(); }
     else if (t.id === "rng-music-vol") {

@@ -894,6 +894,74 @@ canvas#game-canvas {
   border-color: #993855;
 }
 
+/* Clear Per-Ingredient & Brew/Prep Stock Panel inside Chalkboard Recipe Cards */
+.brew-stock-box {
+  background: rgba(12, 7, 4, 0.72);
+  border: 1px solid rgba(186, 138, 62, 0.38);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 6px 0 7px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.brew-stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.brew-stock-row.ready-row {
+  border-top: 1px dashed rgba(186, 138, 62, 0.34);
+  padding-top: 5px;
+}
+.brew-stock-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: #f4e4c4;
+}
+.brew-count-num {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(243, 200, 82, 0.14);
+  border: 1px solid rgba(243, 200, 82, 0.45);
+  color: #ffe58f;
+  font-weight: 800;
+  text-align: center;
+}
+.brew-count-num.empty {
+  background: rgba(210, 48, 48, 0.18);
+  border-color: rgba(255, 110, 110, 0.55);
+  color: #ff9e9e;
+}
+.brew-yield-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9fe8b5;
+  background: rgba(28, 84, 46, 0.45);
+  border: 1px solid rgba(110, 214, 140, 0.38);
+  border-radius: 4px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.brew-stock-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.brew-stock-btns .btn.sm {
+  min-height: 25px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
 /* ==================== FTL-STYLE STORY BRIEFING MODAL ==================== */
 .story-modal {
   max-width: 740px;

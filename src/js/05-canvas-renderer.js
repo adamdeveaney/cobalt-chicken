@@ -944,6 +944,8 @@ function drawTaproomScene(ctx, dt) {
     }
   }
 
+  const isMobTap = !!(typeof document !== "undefined" && ((document.documentElement && document.documentElement.classList.contains("mobile-edition")) || (document.body && document.body.classList.contains("mobile-edition"))));
+
   // Animated Shift-Start Cinematic Ribbon (sweeps cleanly across top of canvas on Open Tavern!)
   if (typeof window._shiftBannerTimer === "number" && window._shiftBannerTimer > 0) {
     window._shiftBannerTimer = Math.max(0, window._shiftBannerTimer - dt);
@@ -951,7 +953,7 @@ function drawTaproomScene(ctx, dt) {
     const alpha = t > 2.2 ? (2.6 - t) / 0.4 : (t < 0.55 ? t / 0.55 : 1);
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    const bw = 420, bh = 34, bx = 270, by = 42;
+    const bw = 420, bh = 34, bx = 270, by = isMobTap ? 54 : 42;
     const rg = ctx.createLinearGradient(bx, by, bx + bw, by);
     rg.addColorStop(0, "rgba(24, 13, 7, 0)");
     rg.addColorStop(0.15, "rgba(24, 13, 7, 0.90)");
@@ -1052,19 +1054,22 @@ function drawTaproomScene(ctx, dt) {
     });
   }
 
-  // Live Last Call Banner (7:30 PM - 8:00 PM Final Wave Bonus!)
+  // Live Last Call Banner (7:30 PM - 8:00 PM Final Wave Bonus — shifted below Mobile HUD!)
   if (S && S.phase === "service" && S.lastCallRung) {
     const pulse = 0.80 + 0.20 * Math.sin(now * 7);
+    const ly = isMobTap ? 56 : 10;
     ctx.save();
     ctx.fillStyle = "rgba(68, 34, 8, 0.92)";
     ctx.strokeStyle = `rgba(255, 224, 102, ${pulse.toFixed(2)})`;
     ctx.lineWidth = 2;
-    ctx.fillRect(340, 10, 280, 24);
-    ctx.strokeRect(340, 10, 280, 24);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(340, ly, 280, 24, 6);
+    else ctx.rect(340, ly, 280, 24);
+    ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fff4be";
     ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillText("🔔 LAST CALL! +30% FINAL-WAVE TIPS!", 480, 26);
+    ctx.fillText("🔔 LAST CALL! +30% FINAL-WAVE TIPS!", 480, ly + 16);
     ctx.restore();
   }
 
@@ -1118,25 +1123,28 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Live Glowing Pour Combo Streak Pill (top-right of Taproom during active service)
+  // Live Glowing Pour Combo Streak Pill (bottom-center — completely clear of bottom-left buttons & bottom-right Pour dock!)
   if (S && S.phase === "service" && (S.pourStreak || 0) >= 3) {
     const st = S.pourStreak;
     const isFever = st >= 8;
     const bonusPct = isFever ? 35 : (st >= 5 ? 20 : 10);
     const label = isFever ? `🔥 FEVER ×${st} (+${bonusPct}% TIPS!)` : `🔥 STREAK ×${st} (+${bonusPct}% TIPS)`;
     ctx.save();
-    const w = isFever ? 210 : 188;
-    const x = 12, y = 414;
-    const pulse = 0.82 + 0.18 * Math.sin(now * 8);
-    ctx.fillStyle = isFever ? "rgba(92, 22, 10, 0.92)" : "rgba(42, 22, 8, 0.90)";
-    ctx.strokeStyle = isFever ? `rgba(255, 224, 96, ${pulse})` : "#e5a93c";
-    ctx.lineWidth = isFever ? 2.2 : 1.5;
-    ctx.fillRect(x, y, w, 24);
-    ctx.strokeRect(x, y, w, 24);
     ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
+    const w = Math.max(isFever ? 216 : 196, Math.ceil(ctx.measureText(label).width) + 26);
+    const x = Math.round((960 - w) / 2);
+    const y = 414;
+    const pulse = 0.82 + 0.18 * Math.sin(now * 8);
+    ctx.fillStyle = isFever ? "rgba(92, 22, 10, 0.93)" : "rgba(38, 20, 8, 0.92)";
+    ctx.strokeStyle = isFever ? `rgba(255, 224, 96, ${pulse})` : "#e5a93c";
+    ctx.lineWidth = isFever ? 2.2 : 1.6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, 25, 6);
+    else ctx.rect(x, y, w, 25);
+    ctx.fill(); ctx.stroke();
     ctx.textAlign = "center";
     ctx.fillStyle = isFever ? "#fff2a8" : "#ffd670";
-    ctx.fillText(label, x + w / 2, y + 16);
+    ctx.fillText(label, x + w / 2, y + 16.5);
     ctx.restore();
   }
 }
