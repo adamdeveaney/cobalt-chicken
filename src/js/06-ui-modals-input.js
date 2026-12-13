@@ -38,119 +38,191 @@ function toggleBandAudition(bandId) {
 }
 
 const TUTORIAL_ORDER = [
-  "day1_setup", "first_patron", "first_eod", "day2_guild",
-  "first_regime", "upgrades_ready", "stage_ready", "stables_ready", "society_ready"
+  "controls_tour",
+  "setting_prices",
+  "pantry_brewing",
+  "pouring_streaks",
+  "vips_brawls",
+  "guild_missions",
+  "campus_upgrades",
+  "suspicion_patrols",
+  "stage_bands",
+  "forge_blacksmith",
+  "stables_breeding",
+  "secret_society",
+  "recon_finale",
+  "legendary_quests"
 ];
 
 const TUTORIAL_POPUPS = {
-  day1_setup: {
-    kicker: "DAY 1 · MORNING SETUP",
-    title: "Prepare Your Chalkboard & Pantry",
-    caption: "Live Demo: Open Chalkboard, dial in Cobalt Ale's price, restock Hops, and hit Open Tavern!",
-    body: "Each morning at <b>8:00 AM</b> is your calm Setup Phase before the shift begins. Set your menu, check stock, and open the doors when ready.",
+  controls_tour: {
+    kicker: "DAY 1 · TAVERN & COURTYARD CONTROLS",
+    title: "Your Bar & Courtyard Buttons",
+    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2× speed, and Open Bar!",
+    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each morning starts in calm <b>8:00 AM Setup</b> until you open the doors.",
     steps: [
-      "Open <b>Chalkboard [M]</b> (top-left on mobile) — new drinks &amp; foods arrive <b>unpriced</b>, so set your initial price first to unlock brewing and discover the hidden sweet spot!",
-      "Buy Hops (or tap <b>Restock All to 5</b>) and brew a batch so your kegs stay full during the rush.",
-      "Press the green <b>Open Bar</b> / <b>Open Tavern</b> button to begin your daily service shift."
+      "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
+      "<b>Bottom-Left Room &amp; Shift Stack:</b> Switch between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2×</b> speed; and tap the big green <b>Open Bar</b> / red <b>End Shift</b> button.",
+      "<b>Top-Right ☰ Menu &amp; Courtyard Plaques:</b> Open <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>. In the <b>Courtyard</b>, watch your Forge &amp; Stables status, road wagons, stationed heroes, and grazing horses!"
     ],
-    tip: "<b>Pro Tip:</b> You can still open <b>Chalkboard [M]</b> mid-shift to lower overpriced items live — the shift pauses automatically while the ledger is open!"
+    tip: "<b>Pro Tip:</b> Tap any hero, guest, or memorial candle right on the canvas to inspect their stats and status live."
   },
-  first_patron: {
-    kicker: "LIVE POURING GUIDE",
-    title: "Hold to Pour — Hit the Gold Zone!",
-    caption: "Live Demo: Hold SPACE (or press & hold the guest / HOLD TO SERVE) and release in Green or Gold!",
-    body: "A patron has taken a seat and raised their circular order medallion! Serve them before the outer patience rim drains.",
+  setting_prices: {
+    kicker: "DAY 1 · PRICE DISCOVERY",
+    title: "How to Set Prices",
+    caption: "Live Demo: New items arrive unpriced (??g) — dial in a price, then watch guest reactions to find the Fair Sweet Spot!",
+    body: "Every new drink and food recipe arrives <b>unpriced (??g)</b> so you can discover its hidden fair market value yourself. You must set an initial price before brewing or adding it to your board.",
     steps: [
-      "Hold <b>SPACE</b> — or press &amp; hold directly on the seated guest or the gold <b>HOLD TO SERVE</b> button.",
-      "Watch the carved tap gauge fill and <b>release in Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
-      "Chain <b>3+ Good/Perfect</b> pours in a row to ignite <b>🔥 Rush-Hour Streak</b> tip multipliers!"
+      "Open <b>🍺 Chalkboard [M]</b> and type a number directly into the <b>??g</b> box — or tap <b>-5 / -1 / +1 / +5</b> — to set your starting price.",
+      "Serve patrons and watch the reaction above their head: <b>🤩 Cheap</b> (raise it), <b>😊 Fair Sweet Spot</b> (best profit + <b>+25% Bonus Tip</b>!), <b>😒 Pricey</b>, or <b>😡 Outrageous</b>.",
+      "Too high? Open <b>🍺 Chalkboard [M]</b> <b>mid-shift</b> — the shift pauses automatically so you can drop prices immediately!"
     ],
-    tip: "<b>Pro Tip:</b> Releasing early gives an OK pour; holding past 92% overflows the mug and resets your streak."
+    tip: "<b>Pro Tip:</b> Every price you test is pinned automatically on the recipe's <b>Price Discovery Bar</b> so you never lose track."
   },
-  first_eod: {
-    kicker: "PRICE DISCOVERY LEDGER",
-    title: "Dial In Every Sweet-Spot Price",
-    caption: "Live Demo: Watch guest reaction badges after serving — aim for 😊 Fair Sweet Spot!",
-    body: "Every recipe has a hidden fair market value. Watch the reaction badge that floats above each guest the moment you serve them.",
+  pantry_brewing: {
+    kicker: "DAY 1 · PANTRY & BREWING",
+    title: "Making & Buying Food & Drink",
+    caption: "Live Demo: Buy raw ingredients, brew +4 ready batches, toggle Auto-Brew, and never run dry into Swill!",
+    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates.",
     steps: [
-      "<b>🤩 Cheap:</b> Sells fast, but leaves gold on the table — nudge your price up.",
-      "<b>😊 Fair (Sweet Spot):</b> Best profit + <b>+25% Bonus Tip chance</b>!",
-      "<b>😒 Pricey / 😡 Outrageous:</b> Cuts tips or adds <b>+1 Suspicion</b> — open <b>Chalkboard [M]</b> and tap <b>[-5] / [-1]</b> right away!"
+      "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+4 per Hops</b>).",
+      "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +4</b> / <b>Prep +4</b> (once priced!) to fill your kegs and kitchen.",
+      "Check <b>Auto-Brew on Empty</b> to automatically brew a fresh batch mid-shift whenever you still have raw ingredients on hand."
     ],
-    tip: "<b>Pro Tip:</b> Every tested price is pinned automatically on your <b>Chalkboard Price Discovery Bar</b> so you never have to memorize it."
+    tip: "<b>Warning:</b> If you run out of both ready stock and ingredients, the bar flashes red and serves <b>⚠️ Swill (1g, no tips)</b> — buy stock or lower demand fast!"
   },
-  day2_guild: {
-    kicker: "GUILD & COURTYARD UNLOCKED",
-    title: "Recruit Operatives & Run Missions",
-    caption: "Live Demo: Vespera holds court in your Guild Booth while hired heroes run Missions & work the Courtyard!",
-    body: "Vespera has opened <b>The Adventurers Guild</b> in your back booth — your key to free Pantry stock, extra gold, and levelling operatives for the rebellion.",
+  pouring_streaks: {
+    kicker: "LIVE SERVICE · POURING & STREAKS",
+    title: "Hold to Pour, Targeting & Fever",
+    caption: "Live Demo: Hold SPACE or the Pour button, release in Green/Gold, click any guest to serve them first, and build Fever!",
+    body: "When guests sit down, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
     steps: [
-      "Open the blue <b>Guild [G]</b> button → <b>Sunday Recruits</b> to hire bespoke heroes across 10 classes.",
-      "Open <b>Missions</b> to pick a hero with the portrait switcher and dispatch them for free Pantry stock, Gold, Intel &amp; XP.",
-      "Switch to the <b>Courtyard [2]</b> tab or assign <b>Idle Stations</b> (Garden, Forge, Stables) for passive perks."
+      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a seated patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "<b>Pick Who Goes First:</b> Click or tap any seated guest to lock onto them and serve them ahead of the queue (essential for patrols &amp; impatient guests).",
+      "<b>🔥 Fever Streaks:</b> Chain <b>3+ Good/Perfect</b> pours in a row to ignite rising tip multipliers! Served guests linger until seats fill, keeping your tavern lively."
     ],
-    tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>Two-Stage Chain Ops</b> on the Mission Board for bonus Intel and rare rewards!"
+    tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your Fever streak."
   },
-  first_regime: {
-    kicker: "REGIME PATROL ALERT",
-    title: "Keep Your Cover Clean!",
-    caption: "Live Demo: Spot the pulsing Red Shield Crest atop a guest's medallion & serve soldiers first!",
-    body: "A uniformed <b>Red Banner Regime Soldier</b> has entered the tavern! Treat patrols carefully so the Ruby Eye never turns toward your hidden guild.",
+  vips_brawls: {
+    kicker: "TAVERN EVENTS · VIPS & BRAWLS",
+    title: "VIP Regulars & Barroom Brawls",
+    caption: "Live Demo: Serve glowing ★ VIP guests for loyalty gifts & click barroom brawls immediately to restore order!",
+    body: "As word of The Cobalt Chicken spreads, recurring <b>★ VIP Regulars</b> drop in with generous gifts — and rowdy drunks occasionally spark a <b>Barroom Brawl</b>.",
     steps: [
-      "Spot the pulsing <b>Red Shield Crest</b> perched above the soldier's circular order medallion.",
-      "<b>Prioritize serving patrols first</b> — letting a soldier walk out fills <b>+1 Ruby Suspicion</b>.",
-      "Never price-gouge a soldier (Outrageous pricing also adds <b>+1 Ruby Suspicion</b>)."
+      "<b>★ VIP Regulars:</b> Look for the golden glow and <b>★ VIP</b> badge above their head. Serving them at a Fair or Cheap price builds loyalty and triggers top-banner <b>VIP Gifts</b> (gold, herbs, or Intel).",
+      "<b>🥊 Barroom Brawls:</b> When two patrons start throwing punches on the floor, <b>click or tap the fight</b> right away to break it up!",
+      "<b>Keep the Peace:</b> Stopping a brawl earns bonus gold and cools rumors; ignoring it drives nearby patrons out the door."
     ],
-    tip: "<b>Warning:</b> Filling all <b>10/10 Ruby Eye slots</b> triggers a Garrison Raid! Keep prices fair and patrols served promptly."
+    tip: "<b>Pro Tip:</b> Tap a ★ VIP guest to prioritize serving them before their patience ring runs low!"
   },
-  upgrades_ready: {
-    kicker: "CAMPUS UPGRADES UNLOCKED",
-    title: "Expand The Cobalt Chicken",
-    caption: "Live Demo: Renovate Taproom tiers (Oak → Mahogany → Royal Velvet), upgrade your Barkeep outfit & install precision taps!",
-    body: "Tavern profits transform this roadside inn into a legendary stronghold — upgrading furniture, your innkeeper's attire, recipes, and covert rooms.",
+  guild_missions: {
+    kicker: "DAY 2 · THE ADVENTURERS GUILD",
+    title: "Recruiting & Sending Missions",
+    caption: "Live Demo: Hire recruits from Sunday Recruits, match Hero Traits on Daily/Weekly contracts, and staff Courtyard stations!",
+    body: "<b>The Adventurers Guild</b> operates from your back booth — hiring heroes to forage free Pantry stock, earn gold &amp; Intel, and train for the rebellion.",
     steps: [
-      "Open the gold <b>Upgrades [U]</b> button during 8:00 AM Setup to upgrade your <b>Taproom Level (1 → 5)</b>.",
-      "Install the <b>Brass Tap</b> (auto-GOOD floor) and <b>Alchemist Tap</b> (Auto-PERFECT!).",
-      "Build the <b>Music Stage</b>, <b>Blacksmith</b>, and <b>Warhorse Stables</b> as each tier unlocks."
+      "Open <b>☰ Menu → Guild [G] → Recruits</b> to interview and hire adventurers across 10 classes (1 hire per day).",
+      "Open <b>Missions</b>, tap hero portraits to pick the best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and optionally toggle a <b>🗺️ Scout Map</b> or <b>🧪 Draught</b> before clicking <b>Dispatch</b>.",
+      "Assign idle heroes to <b>Taproom Floor</b>, <b>Herb Garden</b>, <b>Forge</b>, or <b>Stables</b> stations for nightly XP, gold, and free ingredients!"
     ],
-    tip: "<b>Pro Tip:</b> Reaching <b>Taproom Level 3</b> unbolts the secret door upstairs and unlocks the true endgame!"
+    tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>2-Part Chain Ops</b> on the Weekly Board — they pay out major Intel, gold, and rare supplies."
   },
-  stage_ready: {
+  campus_upgrades: {
+    kicker: "CAMPUS EXPANSION",
+    title: "How to Upgrade the Tavern",
+    caption: "Live Demo: Renovate Taproom Lv.1→5, unlock gated Draft Taps, Music Stage, Blacksmith Forge & Warhorse Stables!",
+    body: "Reinvest tavern profits during <b>8:00 AM Setup</b> to renovate The Cobalt Chicken from a modest roadhouse into a grand rebel stronghold.",
+    steps: [
+      "Open <b>☰ Menu → Upgrades [U]</b> (Setup phase only) to advance <b>Taproom Level (1 → 5)</b> — unlocking richer patrons, more Guild slots, new recipes, and upgraded Barkeep outfits.",
+      "<b>Gated Draft Taps:</b> Install the <b>Brass Tap</b> at <b>Taproom Lv.2</b> and the <b>Alchemist Auto-Perfect Tap</b> at <b>Taproom Lv.3</b> (standard modes).",
+      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Taproom Lv.2+) to supercharge income and missions."
+    ],
+    tip: "<b>Key Milestone:</b> Reaching <b>Taproom Level 3</b> unbolts the secret upstairs war room and unlocks the Secret Society!"
+  },
+  suspicion_patrols: {
+    kicker: "TAPROOM LEVEL 2 · COVERT HEAT",
+    title: "How Suspicion & Patrols Work",
+    caption: "Live Demo: Watch the 0–10 Ruby Eye gauge, keep prices fair, and prioritize Red Banner Soldiers once they arrive at Lv.3!",
+    body: "Now that your tavern has grown to <b>Taproom Level 2</b>, High Marshal Varek's informers have started watching your road. Keep the <b>Ruby Eye</b> below 10/10 or face a Garrison Raid!",
+    steps: [
+      "<b>What Raises Suspicion:</b> Gouging guests with <b>😡 Outrageous prices</b>, launching high-heat covert missions, or letting uniformed patrols walk out unserved.",
+      "<b>Red Banner Soldiers (Taproom Lv.3+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first — letting a soldier walk out adds <b>+1 Suspicion</b>!",
+      "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, and choose cover-preserving options in weekly tavern events."
+    ],
+    tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid that ends your campaign — never leave overpriced items up mid-shift!"
+  },
+  stage_bands: {
     kicker: "LIVE MUSIC STAGE BUILT",
-    title: "Book Weekend Tavern Bands",
-    caption: "Live Demo: Booked bands perform live Thu–Sat with mastered acoustic soundtracks & unique buffs!",
-    body: "Your right-wall Music Stage is ready! Every week brings 3 touring bands you can audition and book for the weekend rush.",
+    title: "Booking Weekend Bands",
+    caption: "Live Demo: Tap the carved 🎸 Book Band button right on your Stage to audition & hire Thu–Sat performers!",
+    body: "Your right-wall <b>Music Stage</b> is open! Each week brings 3 touring bands with their own original music and shift-wide tavern buffs.",
     steps: [
-      "Tap the glowing <b>🎸 Book Band</b> button directly on your empty Music Stage (Sun–Thu) to preview &amp; <b>Audition</b> this week's touring bands.",
-      "Book a band to perform live every <b>Thursday, Friday &amp; Saturday</b> shift (the stage button disappears while they perform and returns Sunday!).",
-      "Each band plays its own <b>original soundtrack</b> and grants a unique shift buff (tips, Intel, or price tolerance)."
+      "Tap the <b>🎸 Book Band</b> button directly on your empty stage (Sun–Thu) to preview each act and hit <b>▶ Audition</b> to hear their theme.",
+      "Booked bands perform automatically every <b>Thursday, Friday &amp; Saturday</b> shift — the button hides while they play and returns Sunday!",
+      "Check the band's buff (extra <b>Tips</b>, <b>Intel</b>, or <b>Price Tolerance</b>) to plan big weekend rushes."
     ],
-    tip: "<b>Pro Tip:</b> Use the bottom-right <b>Now Playing</b> pill during weekend shifts to see the live band's active buff!"
+    tip: "<b>Pro Tip:</b> Building the Music Stage also unlocks the <b>Bard</b> class on your Sunday Recruit board!"
   },
-  stables_ready: {
-    kicker: "WARHORSE STABLES BUILT",
-    title: "Buy & Breed Elite Warhorses",
-    caption: "Live Demo: Courtyard Stables speed up Guild Missions and unlock 3-Generation warhorse pedigrees!",
-    body: "Your 6-stall Courtyard Stables are open! Warhorses let operatives ride faster, boost mission odds, and survive perilous endgame strikes.",
+  forge_blacksmith: {
+    kicker: "COURTYARD BLACKSMITH BUILT",
+    title: "Blacksmith Forge & Hero Gear",
+    caption: "Live Demo: Upgrade your Courtyard Forge (Lv.1 → Lv.3) for permanent +5% / +10% / +15% mission odds across every hero!",
+    body: "Your <b>Courtyard Blacksmith</b> arms every Guild and Secret Society operative with stronger steel, permanently raising mission success odds.",
     steps: [
-      "Open the <b>Stables</b> tab above the canvas (or inside <b>☰ Menu</b> on mobile) to buy Gen 1 mounts.",
-      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with stronger speed &amp; success bonuses.",
-      "Switch to <b>Courtyard [2]</b> to see your horses in their stalls and assign a hero to tend them!"
+      "<b>Stage 1 (+5%):</b> Active immediately on every Daily, Weekly, Recon, and Finale mission!",
+      "<b>Stage 2 (+10%) &amp; Stage 3 (+15%):</b> Unlock higher Forge tiers by completing special <b>Forge Unlock Contracts</b> on your Weekly Mission Board at Taproom Lv.3 and Lv.5.",
+      "Assign an idle hero (especially a <b>Smith</b>) to the <b>Forge Station</b> for extra gold and XP while watching sparks fly in the Courtyard!"
+    ],
+    tip: "<b>Pro Tip:</b> Reaching Forge Lv.3 (+15% to all ops) is one of the strongest late-game multipliers for the Weeks 51–52 Coup Finale."
+  },
+  stables_breeding: {
+    kicker: "WARHORSE STABLES BUILT",
+    title: "Using the Stables & Breeding",
+    caption: "Live Demo: Buy Gen 1 mounts, breed Gen 2 & Gen 3 warhorses, and watch your top pair graze in the Courtyard!",
+    body: "Your <b>6-Stall Courtyard Stables</b> are open! Warhorses let operatives ride faster, boost mission odds, and survive deadly late-game strikes.",
+    steps: [
+      "Open <b>Stables</b> (bottom-left button on Mobile or <b>Stables [H]</b> on PC) to buy <b>Gen 1</b> mares and stallions.",
+      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with higher star ratings and stronger mission bonuses.",
+      "Switch to <b>Yard [2]</b> to see up to <b>2 top / breeding horses</b> grazing outside, and station a hero at the Stables for extra training."
     ],
     tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
-  society_ready: {
-    kicker: "UPSTAIRS SANCTUM UNLOCKED",
-    title: "Petal & Thorn — Prepare the Coup",
-    caption: "Live Demo: Switch to Upstairs Sanctum [3] to see your sworn Council around the Rose War Table!",
-    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must forge an Inner Circle capable of toppling the regime.",
-    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Her Guild was always a cover — now you must forge an Inner Circle to finish what she began.",
+  secret_society: {
+    kicker: "TAPROOM LEVEL 3 · UPSTAIRS SANCTUM",
+    title: "Petal & Thorn & Influence Map",
+    caption: "Live Demo: Swear 5 Lv.7+ heroes into the Sanctum Inner Circle & track Kingdom Influence toward the uprising!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must build a 5-hero <b>Inner Circle</b> and stir the realm toward revolution.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Build a 5-hero <b>Inner Circle</b> and stir the realm to finish what she began.",
     steps: [
-      "Switch to the crimson <b>Upstairs Sanctum [3]</b> tab or open <b>Society [S]</b> to swear in your Inner Circle.",
-      "Train at least <b>5 operatives to Lv.7+</b> and gather <b>Intel</b> for Week 30 &amp; Week 40 Recon strikes.",
-      "In <b>Weeks 51–52</b>, launch the <b>Night of the Cobalt Rose</b> finale to liberate the kingdom!"
+      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear in <b>Lv.7+ operatives</b> into your 5-seat Inner Circle (max 1 initiation per week).",
+      "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!",
+      "Save <b>Whispered Intel</b> for <b>Week 30</b> &amp; <b>Week 40</b> Capital Recon milestones before the Week 51 uprising."
     ],
-    tip: "<b>Pro Tip:</b> Any hero who falls in covert operations is honored with a clickable memorial candle along the Sanctum bench."
+    tip: "<b>Note:</b> Fallen Inner Circle operatives are honored with clickable memorial candles along the Sanctum bench."
+  },
+  recon_finale: {
+    kicker: "ENDGAME · RECON & WEEKS 51–52 COUP",
+    title: "Capital Recon & Coup Finale",
+    caption: "Live Demo: Complete Week 30 & Week 40 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
+    body: "The final stretch of your 52-week campaign is decided by intelligence, preparation, and your 5-seat Inner Circle during the <b>Night of the Cobalt Rose</b>.",
+    steps: [
+      "<b>Week 30 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
+      "<b>Week 40 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
+      "<b>Weeks 51–52 Finale:</b> The taproom bars its doors for 14 days of <b>28 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
+    ],
+    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Inner Circle operatives rotating so no hero is forced to sit out key strikes."
+  },
+  legendary_quests: {
+    kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
+    title: "Rare Legendary Class Quests",
+    caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 3+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
+    steps: [
+      "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
+      "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
+      "Finishing Part V permanently awards a <b>Legendary Relic</b> granting massive Finale Coup bonuses and unique tactical passives!"
+    ],
+    tip: "<b>Warning:</b> These quests are rare and dangerous — heal injuries, upgrade your Forge, and bring your best veteran!"
   }
 };
 
@@ -158,6 +230,19 @@ let activeTutorialId = null;
 let tutBrowseMode = false;
 let tutDemoRaf = null;
 let tutDemoStart = 0;
+let lastStoryDispatchKey = null;
+const tutorialQueue = [];
+
+function isLegendaryTutorialUnlocked() {
+  if (S && S.legendary && (S.legendary.active || (S.legendary.completed && S.legendary.completed.length > 0))) return true;
+  if (S && S.seenTutorials && S.seenTutorials.legendary_quests) return true;
+  if (META && META.unlockedRelics && Object.keys(META.unlockedRelics).length > 0) return true;
+  return false;
+}
+
+function getBrowsableTutorialOrder() {
+  return TUTORIAL_ORDER.filter(id => id !== "legendary_quests" || isLegendaryTutorialUnlocked());
+}
 
 function stopTutorialDemoLoop() {
   if (tutDemoRaf) { cancelAnimationFrame(tutDemoRaf); tutDemoRaf = null; }
@@ -182,6 +267,28 @@ function startTutorialDemoLoop() {
   tutDemoRaf = requestAnimationFrame(tick);
 }
 
+function queueTutorialPopup(tutId) {
+  if (!tutId || !TUTORIAL_POPUPS[tutId]) return;
+  if (!S || META.onboardingDismissed) return;
+  if (S.seenTutorials && S.seenTutorials[tutId]) return;
+  if (activeTutorialId === tutId || tutorialQueue.includes(tutId)) return;
+  tutorialQueue.push(tutId);
+}
+
+function flushTutorialQueue() {
+  if (!S || META.onboardingDismissed || !tutorialQueue.length) return false;
+  if (!isTitleHidden()) return false;
+  if (document.querySelector(".modal-backdrop.open")) return false;
+  while (tutorialQueue.length) {
+    const nextId = tutorialQueue.shift();
+    if (TUTORIAL_POPUPS[nextId] && !(S.seenTutorials && S.seenTutorials[nextId])) {
+      showTutorialPopup(nextId);
+      return true;
+    }
+  }
+  return false;
+}
+
 function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   const cfg = TUTORIAL_POPUPS[tutId];
   if (!cfg) return;
@@ -189,6 +296,16 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
     if (!S || META.onboardingDismissed) return;
     if (!S.seenTutorials) S.seenTutorials = {};
     if (S.seenTutorials[tutId]) return;
+    // Never interrupt another open tutorial, story dispatch, EOD ledger, fallen memorial, or gameover screen — queue cleanly instead!
+    const blockingIds = ["modal-tutorial", "modal-story", "modal-eod", "modal-fallen-hero", "modal-gameover", "modal-event"];
+    const blocked = !isTitleHidden() || blockingIds.some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains("open");
+    });
+    if (blocked) {
+      queueTutorialPopup(tutId);
+      return;
+    }
     S.seenTutorials[tutId] = true;
     saveActiveRun();
   }
@@ -197,12 +314,14 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
 
   const modal = document.getElementById("modal-tutorial");
   if (!modal) return;
-  const idx = TUTORIAL_ORDER.indexOf(tutId);
+  const visOrder = getBrowsableTutorialOrder();
+  const idx = visOrder.indexOf(tutId);
+  const totalCount = visOrder.length || TUTORIAL_ORDER.length;
   document.getElementById("tut-kicker").textContent = cfg.kicker;
   document.getElementById("tut-title").textContent = cfg.title;
   document.getElementById("tut-caption").textContent = cfg.caption || "";
   document.getElementById("tut-body").innerHTML = (S && S.vesperaDead && cfg.deadVesperaBody) ? cfg.deadVesperaBody : cfg.body;
-  document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : 1} / ${TUTORIAL_ORDER.length}`;
+  document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : totalCount} / ${totalCount}`;
   document.getElementById("tut-steps").innerHTML = (cfg.steps || []).map((st, i) => `
     <div class="tut-step-card">
       <div class="tut-step-num">${i + 1}</div>
@@ -217,7 +336,11 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   if (skipBtn) skipBtn.style.display = tutBrowseMode ? "none" : "inline-flex";
   if (prevBtn) prevBtn.style.display = tutBrowseMode ? "inline-flex" : "none";
   if (nextBtn) nextBtn.style.display = tutBrowseMode ? "inline-flex" : "none";
-  if (doneBtn) doneBtn.textContent = tutBrowseMode ? "Close Guide ✓" : "Got It — Let's Go! ✓";
+  if (doneBtn) {
+    doneBtn.textContent = tutBrowseMode
+      ? "Close Guide ✓"
+      : (tutorialQueue.length > 0 ? `Next Guide (${tutorialQueue.length} more) →` : "Got It — Let's Go! ✓");
+  }
 
   // Release any active hold-pour cleanly when a live shift tutorial pops up!
   if (holdState && (holdState.active || holdState.latched) && typeof releaseHoldServe === "function") {
@@ -230,9 +353,11 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
 }
 
 function navigateTutorialGuide(dir) {
-  const curIdx = Math.max(0, TUTORIAL_ORDER.indexOf(activeTutorialId));
-  const nextIdx = (curIdx + dir + TUTORIAL_ORDER.length) % TUTORIAL_ORDER.length;
-  showTutorialPopup(TUTORIAL_ORDER[nextIdx], true, true);
+  const visOrder = getBrowsableTutorialOrder();
+  if (!visOrder.length) return;
+  const curIdx = Math.max(0, visOrder.indexOf(activeTutorialId));
+  const nextIdx = (curIdx + dir + visOrder.length) % visOrder.length;
+  showTutorialPopup(visOrder[nextIdx], true, true);
 }
 
 function showSystemToast(kicker, title, bodyHtml) {
@@ -330,10 +455,15 @@ function registerPwaSupport() {
 
 function dismissTutorialPopup() {
   stopTutorialDemoLoop();
+  const wasBrowse = tutBrowseMode;
   activeTutorialId = null;
+  tutBrowseMode = false;
   const modal = document.getElementById("modal-tutorial");
   if (modal) modal.classList.remove("open");
   modalPaused = !!document.querySelector(".modal-backdrop.open");
+  if (!wasBrowse && !modalPaused) {
+    flushTutorialQueue();
+  }
 }
 let nowPlayingTimer = null;
 function showNowPlayingToast(label) {
@@ -458,11 +588,15 @@ function openModal(modalId) {
   else if (modalId === "modal-upgrade") renderUpgradeModal();
   else if (modalId === "modal-bands") renderBandModal();
   else if (modalId === "modal-stables") renderStablesModal();
-  else if (modalId === "modal-guild") renderGuildModal();
+  else if (modalId === "modal-guild") {
+    renderGuildModal();
+    if (activeGuildTab === "missions" && S && S.legendary && S.legendary.active) {
+      showTutorialPopup("legendary_quests");
+    }
+  }
   else if (modalId === "modal-society") renderSocietyModal();
   else if (modalId === "modal-eod") {
     renderEODModal();
-    if (S && S.week === 1 && S.dayIdx === 0) showTutorialPopup("first_eod");
   }
   else if (modalId === "modal-compendium") renderCompendiumModal();
   else if (modalId === "modal-map") renderKingdomMapModal("outskirts");
@@ -487,6 +621,8 @@ function closeAllModals(force = false) {
   stopVictoryMapAnim();
   activeTutorialId = null;
   const wasStory = document.getElementById("modal-story") && document.getElementById("modal-story").classList.contains("open");
+  const closedStoryKey = wasStory ? lastStoryDispatchKey : null;
+  if (wasStory) lastStoryDispatchKey = null;
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   if (!force && !eodCurrentlyOpen && S && S.phase === "eod" && !titleVisible && eodEl) {
     eodEl.classList.add("open");
@@ -496,13 +632,18 @@ function closeAllModals(force = false) {
   }
   modalPaused = false;
   renderAllUI();
-  if (wasStory && S && S.week === 1 && S.dayIdx === 0 && S.phase === "setup") {
-    showTutorialPopup("day1_setup");
-  } else if (wasStory && S && S.guildUnlocked && S.week === 1 && S.dayIdx === 1) {
-    showTutorialPopup("day2_guild");
-  } else if (wasStory && S && S.taproomLv >= 3) {
-    showTutorialPopup("society_ready");
+  if (closedStoryKey === "prologue" && S && S.week === 1 && S.dayIdx === 0 && S.phase === "setup") {
+    queueTutorialPopup("controls_tour");
+    queueTutorialPopup("setting_prices");
+    queueTutorialPopup("pantry_brewing");
+  } else if (closedStoryKey === "vespera_arrives" && S && S.guildUnlocked) {
+    queueTutorialPopup("guild_missions");
+  } else if (closedStoryKey === "society_founded" && S && S.taproomLv >= 3) {
+    queueTutorialPopup("secret_society");
+  } else if ((closedStoryKey === "week30_recon" || closedStoryKey === "week51_finale") && S) {
+    queueTutorialPopup("recon_finale");
   }
+  flushTutorialQueue();
 }
 
 function showGameOverModal(won, title, detail) {
@@ -715,6 +856,7 @@ function openStoryDispatch(key, forceReplay = false) {
   if (!base || !modal || !inner) return;
   const d = (S && S.vesperaDead && base.deadVariant) ? Object.assign({}, base, base.deadVariant) : base;
   if (!forceReplay && S && S.seenDispatches && S.seenDispatches[key]) return;
+  lastStoryDispatchKey = key;
   if (S) {
     if (!S.seenDispatches) S.seenDispatches = {};
     S.seenDispatches[key] = true;
@@ -1064,8 +1206,8 @@ function renderHUD(force = false) {
   if (btnMissions) btnMissions.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnMap) btnMap.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnUpgrades) btnUpgrades.style.display = upgUnlocked ? "inline-flex" : "none";
-  if (upgUnlocked && S.phase === "setup" && isTitleHidden() && !modalPaused) showTutorialPopup("upgrades_ready");
-  if (nextP && S.phase === "service" && isTitleHidden() && !modalPaused) showTutorialPopup("first_patron");
+  if (upgUnlocked && S.phase === "setup" && isTitleHidden() && !modalPaused) showTutorialPopup("campus_upgrades");
+  if (nextP && S.phase === "service" && isTitleHidden() && !modalPaused) showTutorialPopup("pouring_streaks");
   const gCnt = document.getElementById("btn-guild-cnt");
   if (gCnt) gCnt.textContent = `${S.guild.length}/${gCap}`;
   const mCnt = document.getElementById("btn-msn-cnt");
@@ -1837,6 +1979,9 @@ function renderGuildModal() {
         }).join("")}
       </div>`;
   } else {
+    if (S.legendary && S.legendary.active && document.getElementById("modal-guild") && document.getElementById("modal-guild").classList.contains("open")) {
+      showTutorialPopup("legendary_quests");
+    }
     if (typeof window._msnSubTab === "undefined") window._msnSubTab = "daily";
     if (typeof window._msnHeroSel === "undefined") window._msnHeroSel = {};
     if (typeof window._msnPrepSel === "undefined") window._msnPrepSel = {};
@@ -2433,10 +2578,10 @@ function renderCompendiumModal() {
       </div>
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
-      <b class="p-gold">🎓 Interactive Illustrated Field Guides (9 Live Demos)</b>
+      <b class="p-gold">🎓 Interactive Illustrated Field Guides (${getBrowsableTutorialOrder().length} Live Demos)</b>
       <div class="p-muted" style="margin:3px 0 6px 0;">Replay any full-page animated tutorial showing real in-game mechanics step-by-step:</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        ${TUTORIAL_ORDER.map((id, i) => `<button class="btn sm" data-action="open-guide" data-guide="${id}">${i + 1}. ${TUTORIAL_POPUPS[id].title.split("—")[0].trim()}</button>`).join("")}
+        ${getBrowsableTutorialOrder().map((id, i) => `<button class="btn sm" data-action="open-guide" data-guide="${id}">${i + 1}. ${TUTORIAL_POPUPS[id].title.split("—")[0].trim()}</button>`).join("")}
       </div>
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
@@ -2532,7 +2677,7 @@ function renderCompendiumModal() {
             <b id="lbl-sfx-vol" style="min-width:34px;text-align:right;">${Math.round((META.sfxVol ?? 0.85) * 100)}%</b>
           </div>
           <label style="cursor:pointer;"><input type="checkbox" id="chk-reduced-fx" ${META.reducedEffects ? "checked" : ""}> Reduced Ambient Effects (embers/weather/particles)</label>
-          <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Show Illustrated Field Guide Pop-Ups</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="chk-show-tips" ${!META.onboardingDismissed ? "checked" : ""}> Auto-Show Illustrated Tutorial Pop-Ups</label>
           ${S ? `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:1px dashed rgba(130,90,46,0.35);">
             <span style="font-weight:700;">Innkeeper:</span>
             <button type="button" class="btn sm ${S.barkeepGender !== "female" ? "active" : ""}" data-action="set-active-barkeep" data-gender="male">👨 Male</button>
@@ -2735,8 +2880,11 @@ function bindAllEvents() {
         openModal("modal-guild");
         break;
       case "open-guild-recruits":
-        if (S && S.guildUnlocked) { activeGuildTab = "recruits"; openModal("modal-guild"); }
-        else closeAllModals();
+        if (S && S.guildUnlocked) {
+          activeGuildTab = "recruits";
+          openModal("modal-guild");
+          showTutorialPopup("guild_missions");
+        } else closeAllModals();
         break;
       case "open-society": openModal("modal-society"); break;
       case "switch-room":
@@ -2805,9 +2953,10 @@ function bindAllEvents() {
         break;
       case "open-guide":
         closeAllModals();
-        showTutorialPopup(btn.getAttribute("data-guide") || "day1_setup", true, true);
+        showTutorialPopup(btn.getAttribute("data-guide") || "controls_tour", true, true);
         break;
       case "disable-tutorials":
+        tutorialQueue.length = 0;
         META.onboardingDismissed = true;
         saveMetaProfile();
         dismissTutorialPopup();

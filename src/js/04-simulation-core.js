@@ -968,6 +968,7 @@ function checkLegendaryQuestTrigger() {
     }
     SoundEngine.playSFX("society");
     saveActiveRun();
+    if (typeof showTutorialPopup === "function") showTutorialPopup("legendary_quests");
     return true;
   }
 
@@ -986,6 +987,7 @@ function checkLegendaryQuestTrigger() {
   }
   SoundEngine.playSFX("victory");
   saveActiveRun();
+  if (typeof showTutorialPopup === "function") showTutorialPopup("legendary_quests");
   return true;
 }
 
@@ -1225,7 +1227,7 @@ function spawnPatron(forceType = null) {
     S.seenRegimePatrol = true;
     SoundEngine.playSFX("soldier_alert");
     if (typeof triggerHaptic === "function") triggerHaptic([18, 40, 24]);
-    if (typeof showTutorialPopup === "function") showTutorialPopup("first_regime");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("suspicion_patrols");
   } else {
     // Rare unmarked "Hooded Stranger" Secret VIP (~5% chance Wk 10+, max 2 per run, NO VIP crown tag!)
     const hasHoodedNow = S.patrons.some(p => p.hoodedStrangerId && p.state !== "leaving");
@@ -1252,6 +1254,7 @@ function spawnPatron(forceType = null) {
       basePatience = (PATRON_TIERS[tier] ? PATRON_TIERS[tier].patience : 24) + 5;
       baseSpeed = 1.06;
       if (S.room === "taproom") SoundEngine.playSFX("door_bell");
+      if (typeof showTutorialPopup === "function") showTutorialPopup("vips_brawls");
     } else {
       const weights = [];
       for (let t = 1; t <= S.taproomLv; t++) {
@@ -1837,6 +1840,7 @@ function updateServiceShift(rawDt) {
         };
         SoundEngine.playSFX("soldier_alert");
         addLog(`⚡ ${S.tavernIncident.title} broke out! Tap it on the floor to break it up (+12g, -1 Susp)!`, "#ff9494");
+        if (typeof showTutorialPopup === "function") showTutorialPopup("vips_brawls");
       }
     }
   }
@@ -2722,6 +2726,9 @@ function buyUpgrade(upgKey) {
     SoundEngine.playSFX("victory");
     addLog(`Upgraded Taproom to Level ${nextLv}! Expanded Guild, menu & seating unlocked!`, "#ffe58f");
     generateDailyBoard(); generateWeeklyBoard();
+    if (nextLv === 2 && typeof showTutorialPopup === "function") {
+      showTutorialPopup("suspicion_patrols");
+    }
     if (nextLv === 3 && typeof openStoryDispatch === "function") {
       saveActiveRun();
       openStoryDispatch("society_founded");
@@ -2746,7 +2753,7 @@ function buyUpgrade(upgKey) {
     refreshBandOffers();
     SoundEngine.playSFX("coin");
     addLog(`Built Live Music Stage (${S.taproomLv}b)! Bards & Weekend Bands unlocked!`, "#ffe58f");
-    if (typeof showTutorialPopup === "function") showTutorialPopup("stage_ready");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("stage_bands");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
     const cost = getUpgradePrice(500);
     if (S.gold < cost) return;
@@ -2754,7 +2761,7 @@ function buyUpgrade(upgKey) {
     refreshHorseMarket();
     SoundEngine.playSFX("horse");
     addLog(`Built 6-Stall Courtyard Warhorse Stables! Knights, Cavaliers & Breeding unlocked!`, "#72e698");
-    if (typeof showTutorialPopup === "function") showTutorialPopup("stables_ready");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("stables_breeding");
   } else if (upgKey === "bs_1" && S.blacksmithLv === 0) {
     const cost = getUpgradePrice(400);
     if (S.gold < cost) return;
@@ -2762,6 +2769,7 @@ function buyUpgrade(upgKey) {
     SoundEngine.playSFX("anvil");
     generateWeeklyBoard();
     addLog(`Built Courtyard Blacksmith Stage 1 (+5% Global Mission Success)!`, "#72e698");
+    if (typeof showTutorialPopup === "function") showTutorialPopup("forge_blacksmith");
   } else if (upgKey === "bs_2" && S.blacksmithLv === 1 && S.bsUnlock1Done && S.taproomLv >= 3) {
     const cost = getUpgradePrice(1800);
     if (S.gold < cost) return;
