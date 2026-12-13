@@ -618,7 +618,8 @@ function spawnRoadTraveler(forceDir = null, startX = null) {
     x: startX !== null ? startX : (dir > 0 ? -42 : 1002),
     laneOffset: farSide ? (-20 - Math.random() * 6) : (14 + Math.random() * 5),
     scale: farSide ? 0.85 : 0.94, // Balanced against renderHeight=96 to preserve exact 1.5x Courtyard doorway scale!
-    speed: 28 + Math.random() * 10,
+    speed: 23 + Math.random() * 8,
+    dist: Math.random() * 30,
     pauseX: willPause ? (365 + Math.random() * 95) : -999,
     pauseTimer: 0,
     pausedDone: false,
@@ -791,7 +792,9 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
     if (tr.pauseTimer > 0) {
       tr.pauseTimer -= safeDt;
     } else {
-      tr.x += tr.dir * tr.speed * safeDt;
+      const step = tr.speed * safeDt;
+      tr.x += tr.dir * step;
+      tr.dist = (tr.dist || 0) + step;
       if (!tr.pausedDone && Math.abs(tr.x - tr.pauseX) < 4) {
         tr.pausedDone = true;
         tr.pauseTimer = 1.8 + Math.random() * 1.4;
@@ -828,12 +831,12 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
   ROAD_TRAFFIC.travelers.forEach(tr => {
     const fy = getCourtyardRoadY(tr.x) + tr.laneOffset;
     const clk = tr.pauseTimer > 0 ? 12 : (tr.dir > 0 ? 3 : 9);
-    const pose = tr.pauseTimer > 0 ? "idle" : "walking";
+    const pose = tr.pauseTimer > 0 ? "idle" : "strolling";
     roadQueue.push({
       footY: fy,
       draw: () => {
         if (typeof drawCharacterSprite === "function") {
-          drawCharacterSprite(ctx, tr.assetKey, tr.x, fy, clk, pose, tr.seed, tr.scale, false);
+          drawCharacterSprite(ctx, tr.assetKey, tr.x, fy, clk, pose, tr.dist || tr.seed, tr.scale, false);
         }
       }
     });

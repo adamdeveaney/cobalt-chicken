@@ -3110,7 +3110,7 @@ const SHEET_PRESETS = {
   vespera_5x5:  { rows: 5, cols: 5,  idle: [0, 1],    walk: [2, 3],    action: [3],    seated: [4], waiting: [4], drinking: [4] },
   hero_5x5:     { rows: 5, cols: 5,  idle: [0, 1],    walk: [3, 4],    action: [2],    seated: [0], waiting: [0], drinking: [1] },
   hero_5x6:     { rows: 5, cols: 6,  idle: [0, 1, 2], walk: [3, 4, 5], action: [2],    seated: [0], waiting: [0], drinking: [1] },
-  patron_5x6:   { rows: 5, cols: 6,  idle: [0, 1],    walk: [2, 3],    action: [5],    seated: [4], waiting: [4], drinking: [5] },
+  patron_5x6:   { rows: 5, cols: 6,  idle: [0, 1],    walk: [0, 2, 0, 3], action: [5], seated: [4], waiting: [4], drinking: [5] },
   hero_5x8:     { rows: 5, cols: 8,  idle: [0, 1],    walk: [6, 7],    action: [4, 5], seated: [0], waiting: [0], drinking: [1] },
   nightwatch_5x8:{ rows: 5, cols: 8, idle: [2, 3],    walk: [6, 7],    action: [4, 5], seated: [2], waiting: [2], drinking: [3] },
   patron_5x8:   { rows: 5, cols: 8,  idle: [0, 1],    walk: [3, 4],    action: [6],    seated: [6], waiting: [6], drinking: [7] },
@@ -6524,7 +6524,8 @@ function spawnRoadTraveler(forceDir = null, startX = null) {
     x: startX !== null ? startX : (dir > 0 ? -42 : 1002),
     laneOffset: farSide ? (-20 - Math.random() * 6) : (14 + Math.random() * 5),
     scale: farSide ? 0.85 : 0.94, // Balanced against renderHeight=96 to preserve exact 1.5x Courtyard doorway scale!
-    speed: 28 + Math.random() * 10,
+    speed: 23 + Math.random() * 8,
+    dist: Math.random() * 30,
     pauseX: willPause ? (365 + Math.random() * 95) : -999,
     pauseTimer: 0,
     pausedDone: false,
@@ -6697,7 +6698,9 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
     if (tr.pauseTimer > 0) {
       tr.pauseTimer -= safeDt;
     } else {
-      tr.x += tr.dir * tr.speed * safeDt;
+      const step = tr.speed * safeDt;
+      tr.x += tr.dir * step;
+      tr.dist = (tr.dist || 0) + step;
       if (!tr.pausedDone && Math.abs(tr.x - tr.pauseX) < 4) {
         tr.pausedDone = true;
         tr.pauseTimer = 1.8 + Math.random() * 1.4;
@@ -6734,12 +6737,12 @@ function stepAndDrawCourtyardTraffic(ctx, dt, now, isTitle = false, todId = "mor
   ROAD_TRAFFIC.travelers.forEach(tr => {
     const fy = getCourtyardRoadY(tr.x) + tr.laneOffset;
     const clk = tr.pauseTimer > 0 ? 12 : (tr.dir > 0 ? 3 : 9);
-    const pose = tr.pauseTimer > 0 ? "idle" : "walking";
+    const pose = tr.pauseTimer > 0 ? "idle" : "strolling";
     roadQueue.push({
       footY: fy,
       draw: () => {
         if (typeof drawCharacterSprite === "function") {
-          drawCharacterSprite(ctx, tr.assetKey, tr.x, fy, clk, pose, tr.seed, tr.scale, false);
+          drawCharacterSprite(ctx, tr.assetKey, tr.x, fy, clk, pose, tr.dist || tr.seed, tr.scale, false);
         }
       }
     });
@@ -10436,8 +10439,13 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
       const cfg = layout.customRowY[Math.max(0, Math.min(4, row))] || layout.customRowY[4];
       const cellW = iw / layout.cols;
       let col = cfg.idleCols[0];
-      if (state === "walking" || state === "entering" || state === "leaving") {
-        col = cfg.walkCols[Math.floor((now * 6.5 + animSeed) % cfg.walkCols.length)];
+      if (state === "strolling") {
+        // Distance-synced leisurely country-road walk (animSeed carries distance px; ~2 footsteps/sec!)
+        const stepUnit = cfg.walkCols.length >= 4 ? 10 : 18;
+        col = cfg.walkCols[Math.floor((animSeed / stepUnit) % cfg.walkCols.length)];
+      } else if (state === "walking" || state === "entering" || state === "leaving") {
+        const wFps = cfg.walkCols.length >= 4 ? 6.0 : 3.6;
+        col = cfg.walkCols[Math.floor((now * wFps + animSeed) % cfg.walkCols.length)];
       } else if (state === "waiting" || state === "seated") {
         col = cfg.waitCol;
       } else if (state === "drinking") {
@@ -10454,9 +10462,15 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
       const cellW = iw / layout.cols;
       const cellH = ih / layout.rows;
       let col = 0;
-      if (state === "walking" || state === "entering" || state === "leaving") {
+      if (state === "strolling") {
+        // Distance-synced leisurely woodland-road stroll (zero foot-sliding & calm ~2 footsteps/sec cadence!)
         const wArr = layout.walk || [2, 3];
-        col = wArr[Math.floor((now * 6.5 + animSeed) % wArr.length)];
+        const stepUnit = wArr.length >= 4 ? 9.5 : 17.5;
+        col = wArr[Math.floor((Math.max(0, animSeed) / stepUnit) % wArr.length)];
+      } else if (state === "walking" || state === "entering" || state === "leaving") {
+        const wArr = layout.walk || [2, 3];
+        const wFps = wArr.length >= 4 ? 6.0 : 3.6;
+        col = wArr[Math.floor((now * wFps + animSeed) % wArr.length)];
       } else if (state === "waiting") {
         col = (layout.waiting || [0])[0];
       } else if (state === "drinking") {
@@ -10505,7 +10519,14 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
     ctx.fill();
 
     if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(img, sx, sy, sw, sh, Math.round(-dw / 2), Math.round(-targetH), Math.round(dw), Math.round(targetH));
+    // Subtle, organic vertical stride weight-transfer when strolling/walking (zero stiff gliding!)
+    let strideBob = 0;
+    if (state === "strolling") {
+      strideBob = -Math.abs(Math.sin((Math.max(0, animSeed) / 17.5) * Math.PI)) * 1.4;
+    } else if (state === "walking" || state === "entering" || state === "leaving") {
+      strideBob = -Math.abs(Math.sin(now * 6.0 + animSeed)) * 1.2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, Math.round(-dw / 2), Math.round(-targetH + strideBob), Math.round(dw), Math.round(targetH));
     ctx.restore();
     return;
   }

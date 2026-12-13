@@ -16,7 +16,7 @@ const SHEET_PRESETS = {
   vespera_5x5:  { rows: 5, cols: 5,  idle: [0, 1],    walk: [2, 3],    action: [3],    seated: [4], waiting: [4], drinking: [4] },
   hero_5x5:     { rows: 5, cols: 5,  idle: [0, 1],    walk: [3, 4],    action: [2],    seated: [0], waiting: [0], drinking: [1] },
   hero_5x6:     { rows: 5, cols: 6,  idle: [0, 1, 2], walk: [3, 4, 5], action: [2],    seated: [0], waiting: [0], drinking: [1] },
-  patron_5x6:   { rows: 5, cols: 6,  idle: [0, 1],    walk: [2, 3],    action: [5],    seated: [4], waiting: [4], drinking: [5] },
+  patron_5x6:   { rows: 5, cols: 6,  idle: [0, 1],    walk: [0, 2, 0, 3], action: [5], seated: [4], waiting: [4], drinking: [5] },
   hero_5x8:     { rows: 5, cols: 8,  idle: [0, 1],    walk: [6, 7],    action: [4, 5], seated: [0], waiting: [0], drinking: [1] },
   nightwatch_5x8:{ rows: 5, cols: 8, idle: [2, 3],    walk: [6, 7],    action: [4, 5], seated: [2], waiting: [2], drinking: [3] },
   patron_5x8:   { rows: 5, cols: 8,  idle: [0, 1],    walk: [3, 4],    action: [6],    seated: [6], waiting: [6], drinking: [7] },

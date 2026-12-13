@@ -120,8 +120,13 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
       const cfg = layout.customRowY[Math.max(0, Math.min(4, row))] || layout.customRowY[4];
       const cellW = iw / layout.cols;
       let col = cfg.idleCols[0];
-      if (state === "walking" || state === "entering" || state === "leaving") {
-        col = cfg.walkCols[Math.floor((now * 6.5 + animSeed) % cfg.walkCols.length)];
+      if (state === "strolling") {
+        // Distance-synced leisurely country-road walk (animSeed carries distance px; ~2 footsteps/sec!)
+        const stepUnit = cfg.walkCols.length >= 4 ? 10 : 18;
+        col = cfg.walkCols[Math.floor((animSeed / stepUnit) % cfg.walkCols.length)];
+      } else if (state === "walking" || state === "entering" || state === "leaving") {
+        const wFps = cfg.walkCols.length >= 4 ? 6.0 : 3.6;
+        col = cfg.walkCols[Math.floor((now * wFps + animSeed) % cfg.walkCols.length)];
       } else if (state === "waiting" || state === "seated") {
         col = cfg.waitCol;
       } else if (state === "drinking") {
@@ -138,9 +143,15 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
       const cellW = iw / layout.cols;
       const cellH = ih / layout.rows;
       let col = 0;
-      if (state === "walking" || state === "entering" || state === "leaving") {
+      if (state === "strolling") {
+        // Distance-synced leisurely woodland-road stroll (zero foot-sliding & calm ~2 footsteps/sec cadence!)
         const wArr = layout.walk || [2, 3];
-        col = wArr[Math.floor((now * 6.5 + animSeed) % wArr.length)];
+        const stepUnit = wArr.length >= 4 ? 9.5 : 17.5;
+        col = wArr[Math.floor((Math.max(0, animSeed) / stepUnit) % wArr.length)];
+      } else if (state === "walking" || state === "entering" || state === "leaving") {
+        const wArr = layout.walk || [2, 3];
+        const wFps = wArr.length >= 4 ? 6.0 : 3.6;
+        col = wArr[Math.floor((now * wFps + animSeed) % wArr.length)];
       } else if (state === "waiting") {
         col = (layout.waiting || [0])[0];
       } else if (state === "drinking") {
@@ -189,7 +200,14 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
     ctx.fill();
 
     if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(img, sx, sy, sw, sh, Math.round(-dw / 2), Math.round(-targetH), Math.round(dw), Math.round(targetH));
+    // Subtle, organic vertical stride weight-transfer when strolling/walking (zero stiff gliding!)
+    let strideBob = 0;
+    if (state === "strolling") {
+      strideBob = -Math.abs(Math.sin((Math.max(0, animSeed) / 17.5) * Math.PI)) * 1.4;
+    } else if (state === "walking" || state === "entering" || state === "leaving") {
+      strideBob = -Math.abs(Math.sin(now * 6.0 + animSeed)) * 1.2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, Math.round(-dw / 2), Math.round(-targetH + strideBob), Math.round(dw), Math.round(targetH));
     ctx.restore();
     return;
   }
