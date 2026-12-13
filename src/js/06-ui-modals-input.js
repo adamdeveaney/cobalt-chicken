@@ -1251,7 +1251,7 @@ function renderMenuModal() {
             ${onBoard ? "✓ On Board" : "+ Add to Board"}
           </button>
         </div>
-        <div style="color:var(--muted);margin-bottom:4px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></div>
+        <div style="color:var(--muted);margin-bottom:5px;font-size:12px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • <span style="white-space:nowrap;">Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></span></div>
         <div class="price-meter-wrap">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">🤩 · 😊 · 😒 · 😡</span></div>
           <div class="price-meter-track">
@@ -1534,7 +1534,7 @@ function renderGuildModal() {
               <div style="display:flex;gap:8px;align-items:center;">
                 ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.92;">${varLbl}</span>` : ""}</b><span style="color:#f0d7a8;font-weight:700;white-space:nowrap;flex-shrink:0;font-size:12px;">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                   <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>

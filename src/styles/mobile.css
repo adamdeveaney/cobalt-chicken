@@ -412,11 +412,11 @@ canvas#game-canvas {
   padding: 10px 14px !important;
   border-width: 14px !important;
 }
-.modal h2 { font-size: 14px !important; margin-bottom: 6px !important; padding-bottom: 4px !important; }
-.story-headline { font-size: 18px !important; }
-.story-prose { font-size: 12.5px !important; line-height: 1.5 !important; }
-.story-mandate-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 5px !important; margin: 8px 0 !important; }
-.story-mandate-tile { font-size: 10px !important; padding: 5px 4px !important; }
+.modal h2 { font-size: 15.5px !important; font-weight: 800 !important; margin-bottom: 8px !important; padding-bottom: 5px !important; }
+.story-headline { font-size: 20px !important; }
+.story-prose { font-size: 13.5px !important; line-height: 1.56 !important; font-weight: 600 !important; }
+.story-mandate-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; margin: 9px 0 !important; }
+.story-mandate-tile { font-size: 10.8px !important; padding: 6px 5px !important; font-weight: 700 !important; }
 
 /* Zero-Scroll Landscape Field Guide Modal on Mobile */
 .tut-full-modal {

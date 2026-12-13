@@ -29,10 +29,10 @@
   --brass-dk: #7a5516;
   --gold: #f8d264;
   --gold-hi: #fff4c8;
-  --text: #f5ebd8;
-  --muted: #bfa78d;
-  --ink: #241309;
-  --ink-muted: #593922;
+  --text: #fff4df;
+  --muted: #d9c5a5;
+  --ink: #1e0f06;
+  --ink-muted: #4a2a14;
   --green: #48cf70;
   --cyan: #5cc7f2;
   --crimson: #e0464e;
@@ -369,8 +369,8 @@ canvas#title-canvas {
   padding: 3px 8px 3px 8px;
   min-height: 32px;
   color: #fffaf0;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 800;
   line-height: 1.15;
   font-family: 'Bitter', 'Segoe UI', Georgia, serif;
   letter-spacing: 0.02em;
@@ -777,6 +777,7 @@ canvas#game-canvas {
 .modal.skin-oak {
   border: 26px solid transparent;
   border-image: url("src/ui/menu_oak.png") 146 146 146 146 fill / 26px stretch;
+  background-color: #1c1009;
   color: var(--text);
 }
 
@@ -784,29 +785,31 @@ canvas#game-canvas {
 .modal.skin-parchment {
   border: 24px solid transparent;
   border-image: url("src/ui/menu_parchment.png") 138 138 138 138 fill / 24px stretch;
+  background: linear-gradient(180deg, #f3e4c5 0%, #e5cfa3 100%);
   color: var(--ink);
-  text-shadow: 0 1px 0 rgba(255, 246, 224, 0.65);
+  text-shadow: none;
 }
 .modal.skin-parchment h2 {
-  color: #3d1c08;
-  border-bottom: 1.5px solid rgba(92, 54, 24, 0.4);
-  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.8);
+  color: #2e1305;
+  border-bottom: 2px solid rgba(92, 54, 24, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 248, 226, 0.85);
 }
 .modal.skin-parchment h3 {
-  color: #4f250c;
-  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.75);
+  color: #3f1b07;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 248, 226, 0.75);
 }
 .modal.skin-parchment .menu-card {
-  background: linear-gradient(180deg, rgba(255, 248, 232, 0.78) 0%, rgba(238, 220, 184, 0.72) 100%);
-  border: 1.5px solid #967247;
+  background: linear-gradient(180deg, rgba(255, 249, 236, 0.88) 0%, rgba(240, 223, 188, 0.84) 100%);
+  border: 1.5px solid #8c653a;
   color: var(--ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px rgba(52, 28, 10, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(52, 28, 10, 0.18);
 }
-.modal.skin-parchment .menu-card b { color: #2b1306; }
-.modal.skin-parchment .p-muted { color: var(--ink-muted) !important; }
+.modal.skin-parchment .menu-card b { color: #240e04; font-weight: 800; }
+.modal.skin-parchment .p-muted { color: var(--ink-muted) !important; font-weight: 600; }
 .modal.skin-parchment .badge {
   background: #3a2112;
-  color: #f7ebd2;
+  color: #fff3da;
   border-color: #7a4c28;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
 }
@@ -815,21 +818,22 @@ canvas#game-canvas {
 .modal.skin-parchment .ornament-rule::after {
   background: linear-gradient(90deg, transparent, #8c5a2b, transparent);
 }
-.modal.skin-parchment .ornament-rule span { color: #8c2632; }
-.modal.skin-parchment .p-gold  { color: #7a4409 !important; }
-.modal.skin-parchment .p-green { color: #175c2b !important; }
-.modal.skin-parchment .p-cyan  { color: #164f73 !important; }
-.modal.skin-parchment .p-red   { color: #8c1e26 !important; }
+.modal.skin-parchment .ornament-rule span { color: #8c2632; font-weight: 800; }
+.modal.skin-parchment .p-gold  { color: #6e3a06 !important; font-weight: 800; }
+.modal.skin-parchment .p-green { color: #135224 !important; font-weight: 800; }
+.modal.skin-parchment .p-cyan  { color: #114769 !important; font-weight: 800; }
+.modal.skin-parchment .p-red   { color: #82171f !important; font-weight: 800; }
 
 /* 3. 2x Hi-Bit Obsidian & Crimson Velvet Petal & Thorn Modal */
 .modal.skin-society {
   border: 26px solid transparent;
   border-image: url("src/ui/menu_society.png") 156 156 156 156 fill / 26px stretch;
-  color: #f9eaf0;
+  background-color: #1a0911;
+  color: #fff0f5;
 }
 .modal.skin-society h2 {
-  color: #ffb0c4;
-  border-bottom: 1px solid rgba(214, 82, 114, 0.45);
+  color: #ffbdd0;
+  border-bottom: 1.5px solid rgba(214, 82, 114, 0.5);
 }
 
 /* 4. 2x Hi-Bit Framed Tavern Slate Chalkboard Modal */
@@ -838,22 +842,24 @@ canvas#game-canvas {
   border-color: transparent;
   border-width: 18px 18px 26px 18px;
   border-image: url("src/ui/menu_slate.png") 76 76 110 76 fill / 18px 18px 26px 18px stretch;
-  color: #f0eee8;
+  background-color: #13181b;
+  color: #f7f4ec;
 }
 .modal.skin-slate h2 {
-  color: #f7e9b8;
-  border-bottom: 1px dashed rgba(240, 232, 210, 0.32);
+  color: #ffefbe;
+  border-bottom: 1.5px dashed rgba(240, 232, 210, 0.38);
 }
 .modal.skin-slate .menu-card {
-  background: rgba(16, 21, 24, 0.78);
-  border: 1px dashed rgba(210, 204, 186, 0.35);
+  background: rgba(16, 22, 26, 0.84);
+  border: 1.5px dashed rgba(220, 214, 196, 0.42);
 }
 
 .modal h2 {
   margin: 0 0 12px 0;
-  font-size: 17px;
+  font-size: 18px;
+  font-weight: 800;
   color: var(--gold);
-  border-bottom: 1px solid rgba(212, 166, 68, 0.38);
+  border-bottom: 1.5px solid rgba(212, 166, 68, 0.45);
   padding-bottom: 8px;
   display: flex;
   justify-content: space-between;
@@ -865,52 +871,69 @@ canvas#game-canvas {
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
+  gap: 10px;
 }
 @media (max-width: 680px) {
   .menu-grid { grid-template-columns: 1fr; }
 }
 .menu-card {
-  background: linear-gradient(180deg, rgba(22, 12, 7, 0.92) 0%, rgba(13, 7, 4, 0.94) 100%);
-  border: 1px solid #593620;
-  border-radius: 6px;
-  padding: 9px 10px;
-  font-size: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 224, 155, 0.08), 0 3px 8px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, rgba(24, 13, 8, 0.94) 0%, rgba(14, 8, 4, 0.96) 100%);
+  border: 1.5px solid #633d24;
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.44;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 155, 0.10), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.menu-card b { font-weight: 800; }
+.menu-card select, .menu-card input[type="text"], .menu-card input[type="number"] {
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+#modal-upgrade .menu-card > .btn {
+  width: 100%;
+  margin-top: 8px;
+  justify-content: center;
+  font-size: 13px;
 }
 .menu-card.society-card {
-  background: linear-gradient(180deg, rgba(32, 10, 21, 0.92) 0%, rgba(18, 6, 12, 0.95) 100%);
-  border-color: #8c324c;
+  background: linear-gradient(180deg, rgba(34, 11, 22, 0.94) 0%, rgba(19, 6, 13, 0.96) 100%);
+  border-color: #993855;
 }
 
 /* ==================== FTL-STYLE STORY BRIEFING MODAL ==================== */
 .story-modal {
-  max-width: 720px;
+  max-width: 740px;
 }
 .story-kicker {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #8c2632;
-  font-weight: 700;
+  color: #821b28;
+  font-weight: 800;
   text-align: center;
 }
 .story-headline {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 24px;
-  letter-spacing: 0.08em;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-align: center;
-  color: #361706;
-  margin: 4px 0 6px 0;
+  color: #2b1104;
+  margin: 4px 0 8px 0;
   line-height: 1.2;
 }
 .story-prose {
   font-family: 'Bitter', Georgia, serif;
-  font-size: 14px;
-  line-height: 1.72;
-  color: #261309;
-  padding: 4px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.68;
+  color: #1e0e05;
+  padding: 4px 10px;
 }
 .story-prose p {
   margin: 0 0 12px 0;
@@ -918,35 +941,39 @@ canvas#game-canvas {
 .story-prose p:first-of-type::first-letter {
   font-family: 'Cinzel', Georgia, serif;
   float: left;
-  font-size: 38px;
+  font-size: 40px;
   line-height: 0.84;
-  padding: 3px 3px 0 0;
-  color: #8c222e;
+  padding: 3px 6px 0 0;
+  color: #821926;
   font-weight: 800;
 }
 .story-mandate-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+  gap: 8px;
   margin: 12px 0 14px 0;
 }
 @media (max-width: 640px) {
   .story-mandate-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .story-mandate-tile {
-  background: rgba(54, 28, 12, 0.11);
-  border: 1px solid #967247;
-  border-radius: 5px;
-  padding: 7px 6px;
+  background: rgba(54, 28, 12, 0.13);
+  border: 1.5px solid #8c653a;
+  border-radius: 6px;
+  padding: 8px 7px;
   text-align: center;
-  font-size: 11px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: #261206;
   line-height: 1.35;
 }
 .story-mandate-tile b {
   display: block;
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 10.5px;
-  color: #4f2209;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #3d1805;
   margin-top: 3px;
 }
 
@@ -985,9 +1012,9 @@ canvas#game-canvas {
   animation: tutSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tutorial-toast.hidden { display: none; }
-.tut-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #7a4211; text-transform: uppercase; }
-.tut-title { font-family: 'Cinzel', Georgia, serif; font-size: 14.5px; font-weight: 800; color: #2b1507; margin: 2px 0 4px; }
-.tut-body { font-size: 12px; line-height: 1.42; color: #361e0e; }
+.tut-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #6e370a; text-transform: uppercase; }
+.tut-title { font-family: 'Cinzel', Georgia, serif; font-size: 15.5px; font-weight: 800; color: #241005; margin: 2px 0 4px; }
+.tut-body { font-family: 'Bitter', Georgia, serif; font-size: 13px; font-weight: 600; line-height: 1.44; color: #2a1508; }
 .tut-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 9px; }
 @keyframes tutSlideUp {
   from { opacity: 0; transform: translateY(16px); }
@@ -1079,12 +1106,14 @@ canvas#game-canvas {
   image-rendering: auto;
 }
 .tut-caption {
-  font-size: 11.5px;
-  color: #d9be92;
-  background: rgba(16, 9, 6, 0.72);
-  border: 1px solid rgba(181, 132, 58, 0.35);
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12.2px;
+  font-weight: 600;
+  color: #f0dbb4;
+  background: rgba(16, 9, 6, 0.78);
+  border: 1px solid rgba(181, 132, 58, 0.42);
   border-radius: 6px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   text-align: center;
   font-style: italic;
 }
@@ -1095,9 +1124,11 @@ canvas#game-canvas {
 }
 .tut-lead {
   margin: 0;
-  font-size: 13px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 13.8px;
+  font-weight: 600;
   line-height: 1.48;
-  color: #f5e6c8;
+  color: #fff3da;
 }
 .tut-steps {
   display: flex;
@@ -1108,42 +1139,47 @@ canvas#game-canvas {
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  background: linear-gradient(180deg, rgba(48, 28, 16, 0.92) 0%, rgba(30, 17, 10, 0.94) 100%);
-  border: 1px solid rgba(212, 162, 76, 0.34);
+  background: linear-gradient(180deg, rgba(48, 28, 16, 0.94) 0%, rgba(30, 17, 10, 0.96) 100%);
+  border: 1.5px solid rgba(212, 162, 76, 0.42);
   border-radius: 7px;
   padding: 8px 10px;
 }
 .tut-step-num {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: linear-gradient(180deg, #f3c852 0%, #c08322 100%);
   color: #1f1005;
   font-weight: 900;
-  font-size: 12px;
+  font-size: 12.5px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 .tut-step-text {
-  font-size: 12px;
-  line-height: 1.42;
-  color: #ebd8b4;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12.8px;
+  font-weight: 600;
+  line-height: 1.44;
+  color: #f7e6c4;
 }
-.tut-step-text b { color: #ffe7a3; }
+.tut-step-text b { color: #ffe99e; font-weight: 800; }
 .tut-tip {
   margin-top: auto;
-  background: linear-gradient(180deg, rgba(245, 230, 200, 0.95) 0%, rgba(226, 203, 158, 0.95) 100%);
-  color: #241308;
-  border: 1.5px solid #966323;
+  background: linear-gradient(180deg, rgba(248, 234, 206, 0.97) 0%, rgba(230, 208, 164, 0.97) 100%);
+  color: #1e0e05;
+  border: 1.5px solid #8c5c20;
   border-radius: 7px;
-  padding: 8px 10px;
-  font-size: 11.8px;
-  line-height: 1.4;
+  padding: 9px 11px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  text-shadow: none;
 }
-.tut-tip b { color: #6e3508; }
+.tut-tip b { color: #612c05; font-weight: 800; }
 .tut-footer {
   display: flex;
   justify-content: space-between;
@@ -1257,11 +1293,13 @@ canvas#game-canvas {
   transform: translateX(-50%) translateY(0);
 }
 .hero-bio-line {
-  font-size: 10.5px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 11.8px;
+  font-weight: 600;
   font-style: italic;
-  color: #c8b28d;
-  margin-top: 3px;
-  line-height: 1.32;
+  color: #e6d2b0;
+  margin-top: 4px;
+  line-height: 1.36;
 }
 .vol-slider-row {
   display: flex;
@@ -1396,13 +1434,17 @@ details.adv-settings summary {
 .badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 3px;
-  padding: 1.5px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
   background: #2b180f;
-  border: 1px solid #6b4125;
+  border: 1px solid #7a4b2b;
+  color: #fff2d6;
 }
 .badge.trait { background: #162c3b; border-color: #4484a8; color: #c7eeff; }
 .badge.weak  { background: #401618; border-color: #a3393d; color: #ffc7c7; }
@@ -1546,32 +1588,39 @@ table.sim-table th {
   align-items: flex-start;
   gap: 8px;
 }
-.msn-title { font-size: 13px; font-weight: 800; color: #fff2cf; line-height: 1.25; }
-.msn-loc { font-size: 10.5px; color: #bfa686; margin-top: 1px; }
+.msn-title { font-family: 'Bitter', Georgia, serif; font-size: 14px; font-weight: 800; color: #fff4d4; line-height: 1.25; }
+.msn-loc { font-family: 'Bitter', Georgia, serif; font-size: 11.5px; font-weight: 600; color: #d9c3a0; margin-top: 2px; }
 .msn-brief {
-  font-size: 11px;
-  line-height: 1.4;
-  color: #d9c7a8;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.44;
+  color: #f0dfc0;
   font-style: italic;
-  background: rgba(8, 4, 2, 0.42);
-  border-left: 2px solid rgba(212, 166, 68, 0.45);
-  padding: 4px 7px;
+  background: rgba(8, 4, 2, 0.52);
+  border-left: 2.5px solid rgba(212, 166, 68, 0.55);
+  padding: 5px 8px;
   border-radius: 0 4px 4px 0;
 }
 .msn-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
   align-items: center;
 }
 .msn-pill {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: rgba(34, 20, 12, 0.9);
-  border: 1px solid #5c3a22;
-  color: #efe1c4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(34, 20, 12, 0.92);
+  border: 1px solid #6b4428;
+  color: #fff2d6;
 }
 .msn-pill.gold  { border-color: #b88b2e; color: #ffe285; background: rgba(64, 44, 12, 0.72); }
 .msn-pill.good  { border-color: #3f9c60; color: #9cf2b8; background: rgba(18, 56, 32, 0.75); }
@@ -1714,22 +1763,24 @@ table.sim-table th {
   .legacy-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .legacy-tile {
-  background: rgba(34, 20, 11, 0.14);
-  border: 1px solid #967247;
-  border-radius: 5px;
-  padding: 6px 7px;
+  background: rgba(34, 20, 11, 0.16);
+  border: 1.5px solid #8c653a;
+  border-radius: 6px;
+  padding: 8px 7px;
   text-align: center;
 }
-.legacy-tile .lv { font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 800; color: #3d1c07; }
-.legacy-tile .lk { font-size: 9.5px; color: #5c3d22; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.legacy-tile .lv { font-family: 'Cinzel', Georgia, serif; font-size: 16px; font-weight: 800; color: #2b1104; }
+.legacy-tile .lk { font-family: 'Bitter', Georgia, serif; font-size: 10.5px; color: #4a2a14; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
 .run-hist-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  padding: 4px 7px;
-  border-bottom: 1px dashed rgba(110, 74, 38, 0.35);
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-bottom: 1px dashed rgba(110, 74, 38, 0.4);
 }
 
 /* Title Arch Crest Emblem & Inner Footer Padding */
@@ -1757,11 +1808,13 @@ table.sim-table th {
   display: block;
 }
 .title-footer-row {
-  font-size: 9.8px;
-  color: var(--muted);
-  border-top: 1px solid rgba(110, 68, 34, 0.55);
-  padding: 5px 10px 6px 10px;
-  margin: 0 6px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e4cfa9;
+  border-top: 1px solid rgba(130, 84, 42, 0.6);
+  padding: 5px 14px 6px 14px;
+  margin: 2px 14px 0 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1900,28 +1953,31 @@ table.sim-table th {
 }
 .relic-tile {
   display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  padding: 7px 9px;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 10px;
   border-radius: 7px;
-  border: 1.5px solid #6b4c2a;
-  background: rgba(24, 14, 9, 0.85);
-  font-size: 11px;
-  line-height: 1.35;
-  color: #f5e6c8;
+  border: 1.5px solid #7a5630;
+  background: rgba(28, 16, 10, 0.90);
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #fff3da;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.75);
 }
 .relic-tile.locked {
-  opacity: 0.68;
+  opacity: 0.92;
   border-style: dashed;
 }
 .relic-tile.unlocked {
-  background: linear-gradient(180deg, rgba(52, 32, 16, 0.94) 0%, rgba(28, 17, 10, 0.96) 100%);
-  box-shadow: inset 0 0 10px rgba(243, 200, 82, 0.14);
+  background: linear-gradient(180deg, rgba(56, 34, 16, 0.96) 0%, rgba(30, 18, 10, 0.98) 100%);
+  box-shadow: inset 0 0 10px rgba(243, 200, 82, 0.16);
 }
-.relic-tile .p-muted { color: #d4be9b !important; }
-.relic-tile b { color: #ffe8a3 !important; }
-.relic-tile.locked b { color: #efe0c4 !important; }
-.relic-tile.locked .p-muted { color: #d8c8ae !important; }
+.relic-tile .p-muted { color: #e2cfa9 !important; font-weight: 600; }
+.relic-tile b { color: #ffea9c !important; font-weight: 800; font-size: 12.5px; }
+.relic-tile.locked b { color: #fff0d1 !important; font-weight: 800; font-size: 12.5px; }
+.relic-tile.locked .p-muted { color: #e4d4b8 !important; }
 .relic-ico {
   font-size: 19px;
   width: 34px;
@@ -1943,7 +1999,7 @@ table.sim-table th {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
 .upg-thumb-tap {
-  background-color: #1f1209;
+  background-color: #2c1a0e;
   background-repeat: no-repeat;
   image-rendering: auto;
 }
@@ -13610,7 +13666,7 @@ function renderMenuModal() {
             ${onBoard ? "✓ On Board" : "+ Add to Board"}
           </button>
         </div>
-        <div style="color:var(--muted);margin-bottom:4px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></div>
+        <div style="color:var(--muted);margin-bottom:5px;font-size:12px;">Batch (4 srv): ${ingDesc} • Cost/srv: ${(batchCost / 4).toFixed(2)}g • <span style="white-space:nowrap;">Ready: <b style="color:var(--gold);">${S.servings[m.id] || 0}</b></span></div>
         <div class="price-meter-wrap">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">🤩 · 😊 · 😒 · 😡</span></div>
           <div class="price-meter-track">
@@ -13893,7 +13949,7 @@ function renderGuildModal() {
               <div style="display:flex;gap:8px;align-items:center;">
                 ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;gap:4px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.85;">${varLbl}</span>` : ""}</b><span style="color:var(--muted);">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.92;">${varLbl}</span>` : ""}</b><span style="color:#f0d7a8;font-weight:700;white-space:nowrap;flex-shrink:0;font-size:12px;">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                   <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
