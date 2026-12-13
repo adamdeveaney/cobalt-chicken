@@ -1454,6 +1454,79 @@ canvas#game-canvas {
   animation: swillBtnPulse 1.0s ease-in-out infinite !important;
   color: #ffe6d6 !important;
 }
+
+/* Top-Center Gilded VIP Loyalty Gift Banner (keeps gifts cleanly separate from VIP speech bubbles!) */
+.vip-gift-banner {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 146;
+  background: linear-gradient(180deg, #1d3c74 0%, #102145 100%);
+  color: #fff6dc;
+  border: 2px solid #f5cf64;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 18px rgba(245, 207, 100, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.vip-gift-banner.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Solemn Fallen Operative Memorial Modal */
+.fallen-hero-modal {
+  max-width: 520px;
+  text-align: center;
+}
+.fallen-hero-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.fallen-hero-portrait {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(255, 206, 118, 0.25) 0%, rgba(28, 10, 16, 0.94) 72%);
+  border: 2.5px solid #d4a644;
+  box-shadow: 0 0 22px rgba(212, 166, 68, 0.32), inset 0 0 18px rgba(0, 0, 0, 0.85);
+}
+.fallen-hero-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffe8a3;
+  letter-spacing: 0.04em;
+}
+.fallen-hero-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff9eb4;
+}
+.fallen-hero-epitaph {
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #f3e4cd;
+  max-width: 420px;
+  background: rgba(18, 6, 12, 0.72);
+  border: 1px solid rgba(214, 82, 114, 0.42);
+  border-radius: 7px;
+  padding: 9px 12px;
+}
 .hero-bio-line {
   font-family: 'Bitter', Georgia, serif;
   font-size: 11.8px;
@@ -2866,7 +2939,7 @@ canvas#game-canvas {
   font-size: 10.5px !important;
   padding: 4px 11px !important;
 }
-.swill-alert {
+.swill-alert, .vip-gift-banner {
   top: max(46px, calc(env(safe-area-inset-top) + 42px)) !important;
   max-width: 90vw;
   font-size: 10.5px !important;
@@ -2888,6 +2961,11 @@ canvas#game-canvas {
   object-fit: cover;
   object-position: center 22%;
 }
+.fallen-hero-body { gap: 5px !important; padding: 2px 6px !important; }
+.fallen-hero-portrait { width: 76px !important; height: 76px !important; }
+.fallen-hero-name { font-size: 16.5px !important; }
+.fallen-hero-sub { font-size: 11.5px !important; }
+.fallen-hero-epitaph { font-size: 11.5px !important; padding: 6px 10px !important; line-height: 1.38 !important; }
 
 </style>
 </head>
@@ -3385,6 +3463,23 @@ canvas#game-canvas {
 <!-- 1-Tap Pulsing Out-of-Stock / Serving Swill Alert Banner -->
 <button class="swill-alert" id="swill-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to buy ingredients &amp; brew"></button>
 
+<!-- Top-Center Gilded VIP Loyalty Gift Banner (never overlaps welcome speech bubble!) -->
+<button class="vip-gift-banner" id="vip-gift-banner" data-action="dismiss-vip-gift" title="Tap to dismiss"></button>
+
+<!-- Solemn Fallen Operative Memorial Announcement Modal -->
+<div class="modal-backdrop" id="modal-fallen-hero">
+  <div class="modal skin-society fallen-hero-modal">
+    <h2>
+      <span>🕯️ Fallen in the Line of Duty</span>
+      <button class="btn sm" data-action="ack-fallen-hero">Continue</button>
+    </h2>
+    <div id="fallen-hero-body" class="fallen-hero-body"></div>
+    <div style="display:flex;justify-content:center;margin-top:12px;">
+      <button class="btn gold" id="btn-ack-fallen" data-action="ack-fallen-hero">🕯️ Honor Their Memory</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // >>> SOURCE: src/js/01-manifest-and-coords.js
 /* ============================================================================
@@ -3552,7 +3647,7 @@ const ASSET_MANIFEST = {
 
   // 5. TAPROOM BACKGROUNDS, MODULAR LAYERS & UPSTAIRS SANCTUM (15 FILES)
   Taproom_Level_1:      { file: "Taproom_Level_1.jfif",     fallbacks: ["Taproom_Level_1.png"],       keyMode: "skip",   category: "bg" },
-  Taproom_Level_2:      { file: "Taproom_Level_2.jfif",     fallbacks: ["Taproom_Level_2.png"],       keyMode: "skip",   category: "bg" },
+  Taproom_Level_2:      { file: "Taproom_Level_2.jfif?v=2", fallbacks: ["Taproom_Level_2.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_3:      { file: "Taproom_Level_3.jfif",     fallbacks: ["Taproom_Level_3.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_4:      { file: "Taproom_Level_4.jfif",     fallbacks: ["Taproom_Level_4.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_5:      { file: "Taproom_Level_5.jfif",     fallbacks: ["Taproom_Level_5.png"],       keyMode: "skip",   category: "bg" },
@@ -3696,15 +3791,15 @@ const CHAIR_SLICES = [
 const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
   hipOffset: 15,
-  stoolHipOffset: 20,
+  stoolHipOffset: 15, // Perches barstool patrons cleanly on top of stool cushions with zero stool rim clipping!
   chairHipOffset: 18, // Tucks seated patrons cleanly between front chair armrests & backrests!
   reducedEffects: false,
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v11: Enlarged courtyard horses grounded cleanly on sunlit grass paddock)
+// Integrated hand-mapped coordinates (v12: Nudged S1-S4 barstools +2-3px right onto exact cushion centers)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 11,
+  coordsVersion: 12,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -3746,10 +3841,10 @@ const DEFAULT_MAP_COORDS = {
   ],
   // 6 Barstools + 11 Table Chairs (Mapped to actual furniture; progressive unlock Lv1=4 -> Lv2=6 -> Lv3=8 -> Lv4=10 -> Lv5=12+)
   seats: [
-    { id: "S1",    type: "stool", reqLv: 1, seatX: 445, seatY: 258, approachX: 445, approachY: 304, clock: 12 },
-    { id: "S2",    type: "stool", reqLv: 1, seatX: 507, seatY: 262, approachX: 508, approachY: 309, clock: 12 },
-    { id: "S3",    type: "stool", reqLv: 1, seatX: 566, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
-    { id: "S4",    type: "stool", reqLv: 1, seatX: 625, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
+    { id: "S1",    type: "stool", reqLv: 1, seatX: 447, seatY: 258, approachX: 447, approachY: 304, clock: 12 },
+    { id: "S2",    type: "stool", reqLv: 1, seatX: 509, seatY: 262, approachX: 509, approachY: 309, clock: 12 },
+    { id: "S3",    type: "stool", reqLv: 1, seatX: 567, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
+    { id: "S4",    type: "stool", reqLv: 1, seatX: 628, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
     { id: "T1_TL", type: "chair", reqLv: 2, seatX: 184, seatY: 351, approachX: 204, approachY: 318, clock: 4  },
     { id: "T1_TR", type: "chair", reqLv: 2, seatX: 255, seatY: 345, approachX: 298, approachY: 334, clock: 8  },
     { id: "T2_TL", type: "chair", reqLv: 3, seatX: 283, seatY: 288, approachX: 298, approachY: 334, clock: 4  },
@@ -6229,15 +6324,43 @@ const TIMES_OF_DAY = [
   { id: "night",   name: "Starlit Night",icon:"🌙", hrLabel: "10:30 PM", mult: "rgba(14, 24, 62, 0.62)",    screen: "rgba(50, 82, 145, 0.08)",   glow: 1.00, stars: 0.92, sunbeam: 0.00 }
 ];
 
-// Warm window & hanging lantern light positions on intro_backdrop / Courtyard (960x450 logical canvas)
-const EXTERIOR_LIGHT_ANCHORS = [
-  { x: 400, y: 155, r: 28 }, // Upper gable window
-  { x: 515, y: 162, r: 28 }, // Dormer window
-  { x: 518, y: 242, r: 36 }, // Main front window + lantern
-  { x: 604, y: 238, r: 34 }, // Right wing window
-  { x: 642, y: 222, r: 26 }, // Hanging porch lantern
-  { x: 716, y: 214, r: 24 }  // Side-wall lantern
-];
+// Exact per-variant window, lantern & forge light positions (960x450 logical canvas — zero phantom glows!)
+function getExteriorLightAnchors(cacheKey) {
+  const k = String(cacheKey || "intro_backdrop");
+  const isLv5 = /-5$/.test(k);
+  const hasStables = /-S[12]/.test(k);
+  const hasForge = /BS[123]/.test(k);
+  if (isLv5) {
+    const pts = [
+      { x: 244, y: 224, r: 24 }, // Left cobblestone lamppost
+      { x: 332, y: 162, r: 24 }, // Upper left gable window
+      { x: 372, y: 240, r: 22 }, // Left porch lantern
+      { x: 516, y: 162, r: 22 }, // Center dormer window
+      { x: 518, y: 236, r: 26 }, // Front downstairs window
+      { x: 602, y: 174, r: 22 }, // Upper right window
+      { x: 662, y: 236, r: 24 }  // Right porch lantern
+    ];
+    if (hasStables) pts.push({ x: 801, y: 243, r: 24 }); // Stable lamppost
+    if (hasForge)   pts.push({ x: 200, y: 258, r: 32 }); // Blacksmith forge hearth
+    return pts;
+  }
+  const pts = [
+    { x: 396, y: 152, r: 22 }, // Upper gable window
+    { x: 516, y: 162, r: 22 }, // Dormer window
+    { x: 518, y: 236, r: 26 }, // Main front window
+    { x: 602, y: 236, r: 26 }  // Right wing downstairs window
+  ];
+  if (hasStables) {
+    pts.push({ x: 602, y: 174, r: 20 }); // Right wing upper window (S1)
+    pts.push({ x: 650, y: 224, r: 20 }); // Stable entrance lantern
+  } else {
+    pts.push({ x: 665, y: 228, r: 22 }); // Right wing wall lantern (S0)
+  }
+  if (hasForge) {
+    pts.push({ x: 200, y: 258, r: 34 }); // Blazing Blacksmith forge fire
+  }
+  return pts;
+}
 
 const SEASONAL_IMG_CACHE = {};
 const ENV_PARTICLES = Array.from({ length: 44 }, (_, i) => ({
@@ -6467,14 +6590,14 @@ function drawExteriorEnvironment(ctx, baseImg, cacheKey, seasonId, todId, nowSec
     ctx.restore();
   }
 
-  // 4. Warm flickering tavern windows & hanging lanterns (intensify automatically at Dusk & Night!)
+  // 4. Warm flickering tavern windows & hanging lanterns (per-variant exact positions, intensify at Dusk & Night!)
   if (tod.glow > 0.05) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     const flick = 0.88 + Math.sin(nowSec * 8.3) * 0.07 + Math.sin(nowSec * 14.1) * 0.05;
-    EXTERIOR_LIGHT_ANCHORS.forEach((lt, idx) => {
-      const r = lt.r * (0.9 + tod.glow * 0.65);
-      const a = tod.glow * flick * (idx < 2 ? 0.48 : 0.62);
+    getExteriorLightAnchors(cacheKey).forEach((lt, idx) => {
+      const r = lt.r * (0.9 + tod.glow * 0.55);
+      const a = tod.glow * flick * (idx < 2 ? 0.44 : 0.56);
       const grad = ctx.createRadialGradient(lt.x, lt.y, 2, lt.x, lt.y, r);
       grad.addColorStop(0, `rgba(255, 212, 118, ${a.toFixed(3)})`);
       grad.addColorStop(0.5, `rgba(245, 138, 42, ${(a * 0.45).toFixed(3)})`);
@@ -7366,6 +7489,7 @@ function buildDefaultCampaignState(diffId) {
     pendingChainOps: [],
     bandOffers: [],
     bookedBand: null,
+    pendingFallenNotices: [],
     horses: [],
     horseMarket: [],
     breedingPairs: [],
@@ -7526,6 +7650,7 @@ function migrateAndNormalizeState(raw) {
   }
   m.seenTutorials = raw.seenTutorials || {};
   m.seenRegimePatrol = !!(raw.seenRegimePatrol || (raw.suspicion || 0) > 0);
+  m.pendingFallenNotices = Array.isArray(raw.pendingFallenNotices) ? raw.pendingFallenNotices : [];
   m.legendary = Object.assign({ active: null, completed: [], failed: [], questSpawnedThisRun: false, vesperaDone: false, aegisUsed: false, bowRetryWeek: 0 }, raw.legendary || {});
   if (m.legendary.completed && m.legendary.completed.length > 0) m.legendary.questSpawnedThisRun = true;
   if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
@@ -8395,7 +8520,7 @@ function spawnPatron(forceType = null) {
     state: "entering",
     patience: maxPatience, maxPatience,
     orderId: null, isSwill: false,
-    drinkTimer: 0, bubbleText: ""
+    drinkTimer: 0, bubbleText: "", bubbleTimer: 0
   });
   return true;
 }
@@ -8590,6 +8715,7 @@ function releaseHoldServe() {
 function sendPatronOut(patron, bubble = "") {
   patron.state = "leaving";
   patron.bubbleText = bubble;
+  patron.bubbleTimer = bubble ? 2.0 : 0;
   if (holdState.targetPatronId === patron.id) {
     holdState.active = false;
     holdState.targetPatronId = null;
@@ -8625,6 +8751,7 @@ function completeServePatron(patron, quality) {
     patron.state = "drinking";
     patron.drinkTimer = 2.6;
     patron.bubbleText = "Swill... +1g";
+    patron.bubbleTimer = 2.0;
     addFloatText(patron.x, patron.y - 44, "+1g (Swill)", "#b89f86");
     SoundEngine.playSFX("serve_miss");
     return;
@@ -8793,7 +8920,7 @@ function completeServePatron(patron, quality) {
         else if (gift.kind === "intel") S.intel += gift.amt;
         else if (gift.kind === "susp" && S.suspicion > 0) adjustSuspicion(gift.amt, `${vDef.name} cooled rumors`);
         addLog(`★ VIP Gift (${vDef.name}): ${gift.msg}`, "#ffe58f");
-        if (typeof spawnTavernQuip === "function") spawnTavernQuip(patron.x, patron.y - 78, gift.msg);
+        if (typeof showVipGiftBanner === "function") showVipGiftBanner(vDef.name, newLoy, gift.msg);
       }
     }
   }
@@ -8818,6 +8945,7 @@ function completeServePatron(patron, quality) {
   patron.releaseTimer = null;
   patron.drinkTimer = 999;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
+  patron.bubbleTimer = 2.0;
   spawnServeParticles(patron.x, patron.y - 26, quality);
   const tapX = barkeepAnim ? barkeepAnim.x : 550;
   const tapY = (barkeepAnim ? barkeepAnim.y : 250) - 24;
@@ -8987,6 +9115,10 @@ function updateServiceShift(rawDt) {
   const drainMult = getStagePatienceDrainMult();
   for (let i = S.patrons.length - 1; i >= 0; i--) {
     const p = S.patrons[i];
+    if (p.bubbleTimer > 0) {
+      p.bubbleTimer -= dt;
+      if (p.bubbleTimer <= 0) { p.bubbleTimer = 0; p.bubbleText = ""; }
+    }
     if (p.state === "entering") {
       if (stepPatronMovement(p, dt)) {
         // Snap cleanly onto the exact chair/barstool cushion the instant feet reach the base of the seat!
@@ -9556,6 +9688,19 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
     }
   }
   if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesFallen", 1, true);
+  if (!Array.isArray(S.pendingFallenNotices)) S.pendingFallenNotices = [];
+  S.pendingFallenNotices.push({
+    name: hero.name,
+    clsId: hero.clsId,
+    assetKey: hero.assetKey,
+    lv: hero.lv,
+    fromSociety: !!fromSociety,
+    isVespera: !!hero.isVespera,
+    missionTitle: (msn && msn.title) ? msn.title : "Covert Operation",
+    region: (msn && msn.region) ? msn.region : "the outskirts",
+    missionsCompleted: hero.missionsCompleted || 0,
+    week: S.week
+  });
   const deathMsg = `🕯️ FALLEN: ${hero.name} (Lv.${hero.lv} ${hero.clsId}) perished on ${msn.title}!${fromSociety ? " A candle lights on the Bench of the Fallen." : ""}`;
   summaryLines.push(deathMsg); addLog(deathMsg, "#ff5c5c");
   SoundEngine.playSFX("defeat");
@@ -11770,15 +11915,19 @@ function drawTaproomScene(ctx, dt) {
             ctx.restore();
           }
           if (p.bubbleText) {
-            ctx.save();
-            ctx.font = "bold 11px sans-serif";
-            ctx.textAlign = "center";
-            const bOff = p.vipId ? 24 : 5;
-            ctx.fillStyle = "rgba(0,0,0,0.82)";
-            ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - bOff);
-            ctx.fillStyle = "#ffe58f";
-            ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - bOff - 1);
-            ctx.restore();
+            const bAlpha = (typeof p.bubbleTimer === "number" && p.bubbleTimer < 0.35) ? Math.max(0, p.bubbleTimer / 0.35) : 1;
+            if (bAlpha > 0.02) {
+              ctx.save();
+              ctx.globalAlpha = bAlpha;
+              ctx.font = "bold 11px sans-serif";
+              ctx.textAlign = "center";
+              const bOff = p.vipId ? 24 : 5;
+              ctx.fillStyle = "rgba(0,0,0,0.82)";
+              ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - bOff);
+              ctx.fillStyle = "#ffe58f";
+              ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - bOff - 1);
+              ctx.restore();
+            }
           }
         }
       }
@@ -11825,16 +11974,6 @@ function drawTaproomScene(ctx, dt) {
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = hGlow;
     ctx.fillRect(0, 0, 460, 450);
-
-    // Subtle warm wall-lantern bloom along upper sconces & back booth
-    [[378, 128, 65], [534, 124, 65], [812, 224, 72]].forEach(([lx, ly, lr], li) => {
-      const lp = 0.065 + 0.02 * Math.sin(now * 5.2 + li * 2.1) + dayFrac * 0.05;
-      const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, lr);
-      lg.addColorStop(0, `rgba(255, 210, 112, ${lp.toFixed(3)})`);
-      lg.addColorStop(1, "rgba(255, 150, 40, 0)");
-      ctx.fillStyle = lg;
-      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
-    });
     ctx.restore();
 
     // Dynamic Danger Crimson Vignette (Suspicion >= 7) or Warm Golden Last-Call Vignette!
@@ -11894,15 +12033,56 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillStyle = hg;
     ctx.beginPath(); ctx.arc(144, 294, 152, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Flickering warm lantern/sconce halos (hearth wall, upstairs landing, back booth & stage corner)
-    const sconces = [
-      { x: 38,  y: 194, r: 44, a: 0.16, ph: 0.3 },
-      { x: 192, y: 152, r: 48, a: 0.17, ph: 1.7 },
-      { x: 528, y: 112, r: 52, a: 0.16, ph: 2.9 },
-      { x: 816, y: 186, r: 58, a: 0.18, ph: 4.1 },
-      { x: 902, y: 214, r: 48, a: 0.16, ph: 5.4 },
-      { x: 466, y: 218, r: 62, a: 0.14, ph: 0.9 } // Warm kitchen archway light
-    ];
+    // 2. Pixel-verified per-level flickering lantern & candle halos (ZERO phantom glows on unlit walls!)
+    const TAPROOM_SCONCES_BY_LV = {
+      1: [
+        { x: 25,  y: 206, r: 34, a: 0.15, ph: 0.3 },
+        { x: 186, y: 172, r: 36, a: 0.16, ph: 1.7 },
+        { x: 394, y: 50,  r: 42, a: 0.14, ph: 2.3 },
+        { x: 527, y: 51,  r: 42, a: 0.14, ph: 3.1 },
+        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      2: [
+        { x: 25,  y: 205, r: 34, a: 0.15, ph: 0.3 },
+        { x: 186, y: 170, r: 36, a: 0.16, ph: 1.7 },
+        { x: 398, y: 50,  r: 44, a: 0.15, ph: 2.3 },
+        { x: 529, y: 54,  r: 44, a: 0.15, ph: 3.1 },
+        { x: 605, y: 164, r: 30, a: 0.14, ph: 4.5 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      3: [
+        { x: 33,  y: 209, r: 40, a: 0.18, ph: 0.3 },
+        { x: 186, y: 175, r: 42, a: 0.18, ph: 1.7 },
+        { x: 398, y: 53,  r: 48, a: 0.17, ph: 2.3 },
+        { x: 530, y: 54,  r: 48, a: 0.17, ph: 3.1 },
+        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
+        { x: 814, y: 146, r: 50, a: 0.18, ph: 3.9 },
+        { x: 891, y: 190, r: 44, a: 0.17, ph: 5.2 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      4: [
+        { x: 23,  y: 205, r: 38, a: 0.16, ph: 0.3 },
+        { x: 182, y: 177, r: 40, a: 0.17, ph: 1.7 },
+        { x: 397, y: 51,  r: 46, a: 0.16, ph: 2.3 },
+        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
+        { x: 597, y: 160, r: 32, a: 0.14, ph: 4.5 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      5: [
+        { x: 25,  y: 206, r: 38, a: 0.16, ph: 0.3 },
+        { x: 179, y: 181, r: 40, a: 0.17, ph: 1.7 },
+        { x: 388, y: 52,  r: 56, a: 0.18, ph: 2.1 },
+        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
+        { x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 },
+        { x: 599, y: 161, r: 30, a: 0.14, ph: 4.5 },
+        { x: 815, y: 138, r: 46, a: 0.17, ph: 4.1 },
+        { x: 898, y: 189, r: 36, a: 0.16, ph: 5.0 },
+        { x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ]
+    };
+    const sconces = TAPROOM_SCONCES_BY_LV[lv] || TAPROOM_SCONCES_BY_LV[1];
     sconces.forEach(sc => {
       const flk = 0.86 + 0.14 * Math.sin(now * 5.2 + sc.ph) + 0.05 * Math.cos(now * 11.7 + sc.ph);
       const sg = ctx.createRadialGradient(sc.x, sc.y, 2, sc.x, sc.y, sc.r);
@@ -12549,13 +12729,18 @@ function renderTitleCanvas(dt = 0.016) {
     badge.textContent = `${sObj.icon} ${sObj.name}${wkTag} · ${tObj.icon} ${tObj.name}`;
   }
 
-  if (LOADED_ASSETS.intro_backdrop) {
+  const savedBgKey = (typeof window._titleSavedCourtyardKey === "string" && window._titleSavedCourtyardKey) ? window._titleSavedCourtyardKey : "intro_backdrop";
+  if (savedBgKey !== "intro_backdrop" && typeof ensureAssetLoaded === "function") ensureAssetLoaded(savedBgKey);
+  const titleBgImg = LOADED_ASSETS[savedBgKey] || LOADED_ASSETS.intro_backdrop;
+  const titleBgKey = LOADED_ASSETS[savedBgKey] ? savedBgKey : "intro_backdrop";
+
+  if (titleBgImg) {
     if (typeof drawExteriorEnvironment === "function") {
-      drawExteriorEnvironment(ctx, LOADED_ASSETS.intro_backdrop, "intro_backdrop", seasonId, todId, now, dt, true);
+      drawExteriorEnvironment(ctx, titleBgImg, titleBgKey, seasonId, todId, now, dt, true);
     } else {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(LOADED_ASSETS.intro_backdrop, 0, 0, 960, 450);
+      ctx.drawImage(titleBgImg, 0, 0, 960, 450);
     }
 
     // Animated swinging Cobalt Chicken wall sign anchored directly to the building's angled iron bracket!
@@ -14017,6 +14202,69 @@ function showAchievementToast(def) {
   achToastTimer = setTimeout(() => { el.classList.remove("show"); }, 4800);
 }
 
+let vipGiftTimer = null;
+function showVipGiftBanner(vipName, loyLv, msg) {
+  const el = document.getElementById("vip-gift-banner");
+  if (!el) return;
+  el.textContent = `🎁 VIP GIFT (${vipName} ★${loyLv}): ${msg}`;
+  el.classList.add("show");
+  if (vipGiftTimer) clearTimeout(vipGiftTimer);
+  vipGiftTimer = setTimeout(() => { el.classList.remove("show"); }, 5200);
+}
+
+function showNextFallenHeroModal(thenOpenEod = false) {
+  if (!S || !Array.isArray(S.pendingFallenNotices) || !S.pendingFallenNotices.length) {
+    if (thenOpenEod) openModal("modal-eod");
+    return false;
+  }
+  const f = S.pendingFallenNotices.shift();
+  saveActiveRun();
+  const modal = document.getElementById("modal-fallen-hero");
+  const body = document.getElementById("fallen-hero-body");
+  if (!modal || !body) {
+    if (thenOpenEod) openModal("modal-eod");
+    return false;
+  }
+  window._fallenThenEod = !!thenOpenEod;
+  const orderName = f.fromSociety ? "Petal & Thorn Inner Circle" : "The Adventurers Guild";
+  const tribute = f.isVespera
+    ? `Vespera, founder of the Cobalt Chicken Guild, gave her life for a free realm. Her statue will stand forever in the courtyard.`
+    : (f.fromSociety
+      ? `A memorial candle now burns in their honor along the Upstairs Sanctum bench.`
+      : `Their courage along the outskirts will not be forgotten by The Cobalt Chicken.`);
+  const remCnt = S.pendingFallenNotices.length;
+  body.innerHTML = `
+    <canvas class="fallen-hero-portrait" id="fallen-hero-canvas" width="192" height="192"></canvas>
+    <div class="fallen-hero-name">${f.isVespera ? "🌹 " : ""}${f.name}</div>
+    <div class="fallen-hero-sub">Lv.${f.lv} ${f.clsId} · ${orderName}</div>
+    <div class="fallen-hero-epitaph">
+      Fell in <b>${f.region}</b> during <b>"${f.missionTitle}"</b> (Week ${f.week}) after completing <b>${f.missionsCompleted}</b> operation${f.missionsCompleted === 1 ? "" : "s"}.<br><br>
+      <i>${tribute}</i>
+    </div>`;
+  const ackBtn = document.getElementById("btn-ack-fallen");
+  if (ackBtn) ackBtn.textContent = remCnt > 0 ? `🕯️ Next Fallen (${remCnt} more)` : "🕯️ Honor Their Memory";
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  modal.classList.add("open");
+  modalPaused = true;
+  if (typeof ensureAssetLoaded === "function" && f.assetKey) ensureAssetLoaded(f.assetKey);
+  let tries = 0;
+  const paintFallenPortrait = () => {
+    const cvs = document.getElementById("fallen-hero-canvas");
+    if (!cvs || !modal.classList.contains("open")) return;
+    if (f.assetKey && !LOADED_ASSETS[f.assetKey] && tries++ < 20) {
+      setTimeout(paintFallenPortrait, 80);
+      return;
+    }
+    if (typeof drawCharacterSprite === "function") {
+      const c2 = cvs.getContext("2d");
+      c2.clearRect(0, 0, 192, 192);
+      drawCharacterSprite(c2, f.assetKey, 96, 174, 6, "idle", 1, 1.55, false, f);
+    }
+  };
+  paintFallenPortrait();
+  return true;
+}
+
 function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -14034,6 +14282,10 @@ function openModal(modalId) {
     if (oa) oa.classList.remove("show");
     const sa = document.getElementById("swill-alert");
     if (sa) sa.classList.remove("show");
+  }
+  if (modalId === "modal-eod" && S && Array.isArray(S.pendingFallenNotices) && S.pendingFallenNotices.length > 0) {
+    showNextFallenHeroModal(true);
+    return;
   }
   SoundEngine.playSFX("page_turn");
   target.classList.add("open");
@@ -14500,7 +14752,7 @@ function renderTitleScreenUI() {
       contBtn.textContent = "▶ Continue Campaign (No Save)";
     }
   }
-  // Track saved run week & whether Petal & Thorn Secret Society has been unlocked (hides title Rose until unlocked!)
+  // Track saved run week, Courtyard buildings & Secret Society status so Title Screen mirrors your active campaign!
   try {
     const rawSave = safeGetStorage("cobalt_chicken_active_run");
     const parsedSave = rawSave ? JSON.parse(rawSave) : null;
@@ -14508,7 +14760,18 @@ function renderTitleScreenUI() {
     const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= 51 || parsedSave.endlessMode));
     const metaSoc = !!(META && ((META.achievements && META.achievements.sanctum_open) || Object.values(META.victories || {}).some(v => v > 0)));
     window._titleSocietyUnlocked = savedSoc || metaSoc;
-  } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; }
+    if (parsedSave) {
+      const bs = parsedSave.blacksmithLv || 0;
+      const lv = parsedSave.taproomLv || 1;
+      const st = !!parsedSave.stablesBuilt;
+      window._titleSavedCourtyardKey = lv >= 5
+        ? `Courtyard_BS${bs}-${st ? "S2-5" : "S0-5"}`
+        : `Courtyard_BS${bs}-${st ? (lv >= 4 ? "S2-5" : "S1") : "S0"}`;
+      if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(window._titleSavedCourtyardKey);
+    } else {
+      window._titleSavedCourtyardKey = "intro_backdrop";
+    }
+  } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; window._titleSavedCourtyardKey = "intro_backdrop"; }
 
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");
@@ -16344,6 +16607,24 @@ function bindAllEvents() {
       case "dismiss-toast":
         dismissSystemToast();
         break;
+      case "dismiss-vip-gift": {
+        const vg = document.getElementById("vip-gift-banner");
+        if (vg) vg.classList.remove("show");
+        break;
+      }
+      case "ack-fallen-hero": {
+        const thenEod = !!window._fallenThenEod;
+        if (S && Array.isArray(S.pendingFallenNotices) && S.pendingFallenNotices.length > 0) {
+          showNextFallenHeroModal(thenEod);
+        } else {
+          window._fallenThenEod = false;
+          const m = document.getElementById("modal-fallen-hero");
+          if (m) m.classList.remove("open");
+          modalPaused = false;
+          if (thenEod) openModal("modal-eod");
+        }
+        break;
+      }
       case "tut-nav":
         navigateTutorialGuide(parseInt(btn.getAttribute("data-dir"), 10) || 1);
         break;

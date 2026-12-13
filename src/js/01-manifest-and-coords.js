@@ -163,7 +163,7 @@ const ASSET_MANIFEST = {
 
   // 5. TAPROOM BACKGROUNDS, MODULAR LAYERS & UPSTAIRS SANCTUM (15 FILES)
   Taproom_Level_1:      { file: "Taproom_Level_1.jfif",     fallbacks: ["Taproom_Level_1.png"],       keyMode: "skip",   category: "bg" },
-  Taproom_Level_2:      { file: "Taproom_Level_2.jfif",     fallbacks: ["Taproom_Level_2.png"],       keyMode: "skip",   category: "bg" },
+  Taproom_Level_2:      { file: "Taproom_Level_2.jfif?v=2", fallbacks: ["Taproom_Level_2.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_3:      { file: "Taproom_Level_3.jfif",     fallbacks: ["Taproom_Level_3.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_4:      { file: "Taproom_Level_4.jfif",     fallbacks: ["Taproom_Level_4.png"],       keyMode: "skip",   category: "bg" },
   Taproom_Level_5:      { file: "Taproom_Level_5.jfif",     fallbacks: ["Taproom_Level_5.png"],       keyMode: "skip",   category: "bg" },
@@ -307,15 +307,15 @@ const CHAIR_SLICES = [
 const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
   hipOffset: 15,
-  stoolHipOffset: 20,
+  stoolHipOffset: 15, // Perches barstool patrons cleanly on top of stool cushions with zero stool rim clipping!
   chairHipOffset: 18, // Tucks seated patrons cleanly between front chair armrests & backrests!
   reducedEffects: false,
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v11: Enlarged courtyard horses grounded cleanly on sunlit grass paddock)
+// Integrated hand-mapped coordinates (v12: Nudged S1-S4 barstools +2-3px right onto exact cushion centers)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 11,
+  coordsVersion: 12,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -357,10 +357,10 @@ const DEFAULT_MAP_COORDS = {
   ],
   // 6 Barstools + 11 Table Chairs (Mapped to actual furniture; progressive unlock Lv1=4 -> Lv2=6 -> Lv3=8 -> Lv4=10 -> Lv5=12+)
   seats: [
-    { id: "S1",    type: "stool", reqLv: 1, seatX: 445, seatY: 258, approachX: 445, approachY: 304, clock: 12 },
-    { id: "S2",    type: "stool", reqLv: 1, seatX: 507, seatY: 262, approachX: 508, approachY: 309, clock: 12 },
-    { id: "S3",    type: "stool", reqLv: 1, seatX: 566, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
-    { id: "S4",    type: "stool", reqLv: 1, seatX: 625, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
+    { id: "S1",    type: "stool", reqLv: 1, seatX: 447, seatY: 258, approachX: 447, approachY: 304, clock: 12 },
+    { id: "S2",    type: "stool", reqLv: 1, seatX: 509, seatY: 262, approachX: 509, approachY: 309, clock: 12 },
+    { id: "S3",    type: "stool", reqLv: 1, seatX: 567, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
+    { id: "S4",    type: "stool", reqLv: 1, seatX: 628, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
     { id: "T1_TL", type: "chair", reqLv: 2, seatX: 184, seatY: 351, approachX: 204, approachY: 318, clock: 4  },
     { id: "T1_TR", type: "chair", reqLv: 2, seatX: 255, seatY: 345, approachX: 298, approachY: 334, clock: 8  },
     { id: "T2_TL", type: "chair", reqLv: 3, seatX: 283, seatY: 288, approachX: 298, approachY: 334, clock: 4  },

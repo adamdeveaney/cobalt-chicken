@@ -260,6 +260,7 @@ function buildDefaultCampaignState(diffId) {
     pendingChainOps: [],
     bandOffers: [],
     bookedBand: null,
+    pendingFallenNotices: [],
     horses: [],
     horseMarket: [],
     breedingPairs: [],
@@ -420,6 +421,7 @@ function migrateAndNormalizeState(raw) {
   }
   m.seenTutorials = raw.seenTutorials || {};
   m.seenRegimePatrol = !!(raw.seenRegimePatrol || (raw.suspicion || 0) > 0);
+  m.pendingFallenNotices = Array.isArray(raw.pendingFallenNotices) ? raw.pendingFallenNotices : [];
   m.legendary = Object.assign({ active: null, completed: [], failed: [], questSpawnedThisRun: false, vesperaDone: false, aegisUsed: false, bowRetryWeek: 0 }, raw.legendary || {});
   if (m.legendary.completed && m.legendary.completed.length > 0) m.legendary.questSpawnedThisRun = true;
   if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
@@ -1289,7 +1291,7 @@ function spawnPatron(forceType = null) {
     state: "entering",
     patience: maxPatience, maxPatience,
     orderId: null, isSwill: false,
-    drinkTimer: 0, bubbleText: ""
+    drinkTimer: 0, bubbleText: "", bubbleTimer: 0
   });
   return true;
 }
@@ -1484,6 +1486,7 @@ function releaseHoldServe() {
 function sendPatronOut(patron, bubble = "") {
   patron.state = "leaving";
   patron.bubbleText = bubble;
+  patron.bubbleTimer = bubble ? 2.0 : 0;
   if (holdState.targetPatronId === patron.id) {
     holdState.active = false;
     holdState.targetPatronId = null;
@@ -1519,6 +1522,7 @@ function completeServePatron(patron, quality) {
     patron.state = "drinking";
     patron.drinkTimer = 2.6;
     patron.bubbleText = "Swill... +1g";
+    patron.bubbleTimer = 2.0;
     addFloatText(patron.x, patron.y - 44, "+1g (Swill)", "#b89f86");
     SoundEngine.playSFX("serve_miss");
     return;
@@ -1687,7 +1691,7 @@ function completeServePatron(patron, quality) {
         else if (gift.kind === "intel") S.intel += gift.amt;
         else if (gift.kind === "susp" && S.suspicion > 0) adjustSuspicion(gift.amt, `${vDef.name} cooled rumors`);
         addLog(`★ VIP Gift (${vDef.name}): ${gift.msg}`, "#ffe58f");
-        if (typeof spawnTavernQuip === "function") spawnTavernQuip(patron.x, patron.y - 78, gift.msg);
+        if (typeof showVipGiftBanner === "function") showVipGiftBanner(vDef.name, newLoy, gift.msg);
       }
     }
   }
@@ -1712,6 +1716,7 @@ function completeServePatron(patron, quality) {
   patron.releaseTimer = null;
   patron.drinkTimer = 999;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
+  patron.bubbleTimer = 2.0;
   spawnServeParticles(patron.x, patron.y - 26, quality);
   const tapX = barkeepAnim ? barkeepAnim.x : 550;
   const tapY = (barkeepAnim ? barkeepAnim.y : 250) - 24;
@@ -1881,6 +1886,10 @@ function updateServiceShift(rawDt) {
   const drainMult = getStagePatienceDrainMult();
   for (let i = S.patrons.length - 1; i >= 0; i--) {
     const p = S.patrons[i];
+    if (p.bubbleTimer > 0) {
+      p.bubbleTimer -= dt;
+      if (p.bubbleTimer <= 0) { p.bubbleTimer = 0; p.bubbleText = ""; }
+    }
     if (p.state === "entering") {
       if (stepPatronMovement(p, dt)) {
         // Snap cleanly onto the exact chair/barstool cushion the instant feet reach the base of the seat!
@@ -2450,6 +2459,19 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
     }
   }
   if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesFallen", 1, true);
+  if (!Array.isArray(S.pendingFallenNotices)) S.pendingFallenNotices = [];
+  S.pendingFallenNotices.push({
+    name: hero.name,
+    clsId: hero.clsId,
+    assetKey: hero.assetKey,
+    lv: hero.lv,
+    fromSociety: !!fromSociety,
+    isVespera: !!hero.isVespera,
+    missionTitle: (msn && msn.title) ? msn.title : "Covert Operation",
+    region: (msn && msn.region) ? msn.region : "the outskirts",
+    missionsCompleted: hero.missionsCompleted || 0,
+    week: S.week
+  });
   const deathMsg = `🕯️ FALLEN: ${hero.name} (Lv.${hero.lv} ${hero.clsId}) perished on ${msn.title}!${fromSociety ? " A candle lights on the Bench of the Fallen." : ""}`;
   summaryLines.push(deathMsg); addLog(deathMsg, "#ff5c5c");
   SoundEngine.playSFX("defeat");

@@ -514,6 +514,23 @@
 <!-- 1-Tap Pulsing Out-of-Stock / Serving Swill Alert Banner -->
 <button class="swill-alert" id="swill-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to buy ingredients &amp; brew"></button>
 
+<!-- Top-Center Gilded VIP Loyalty Gift Banner (never overlaps welcome speech bubble!) -->
+<button class="vip-gift-banner" id="vip-gift-banner" data-action="dismiss-vip-gift" title="Tap to dismiss"></button>
+
+<!-- Solemn Fallen Operative Memorial Announcement Modal -->
+<div class="modal-backdrop" id="modal-fallen-hero">
+  <div class="modal skin-society fallen-hero-modal">
+    <h2>
+      <span>🕯️ Fallen in the Line of Duty</span>
+      <button class="btn sm" data-action="ack-fallen-hero">Continue</button>
+    </h2>
+    <div id="fallen-hero-body" class="fallen-hero-body"></div>
+    <div style="display:flex;justify-content:center;margin-top:12px;">
+      <button class="btn gold" id="btn-ack-fallen" data-action="ack-fallen-hero">🕯️ Honor Their Memory</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* __INLINE_JS__ */
 </script>

@@ -21,15 +21,43 @@ const TIMES_OF_DAY = [
   { id: "night",   name: "Starlit Night",icon:"🌙", hrLabel: "10:30 PM", mult: "rgba(14, 24, 62, 0.62)",    screen: "rgba(50, 82, 145, 0.08)",   glow: 1.00, stars: 0.92, sunbeam: 0.00 }
 ];
 
-// Warm window & hanging lantern light positions on intro_backdrop / Courtyard (960x450 logical canvas)
-const EXTERIOR_LIGHT_ANCHORS = [
-  { x: 400, y: 155, r: 28 }, // Upper gable window
-  { x: 515, y: 162, r: 28 }, // Dormer window
-  { x: 518, y: 242, r: 36 }, // Main front window + lantern
-  { x: 604, y: 238, r: 34 }, // Right wing window
-  { x: 642, y: 222, r: 26 }, // Hanging porch lantern
-  { x: 716, y: 214, r: 24 }  // Side-wall lantern
-];
+// Exact per-variant window, lantern & forge light positions (960x450 logical canvas — zero phantom glows!)
+function getExteriorLightAnchors(cacheKey) {
+  const k = String(cacheKey || "intro_backdrop");
+  const isLv5 = /-5$/.test(k);
+  const hasStables = /-S[12]/.test(k);
+  const hasForge = /BS[123]/.test(k);
+  if (isLv5) {
+    const pts = [
+      { x: 244, y: 224, r: 24 }, // Left cobblestone lamppost
+      { x: 332, y: 162, r: 24 }, // Upper left gable window
+      { x: 372, y: 240, r: 22 }, // Left porch lantern
+      { x: 516, y: 162, r: 22 }, // Center dormer window
+      { x: 518, y: 236, r: 26 }, // Front downstairs window
+      { x: 602, y: 174, r: 22 }, // Upper right window
+      { x: 662, y: 236, r: 24 }  // Right porch lantern
+    ];
+    if (hasStables) pts.push({ x: 801, y: 243, r: 24 }); // Stable lamppost
+    if (hasForge)   pts.push({ x: 200, y: 258, r: 32 }); // Blacksmith forge hearth
+    return pts;
+  }
+  const pts = [
+    { x: 396, y: 152, r: 22 }, // Upper gable window
+    { x: 516, y: 162, r: 22 }, // Dormer window
+    { x: 518, y: 236, r: 26 }, // Main front window
+    { x: 602, y: 236, r: 26 }  // Right wing downstairs window
+  ];
+  if (hasStables) {
+    pts.push({ x: 602, y: 174, r: 20 }); // Right wing upper window (S1)
+    pts.push({ x: 650, y: 224, r: 20 }); // Stable entrance lantern
+  } else {
+    pts.push({ x: 665, y: 228, r: 22 }); // Right wing wall lantern (S0)
+  }
+  if (hasForge) {
+    pts.push({ x: 200, y: 258, r: 34 }); // Blazing Blacksmith forge fire
+  }
+  return pts;
+}
 
 const SEASONAL_IMG_CACHE = {};
 const ENV_PARTICLES = Array.from({ length: 44 }, (_, i) => ({
@@ -259,14 +287,14 @@ function drawExteriorEnvironment(ctx, baseImg, cacheKey, seasonId, todId, nowSec
     ctx.restore();
   }
 
-  // 4. Warm flickering tavern windows & hanging lanterns (intensify automatically at Dusk & Night!)
+  // 4. Warm flickering tavern windows & hanging lanterns (per-variant exact positions, intensify at Dusk & Night!)
   if (tod.glow > 0.05) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     const flick = 0.88 + Math.sin(nowSec * 8.3) * 0.07 + Math.sin(nowSec * 14.1) * 0.05;
-    EXTERIOR_LIGHT_ANCHORS.forEach((lt, idx) => {
-      const r = lt.r * (0.9 + tod.glow * 0.65);
-      const a = tod.glow * flick * (idx < 2 ? 0.48 : 0.62);
+    getExteriorLightAnchors(cacheKey).forEach((lt, idx) => {
+      const r = lt.r * (0.9 + tod.glow * 0.55);
+      const a = tod.glow * flick * (idx < 2 ? 0.44 : 0.56);
       const grad = ctx.createRadialGradient(lt.x, lt.y, 2, lt.x, lt.y, r);
       grad.addColorStop(0, `rgba(255, 212, 118, ${a.toFixed(3)})`);
       grad.addColorStop(0.5, `rgba(245, 138, 42, ${(a * 0.45).toFixed(3)})`);

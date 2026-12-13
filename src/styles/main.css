@@ -1436,6 +1436,79 @@ canvas#game-canvas {
   animation: swillBtnPulse 1.0s ease-in-out infinite !important;
   color: #ffe6d6 !important;
 }
+
+/* Top-Center Gilded VIP Loyalty Gift Banner (keeps gifts cleanly separate from VIP speech bubbles!) */
+.vip-gift-banner {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 146;
+  background: linear-gradient(180deg, #1d3c74 0%, #102145 100%);
+  color: #fff6dc;
+  border: 2px solid #f5cf64;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 18px rgba(245, 207, 100, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.vip-gift-banner.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Solemn Fallen Operative Memorial Modal */
+.fallen-hero-modal {
+  max-width: 520px;
+  text-align: center;
+}
+.fallen-hero-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.fallen-hero-portrait {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(255, 206, 118, 0.25) 0%, rgba(28, 10, 16, 0.94) 72%);
+  border: 2.5px solid #d4a644;
+  box-shadow: 0 0 22px rgba(212, 166, 68, 0.32), inset 0 0 18px rgba(0, 0, 0, 0.85);
+}
+.fallen-hero-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffe8a3;
+  letter-spacing: 0.04em;
+}
+.fallen-hero-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff9eb4;
+}
+.fallen-hero-epitaph {
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #f3e4cd;
+  max-width: 420px;
+  background: rgba(18, 6, 12, 0.72);
+  border: 1px solid rgba(214, 82, 114, 0.42);
+  border-radius: 7px;
+  padding: 9px 12px;
+}
 .hero-bio-line {
   font-family: 'Bitter', Georgia, serif;
   font-size: 11.8px;

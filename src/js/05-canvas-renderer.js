@@ -942,15 +942,19 @@ function drawTaproomScene(ctx, dt) {
             ctx.restore();
           }
           if (p.bubbleText) {
-            ctx.save();
-            ctx.font = "bold 11px sans-serif";
-            ctx.textAlign = "center";
-            const bOff = p.vipId ? 24 : 5;
-            ctx.fillStyle = "rgba(0,0,0,0.82)";
-            ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - bOff);
-            ctx.fillStyle = "#ffe58f";
-            ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - bOff - 1);
-            ctx.restore();
+            const bAlpha = (typeof p.bubbleTimer === "number" && p.bubbleTimer < 0.35) ? Math.max(0, p.bubbleTimer / 0.35) : 1;
+            if (bAlpha > 0.02) {
+              ctx.save();
+              ctx.globalAlpha = bAlpha;
+              ctx.font = "bold 11px sans-serif";
+              ctx.textAlign = "center";
+              const bOff = p.vipId ? 24 : 5;
+              ctx.fillStyle = "rgba(0,0,0,0.82)";
+              ctx.fillText(p.bubbleText, p.x + 1, drawY - SPRITE_RENDER_CFG.renderHeight - bOff);
+              ctx.fillStyle = "#ffe58f";
+              ctx.fillText(p.bubbleText, p.x, drawY - SPRITE_RENDER_CFG.renderHeight - bOff - 1);
+              ctx.restore();
+            }
           }
         }
       }
@@ -997,16 +1001,6 @@ function drawTaproomScene(ctx, dt) {
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = hGlow;
     ctx.fillRect(0, 0, 460, 450);
-
-    // Subtle warm wall-lantern bloom along upper sconces & back booth
-    [[378, 128, 65], [534, 124, 65], [812, 224, 72]].forEach(([lx, ly, lr], li) => {
-      const lp = 0.065 + 0.02 * Math.sin(now * 5.2 + li * 2.1) + dayFrac * 0.05;
-      const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, lr);
-      lg.addColorStop(0, `rgba(255, 210, 112, ${lp.toFixed(3)})`);
-      lg.addColorStop(1, "rgba(255, 150, 40, 0)");
-      ctx.fillStyle = lg;
-      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
-    });
     ctx.restore();
 
     // Dynamic Danger Crimson Vignette (Suspicion >= 7) or Warm Golden Last-Call Vignette!
@@ -1066,15 +1060,56 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillStyle = hg;
     ctx.beginPath(); ctx.arc(144, 294, 152, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Flickering warm lantern/sconce halos (hearth wall, upstairs landing, back booth & stage corner)
-    const sconces = [
-      { x: 38,  y: 194, r: 44, a: 0.16, ph: 0.3 },
-      { x: 192, y: 152, r: 48, a: 0.17, ph: 1.7 },
-      { x: 528, y: 112, r: 52, a: 0.16, ph: 2.9 },
-      { x: 816, y: 186, r: 58, a: 0.18, ph: 4.1 },
-      { x: 902, y: 214, r: 48, a: 0.16, ph: 5.4 },
-      { x: 466, y: 218, r: 62, a: 0.14, ph: 0.9 } // Warm kitchen archway light
-    ];
+    // 2. Pixel-verified per-level flickering lantern & candle halos (ZERO phantom glows on unlit walls!)
+    const TAPROOM_SCONCES_BY_LV = {
+      1: [
+        { x: 25,  y: 206, r: 34, a: 0.15, ph: 0.3 },
+        { x: 186, y: 172, r: 36, a: 0.16, ph: 1.7 },
+        { x: 394, y: 50,  r: 42, a: 0.14, ph: 2.3 },
+        { x: 527, y: 51,  r: 42, a: 0.14, ph: 3.1 },
+        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      2: [
+        { x: 25,  y: 205, r: 34, a: 0.15, ph: 0.3 },
+        { x: 186, y: 170, r: 36, a: 0.16, ph: 1.7 },
+        { x: 398, y: 50,  r: 44, a: 0.15, ph: 2.3 },
+        { x: 529, y: 54,  r: 44, a: 0.15, ph: 3.1 },
+        { x: 605, y: 164, r: 30, a: 0.14, ph: 4.5 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      3: [
+        { x: 33,  y: 209, r: 40, a: 0.18, ph: 0.3 },
+        { x: 186, y: 175, r: 42, a: 0.18, ph: 1.7 },
+        { x: 398, y: 53,  r: 48, a: 0.17, ph: 2.3 },
+        { x: 530, y: 54,  r: 48, a: 0.17, ph: 3.1 },
+        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
+        { x: 814, y: 146, r: 50, a: 0.18, ph: 3.9 },
+        { x: 891, y: 190, r: 44, a: 0.17, ph: 5.2 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      4: [
+        { x: 23,  y: 205, r: 38, a: 0.16, ph: 0.3 },
+        { x: 182, y: 177, r: 40, a: 0.17, ph: 1.7 },
+        { x: 397, y: 51,  r: 46, a: 0.16, ph: 2.3 },
+        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
+        { x: 597, y: 160, r: 32, a: 0.14, ph: 4.5 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ],
+      5: [
+        { x: 25,  y: 206, r: 38, a: 0.16, ph: 0.3 },
+        { x: 179, y: 181, r: 40, a: 0.17, ph: 1.7 },
+        { x: 388, y: 52,  r: 56, a: 0.18, ph: 2.1 },
+        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
+        { x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 },
+        { x: 599, y: 161, r: 30, a: 0.14, ph: 4.5 },
+        { x: 815, y: 138, r: 46, a: 0.17, ph: 4.1 },
+        { x: 898, y: 189, r: 36, a: 0.16, ph: 5.0 },
+        { x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 },
+        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+      ]
+    };
+    const sconces = TAPROOM_SCONCES_BY_LV[lv] || TAPROOM_SCONCES_BY_LV[1];
     sconces.forEach(sc => {
       const flk = 0.86 + 0.14 * Math.sin(now * 5.2 + sc.ph) + 0.05 * Math.cos(now * 11.7 + sc.ph);
       const sg = ctx.createRadialGradient(sc.x, sc.y, 2, sc.x, sc.y, sc.r);
@@ -1721,13 +1756,18 @@ function renderTitleCanvas(dt = 0.016) {
     badge.textContent = `${sObj.icon} ${sObj.name}${wkTag} · ${tObj.icon} ${tObj.name}`;
   }
 
-  if (LOADED_ASSETS.intro_backdrop) {
+  const savedBgKey = (typeof window._titleSavedCourtyardKey === "string" && window._titleSavedCourtyardKey) ? window._titleSavedCourtyardKey : "intro_backdrop";
+  if (savedBgKey !== "intro_backdrop" && typeof ensureAssetLoaded === "function") ensureAssetLoaded(savedBgKey);
+  const titleBgImg = LOADED_ASSETS[savedBgKey] || LOADED_ASSETS.intro_backdrop;
+  const titleBgKey = LOADED_ASSETS[savedBgKey] ? savedBgKey : "intro_backdrop";
+
+  if (titleBgImg) {
     if (typeof drawExteriorEnvironment === "function") {
-      drawExteriorEnvironment(ctx, LOADED_ASSETS.intro_backdrop, "intro_backdrop", seasonId, todId, now, dt, true);
+      drawExteriorEnvironment(ctx, titleBgImg, titleBgKey, seasonId, todId, now, dt, true);
     } else {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(LOADED_ASSETS.intro_backdrop, 0, 0, 960, 450);
+      ctx.drawImage(titleBgImg, 0, 0, 960, 450);
     }
 
     // Animated swinging Cobalt Chicken wall sign anchored directly to the building's angled iron bracket!

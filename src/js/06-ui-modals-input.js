@@ -364,6 +364,69 @@ function showAchievementToast(def) {
   achToastTimer = setTimeout(() => { el.classList.remove("show"); }, 4800);
 }
 
+let vipGiftTimer = null;
+function showVipGiftBanner(vipName, loyLv, msg) {
+  const el = document.getElementById("vip-gift-banner");
+  if (!el) return;
+  el.textContent = `🎁 VIP GIFT (${vipName} ★${loyLv}): ${msg}`;
+  el.classList.add("show");
+  if (vipGiftTimer) clearTimeout(vipGiftTimer);
+  vipGiftTimer = setTimeout(() => { el.classList.remove("show"); }, 5200);
+}
+
+function showNextFallenHeroModal(thenOpenEod = false) {
+  if (!S || !Array.isArray(S.pendingFallenNotices) || !S.pendingFallenNotices.length) {
+    if (thenOpenEod) openModal("modal-eod");
+    return false;
+  }
+  const f = S.pendingFallenNotices.shift();
+  saveActiveRun();
+  const modal = document.getElementById("modal-fallen-hero");
+  const body = document.getElementById("fallen-hero-body");
+  if (!modal || !body) {
+    if (thenOpenEod) openModal("modal-eod");
+    return false;
+  }
+  window._fallenThenEod = !!thenOpenEod;
+  const orderName = f.fromSociety ? "Petal & Thorn Inner Circle" : "The Adventurers Guild";
+  const tribute = f.isVespera
+    ? `Vespera, founder of the Cobalt Chicken Guild, gave her life for a free realm. Her statue will stand forever in the courtyard.`
+    : (f.fromSociety
+      ? `A memorial candle now burns in their honor along the Upstairs Sanctum bench.`
+      : `Their courage along the outskirts will not be forgotten by The Cobalt Chicken.`);
+  const remCnt = S.pendingFallenNotices.length;
+  body.innerHTML = `
+    <canvas class="fallen-hero-portrait" id="fallen-hero-canvas" width="192" height="192"></canvas>
+    <div class="fallen-hero-name">${f.isVespera ? "🌹 " : ""}${f.name}</div>
+    <div class="fallen-hero-sub">Lv.${f.lv} ${f.clsId} · ${orderName}</div>
+    <div class="fallen-hero-epitaph">
+      Fell in <b>${f.region}</b> during <b>"${f.missionTitle}"</b> (Week ${f.week}) after completing <b>${f.missionsCompleted}</b> operation${f.missionsCompleted === 1 ? "" : "s"}.<br><br>
+      <i>${tribute}</i>
+    </div>`;
+  const ackBtn = document.getElementById("btn-ack-fallen");
+  if (ackBtn) ackBtn.textContent = remCnt > 0 ? `🕯️ Next Fallen (${remCnt} more)` : "🕯️ Honor Their Memory";
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  modal.classList.add("open");
+  modalPaused = true;
+  if (typeof ensureAssetLoaded === "function" && f.assetKey) ensureAssetLoaded(f.assetKey);
+  let tries = 0;
+  const paintFallenPortrait = () => {
+    const cvs = document.getElementById("fallen-hero-canvas");
+    if (!cvs || !modal.classList.contains("open")) return;
+    if (f.assetKey && !LOADED_ASSETS[f.assetKey] && tries++ < 20) {
+      setTimeout(paintFallenPortrait, 80);
+      return;
+    }
+    if (typeof drawCharacterSprite === "function") {
+      const c2 = cvs.getContext("2d");
+      c2.clearRect(0, 0, 192, 192);
+      drawCharacterSprite(c2, f.assetKey, 96, 174, 6, "idle", 1, 1.55, false, f);
+    }
+  };
+  paintFallenPortrait();
+  return true;
+}
+
 function dismissSystemToast() {
   const el = document.getElementById("tutorial-toast");
   if (el) el.classList.add("hidden");
@@ -381,6 +444,10 @@ function openModal(modalId) {
     if (oa) oa.classList.remove("show");
     const sa = document.getElementById("swill-alert");
     if (sa) sa.classList.remove("show");
+  }
+  if (modalId === "modal-eod" && S && Array.isArray(S.pendingFallenNotices) && S.pendingFallenNotices.length > 0) {
+    showNextFallenHeroModal(true);
+    return;
   }
   SoundEngine.playSFX("page_turn");
   target.classList.add("open");
@@ -847,7 +914,7 @@ function renderTitleScreenUI() {
       contBtn.textContent = "▶ Continue Campaign (No Save)";
     }
   }
-  // Track saved run week & whether Petal & Thorn Secret Society has been unlocked (hides title Rose until unlocked!)
+  // Track saved run week, Courtyard buildings & Secret Society status so Title Screen mirrors your active campaign!
   try {
     const rawSave = safeGetStorage("cobalt_chicken_active_run");
     const parsedSave = rawSave ? JSON.parse(rawSave) : null;
@@ -855,7 +922,18 @@ function renderTitleScreenUI() {
     const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= 51 || parsedSave.endlessMode));
     const metaSoc = !!(META && ((META.achievements && META.achievements.sanctum_open) || Object.values(META.victories || {}).some(v => v > 0)));
     window._titleSocietyUnlocked = savedSoc || metaSoc;
-  } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; }
+    if (parsedSave) {
+      const bs = parsedSave.blacksmithLv || 0;
+      const lv = parsedSave.taproomLv || 1;
+      const st = !!parsedSave.stablesBuilt;
+      window._titleSavedCourtyardKey = lv >= 5
+        ? `Courtyard_BS${bs}-${st ? "S2-5" : "S0-5"}`
+        : `Courtyard_BS${bs}-${st ? (lv >= 4 ? "S2-5" : "S1") : "S0"}`;
+      if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(window._titleSavedCourtyardKey);
+    } else {
+      window._titleSavedCourtyardKey = "intro_backdrop";
+    }
+  } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; window._titleSavedCourtyardKey = "intro_backdrop"; }
 
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");
@@ -2691,6 +2769,24 @@ function bindAllEvents() {
       case "dismiss-toast":
         dismissSystemToast();
         break;
+      case "dismiss-vip-gift": {
+        const vg = document.getElementById("vip-gift-banner");
+        if (vg) vg.classList.remove("show");
+        break;
+      }
+      case "ack-fallen-hero": {
+        const thenEod = !!window._fallenThenEod;
+        if (S && Array.isArray(S.pendingFallenNotices) && S.pendingFallenNotices.length > 0) {
+          showNextFallenHeroModal(thenEod);
+        } else {
+          window._fallenThenEod = false;
+          const m = document.getElementById("modal-fallen-hero");
+          if (m) m.classList.remove("open");
+          modalPaused = false;
+          if (thenEod) openModal("modal-eod");
+        }
+        break;
+      }
       case "tut-nav":
         navigateTutorialGuide(parseInt(btn.getAttribute("data-dir"), 10) || 1);
         break;
