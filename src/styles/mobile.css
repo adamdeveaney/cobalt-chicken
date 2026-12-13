@@ -90,7 +90,7 @@ canvas#title-canvas {
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat !important;
   border: none !important;
   border-image: none !important;
-  padding: 72px 58px 46px 58px !important;
+  padding: 78px 58px 50px 58px !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -98,7 +98,7 @@ canvas#title-canvas {
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
   z-index: 15;
 }
-#title-time-badge { font-size: 8.2px !important; letter-spacing: 0.03em !important; white-space: nowrap; }
+#title-time-badge { font-size: 8.6px !important; padding: 2px 8px !important; margin-bottom: 3px !important; letter-spacing: 0.03em !important; white-space: nowrap; }
 .crest-box { padding: 0 0 2px 0; margin-bottom: 2px; }
 .crest-title { font-size: 15px !important; line-height: 1.05; }
 .crest-sub { font-size: 9px !important; }
@@ -120,7 +120,8 @@ canvas#title-canvas {
   padding: 1px 3px;
   font-size: 9.4px;
 }
-.title-footer-row { font-size: 8.5px !important; padding: 3px 2px 2px 2px !important; margin: 0 !important; }
+.title-footer-row { font-size: 8.8px !important; padding: 4px 8px !important; margin: 2px 0 0 0 !important; }
+.title-ver-tag { font-size: 8.2px !important; }
 .diff-detail-box { min-height: 34px !important; font-size: 9px !important; padding: 4px 6px !important; }
 
 /* ==================== FULL-BLEED GAME STAGE (ZERO SCROLL!) ==================== */

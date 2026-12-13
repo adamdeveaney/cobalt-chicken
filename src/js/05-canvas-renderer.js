@@ -1537,13 +1537,22 @@ function renderTitleCanvas(dt = 0.016) {
   ctx.setTransform(c.width / 960, 0, 0, c.height / 450, 0, 0);
   const now = performance.now() * 0.001;
   const hr = new Date().getHours();
-  const seasonId = typeof getLocalSeasonId === "function" ? getLocalSeasonId() : "summer";
+  // Match saved campaign's current week season when an active run exists (Wk 1 = Spring!), else local real-world season
+  const activeWeek = (typeof window._titleSavedWeek === "number" && window._titleSavedWeek >= 1)
+    ? window._titleSavedWeek
+    : (S && typeof S.week === "number" ? S.week : null);
+  const seasonId = (activeWeek !== null && typeof getGameSeasonId === "function")
+    ? getGameSeasonId(activeWeek)
+    : (typeof getLocalSeasonId === "function" ? getLocalSeasonId() : "spring");
   const todId = typeof getLocalTimeOfDayId === "function" ? getLocalTimeOfDayId(hr) : "golden";
-  const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
-  const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌇", name: "Dusk" };
+  const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "🌸", name: "Spring" };
+  const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌅", name: "Dawn" };
 
   const badge = document.getElementById("title-time-badge");
-  if (badge) badge.textContent = `${sObj.icon} ${sObj.name} · ${tObj.icon} ${tObj.name} (${hr}:00)`;
+  if (badge) {
+    const wkTag = activeWeek !== null ? ` (Wk ${activeWeek})` : "";
+    badge.textContent = `${sObj.icon} ${sObj.name}${wkTag} · ${tObj.icon} ${tObj.name}`;
+  }
 
   if (LOADED_ASSETS.intro_backdrop) {
     if (typeof drawExteriorEnvironment === "function") {

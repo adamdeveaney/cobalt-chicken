@@ -177,7 +177,7 @@ canvas#title-canvas {
   min-width: 356px;
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat;
   border: none;
-  padding: 92px 62px 58px 62px;
+  padding: 98px 62px 62px 62px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1807,18 +1807,46 @@ table.sim-table th {
   object-fit: contain;
   display: block;
 }
+.title-time-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 auto 5px auto;
+  padding: 3px 10px;
+  background: linear-gradient(180deg, rgba(22, 12, 6, 0.92) 0%, rgba(11, 6, 3, 0.95) 100%);
+  border: 1px solid rgba(212, 166, 68, 0.72);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 1px 3px rgba(0, 0, 0, 0.55);
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffeab3;
+  white-space: nowrap;
+}
 .title-footer-row {
   font-family: 'Bitter', Georgia, serif;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #e4cfa9;
-  border-top: 1px solid rgba(130, 84, 42, 0.6);
-  padding: 5px 4px 4px 4px;
-  margin: 2px 0 0 0;
+  color: #f3e0bc;
+  background: linear-gradient(180deg, rgba(22, 12, 6, 0.90) 0%, rgba(11, 6, 3, 0.94) 100%);
+  border: 1px solid rgba(212, 166, 68, 0.62);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.72), 0 2px 5px rgba(0, 0, 0, 0.55);
+  padding: 5px 10px;
+  margin: 4px 0 0 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
+}
+.title-ver-tag {
+  color: #c8a878;
+  font-size: 9.5px;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 /* Balanced 2-Row Desktop HUD */
@@ -2222,7 +2250,7 @@ canvas#title-canvas {
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat !important;
   border: none !important;
   border-image: none !important;
-  padding: 72px 58px 46px 58px !important;
+  padding: 78px 58px 50px 58px !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2230,7 +2258,7 @@ canvas#title-canvas {
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
   z-index: 15;
 }
-#title-time-badge { font-size: 8.2px !important; letter-spacing: 0.03em !important; white-space: nowrap; }
+#title-time-badge { font-size: 8.6px !important; padding: 2px 8px !important; margin-bottom: 3px !important; letter-spacing: 0.03em !important; white-space: nowrap; }
 .crest-box { padding: 0 0 2px 0; margin-bottom: 2px; }
 .crest-title { font-size: 15px !important; line-height: 1.05; }
 .crest-sub { font-size: 9px !important; }
@@ -2252,7 +2280,8 @@ canvas#title-canvas {
   padding: 1px 3px;
   font-size: 9.4px;
 }
-.title-footer-row { font-size: 8.5px !important; padding: 3px 2px 2px 2px !important; margin: 0 !important; }
+.title-footer-row { font-size: 8.8px !important; padding: 4px 8px !important; margin: 2px 0 0 0 !important; }
+.title-ver-tag { font-size: 8.2px !important; }
 .diff-detail-box { min-height: 34px !important; font-size: 9px !important; padding: 4px 6px !important; }
 
 /* ==================== FULL-BLEED GAME STAGE (ZERO SCROLL!) ==================== */
@@ -2676,7 +2705,7 @@ canvas#game-canvas {
       </div>
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
-          <div style="font-size:10px;color:var(--cyan);margin-bottom:2px;letter-spacing:0.06em;text-transform:uppercase;" id="title-time-badge">Local Lighting: Dusk</div>
+          <div class="title-time-pill" id="title-time-badge">🌸 Spring · 🌅 Dawn</div>
           <div id="title-victory-crest" style="display:none;font-size:10px;font-weight:800;color:#ffe58f;background:linear-gradient(90deg,rgba(140,34,46,0.85),rgba(176,120,24,0.85));border:1px solid #ffe28a;border-radius:12px;padding:1px 9px;margin:2px auto;width:fit-content;">🏆 Liberator of the Realm</div>
           <h1 class="crest-title gold-emboss">THE GUILD</h1>
           <div class="crest-sub">The Cobalt Chicken • Outskirts of the Realm</div>
@@ -2712,8 +2741,8 @@ canvas#game-canvas {
       </div>
 
       <div class="title-footer-row">
-        <span id="meta-status-line">Clears: 0</span>
-        <span style="color:#8c745d;">v2.3</span>
+        <span id="meta-status-line">🏆 0 Clears · 🍺 0 Served · ⚔️ 0 Ops</span>
+        <span class="title-ver-tag">v2.3</span>
       </div>
     </div>
   </div>
@@ -11914,13 +11943,22 @@ function renderTitleCanvas(dt = 0.016) {
   ctx.setTransform(c.width / 960, 0, 0, c.height / 450, 0, 0);
   const now = performance.now() * 0.001;
   const hr = new Date().getHours();
-  const seasonId = typeof getLocalSeasonId === "function" ? getLocalSeasonId() : "summer";
+  // Match saved campaign's current week season when an active run exists (Wk 1 = Spring!), else local real-world season
+  const activeWeek = (typeof window._titleSavedWeek === "number" && window._titleSavedWeek >= 1)
+    ? window._titleSavedWeek
+    : (S && typeof S.week === "number" ? S.week : null);
+  const seasonId = (activeWeek !== null && typeof getGameSeasonId === "function")
+    ? getGameSeasonId(activeWeek)
+    : (typeof getLocalSeasonId === "function" ? getLocalSeasonId() : "spring");
   const todId = typeof getLocalTimeOfDayId === "function" ? getLocalTimeOfDayId(hr) : "golden";
-  const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
-  const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌇", name: "Dusk" };
+  const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "🌸", name: "Spring" };
+  const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌅", name: "Dawn" };
 
   const badge = document.getElementById("title-time-badge");
-  if (badge) badge.textContent = `${sObj.icon} ${sObj.name} · ${tObj.icon} ${tObj.name} (${hr}:00)`;
+  if (badge) {
+    const wkTag = activeWeek !== null ? ` (Wk ${activeWeek})` : "";
+    badge.textContent = `${sObj.icon} ${sObj.name}${wkTag} · ${tObj.icon} ${tObj.name}`;
+  }
 
   if (LOADED_ASSETS.intro_backdrop) {
     if (typeof drawExteriorEnvironment === "function") {
@@ -13859,14 +13897,18 @@ function renderTitleScreenUI() {
       contBtn.textContent = "▶ Continue Campaign (No Save)";
     }
   }
+  // Track saved run week so Title Screen reflects the active campaign's season (e.g., Week 1 = Spring!)
+  try {
+    const rawSave = safeGetStorage("cobalt_chicken_active_run");
+    const parsedSave = rawSave ? JSON.parse(rawSave) : null;
+    window._titleSavedWeek = (parsedSave && typeof parsedSave.week === "number") ? parsedSave.week : null;
+  } catch (e) { window._titleSavedWeek = null; }
+
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");
   if (metaLine) {
     const lt = META.lifetime || {};
-    const ltTail = (lt.totalDrinksServed || lt.totalMissionsWon)
-      ? ` · 🍺 ${(lt.totalDrinksServed || 0).toLocaleString()} Served · 🗺️ ${lt.totalMissionsWon || 0} Ops`
-      : "";
-    metaLine.textContent = `Clears: ${totalWins} (E:${META.victories.easy} N:${META.victories.normal} H:${META.victories.hard} RL:${META.victories.reallife})${ltTail}`;
+    metaLine.textContent = `🏆 ${totalWins} ${totalWins === 1 ? "Clear" : "Clears"} · 🍺 ${(lt.totalDrinksServed || 0).toLocaleString()} Served · ⚔️ ${lt.totalMissionsWon || 0} Ops`;
   }
   const vCrest = document.getElementById("title-victory-crest");
   if (vCrest) {

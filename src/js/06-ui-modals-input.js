@@ -844,14 +844,18 @@ function renderTitleScreenUI() {
       contBtn.textContent = "▶ Continue Campaign (No Save)";
     }
   }
+  // Track saved run week so Title Screen reflects the active campaign's season (e.g., Week 1 = Spring!)
+  try {
+    const rawSave = safeGetStorage("cobalt_chicken_active_run");
+    const parsedSave = rawSave ? JSON.parse(rawSave) : null;
+    window._titleSavedWeek = (parsedSave && typeof parsedSave.week === "number") ? parsedSave.week : null;
+  } catch (e) { window._titleSavedWeek = null; }
+
   const totalWins = Object.values(META.victories).reduce((a, b) => a + b, 0);
   const metaLine = document.getElementById("meta-status-line");
   if (metaLine) {
     const lt = META.lifetime || {};
-    const ltTail = (lt.totalDrinksServed || lt.totalMissionsWon)
-      ? ` · 🍺 ${(lt.totalDrinksServed || 0).toLocaleString()} Served · 🗺️ ${lt.totalMissionsWon || 0} Ops`
-      : "";
-    metaLine.textContent = `Clears: ${totalWins} (E:${META.victories.easy} N:${META.victories.normal} H:${META.victories.hard} RL:${META.victories.reallife})${ltTail}`;
+    metaLine.textContent = `🏆 ${totalWins} ${totalWins === 1 ? "Clear" : "Clears"} · 🍺 ${(lt.totalDrinksServed || 0).toLocaleString()} Served · ⚔️ ${lt.totalMissionsWon || 0} Ops`;
   }
   const vCrest = document.getElementById("title-victory-crest");
   if (vCrest) {
