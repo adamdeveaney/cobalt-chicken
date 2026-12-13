@@ -80,43 +80,44 @@ canvas#title-canvas {
 }
 .title-left-panel {
   position: fixed !important;
-  top: max(6px, env(safe-area-inset-top)) !important;
-  bottom: max(6px, env(safe-area-inset-bottom)) !important;
+  top: max(4px, env(safe-area-inset-top)) !important;
+  bottom: max(4px, env(safe-area-inset-bottom)) !important;
   left: max(8px, env(safe-area-inset-left)) !important;
-  width: min(252px, 44vw) !important;
-  min-width: 215px !important;
+  width: min(278px, 44vw) !important;
+  min-width: 242px !important;
   min-height: 0 !important;
-  max-height: calc(100dvh - 12px) !important;
+  max-height: calc(100dvh - 8px) !important;
+  background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat !important;
+  border: none !important;
   border-image: none !important;
-  background: linear-gradient(180deg, rgba(28, 15, 9, 0.92) 0%, rgba(14, 7, 4, 0.94) 100%) !important;
-  border: 1.5px solid #c89b3c !important;
-  border-radius: 10px !important;
-  padding: 8px 10px !important;
+  padding: 66px 26px 38px 26px !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow-y: auto;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.88);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
   z-index: 15;
 }
 .crest-box { padding: 0 0 2px 0; margin-bottom: 2px; }
-.crest-title { font-size: 16px !important; line-height: 1.05; }
-.crest-sub { font-size: 9.5px !important; }
-.title-menu-stack { gap: 4px !important; }
-.title-menu-stack .btn {
-  border-image: none !important;
-  border: 1.5px solid #a87534 !important;
-  border-radius: 6px !important;
-  min-height: 28px !important;
-  padding: 3px 6px !important;
-  font-size: 11px !important;
-  filter: none !important;
-  background: linear-gradient(180deg, #4b2d17 0%, #2a170b 100%);
+.crest-title { font-size: 15px !important; line-height: 1.05; }
+.crest-sub { font-size: 9px !important; }
+.title-menu-stack { gap: 3px !important; }
+.title-left-panel .btn, .title-left-panel a.btn {
+  border-width: 4px 7px 6px 7px;
+  border-image-width: 4px 7px 6px 7px;
+  min-height: 27px;
+  padding: 1px 5px;
+  font-size: 10.5px;
 }
-.title-menu-stack .btn.gold { border-color: #f8d264 !important; background: linear-gradient(180deg, #7c5418 0%, #4a300a 100%); }
-.title-menu-stack .btn.primary { border-color: #7ee89b !important; background: linear-gradient(180deg, #2d7843 0%, #164223 100%); }
-.title-menu-stack .btn.cyan { border-color: #5cc7f2 !important; background: linear-gradient(180deg, #214a63 0%, #112a3a 100%); }
-.diff-detail-box { min-height: 36px !important; font-size: 9.5px !important; padding: 4px 6px !important; }
+.title-left-panel .btn.sm, .title-left-panel a.btn.sm {
+  border-width: 4px 6px 5px 6px;
+  border-image-width: 4px 6px 5px 6px;
+  min-height: 24px;
+  padding: 1px 4px;
+  font-size: 9.8px;
+}
+.title-footer-row { font-size: 8.5px !important; padding: 0 4px !important; }
+.diff-detail-box { min-height: 34px !important; font-size: 9px !important; padding: 4px 6px !important; }
 
 /* ==================== FULL-BLEED GAME STAGE (ZERO SCROLL!) ==================== */
 .app-shell {
@@ -236,23 +237,14 @@ canvas#game-canvas {
 .susp-track-art { width: 58px; height: 17px; }
 .susp-count-tag { font-size: 9px; min-width: 18px; }
 
-/* Slim crisp mobile HUD & Room buttons (no thick desktop border-image chrome) */
+/* Slim crisp 9-slice painted mobile HUD & Room buttons (matches PC art at compact landscape proportions!) */
 .hud-bar .btn, .room-bar .btn, .banner-strip .btn {
-  border-image: none !important;
-  border: 1.5px solid #9e6b32;
-  background: linear-gradient(180deg, rgba(78, 46, 22, 0.95) 0%, rgba(40, 22, 10, 0.96) 100%);
-  border-radius: 5px;
-  min-height: 22px;
+  border-width: 4px 7px 6px 7px;
+  border-image-width: 4px 7px 6px 7px;
+  min-height: 24px;
   padding: 1px 5px;
   font-size: 9.8px;
-  filter: none !important;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
 }
-.hud-bar .btn.cyan, .room-bar .btn.cyan { border-color: #52b4e6; background: linear-gradient(180deg, #214a63 0%, #112938 100%); }
-.hud-bar .btn.gold, .room-bar .btn.active, .banner-strip .btn.gold { border-color: #f8d264; background: linear-gradient(180deg, #875c18 0%, #4c3109 100%); }
-.hud-bar .btn.society, .room-bar .btn.society { border-color: #d46598; background: linear-gradient(180deg, #631e3d 0%, #360d20 100%); }
-.hud-bar .btn.warn, .room-bar .btn.warn { border-color: #e35d64; background: linear-gradient(180deg, #6e1f24 0%, #3d0f12 100%); }
-.room-bar .btn.primary { border-color: #7ee89b; background: linear-gradient(180deg, #2d7a44 0%, #154222 100%); }
 
 /* ==================== FAR-LEFT VERTICAL EDGE ROOM RAIL ==================== */
 .room-bar {
@@ -449,7 +441,12 @@ canvas#game-canvas {
   font-size: 10px !important;
   padding: 3px 9px !important;
 }
-.title-arch-crest { display: none !important; }
+.title-arch-crest {
+  top: 20px !important;
+  width: 24px !important;
+  height: 24px !important;
+}
+.title-arch-crest svg { width: 22px !important; height: 22px !important; }
 /* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
 .hud-bar {
   flex-direction: row !important;
@@ -487,28 +484,31 @@ canvas#game-canvas {
 }
 .mobile-edition .mobile-more-drawer {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
   position: fixed;
   top: max(36px, calc(env(safe-area-inset-top) + 32px));
   right: max(6px, env(safe-area-inset-right));
-  max-width: min(350px, 92vw);
+  width: min(392px, 94vw);
+  max-width: 94vw;
+  box-sizing: border-box;
   z-index: 95;
   background: linear-gradient(180deg, rgba(30, 18, 11, 0.97) 0%, rgba(16, 9, 5, 0.98) 100%);
   border: 1.5px solid #d4a24c;
   border-radius: 9px;
-  padding: 8px;
+  padding: 7px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88);
 }
 .mobile-edition .mobile-more-drawer.hidden { display: none !important; }
 .mobile-edition .mobile-more-drawer .btn {
-  border-image: none !important;
-  border: 1.5px solid #9e6b32;
-  background: linear-gradient(180deg, rgba(78, 46, 22, 0.95) 0%, rgba(40, 22, 10, 0.96) 100%);
-  border-radius: 5px;
-  min-height: 28px;
-  padding: 4px 9px;
-  font-size: 11px;
+  border-width: 4px 6px 6px 6px;
+  border-image-width: 4px 6px 6px 6px;
+  min-height: 27px;
+  padding: 1px 4px;
+  font-size: 10px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   justify-content: flex-start;
 }
 .overprice-alert {

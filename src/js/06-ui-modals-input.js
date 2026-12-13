@@ -2237,7 +2237,7 @@ function renderCompendiumModal() {
             : `<span style="color:#ff8080;font-weight:700;">⚠️ Browser storage is blocked (Private Mode?) — use Copy Save Code below to keep progress!</span>`}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn good sm" data-action="manual-save">💾 Save Now</button>
+          <button class="btn primary sm" data-action="manual-save">💾 Save Now</button>
           <button class="btn cyan sm" data-action="copy-save-code">📋 Copy Save Code</button>
           <button class="btn gold sm" data-action="import-save-code">📥 Paste Save Code</button>
         </div>
