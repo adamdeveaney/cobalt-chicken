@@ -236,7 +236,7 @@ const tutorialQueue = [];
 function isLegendaryTutorialUnlocked() {
   if (S && S.legendary && (S.legendary.active || (S.legendary.completed && S.legendary.completed.length > 0))) return true;
   if (S && S.seenTutorials && S.seenTutorials.legendary_quests) return true;
-  if (META && META.unlockedRelics && Object.keys(META.unlockedRelics).length > 0) return true;
+  if (META && META.artifacts && Object.keys(META.artifacts).length > 0) return true;
   return false;
 }
 
@@ -1536,8 +1536,9 @@ function renderMenuModal() {
   if (slotsBox) {
     const active = S.chalkboard.filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
     const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
+    const minUnitCost = plan.items.length ? Math.min(...plan.items.map(x => x.unitCost || 1)) : 1;
     const rBtn = plan.items.length
-      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock All to 5 (${plan.totalCost}g)</button>`
+      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < minUnitCost ? "disabled" : ""}>📦 Restock All to 5 (${plan.totalCost}g)</button>`
       : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
     const autoChk = `<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--green);cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(16,42,24,0.65);border:1px solid rgba(102,214,132,0.4);">` +
       `<input type="checkbox" id="chk-autostock-modal" ${S.autoStock ? "checked" : ""} style="margin:0;"> Auto-Brew on Empty</label>`;
@@ -2593,16 +2594,16 @@ function renderCompendiumModal() {
       <div class="menu-card">
         <b class="p-gold">🍺 Tavern &amp; 90s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • Chalkboard slots lock at 8:00 AM, but you can <b>adjust prices live anytime</b> (even mid-shift!). Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
-          • Uniformed Regime Soldiers pay base price (0% tip/Intel) and add <b>+1 Suspicion</b> if unserved!<br>
-          • Hold <b>SPACE</b> or press &amp; hold a patron / Serve button and release in Green (GOOD) or Gold (PERFECT).
+          • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock brewing &amp; adjust prices live mid-shift anytime! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
+          • <b>Suspicion</b> unlocks at <b>Taproom Lv.2</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Taproom Lv.3</b> (serve them first — walkouts add +1 Suspicion!).<br>
+          • Hold <b>SPACE</b> or press &amp; hold the Pour button / a seated patron (click any guest to target them first!) and release in Green (GOOD) or Gold (PERFECT).
         </div>
       </div>
       <div class="menu-card">
         <b class="p-gold">⌨️ Keyboard Shortcuts &amp; Controls</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
           • <b>1 / 2 / 3</b>: Switch Rooms (Taproom / Courtyard / Sanctum)<br>
-          • <b>M</b> Chalkboard · <b>G</b> Guild · <b>U</b> Upgrades · <b>S</b> Society · <b>H</b> Stables<br>
+          • <b>M</b> Chalkboard · <b>G</b> Guild · <b>U</b> Upgrades · <b>S</b> Society · <b>H</b> Stables · <b>K</b> Map<br>
           • <b>SPACE</b> Hold-to-Serve · <b>P</b> Pause · <b>Esc</b> Close Modal · <b>Click Characters</b> to Inspect
         </div>
       </div>

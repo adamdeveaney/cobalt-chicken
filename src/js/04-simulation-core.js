@@ -470,6 +470,8 @@ function migrateAndNormalizeState(raw) {
   m.society.nonActive = Array.isArray(m.society.nonActive) ? m.society.nonActive : [];
   m.society.active.forEach(ensureHeroVar);
   m.society.nonActive.forEach(ensureHeroVar);
+  m.society.active.forEach(ensureHeroVar);
+  m.society.nonActive.forEach(ensureHeroVar);
   m.recruits.forEach(ensureHeroVar);
   m.society.fallen = Array.isArray(m.society.fallen) ? m.society.fallen : [];
 
@@ -1349,6 +1351,15 @@ function startServiceShift() {
   }
 
   if (!S.chalkboard.some(Boolean)) S.chalkboard[0] = "cobalt_ale";
+  // Guard: require at least 1 priced Chalkboard item before opening doors so Day 1 doesn't accidentally serve all Swill!
+  if (!S.chalkboard.some(id => id && isItemPriced(id))) {
+    addLog("Set an initial price on your Chalkboard before opening the tavern doors!", "#ffe58f");
+    if (typeof showSystemToast === "function") {
+      showSystemToast("PRICE YOUR MENU FIRST", "🍺 Set an Initial Price", "New drinks &amp; foods arrive unpriced (<b>??g</b>). Set a starting price on your Chalkboard so patrons don't get served 1g Swill!");
+    }
+    if (typeof openModal === "function") openModal("modal-menu");
+    return;
+  }
   S.phase = "service";
   S.shiftElapsed = 0;
   S.spawnTimer = 0.7;
