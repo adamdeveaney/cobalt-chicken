@@ -1969,7 +1969,8 @@ function renderEODModal() {
   if (title) title.textContent = `🌙 8:00 PM — Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Ledger`;
 
   const rl = getDiff().realLifeRules;
-  const showStipend = S.week <= 50 && !rl && !S.stipendClaimedToday;
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  const showStipend = !finMode && !rl && !S.stipendClaimedToday;
   const stipendAmt = getDiff().stipendGold || 15;
 
   let stipendHTML = "";
@@ -1984,7 +1985,7 @@ function renderEODModal() {
           <button class="btn cyan" data-action="claim-stipend" data-choice="ing">🌿 Claim +1 Ingredient</button>
         </div>
       </div>`;
-  } else if (S.week <= 50 && !rl && S.stipendClaimedToday) {
+  } else if (!finMode && !rl && S.stipendClaimedToday) {
     stipendHTML = `<div class="menu-card p-green" style="border-color:#2b7a40;margin-bottom:10px;font-weight:700;">✔ Tonight's Guildmaster's Charter Bonus claimed!</div>`;
   }
 
@@ -1997,7 +1998,7 @@ function renderEODModal() {
     const mDef = MENU_ITEMS.find(m => m.id === topPair[0]);
     topItemStr = `${mDef ? mDef.name : topPair[0]} (×${topPair[1]})`;
   }
-  const mvpHtml = S.week <= 50 ? `
+  const mvpHtml = !finMode ? `
     <div class="eod-mvp-strip">
       <div class="eod-mvp-tile"><span>⭐ Top Seller</span><b>${topItemStr}</b></div>
       <div class="eod-mvp-tile"><span>🔥 Best Streak</span><b>×${ds.bestStreakToday || 0}</b></div>
@@ -2009,30 +2010,36 @@ function renderEODModal() {
   let sparkHtml = "";
   if (hist.length >= 2) {
     const maxG = Math.max(25, ...hist.map(h => h.gold || 0));
-    const sw = 420, sh = 68;
+    const sw = 440, sh = 92;
+    const baseY = 70, maxBarH = 50;
     const stepX = sw / hist.length;
     const bars = hist.map((h, i) => {
-      const bh = Math.max(4, Math.round(((h.gold || 0) / maxG) * 44));
-      const x = Math.round(i * stepX + stepX * 0.2);
-      const bw = Math.max(12, Math.round(stepX * 0.56));
-      return `<rect x="${x}" y="${50 - bh}" width="${bw}" height="${bh}" rx="2" fill="#c88c24" stroke="#6c3f0e" stroke-width="1"/>` +
-             `<text x="${x + bw / 2}" y="62" font-size="8.5" text-anchor="middle" fill="#4f331b">${h.tag}</text>` +
-             `<text x="${x + bw / 2}" y="${Math.max(9, 47 - bh)}" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#4b2606">${h.gold}g</text>`;
+      const bh = Math.max(6, Math.round(((h.gold || 0) / maxG) * maxBarH));
+      const bw = Math.max(26, Math.min(88, Math.round(stepX * 0.58)));
+      const x = Math.round(i * stepX + (stepX - bw) / 2);
+      const topY = baseY - bh;
+      const inside = bh >= 22;
+      const lblY = inside ? Math.round(topY + bh / 2 + 4.5) : Math.max(13, topY - 5);
+      const lblFill = inside ? "#fff8e4" : "#3a1b04";
+      const lblStroke = inside ? `stroke="#2b1204" stroke-width="2.4" paint-order="stroke"` : "";
+      return `<rect x="${x}" y="${topY}" width="${bw}" height="${bh}" rx="3" fill="#c8871e" stroke="#5e3208" stroke-width="1.4"/>` +
+             `<text x="${x + bw / 2}" y="${lblY}" font-family="Bitter, Georgia, serif" font-size="12" font-weight="800" text-anchor="middle" fill="${lblFill}" ${lblStroke}>${h.gold}g</text>` +
+             `<text x="${x + bw / 2}" y="86" font-family="Bitter, Georgia, serif" font-size="11.5" font-weight="800" text-anchor="middle" fill="#3a1f0b">${h.tag}</text>`;
     }).join("");
     const suspPts = hist.map((h, i) => {
-      const cx = Math.round(i * stepX + stepX * 0.48);
-      const cy = Math.round(48 - ((h.susp || 0) / 10) * 40);
+      const cx = Math.round(i * stepX + stepX / 2);
+      const cy = Math.round(baseY - 2 - ((h.susp || 0) / 10) * (maxBarH - 4));
       return `${cx},${cy}`;
     }).join(" ");
     sparkHtml = `
-      <div class="menu-card" style="margin-bottom:8px;padding:7px 10px;">
-        <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;">
-          <b class="p-gold">📈 7-Day Earnings &amp; Suspicion Trend</b>
-          <span class="p-muted"><span style="color:#b87a16;">■ Gold</span> · <span style="color:#c92a2a;">━ Suspicion</span></span>
+      <div class="menu-card" style="margin-bottom:8px;padding:8px 11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:5px;">
+          <b class="p-gold" style="font-size:13px;">📈 7-Day Earnings &amp; Suspicion Trend</b>
+          <span style="font-weight:800;font-size:11.5px;"><span style="color:#a36208;">■ Gold</span> · <span style="color:#b81d1d;">━ Suspicion</span></span>
         </div>
-        <svg viewBox="0 0 ${sw} ${sh}" style="width:100%;height:74px;display:block;background:rgba(48,28,12,0.08);border-radius:4px;">
+        <svg viewBox="0 0 ${sw} ${sh}" style="width:100%;height:96px;display:block;background:rgba(48,28,12,0.09);border:1px solid rgba(130,88,36,0.35);border-radius:5px;">
           ${bars}
-          <polyline fill="none" stroke="#c92a2a" stroke-width="2" points="${suspPts}"/>
+          <polyline fill="none" stroke="#c92a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${suspPts}"/>
         </svg>
       </div>`;
   }

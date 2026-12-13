@@ -173,11 +173,11 @@ canvas#title-canvas {
   top: 6px;
   bottom: 6px;
   left: 10px;
-  width: 35.5%;
-  min-width: 294px;
+  width: 39%;
+  min-width: 326px;
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat;
   border: none;
-  padding: 90px 36px 56px 36px;
+  padding: 92px 44px 54px 44px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1328,18 +1328,39 @@ canvas#game-canvas {
 .eod-mvp-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 7px;
+  margin-bottom: 10px;
 }
 .eod-mvp-tile {
-  background: rgba(34, 20, 10, 0.12);
-  border: 1.5px solid #96652c;
+  background: rgba(34, 20, 10, 0.14);
+  border: 1.8px solid #8a5a22;
   border-radius: 6px;
-  padding: 6px 8px;
+  padding: 7px 8px;
   text-align: center;
 }
-.eod-mvp-tile b { display: block; font-size: 12.5px; color: #5c2a08; }
-.eod-mvp-tile span { font-size: 10px; color: #5e442c; text-transform: uppercase; letter-spacing: 0.04em; }
+.eod-mvp-tile b {
+  display: block;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #3d1804;
+  margin-top: 2px;
+}
+.eod-mvp-tile span {
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #4f3116;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#modal-eod .menu-card {
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #241206;
+}
+#modal-eod .menu-card b { font-weight: 800; }
 
 /* Kingdom Rebellion Map Modal */
 .map-modal { max-width: 720px !important; width: min(94vw, 720px) !important; }
@@ -1714,16 +1735,26 @@ table.sim-table th {
 /* Title Arch Crest Emblem & Inner Footer Padding */
 .title-arch-crest {
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #f0c85c;
+  background: #182a4e;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 240, 185, 0.35);
+}
+.title-arch-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .title-footer-row {
   font-size: 9.8px;
@@ -2054,12 +2085,7 @@ table.sim-table th {
     <canvas id="title-canvas" width="960" height="450"></canvas>
     <div class="title-left-panel" id="title-left-panel">
       <div class="title-arch-crest" aria-hidden="true" title="The Cobalt Chicken">
-        <svg viewBox="0 0 36 36" width="32" height="32">
-          <circle cx="18" cy="18" r="15.5" fill="#182a4e" stroke="#f0c85c" stroke-width="2"/>
-          <circle cx="18" cy="18" r="12" fill="none" stroke="#c89b3c" stroke-width="0.9" stroke-dasharray="2 2"/>
-          <path d="M18 7 C22 10 24 14 21 18 C25 18 26 22 22 25 C20 27 16 27 14 25 C10 22 11 18 15 18 C12 14 14 10 18 7 Z" fill="#b48cf2" stroke="#2c164a" stroke-width="1.2"/>
-          <circle cx="18" cy="18" r="4" fill="#f3c852" stroke="#5a3410" stroke-width="1"/>
-        </svg>
+        <img src="src/ui/icon-192.png" alt="The Cobalt Chicken Crest" />
       </div>
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
@@ -3011,7 +3037,7 @@ const DIFFICULTIES = {
   hard: {
     id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 40, payoutMult: 0.85, costMult: 1.20,
     ingCosts: [11, 22, 33, 44, 55], fairTolUp: 0.00, patienceMult: 0.85,
-    msnMod: -5, msnCap: 99, casMult: 1.20, hirePerLv: 48, pourNarrow: 1.0,
+    msnMod: -8, msnCap: 99, casMult: 1.25, hirePerLv: 48, pourNarrow: 0.90,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
     desc: "40g start, -15% payouts, +20% build costs, 55% market costs, 1.2x fatal casualties. Clearing Hard unlocks Real Life."
   },
@@ -3109,11 +3135,11 @@ const STORY_DISPATCHES = {
 
 const TAPROOM_TIERS = [
   null,
-  { lv: 1, cost: 0,    guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0 },
-  { lv: 2, cost: 600,  guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1 },
-  { lv: 3, cost: 1500, guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1 },
-  { lv: 4, cost: 3200, guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2 },
-  { lv: 5, cost: 5500, guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2 }
+  { lv: 1, cost: 0,     guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0 },
+  { lv: 2, cost: 600,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1 },
+  { lv: 3, cost: 2400,  guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1 },
+  { lv: 4, cost: 6800,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2 },
+  { lv: 5, cost: 16000, guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2 }
 ];
 
 // iconIdx matches exact 4x8 grid in Items_UI.png (row * 8 + col)
@@ -3136,7 +3162,7 @@ const MENU_ITEMS = [
   { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
   { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
   { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 2, sweet: 44, ing: ["hops","herbs"],    iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 34, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -7291,8 +7317,22 @@ function getSeatFootPoint(seat) {
 
 function spawnPatron(forceType = null) {
   if (!S) return false;
-  const openSeats = getActiveSeats().filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
+  const activeSeats = getActiveSeats();
+  let openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
+  // Zero-bottleneck smart turnover: if every seat is taken by lingering drinkers, gently wrap up the longest-drinking guest so new patrons NEVER get blocked!
+  if (!openSeats.length) {
+    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
+    if (drinkers.length) {
+      sendPatronOut(drinkers[0], "🍻");
+      openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
+    }
+  }
   if (!openSeats.length) return false;
+  // Also proactively nudge the oldest drinker to finish soon whenever <= 2 seats remain open!
+  if (openSeats.length <= 2) {
+    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
+    if (drinkers.length && drinkers[0].drinkTimer > 1.8) drinkers[0].drinkTimer = 1.8;
+  }
   const seat = openSeats[Math.floor(Math.random() * openSeats.length)];
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
@@ -7391,13 +7431,17 @@ function resolveTavernIncident() {
   const inc = S.tavernIncident;
   S.tavernIncident = null;
   S.gold += 12;
-  if (S.suspicion > 0) adjustSuspicion(-1, `${inc.title} swiftly quelled`);
+  const canCool = S.suspicion > 0 && S.brawlSuspWeek !== S.week;
+  if (canCool) {
+    S.brawlSuspWeek = S.week;
+    adjustSuspicion(-1, `${inc.title} swiftly quelled`);
+  }
   if (S.dailyStats) S.dailyStats.incidentsStopped = (S.dailyStats.incidentsStopped || 0) + 1;
   SoundEngine.playSFX("brawl_stop");
   if (typeof triggerHaptic === "function") triggerHaptic([16, 20, 24]);
   spawnServeParticles(inc.x, inc.y - 16, "perfect");
-  addFloatText(inc.x, inc.y - 42, "🥊 Peace Kept! +12g · -1 Susp!", "#72e698");
-  addLog(`Your staff swiftly broke up a ${inc.title}! (+12g, -1 Suspicion)`, "#72e698");
+  addFloatText(inc.x, inc.y - 42, canCool ? "🥊 Peace Kept! +12g · -1 Susp!" : "🥊 Peace Kept! +12g!", "#72e698");
+  addLog(`Your staff swiftly broke up a ${inc.title}! (+12g${canCool ? ", -1 Suspicion" : ""})`, "#72e698");
   if (typeof unlockAchievement === "function") unlockAchievement("bouncer");
   if (typeof recordMetaStat === "function") recordMetaStat("totalBrawlsStopped", 1);
   saveActiveRun();
@@ -7673,31 +7717,32 @@ function completeServePatron(patron, quality) {
       let stageSizeMult = 1.0;
 
       if (S.stageBuilt) {
-        const stChanceByLv = [0, 0.10, 0.15, 0.20, 0.25, 0.30][S.taproomLv] || 0.10;
-        const stSizeByLv   = [0, 0.10, 0.20, 0.30, 0.40, 0.50][S.taproomLv] || 0.10;
+        const stChanceByLv = [0, 0.08, 0.12, 0.16, 0.20, 0.24][S.taproomLv] || 0.08;
+        const stSizeByLv   = [0, 0.08, 0.14, 0.20, 0.26, 0.32][S.taproomLv] || 0.08;
         tipChance += stChanceByLv;
         stageSizeMult += stSizeByLv;
         if (isWeekendBandActive()) {
-          const bandBoost = [0, 0.15, 0.20, 0.25, 0.30, 0.35][S.taproomLv] || 0.15;
+          const bandBoost = [0, 0.10, 0.14, 0.18, 0.22, 0.25][S.taproomLv] || 0.10;
           tipChance += bandBoost;
-          stageSizeMult += bandBoost;
-          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.95);
+          stageSizeMult += bandBoost * 0.7;
+          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.94);
         }
       }
       if (reaction === "cheap") tipChance += 0.15;
       if (reaction === "pricey") tipChance *= 0.45;
 
-      if (Math.random() < Math.min(0.98, tipChance)) {
-        const sweetBonus = reaction === "fair" ? 0.25 : 0.0;
-        const pourBonus = quality === "perfect" ? 0.50 : (quality === "good" ? 0.20 : 0.0);
+      if (Math.random() < Math.min(0.96, tipChance)) {
+        const sweetBonus = reaction === "fair" ? 0.22 : 0.0;
+        const pourBonus = quality === "perfect" ? 0.42 : (quality === "good" ? 0.18 : 0.0);
         let bandItemMult = 1.0;
         if (isWeekendBandActive()) {
-          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemMult += 0.35;
-          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemMult += 0.35;
-          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.40;
-          if (S.bookedBand === "silverline") bandItemMult += 0.45;
+          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemMult += 0.30;
+          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemMult += 0.30;
+          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.32;
+          if (S.bookedBand === "silverline") bandItemMult += 0.35;
         }
-        const rawTip = price * (sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
+        const cappedPct = Math.min(1.15, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0));
+        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -7789,7 +7834,10 @@ function completeServePatron(patron, quality) {
   }
 
   patron.state = "drinking";
-  patron.drinkTimer = 3.2;
+  // Cozy dynamic linger duration: guests stay 12–18s (+4s for VIPs or live Weekend Bands) so the taproom feels lively & full,
+  // while spawnPatron automatically nudges the oldest drinker out whenever <= 2 seats remain so throughput is NEVER bottlenecked!
+  const bandOrVipBonus = (patron.vipId || isWeekendBandActive()) ? 4.0 : 0;
+  patron.drinkTimer = 12.0 + Math.random() * 6.0 + bandOrVipBonus;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
   const tapX = barkeepAnim ? barkeepAnim.x : 550;
@@ -7992,7 +8040,10 @@ function updateServiceShift(rawDt) {
         sendPatronOut(p, "😡");
       }
     } else if (p.state === "drinking") {
-      p.drinkTimer -= dt;
+      // Gently speed up oldest drinker if taproom is nearly full (<= 2 open seats) to keep throughput seamless
+      const openCnt = getActiveSeats().length - S.patrons.filter(x => x.state !== "leaving").length;
+      const lingerRate = openCnt <= 2 ? 2.2 : 1.0;
+      p.drinkTimer -= dt * lingerRate;
       if (p.drinkTimer <= 0) sendPatronOut(p, "");
     } else if (p.state === "leaving") {
       if (stepPatronMovement(p, dt)) S.patrons.splice(i, 1);
@@ -9003,7 +9054,7 @@ function generateFinaleDayMissions() {
     return {
       id: `fin_d${dayNum}_s${slot}`,
       title: `Day ${dayNum} Op #${slot + 1}: ${titles[(dayNum * 2 + slot) % titles.length]}`,
-      baseRate: rl ? 45 : 50,
+      baseRate: rl ? 20 : (S.diffId === "hard" ? 24 : 28),
       reqTraits: [sTrait, t2],
       hazard: Math.random() < 0.65 ? wHazard : others[(slot + 1) % others.length],
       casBase: 30, casClash: 65,
@@ -9037,7 +9088,8 @@ function resolveFinaleDayAt8PM(lines) {
     ? S.legendary.completed.reduce((sum, id) => sum + (id === "first_cobalt_rose" ? 8 : 5), 0)
     : 0;
   const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
-  const lossPen = rl ? 4 : 3;
+  const winGain = 2;
+  const lossPen = (rl || S.diffId === "hard") ? 4 : 3;
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
   S.society.active.forEach(h => {
@@ -9063,8 +9115,8 @@ function resolveFinaleDayAt8PM(lines) {
       lines.push(`🏹 Whisperwind Longbow loosed a second volley for ${hero.name} on ${op.title} — ${succeeded ? "STRUCK TRUE!" : "narrowly missed."}`);
     }
     if (succeeded) {
-      S.endgame.overthrowProb = Math.min(maxCap, S.endgame.overthrowProb + 3);
-      const msg = `✅ ${hero.name} (${odds.chance}%) WON ${op.title}! (+3% → ${S.endgame.overthrowProb}%)`;
+      S.endgame.overthrowProb = Math.min(maxCap, S.endgame.overthrowProb + winGain);
+      const msg = `✅ ${hero.name} (${odds.chance}%) WON ${op.title}! (+${winGain}% → ${S.endgame.overthrowProb}%)`;
       lines.push(msg); addLog(msg, "#72e698");
     } else {
       S.endgame.overthrowProb = Math.max(0, S.endgame.overthrowProb - lossPen);
@@ -9323,23 +9375,23 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      let startProb = diff.realLifeRules ? 20 : 25;
+      let startProb = diff.realLifeRules ? 10 : 15;
       if (!diff.realLifeRules) {
-        if (S.suspicion === 0) startProb += 15;
-        else if (S.suspicion <= 4) startProb += 6;
+        if (S.suspicion === 0) startProb += 12;
+        else if (S.suspicion <= 4) startProb += 5;
       }
       // Legendary Relics + Secret Bonuses at Week 51 Coup Launch!
       let relicStart = 0;
       (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
-        relicStart += (artId === "first_cobalt_rose" ? 12 : 10);
+        relicStart += (artId === "first_cobalt_rose" ? 8 : 6);
       });
       if (hasRelic("cipher_codex") && S.intel > 0) {
-        const intelBonus = Math.min(16, S.intel * 2);
+        const intelBonus = Math.min(10, S.intel * 2);
         relicStart += intelBonus;
         addLog(`📜 Royal Cipher Codex decoded ${S.intel} leftover Intel into +${intelBonus}% Coup Probability!`, "#92d8ff");
       }
-      const secretBonus = (S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 5 : 0);
-      startProb = Math.min(95, startProb + relicStart + secretBonus);
+      const secretBonus = Math.min(8, S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 4 : 0);
+      startProb = Math.min(82, startProb + relicStart + secretBonus);
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
       addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relics!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
@@ -9454,27 +9506,34 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   const diff = DIFFICULTIES[diffId];
   const rl = diff.realLifeRules;
   let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1;
-  let stage = false, bsLv = 0, stables = false, lv5Week = 0;
+  let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
   const eg = rollEndgameTraits();
   let recon30 = false, recon40 = false;
   const guild = [rollHero("Assassin", 1, true)];
   const socActive = [];
   let horses = [];
+  let classRelics = 0, vesperaRelic = false, strangerBonus = 0, hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false;
+  let aegisUsed = false;
+
+  const avgOrderByLv = [0, 6.0, 10.5, 16.5, 22.5, 30.0];
+  const avgIngShareByLv = [0, 0.33, 0.42, 0.44, 0.46, 0.47];
+  const ingScale = diff.ingCosts[0] / 8.0;
 
   for (let wk = 1; wk <= 50; wk++) {
+    let brawlCooledThisWk = false;
     const cap = TAPROOM_TIERS[tapLv].guildCap;
     if (guild.length < Math.min(cap, tapLv * 2 + 2) && gold > 160) {
       const unlocked = CLASSES.filter(c => c.reqTapLv <= tapLv && (!c.reqAddon || (c.reqAddon === "stage" && stage) || (c.reqAddon === "stables" && stables) || (c.reqAddon === "blacksmith" && bsLv >= 1)));
       const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || CLASSES[0];
       const lv = 1 + Math.floor(Math.random() * tapLv);
       const cost = diff.hirePerLv * lv;
-      if (gold >= cost + 50) { gold -= cost; guild.push(rollHero(pick.id, lv, false)); }
+      if (gold >= cost + 55) { gold -= cost; guild.push(rollHero(pick.id, lv, false)); }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
     if (tapTier === 1) tryBuy(150, () => { tapTier = 2; });
     if (!stage && wk >= 2) tryBuy(300, () => { stage = true; });
     if (bsLv === 0 && wk >= 3) tryBuy(400, () => { bsLv = 1; });
-    if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 5) lv5Week = wk; });
+    if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 3) lv3Week = wk; if (tapLv === 5) lv5Week = wk; });
     if (!stables && tapLv >= 2) tryBuy(500, () => { stables = true; horses = [1.0, 1.0]; });
     if (tapTier === 2 && !rl && tapLv >= 3) tryBuy(1400, () => { tapTier = 3; });
     if (bsLv === 1 && tapLv >= 3) tryBuy(1800, () => { bsLv = 2; });
@@ -9482,21 +9541,35 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
 
     if (stables && horses.length >= 2) {
       const avg = (horses[0] + horses[1]) / 2;
-      const foal = Math.min(5.0, avg + (Math.random() < (Math.random() < skillRate ? 0.45 : 0.30) ? 0.5 : 0));
+      const foal = Math.min(5.0, avg + (Math.random() < (Math.random() < skillRate ? 0.42 : 0.25) ? 0.5 : 0));
       horses.push(foal);
       horses.sort((a, b) => b - a);
       if (horses.length > 6) { const sold = horses.pop(); gold += getHorseVal(sold).sell; }
     }
 
+    if (tapLv >= 3 && wk >= 22 && wk <= 44 && classRelics < 2) {
+      if ([...guild, ...socActive].some(h => !h.isVespera && h.lv >= 6) && Math.random() < 0.17 * skillRate) {
+        const compRate = diffId === "easy" ? 0.80 : (diffId === "normal" ? 0.65 : (diffId === "hard" ? 0.48 : 0.30));
+        if (Math.random() < compRate) {
+          classRelics++;
+          const r = Math.random();
+          if (r < 0.12) hasWardens = true; else if (r < 0.24) hasAegis = true; else if (r < 0.36) hasBow = true; else if (r < 0.48) hasCodex = true;
+        }
+      }
+    }
+    if (tapLv >= 3 && wk >= 40 && wk <= 46 && !vesperaRelic && susp <= 2) {
+      if ([...guild, ...socActive].some(h => h.isVespera && h.lv >= 9) && Math.random() < (skillRate >= 0.8 ? 0.55 : 0.20)) vesperaRelic = true;
+    }
+
     if (wk === 30 && intel >= 6) {
-      intel -= 6; susp += rl ? 3 : 2;
+      intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
       const odds = Math.min(diff.msnCap, (rl ? 20 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod);
       if (Math.random() * 100 < odds) recon30 = true;
       else if (!rl && (diffId === "easy" || Math.random() * 100 >= 35 * diff.casMult)) { recon30 = true; susp += 2; }
     }
     if (wk === 40 && intel >= 6) {
-      intel -= 6; susp += rl ? 3 : 2;
+      intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
       const odds = Math.min(diff.msnCap, (rl ? 20 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod);
       if (Math.random() * 100 < odds) recon40 = true;
@@ -9504,20 +9577,34 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
 
     for (let d = 0; d < 7; d++) {
-      const customers = 9 + tapLv * 3;
-      const topSweet = [0, 6, 14, 25, 33, 47][tapLv];
-      const ingShare = Math.random() < skillRate ? 0.16 : 0.38;
+      const baseByLv = [0, 8.6, 7.0, 5.7, 4.6, 3.7][tapLv];
+      const customers = Math.round(81 / (baseByLv * SPAWN_RATE_SCALE));
+      const avgP = avgOrderByLv[tapLv];
+      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.72 : 1.0);
       const sRatio = susp >= 7 ? 0.75 : (susp >= 4 ? 0.45 : (susp >= 2 ? 0.20 : 0));
       const civs = Math.round(customers * (1 - sRatio));
-      const tipMult = (tapTier === 3 && !rl) ? 0.62 : (tapTier === 2 ? 0.38 : (Math.random() < skillRate ? 0.34 : 0.14));
-      gold += Math.round(customers * topSweet * (1 - ingShare) * diff.payoutMult + civs * topSweet * tipMult * (stage ? 1.3 : 1.0) * diff.payoutMult);
-      gold += Math.round(guild.length * 13 * diff.payoutMult) + (rl ? 0 : diff.stipendGold);
+      const tipProb = Math.min(0.94, 0.42 + tapLv * 0.04 + (stage ? 0.10 + tapLv * 0.025 : 0));
+      const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 ? 0.42 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.14 : 0.04));
+      const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
+      const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
+      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * diff.payoutMult);
+      gold += dailySales + dailyTips;
+      gold += Math.round(guild.length * 10 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * 2)), 0);
-      intel += Math.round(civs * (tapTier === 3 && !rl ? 0.44 : 0.26));
+      if (stage && d >= 4) gold -= Math.round(30 * diff.costMult / 3);
+
+      if (wk >= 2 && Math.random() < 0.26 * skillRate) {
+        gold += 12;
+        if (susp > 0 && !brawlCooledThisWk) { susp = Math.max(0, susp - 1); brawlCooledThisWk = true; }
+      }
+      if (wk >= 10 && strangerBonus < 6 && Math.random() < 0.03 * skillRate) strangerBonus += 3;
+      intel += Math.round(civs * (tapTier === 3 && !rl ? 0.34 : 0.20) * skillRate);
       guild.forEach(h => grantHeroXP(h, 48));
-      if (susp > 0 && Math.random() < skillRate) susp = Math.max(0, susp - 1);
-      if (Math.random() < (1 - skillRate) * (rl ? 0.12 : 0.05)) susp++;
-      if (susp >= 10) return { won: false, raided: true, endProb: 0, gold, lv5Week };
+      if (d === 6) socActive.forEach(h => grantHeroXP(h, 30));
+
+      if (Math.random() < (rl ? 0.18 : 0.10) * (1.25 - skillRate * 0.55)) susp += (hasWardens && Math.random() < 0.5) ? 0 : 1;
+      if (susp > 0 && Math.random() < skillRate * 0.48) susp = Math.max(0, susp - 1);
+      if (susp >= 10) return { won: false, raided: true, startProb: 0, endProb: 0, gold, lv3Week, lv5Week, relics: classRelics + (vesperaRelic ? 1 : 0) };
     }
     if (tapLv >= 3 && socActive.length < 5) {
       const candIdx = guild.findIndex(h => h.lv >= 7 && (!recon40 || h.weakness !== eg.hazardWeakness || wk >= 46));
@@ -9525,11 +9612,16 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
   }
 
-  let prob = rl ? 20 : (25 + (susp === 0 ? 15 : (susp <= 4 ? 6 : 0)));
-  const maxCap = rl ? 95 : 100;
-  const lossPen = rl ? 4 : 3;
+  let startProb = rl ? 10 : (15 + (susp === 0 ? 12 : (susp <= 4 ? 5 : 0)));
+  startProb = Math.min(82, startProb + classRelics * 6 + (vesperaRelic ? 8 : 0) + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
+  let prob = startProb;
+  const relicCapLift = classRelics * 5 + (vesperaRelic ? 8 : 0);
+  const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
+  const winGain = 2;
+  const lossPen = (rl || diffId === "hard") ? 4 : 3;
   socActive.forEach(h => { h.restDays = 0; });
   for (let day = 0; day < 14; day++) {
+    let bowUsed = false;
     const avail = socActive.filter(h => h.restDays === 0);
     socActive.forEach(h => { if (h.restDays > 0) h.restDays = 0; });
     for (let op = 0; op < 2; op++) {
@@ -9540,14 +9632,20 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (brief) intel -= 3;
       const matches = (hero.traits.includes(eg.strengthTrait) ? 1 : 0) + (Math.random() < (recon30 ? 0.55 : 0.25) ? 1 : 0);
       const clashed = hero.weakness === eg.hazardWeakness && Math.random() < (recon40 ? 0.15 : 0.65);
-      const chance = Math.max(10, Math.min(diff.msnCap, (rl ? 45 : 50) + hero.lv * 3 + matches * 15 - (clashed ? 25 : 0) + bsLv * 5 + diff.msnMod + (brief ? 10 : 0)));
-      if (Math.random() * 100 < chance) prob = Math.min(maxCap, prob + 3);
+      const relOp = (vesperaRelic ? 10 : 0) + (classRelics > 0 ? 6 : 0);
+      const chance = Math.max(10, Math.min(diff.msnCap, (rl ? 20 : (diffId === "hard" ? 24 : 28)) + hero.lv * 3 + matches * 15 - (clashed ? 25 : 0) + bsLv * 5 + diff.msnMod + (brief ? 10 : 0) + relOp));
+      let ok = Math.random() * 100 < chance;
+      if (!ok && hasBow && !bowUsed) { bowUsed = true; ok = Math.random() * 100 < chance; }
+      if (ok) prob = Math.min(maxCap, prob + winGain);
       else {
         prob = Math.max(0, prob - lossPen);
         const cas = Math.min(100, (clashed ? 65 : 30) * diff.casMult);
         if (Math.random() * 100 < cas && (diffId !== "easy" || Math.random() >= 0.5)) {
-          const i = socActive.indexOf(hero);
-          if (i >= 0) socActive.splice(i, 1);
+          if (hasAegis && !aegisUsed) aegisUsed = true;
+          else {
+            const i = socActive.indexOf(hero);
+            if (i >= 0) socActive.splice(i, 1);
+          }
         }
       }
     }
@@ -9556,7 +9654,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   if (!rl && prob >= 85) won = true;
   else if (!rl && prob < 25) won = false;
   else won = Math.random() * 100 < prob;
-  return { won, raided: false, endProb: prob, gold, lv5Week };
+  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, relics: classRelics + (vesperaRelic ? 1 : 0) };
 }
 
 function runCampaignSimulation() {
@@ -14114,7 +14212,8 @@ function renderEODModal() {
   if (title) title.textContent = `🌙 8:00 PM — Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Ledger`;
 
   const rl = getDiff().realLifeRules;
-  const showStipend = S.week <= 50 && !rl && !S.stipendClaimedToday;
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  const showStipend = !finMode && !rl && !S.stipendClaimedToday;
   const stipendAmt = getDiff().stipendGold || 15;
 
   let stipendHTML = "";
@@ -14129,7 +14228,7 @@ function renderEODModal() {
           <button class="btn cyan" data-action="claim-stipend" data-choice="ing">🌿 Claim +1 Ingredient</button>
         </div>
       </div>`;
-  } else if (S.week <= 50 && !rl && S.stipendClaimedToday) {
+  } else if (!finMode && !rl && S.stipendClaimedToday) {
     stipendHTML = `<div class="menu-card p-green" style="border-color:#2b7a40;margin-bottom:10px;font-weight:700;">✔ Tonight's Guildmaster's Charter Bonus claimed!</div>`;
   }
 
@@ -14142,7 +14241,7 @@ function renderEODModal() {
     const mDef = MENU_ITEMS.find(m => m.id === topPair[0]);
     topItemStr = `${mDef ? mDef.name : topPair[0]} (×${topPair[1]})`;
   }
-  const mvpHtml = S.week <= 50 ? `
+  const mvpHtml = !finMode ? `
     <div class="eod-mvp-strip">
       <div class="eod-mvp-tile"><span>⭐ Top Seller</span><b>${topItemStr}</b></div>
       <div class="eod-mvp-tile"><span>🔥 Best Streak</span><b>×${ds.bestStreakToday || 0}</b></div>
@@ -14154,30 +14253,36 @@ function renderEODModal() {
   let sparkHtml = "";
   if (hist.length >= 2) {
     const maxG = Math.max(25, ...hist.map(h => h.gold || 0));
-    const sw = 420, sh = 68;
+    const sw = 440, sh = 92;
+    const baseY = 70, maxBarH = 50;
     const stepX = sw / hist.length;
     const bars = hist.map((h, i) => {
-      const bh = Math.max(4, Math.round(((h.gold || 0) / maxG) * 44));
-      const x = Math.round(i * stepX + stepX * 0.2);
-      const bw = Math.max(12, Math.round(stepX * 0.56));
-      return `<rect x="${x}" y="${50 - bh}" width="${bw}" height="${bh}" rx="2" fill="#c88c24" stroke="#6c3f0e" stroke-width="1"/>` +
-             `<text x="${x + bw / 2}" y="62" font-size="8.5" text-anchor="middle" fill="#4f331b">${h.tag}</text>` +
-             `<text x="${x + bw / 2}" y="${Math.max(9, 47 - bh)}" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#4b2606">${h.gold}g</text>`;
+      const bh = Math.max(6, Math.round(((h.gold || 0) / maxG) * maxBarH));
+      const bw = Math.max(26, Math.min(88, Math.round(stepX * 0.58)));
+      const x = Math.round(i * stepX + (stepX - bw) / 2);
+      const topY = baseY - bh;
+      const inside = bh >= 22;
+      const lblY = inside ? Math.round(topY + bh / 2 + 4.5) : Math.max(13, topY - 5);
+      const lblFill = inside ? "#fff8e4" : "#3a1b04";
+      const lblStroke = inside ? `stroke="#2b1204" stroke-width="2.4" paint-order="stroke"` : "";
+      return `<rect x="${x}" y="${topY}" width="${bw}" height="${bh}" rx="3" fill="#c8871e" stroke="#5e3208" stroke-width="1.4"/>` +
+             `<text x="${x + bw / 2}" y="${lblY}" font-family="Bitter, Georgia, serif" font-size="12" font-weight="800" text-anchor="middle" fill="${lblFill}" ${lblStroke}>${h.gold}g</text>` +
+             `<text x="${x + bw / 2}" y="86" font-family="Bitter, Georgia, serif" font-size="11.5" font-weight="800" text-anchor="middle" fill="#3a1f0b">${h.tag}</text>`;
     }).join("");
     const suspPts = hist.map((h, i) => {
-      const cx = Math.round(i * stepX + stepX * 0.48);
-      const cy = Math.round(48 - ((h.susp || 0) / 10) * 40);
+      const cx = Math.round(i * stepX + stepX / 2);
+      const cy = Math.round(baseY - 2 - ((h.susp || 0) / 10) * (maxBarH - 4));
       return `${cx},${cy}`;
     }).join(" ");
     sparkHtml = `
-      <div class="menu-card" style="margin-bottom:8px;padding:7px 10px;">
-        <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;">
-          <b class="p-gold">📈 7-Day Earnings &amp; Suspicion Trend</b>
-          <span class="p-muted"><span style="color:#b87a16;">■ Gold</span> · <span style="color:#c92a2a;">━ Suspicion</span></span>
+      <div class="menu-card" style="margin-bottom:8px;padding:8px 11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:5px;">
+          <b class="p-gold" style="font-size:13px;">📈 7-Day Earnings &amp; Suspicion Trend</b>
+          <span style="font-weight:800;font-size:11.5px;"><span style="color:#a36208;">■ Gold</span> · <span style="color:#b81d1d;">━ Suspicion</span></span>
         </div>
-        <svg viewBox="0 0 ${sw} ${sh}" style="width:100%;height:74px;display:block;background:rgba(48,28,12,0.08);border-radius:4px;">
+        <svg viewBox="0 0 ${sw} ${sh}" style="width:100%;height:96px;display:block;background:rgba(48,28,12,0.09);border:1px solid rgba(130,88,36,0.35);border-radius:5px;">
           ${bars}
-          <polyline fill="none" stroke="#c92a2a" stroke-width="2" points="${suspPts}"/>
+          <polyline fill="none" stroke="#c92a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${suspPts}"/>
         </svg>
       </div>`;
   }

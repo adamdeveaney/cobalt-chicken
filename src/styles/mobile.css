@@ -82,15 +82,15 @@ canvas#title-canvas {
   position: fixed !important;
   top: max(4px, env(safe-area-inset-top)) !important;
   bottom: max(4px, env(safe-area-inset-bottom)) !important;
-  left: max(8px, env(safe-area-inset-left)) !important;
-  width: min(278px, 44vw) !important;
-  min-width: 242px !important;
+  left: max(6px, env(safe-area-inset-left)) !important;
+  width: min(328px, 49vw) !important;
+  min-width: 288px !important;
   min-height: 0 !important;
   max-height: calc(100dvh - 8px) !important;
   background: url("src/ui/title_panel_frame.png") center / 100% 100% no-repeat !important;
   border: none !important;
   border-image: none !important;
-  padding: 66px 26px 38px 26px !important;
+  padding: 72px 40px 42px 40px !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -98,16 +98,20 @@ canvas#title-canvas {
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
   z-index: 15;
 }
+#title-time-badge { font-size: 8.5px !important; letter-spacing: 0.04em !important; }
 .crest-box { padding: 0 0 2px 0; margin-bottom: 2px; }
 .crest-title { font-size: 15px !important; line-height: 1.05; }
 .crest-sub { font-size: 9px !important; }
-.title-menu-stack { gap: 3px !important; }
+.title-menu-stack { gap: 3px !important; width: 100%; }
 .title-left-panel .btn, .title-left-panel a.btn {
   border-width: 4px 7px 6px 7px;
   border-image-width: 4px 7px 6px 7px;
   min-height: 27px;
-  padding: 1px 5px;
-  font-size: 10.5px;
+  padding: 1px 4px;
+  font-size: 10.2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .title-left-panel .btn.sm, .title-left-panel a.btn.sm {
   border-width: 4px 6px 5px 6px;
@@ -443,10 +447,9 @@ canvas#game-canvas {
 }
 .title-arch-crest {
   top: 20px !important;
-  width: 24px !important;
-  height: 24px !important;
+  width: 26px !important;
+  height: 26px !important;
 }
-.title-arch-crest svg { width: 22px !important; height: 22px !important; }
 /* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
 .hud-bar {
   flex-direction: row !important;

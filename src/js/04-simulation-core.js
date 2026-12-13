@@ -1047,8 +1047,22 @@ function getSeatFootPoint(seat) {
 
 function spawnPatron(forceType = null) {
   if (!S) return false;
-  const openSeats = getActiveSeats().filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
+  const activeSeats = getActiveSeats();
+  let openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
+  // Zero-bottleneck smart turnover: if every seat is taken by lingering drinkers, gently wrap up the longest-drinking guest so new patrons NEVER get blocked!
+  if (!openSeats.length) {
+    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
+    if (drinkers.length) {
+      sendPatronOut(drinkers[0], "🍻");
+      openSeats = activeSeats.filter(st => !S.patrons.some(p => p.seatId === st.id && p.state !== "leaving"));
+    }
+  }
   if (!openSeats.length) return false;
+  // Also proactively nudge the oldest drinker to finish soon whenever <= 2 seats remain open!
+  if (openSeats.length <= 2) {
+    const drinkers = S.patrons.filter(p => p.state === "drinking").sort((a, b) => a.drinkTimer - b.drinkTimer);
+    if (drinkers.length && drinkers[0].drinkTimer > 1.8) drinkers[0].drinkTimer = 1.8;
+  }
   const seat = openSeats[Math.floor(Math.random() * openSeats.length)];
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
@@ -1147,13 +1161,17 @@ function resolveTavernIncident() {
   const inc = S.tavernIncident;
   S.tavernIncident = null;
   S.gold += 12;
-  if (S.suspicion > 0) adjustSuspicion(-1, `${inc.title} swiftly quelled`);
+  const canCool = S.suspicion > 0 && S.brawlSuspWeek !== S.week;
+  if (canCool) {
+    S.brawlSuspWeek = S.week;
+    adjustSuspicion(-1, `${inc.title} swiftly quelled`);
+  }
   if (S.dailyStats) S.dailyStats.incidentsStopped = (S.dailyStats.incidentsStopped || 0) + 1;
   SoundEngine.playSFX("brawl_stop");
   if (typeof triggerHaptic === "function") triggerHaptic([16, 20, 24]);
   spawnServeParticles(inc.x, inc.y - 16, "perfect");
-  addFloatText(inc.x, inc.y - 42, "🥊 Peace Kept! +12g · -1 Susp!", "#72e698");
-  addLog(`Your staff swiftly broke up a ${inc.title}! (+12g, -1 Suspicion)`, "#72e698");
+  addFloatText(inc.x, inc.y - 42, canCool ? "🥊 Peace Kept! +12g · -1 Susp!" : "🥊 Peace Kept! +12g!", "#72e698");
+  addLog(`Your staff swiftly broke up a ${inc.title}! (+12g${canCool ? ", -1 Suspicion" : ""})`, "#72e698");
   if (typeof unlockAchievement === "function") unlockAchievement("bouncer");
   if (typeof recordMetaStat === "function") recordMetaStat("totalBrawlsStopped", 1);
   saveActiveRun();
@@ -1429,31 +1447,32 @@ function completeServePatron(patron, quality) {
       let stageSizeMult = 1.0;
 
       if (S.stageBuilt) {
-        const stChanceByLv = [0, 0.10, 0.15, 0.20, 0.25, 0.30][S.taproomLv] || 0.10;
-        const stSizeByLv   = [0, 0.10, 0.20, 0.30, 0.40, 0.50][S.taproomLv] || 0.10;
+        const stChanceByLv = [0, 0.08, 0.12, 0.16, 0.20, 0.24][S.taproomLv] || 0.08;
+        const stSizeByLv   = [0, 0.08, 0.14, 0.20, 0.26, 0.32][S.taproomLv] || 0.08;
         tipChance += stChanceByLv;
         stageSizeMult += stSizeByLv;
         if (isWeekendBandActive()) {
-          const bandBoost = [0, 0.15, 0.20, 0.25, 0.30, 0.35][S.taproomLv] || 0.15;
+          const bandBoost = [0, 0.10, 0.14, 0.18, 0.22, 0.25][S.taproomLv] || 0.10;
           tipChance += bandBoost;
-          stageSizeMult += bandBoost;
-          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.95);
+          stageSizeMult += bandBoost * 0.7;
+          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.94);
         }
       }
       if (reaction === "cheap") tipChance += 0.15;
       if (reaction === "pricey") tipChance *= 0.45;
 
-      if (Math.random() < Math.min(0.98, tipChance)) {
-        const sweetBonus = reaction === "fair" ? 0.25 : 0.0;
-        const pourBonus = quality === "perfect" ? 0.50 : (quality === "good" ? 0.20 : 0.0);
+      if (Math.random() < Math.min(0.96, tipChance)) {
+        const sweetBonus = reaction === "fair" ? 0.22 : 0.0;
+        const pourBonus = quality === "perfect" ? 0.42 : (quality === "good" ? 0.18 : 0.0);
         let bandItemMult = 1.0;
         if (isWeekendBandActive()) {
-          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemMult += 0.35;
-          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemMult += 0.35;
-          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.40;
-          if (S.bookedBand === "silverline") bandItemMult += 0.45;
+          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemMult += 0.30;
+          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemMult += 0.30;
+          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.32;
+          if (S.bookedBand === "silverline") bandItemMult += 0.35;
         }
-        const rawTip = price * (sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0)) * stageSizeMult * bandItemMult * diff.payoutMult;
+        const cappedPct = Math.min(1.15, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0));
+        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -1545,7 +1564,10 @@ function completeServePatron(patron, quality) {
   }
 
   patron.state = "drinking";
-  patron.drinkTimer = 3.2;
+  // Cozy dynamic linger duration: guests stay 12–18s (+4s for VIPs or live Weekend Bands) so the taproom feels lively & full,
+  // while spawnPatron automatically nudges the oldest drinker out whenever <= 2 seats remain so throughput is NEVER bottlenecked!
+  const bandOrVipBonus = (patron.vipId || isWeekendBandActive()) ? 4.0 : 0;
+  patron.drinkTimer = 12.0 + Math.random() * 6.0 + bandOrVipBonus;
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   spawnServeParticles(patron.x, patron.y - 26, quality);
   const tapX = barkeepAnim ? barkeepAnim.x : 550;
@@ -1748,7 +1770,10 @@ function updateServiceShift(rawDt) {
         sendPatronOut(p, "😡");
       }
     } else if (p.state === "drinking") {
-      p.drinkTimer -= dt;
+      // Gently speed up oldest drinker if taproom is nearly full (<= 2 open seats) to keep throughput seamless
+      const openCnt = getActiveSeats().length - S.patrons.filter(x => x.state !== "leaving").length;
+      const lingerRate = openCnt <= 2 ? 2.2 : 1.0;
+      p.drinkTimer -= dt * lingerRate;
       if (p.drinkTimer <= 0) sendPatronOut(p, "");
     } else if (p.state === "leaving") {
       if (stepPatronMovement(p, dt)) S.patrons.splice(i, 1);
@@ -2759,7 +2784,7 @@ function generateFinaleDayMissions() {
     return {
       id: `fin_d${dayNum}_s${slot}`,
       title: `Day ${dayNum} Op #${slot + 1}: ${titles[(dayNum * 2 + slot) % titles.length]}`,
-      baseRate: rl ? 45 : 50,
+      baseRate: rl ? 20 : (S.diffId === "hard" ? 24 : 28),
       reqTraits: [sTrait, t2],
       hazard: Math.random() < 0.65 ? wHazard : others[(slot + 1) % others.length],
       casBase: 30, casClash: 65,
@@ -2793,7 +2818,8 @@ function resolveFinaleDayAt8PM(lines) {
     ? S.legendary.completed.reduce((sum, id) => sum + (id === "first_cobalt_rose" ? 8 : 5), 0)
     : 0;
   const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
-  const lossPen = rl ? 4 : 3;
+  const winGain = 2;
+  const lossPen = (rl || S.diffId === "hard") ? 4 : 3;
 
   // Decrement existing rest timers FIRST, then apply fresh 1-day rest to today's dispatched heroes
   S.society.active.forEach(h => {
@@ -2819,8 +2845,8 @@ function resolveFinaleDayAt8PM(lines) {
       lines.push(`🏹 Whisperwind Longbow loosed a second volley for ${hero.name} on ${op.title} — ${succeeded ? "STRUCK TRUE!" : "narrowly missed."}`);
     }
     if (succeeded) {
-      S.endgame.overthrowProb = Math.min(maxCap, S.endgame.overthrowProb + 3);
-      const msg = `✅ ${hero.name} (${odds.chance}%) WON ${op.title}! (+3% → ${S.endgame.overthrowProb}%)`;
+      S.endgame.overthrowProb = Math.min(maxCap, S.endgame.overthrowProb + winGain);
+      const msg = `✅ ${hero.name} (${odds.chance}%) WON ${op.title}! (+${winGain}% → ${S.endgame.overthrowProb}%)`;
       lines.push(msg); addLog(msg, "#72e698");
     } else {
       S.endgame.overthrowProb = Math.max(0, S.endgame.overthrowProb - lossPen);
@@ -3079,23 +3105,23 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      let startProb = diff.realLifeRules ? 20 : 25;
+      let startProb = diff.realLifeRules ? 10 : 15;
       if (!diff.realLifeRules) {
-        if (S.suspicion === 0) startProb += 15;
-        else if (S.suspicion <= 4) startProb += 6;
+        if (S.suspicion === 0) startProb += 12;
+        else if (S.suspicion <= 4) startProb += 5;
       }
       // Legendary Relics + Secret Bonuses at Week 51 Coup Launch!
       let relicStart = 0;
       (S.legendary && S.legendary.completed ? S.legendary.completed : []).forEach(artId => {
-        relicStart += (artId === "first_cobalt_rose" ? 12 : 10);
+        relicStart += (artId === "first_cobalt_rose" ? 8 : 6);
       });
       if (hasRelic("cipher_codex") && S.intel > 0) {
-        const intelBonus = Math.min(16, S.intel * 2);
+        const intelBonus = Math.min(10, S.intel * 2);
         relicStart += intelBonus;
         addLog(`📜 Royal Cipher Codex decoded ${S.intel} leftover Intel into +${intelBonus}% Coup Probability!`, "#92d8ff");
       }
-      const secretBonus = (S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 5 : 0);
-      startProb = Math.min(95, startProb + relicStart + secretBonus);
+      const secretBonus = Math.min(8, S.secrets ? (S.secrets.strangerCoupBonus || 0) : 0) + (S.secrets && S.secrets.candleVowUsed ? 4 : 0);
+      startProb = Math.min(82, startProb + relicStart + secretBonus);
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
       addLog(`🌹 WEEK 51 COUP FINALE BEGINS! Tavern closed. Starting Overthrow Probability: ${startProb}%${relicStart ? ` (includes +${relicStart}% from Legendary Relics!)` : ""}${secretBonus ? ` (+${secretBonus}% Secret Allies)` : ""}.`, "#ff9ebb");
@@ -3210,27 +3236,34 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   const diff = DIFFICULTIES[diffId];
   const rl = diff.realLifeRules;
   let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1;
-  let stage = false, bsLv = 0, stables = false, lv5Week = 0;
+  let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
   const eg = rollEndgameTraits();
   let recon30 = false, recon40 = false;
   const guild = [rollHero("Assassin", 1, true)];
   const socActive = [];
   let horses = [];
+  let classRelics = 0, vesperaRelic = false, strangerBonus = 0, hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false;
+  let aegisUsed = false;
+
+  const avgOrderByLv = [0, 6.0, 10.5, 16.5, 22.5, 30.0];
+  const avgIngShareByLv = [0, 0.33, 0.42, 0.44, 0.46, 0.47];
+  const ingScale = diff.ingCosts[0] / 8.0;
 
   for (let wk = 1; wk <= 50; wk++) {
+    let brawlCooledThisWk = false;
     const cap = TAPROOM_TIERS[tapLv].guildCap;
     if (guild.length < Math.min(cap, tapLv * 2 + 2) && gold > 160) {
       const unlocked = CLASSES.filter(c => c.reqTapLv <= tapLv && (!c.reqAddon || (c.reqAddon === "stage" && stage) || (c.reqAddon === "stables" && stables) || (c.reqAddon === "blacksmith" && bsLv >= 1)));
       const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || CLASSES[0];
       const lv = 1 + Math.floor(Math.random() * tapLv);
       const cost = diff.hirePerLv * lv;
-      if (gold >= cost + 50) { gold -= cost; guild.push(rollHero(pick.id, lv, false)); }
+      if (gold >= cost + 55) { gold -= cost; guild.push(rollHero(pick.id, lv, false)); }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
     if (tapTier === 1) tryBuy(150, () => { tapTier = 2; });
     if (!stage && wk >= 2) tryBuy(300, () => { stage = true; });
     if (bsLv === 0 && wk >= 3) tryBuy(400, () => { bsLv = 1; });
-    if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 5) lv5Week = wk; });
+    if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 3) lv3Week = wk; if (tapLv === 5) lv5Week = wk; });
     if (!stables && tapLv >= 2) tryBuy(500, () => { stables = true; horses = [1.0, 1.0]; });
     if (tapTier === 2 && !rl && tapLv >= 3) tryBuy(1400, () => { tapTier = 3; });
     if (bsLv === 1 && tapLv >= 3) tryBuy(1800, () => { bsLv = 2; });
@@ -3238,21 +3271,35 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
 
     if (stables && horses.length >= 2) {
       const avg = (horses[0] + horses[1]) / 2;
-      const foal = Math.min(5.0, avg + (Math.random() < (Math.random() < skillRate ? 0.45 : 0.30) ? 0.5 : 0));
+      const foal = Math.min(5.0, avg + (Math.random() < (Math.random() < skillRate ? 0.42 : 0.25) ? 0.5 : 0));
       horses.push(foal);
       horses.sort((a, b) => b - a);
       if (horses.length > 6) { const sold = horses.pop(); gold += getHorseVal(sold).sell; }
     }
 
+    if (tapLv >= 3 && wk >= 22 && wk <= 44 && classRelics < 2) {
+      if ([...guild, ...socActive].some(h => !h.isVespera && h.lv >= 6) && Math.random() < 0.17 * skillRate) {
+        const compRate = diffId === "easy" ? 0.80 : (diffId === "normal" ? 0.65 : (diffId === "hard" ? 0.48 : 0.30));
+        if (Math.random() < compRate) {
+          classRelics++;
+          const r = Math.random();
+          if (r < 0.12) hasWardens = true; else if (r < 0.24) hasAegis = true; else if (r < 0.36) hasBow = true; else if (r < 0.48) hasCodex = true;
+        }
+      }
+    }
+    if (tapLv >= 3 && wk >= 40 && wk <= 46 && !vesperaRelic && susp <= 2) {
+      if ([...guild, ...socActive].some(h => h.isVespera && h.lv >= 9) && Math.random() < (skillRate >= 0.8 ? 0.55 : 0.20)) vesperaRelic = true;
+    }
+
     if (wk === 30 && intel >= 6) {
-      intel -= 6; susp += rl ? 3 : 2;
+      intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
       const odds = Math.min(diff.msnCap, (rl ? 20 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod);
       if (Math.random() * 100 < odds) recon30 = true;
       else if (!rl && (diffId === "easy" || Math.random() * 100 >= 35 * diff.casMult)) { recon30 = true; susp += 2; }
     }
     if (wk === 40 && intel >= 6) {
-      intel -= 6; susp += rl ? 3 : 2;
+      intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
       const odds = Math.min(diff.msnCap, (rl ? 20 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod);
       if (Math.random() * 100 < odds) recon40 = true;
@@ -3260,20 +3307,34 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
 
     for (let d = 0; d < 7; d++) {
-      const customers = 9 + tapLv * 3;
-      const topSweet = [0, 6, 14, 25, 33, 47][tapLv];
-      const ingShare = Math.random() < skillRate ? 0.16 : 0.38;
+      const baseByLv = [0, 8.6, 7.0, 5.7, 4.6, 3.7][tapLv];
+      const customers = Math.round(81 / (baseByLv * SPAWN_RATE_SCALE));
+      const avgP = avgOrderByLv[tapLv];
+      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.72 : 1.0);
       const sRatio = susp >= 7 ? 0.75 : (susp >= 4 ? 0.45 : (susp >= 2 ? 0.20 : 0));
       const civs = Math.round(customers * (1 - sRatio));
-      const tipMult = (tapTier === 3 && !rl) ? 0.62 : (tapTier === 2 ? 0.38 : (Math.random() < skillRate ? 0.34 : 0.14));
-      gold += Math.round(customers * topSweet * (1 - ingShare) * diff.payoutMult + civs * topSweet * tipMult * (stage ? 1.3 : 1.0) * diff.payoutMult);
-      gold += Math.round(guild.length * 13 * diff.payoutMult) + (rl ? 0 : diff.stipendGold);
+      const tipProb = Math.min(0.94, 0.42 + tapLv * 0.04 + (stage ? 0.10 + tapLv * 0.025 : 0));
+      const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 ? 0.42 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.14 : 0.04));
+      const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
+      const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
+      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * diff.payoutMult);
+      gold += dailySales + dailyTips;
+      gold += Math.round(guild.length * 10 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * 2)), 0);
-      intel += Math.round(civs * (tapTier === 3 && !rl ? 0.44 : 0.26));
+      if (stage && d >= 4) gold -= Math.round(30 * diff.costMult / 3);
+
+      if (wk >= 2 && Math.random() < 0.26 * skillRate) {
+        gold += 12;
+        if (susp > 0 && !brawlCooledThisWk) { susp = Math.max(0, susp - 1); brawlCooledThisWk = true; }
+      }
+      if (wk >= 10 && strangerBonus < 6 && Math.random() < 0.03 * skillRate) strangerBonus += 3;
+      intel += Math.round(civs * (tapTier === 3 && !rl ? 0.34 : 0.20) * skillRate);
       guild.forEach(h => grantHeroXP(h, 48));
-      if (susp > 0 && Math.random() < skillRate) susp = Math.max(0, susp - 1);
-      if (Math.random() < (1 - skillRate) * (rl ? 0.12 : 0.05)) susp++;
-      if (susp >= 10) return { won: false, raided: true, endProb: 0, gold, lv5Week };
+      if (d === 6) socActive.forEach(h => grantHeroXP(h, 30));
+
+      if (Math.random() < (rl ? 0.18 : 0.10) * (1.25 - skillRate * 0.55)) susp += (hasWardens && Math.random() < 0.5) ? 0 : 1;
+      if (susp > 0 && Math.random() < skillRate * 0.48) susp = Math.max(0, susp - 1);
+      if (susp >= 10) return { won: false, raided: true, startProb: 0, endProb: 0, gold, lv3Week, lv5Week, relics: classRelics + (vesperaRelic ? 1 : 0) };
     }
     if (tapLv >= 3 && socActive.length < 5) {
       const candIdx = guild.findIndex(h => h.lv >= 7 && (!recon40 || h.weakness !== eg.hazardWeakness || wk >= 46));
@@ -3281,11 +3342,16 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
   }
 
-  let prob = rl ? 20 : (25 + (susp === 0 ? 15 : (susp <= 4 ? 6 : 0)));
-  const maxCap = rl ? 95 : 100;
-  const lossPen = rl ? 4 : 3;
+  let startProb = rl ? 10 : (15 + (susp === 0 ? 12 : (susp <= 4 ? 5 : 0)));
+  startProb = Math.min(82, startProb + classRelics * 6 + (vesperaRelic ? 8 : 0) + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
+  let prob = startProb;
+  const relicCapLift = classRelics * 5 + (vesperaRelic ? 8 : 0);
+  const maxCap = Math.min(100, (rl ? 95 : 100) + relicCapLift);
+  const winGain = 2;
+  const lossPen = (rl || diffId === "hard") ? 4 : 3;
   socActive.forEach(h => { h.restDays = 0; });
   for (let day = 0; day < 14; day++) {
+    let bowUsed = false;
     const avail = socActive.filter(h => h.restDays === 0);
     socActive.forEach(h => { if (h.restDays > 0) h.restDays = 0; });
     for (let op = 0; op < 2; op++) {
@@ -3296,14 +3362,20 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (brief) intel -= 3;
       const matches = (hero.traits.includes(eg.strengthTrait) ? 1 : 0) + (Math.random() < (recon30 ? 0.55 : 0.25) ? 1 : 0);
       const clashed = hero.weakness === eg.hazardWeakness && Math.random() < (recon40 ? 0.15 : 0.65);
-      const chance = Math.max(10, Math.min(diff.msnCap, (rl ? 45 : 50) + hero.lv * 3 + matches * 15 - (clashed ? 25 : 0) + bsLv * 5 + diff.msnMod + (brief ? 10 : 0)));
-      if (Math.random() * 100 < chance) prob = Math.min(maxCap, prob + 3);
+      const relOp = (vesperaRelic ? 10 : 0) + (classRelics > 0 ? 6 : 0);
+      const chance = Math.max(10, Math.min(diff.msnCap, (rl ? 20 : (diffId === "hard" ? 24 : 28)) + hero.lv * 3 + matches * 15 - (clashed ? 25 : 0) + bsLv * 5 + diff.msnMod + (brief ? 10 : 0) + relOp));
+      let ok = Math.random() * 100 < chance;
+      if (!ok && hasBow && !bowUsed) { bowUsed = true; ok = Math.random() * 100 < chance; }
+      if (ok) prob = Math.min(maxCap, prob + winGain);
       else {
         prob = Math.max(0, prob - lossPen);
         const cas = Math.min(100, (clashed ? 65 : 30) * diff.casMult);
         if (Math.random() * 100 < cas && (diffId !== "easy" || Math.random() >= 0.5)) {
-          const i = socActive.indexOf(hero);
-          if (i >= 0) socActive.splice(i, 1);
+          if (hasAegis && !aegisUsed) aegisUsed = true;
+          else {
+            const i = socActive.indexOf(hero);
+            if (i >= 0) socActive.splice(i, 1);
+          }
         }
       }
     }
@@ -3312,7 +3384,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   if (!rl && prob >= 85) won = true;
   else if (!rl && prob < 25) won = false;
   else won = Math.random() * 100 < prob;
-  return { won, raided: false, endProb: prob, gold, lv5Week };
+  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, relics: classRelics + (vesperaRelic ? 1 : 0) };
 }
 
 function runCampaignSimulation() {
