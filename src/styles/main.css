@@ -733,7 +733,7 @@ canvas#game-canvas {
   display: none;
   justify-content: center;
   align-items: center;
-  z-index: 160;
+  z-index: 200;
   padding: 14px;
   backdrop-filter: blur(4px);
 }

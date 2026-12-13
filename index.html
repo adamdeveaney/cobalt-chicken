@@ -751,7 +751,7 @@ canvas#game-canvas {
   display: none;
   justify-content: center;
   align-items: center;
-  z-index: 160;
+  z-index: 200;
   padding: 14px;
   backdrop-filter: blur(4px);
 }
@@ -12741,13 +12741,23 @@ function stopVictoryMapAnim() {
 }
 
 function closeAllModals(force = false) {
-  if (!force && S && S.phase === "eod") return;
+  const eodEl = document.getElementById("modal-eod");
+  const eodCurrentlyOpen = !!(eodEl && eodEl.classList.contains("open"));
+  const titleEl = document.getElementById("title-screen");
+  const titleVisible = !!(titleEl && !titleEl.classList.contains("hidden"));
+  if (!force && eodCurrentlyOpen && S && S.phase === "eod" && !titleVisible) return;
   stopBandAudition();
   stopTutorialDemoLoop();
   stopVictoryMapAnim();
   activeTutorialId = null;
   const wasStory = document.getElementById("modal-story") && document.getElementById("modal-story").classList.contains("open");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  if (!force && !eodCurrentlyOpen && S && S.phase === "eod" && !titleVisible && eodEl) {
+    eodEl.classList.add("open");
+    modalPaused = true;
+    renderEODModal();
+    return;
+  }
   modalPaused = false;
   renderAllUI();
   if (wasStory && S && S.week === 1 && S.dayIdx === 0 && S.phase === "setup") {
@@ -14670,6 +14680,14 @@ function renderAllUI() {
    ============================================================================ */
 function bindAllEvents() {
   document.addEventListener("click", e => {
+    // Allow tapping the dark backdrop outside dismissible modals to close them cleanly
+    if (e.target && e.target.classList && e.target.classList.contains("modal-backdrop") && e.target.classList.contains("open")) {
+      const nonDismiss = new Set(["modal-eod", "modal-gameover", "modal-story", "modal-event", "modal-tutorial"]);
+      if (!nonDismiss.has(e.target.id)) {
+        closeAllModals();
+        return;
+      }
+    }
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     if (btn.tagName === "BUTTON") btn.blur();
