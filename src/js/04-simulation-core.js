@@ -1085,7 +1085,7 @@ function spawnPatron(forceType = null) {
     if (unseenHooded.length && Math.random() < 0.05) {
       hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
       tier = Math.min(S.taproomLv, 4);
-      assetKey = hoodedDef.id === "royal_archivist" ? "Patron_4_Female" : "Patron_4_Male";
+      assetKey = "Patron_Hooded_Stranger";
       roleLabel = hoodedDef.name;
       basePatience = 24;
       baseSpeed = 0.96;

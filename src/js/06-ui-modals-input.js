@@ -851,11 +851,6 @@ function renderTitleScreenUI() {
       ? "👑 Master of Relics · Liberator of the Realm"
       : (META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`);
   }
-  const stipBtn = document.getElementById("btn-title-stipend");
-  if (stipBtn) {
-    stipBtn.textContent = META.adsRemoved ? "👑 Guildmaster's Charter Active" : "👑 Guildmaster's Charter";
-    stipBtn.disabled = !!META.adsRemoved;
-  }
   const bkM = document.getElementById("btn-bk-male");
   const bkF = document.getElementById("btn-bk-female");
   if (bkM) bkM.classList.toggle("active", selectedBarkeepGender !== "female");
@@ -1284,8 +1279,13 @@ function renderUpgradeModal() {
     const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Taproom_Level_${nextLv}.jfif" alt="Taproom Level ${nextLv}" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>
       </div>`);
   }
@@ -1293,16 +1293,26 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(150);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release.</div>
+        <div class="upg-thumb-row">
+          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
       </div>`);
   } else if (S.tapTier === 2 && !rl) {
     const cost = getUpgradePrice(1400);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
+        <div class="upg-thumb-row">
+          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>
       </div>`);
   }
@@ -1310,8 +1320,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(300);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage (${S.taproomLv}b)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage (${S.taproomLv}b)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>
       </div>`);
   }
@@ -1346,8 +1361,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(1800);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "🔒 Complete 'Forge Blueprint' Weekly Mission first."}</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "🔒 Complete 'Forge Blueprint' Weekly Mission first."}</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !S.bsUnlock1Done || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>
       </div>`);
   } else if (S.blacksmithLv === 2 && (S.taproomLv >= 4 || S.bsUnlock2A)) {
@@ -1355,8 +1375,13 @@ function renderUpgradeModal() {
     const gateTxt = S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : `🔒 Requires Taproom Lv.5 + Foundry Weekly Parts 1 & 2 (${S.bsUnlock2A ? "1/2" : "0/2"} done).`;
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">+15% Global Mission Success. ${gateTxt}</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${gateTxt}</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !S.bsUnlock2B || S.taproomLv < 5 || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>
       </div>`);
   }

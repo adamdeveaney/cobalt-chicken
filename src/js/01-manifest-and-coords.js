@@ -53,6 +53,7 @@ const ASSET_MANIFEST = {
   // 2. ITEMS, PROPS, STORY LEADS, MOUNTS & BAND (6 FILES)
   Items_UI:             { file: "Items_UI.png",             fallbacks: ["Items_UI.jfif"],             keyMode: "flood",  category: "ui",    layout: "icons_4x8" },
   Relics_And_Secrets:   { file: "Relics_And_Secrets.png",   fallbacks: [],                            keyMode: "skip",   category: "ui" },
+  Kingdom_Map:          { file: "Kingdom_Map.jpg",          fallbacks: [],                            keyMode: "skip",   category: "bg" },
   Props_Taps_Memorials: { file: "Props_Taps_Memorials.png", fallbacks: ["Props_Taps_Memorials.jfif"], keyMode: "flood",  category: "prop" },
   Master_Barkeep:       { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Male_Lv1:     { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
@@ -153,6 +154,7 @@ const ASSET_MANIFEST = {
   Patron_4_Female:      { file: "Patron_4_Female.png",      fallbacks: ["Patron_4_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Male:        { file: "Patron_5_Male.png",        fallbacks: ["Patron_5_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Female:      { file: "Patron_5_Female.png",      fallbacks: ["Patron_5_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
+  Patron_Hooded_Stranger:{ file: "Patron_Hooded_Stranger.png", fallbacks: ["Patron_4_Male.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
   Regime_Officer_Male:  { file: "Regime_Officer_Male.png",  fallbacks: ["Regime_Officer_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Officer_Female:{ file: "Regime_Officer_Female.png",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Male:  { file: "Regime_Soldier_Male.png",  fallbacks: ["Regime_Soldier_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },

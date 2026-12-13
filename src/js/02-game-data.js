@@ -684,32 +684,32 @@ const VIP_REGULARS = [
 /* --- INTERACTIVE KINGDOM REBELLION MAP DISTRICTS --- */
 const KINGDOM_DISTRICTS = [
   {
-    id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 112, y: 248,
+    id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 127, y: 235,
     desc: "Your roadside stronghold — safe haven for the Guild and Petal & Thorn.",
     statusFn: () => "liberated"
   },
   {
-    id: "millbrook", name: "Millbrook Crossroads", x: 224, y: 182,
+    id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
     desc: "Farming hamlets supplying hops & grain. Won over by building Guild presence & Taproom Lv.2+.",
     statusFn: (s) => (s.taproomLv >= 3 || s.week >= 12) ? "liberated" : ((s.guildUnlocked || s.taproomLv >= 2) ? "contested" : "regime")
   },
   {
-    id: "whisper_ridge", name: "Whisper Ridge Watch", x: 318, y: 92,
+    id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
     desc: "Northern lookout posts & signal beacons. Weakened by Week 30 Recon & Stables/Forge expansion.",
     statusFn: (s) => (s.endgame && s.endgame.recon30Done) ? "liberated" : ((s.week >= 20 || s.blacksmithLv >= 1) ? "contested" : "regime")
   },
   {
-    id: "harbor", name: "Harbor Customhouse", x: 382, y: 254,
+    id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
     desc: "River trade & smuggling routes. Swayed by thriving tavern cover, Stage bands & Taproom Lv.4+.",
     statusFn: (s) => (s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "liberated" : ((s.stageBuilt || s.taproomLv >= 3) ? "contested" : "regime")
   },
   {
-    id: "garrison", name: "Garrison Quarter", x: 472, y: 162,
+    id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
     desc: "Red Banner barracks ringing the inner walls. Infiltrated via Week 40 Capitol Recon & Lv.7+ Council.",
     statusFn: (s) => (s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "liberated" : ((s.endgame && s.endgame.recon30Done) || s.week >= 35 ? "contested" : "regime")
   },
   {
-    id: "citadel", name: "Citadel of Varek", x: 548, y: 84,
+    id: "citadel", name: "Citadel of Varek", x: 536, y: 109,
     desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "liberated" : (s.week >= 51 ? "contested" : "regime")
   }
@@ -758,7 +758,7 @@ const MISSION_HOT_LEADS = [
 
 const MISSION_TEMPLATES = {
   forage: [
-    { verb: "Harvest Wild {ING}", brief: "Track fresh {ING} growing near {LANDMARK} before Varek's requisition carts strip the {REGION} bare." },
+    { verb: "Harvest Fresh {ING}", brief: "Track fresh {ING} growing near {LANDMARK} before Varek's requisition carts strip the {REGION} bare." },
     { verb: "Scout {ING} Cache", brief: "A tip from {CLIENT} points to untouched {ING} tucked along {LANDMARK} in {REGION}." },
     { verb: "Midnight {ING} Gather", brief: "Slip into {REGION} before dawn to cut prime {ING} near {LANDMARK} without tripping patrol bells." },
     { verb: "Barter {ING} Satchels", brief: "Meet {CLIENT} beside {LANDMARK} to trade tavern rumors for fresh {ING} crates." },

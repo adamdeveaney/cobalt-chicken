@@ -1911,6 +1911,11 @@ table.sim-table th {
   flex-shrink: 0;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
+.upg-thumb-tap {
+  background-color: #1f1209;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+}
 
 /* Victory Cinematic Liberation Map & The Ironshire Herald Broadsheet */
 .victory-map-wrap {
@@ -2620,7 +2625,7 @@ canvas#game-canvas {
 
       <div class="title-footer-row">
         <span id="meta-status-line">Clears: 0</span>
-        <span style="color:#8c745d;">v2.2</span>
+        <span style="color:#8c745d;">v2.3</span>
       </div>
     </div>
   </div>
@@ -2645,7 +2650,7 @@ canvas#game-canvas {
   <div class="hud-bar" id="hud-bar">
     <div class="hud-group hud-row-status">
       <button class="btn sm" data-action="return-title" title="Save & Return to Title Screen">☰ Title</button>
-      <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/50 • Sun</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/52 • Sun</span></div>
       <div class="stat-pill"><span class="px-ico" data-px="clk"></span><span id="hud-clock">8:00 AM (Setup)</span></div>
       <div class="stat-pill gold-pill"><span id="hud-gold-ico"></span> <span id="hud-gold">75g</span></div>
       <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico"></span> <span id="hud-intel">0</span></div>
@@ -3110,6 +3115,7 @@ const ASSET_MANIFEST = {
   // 2. ITEMS, PROPS, STORY LEADS, MOUNTS & BAND (6 FILES)
   Items_UI:             { file: "Items_UI.png",             fallbacks: ["Items_UI.jfif"],             keyMode: "flood",  category: "ui",    layout: "icons_4x8" },
   Relics_And_Secrets:   { file: "Relics_And_Secrets.png",   fallbacks: [],                            keyMode: "skip",   category: "ui" },
+  Kingdom_Map:          { file: "Kingdom_Map.jpg",          fallbacks: [],                            keyMode: "skip",   category: "bg" },
   Props_Taps_Memorials: { file: "Props_Taps_Memorials.png", fallbacks: ["Props_Taps_Memorials.jfif"], keyMode: "flood",  category: "prop" },
   Master_Barkeep:       { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Male_Lv1:     { file: "Barkeep_Male_Lv1.png",     fallbacks: ["Master_Barkeep.png"],        keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
@@ -3210,6 +3216,7 @@ const ASSET_MANIFEST = {
   Patron_4_Female:      { file: "Patron_4_Female.png",      fallbacks: ["Patron_4_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Male:        { file: "Patron_5_Male.png",        fallbacks: ["Patron_5_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_5_Female:      { file: "Patron_5_Female.png",      fallbacks: ["Patron_5_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
+  Patron_Hooded_Stranger:{ file: "Patron_Hooded_Stranger.png", fallbacks: ["Patron_4_Male.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
   Regime_Officer_Male:  { file: "Regime_Officer_Male.png",  fallbacks: ["Regime_Officer_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Officer_Female:{ file: "Regime_Officer_Female.png",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Male:  { file: "Regime_Soldier_Male.png",  fallbacks: ["Regime_Soldier_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
@@ -4193,32 +4200,32 @@ const VIP_REGULARS = [
 /* --- INTERACTIVE KINGDOM REBELLION MAP DISTRICTS --- */
 const KINGDOM_DISTRICTS = [
   {
-    id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 112, y: 248,
+    id: "outskirts", name: "The Cobalt Chicken (Outskirts)", x: 127, y: 235,
     desc: "Your roadside stronghold — safe haven for the Guild and Petal & Thorn.",
     statusFn: () => "liberated"
   },
   {
-    id: "millbrook", name: "Millbrook Crossroads", x: 224, y: 182,
+    id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
     desc: "Farming hamlets supplying hops & grain. Won over by building Guild presence & Taproom Lv.2+.",
     statusFn: (s) => (s.taproomLv >= 3 || s.week >= 12) ? "liberated" : ((s.guildUnlocked || s.taproomLv >= 2) ? "contested" : "regime")
   },
   {
-    id: "whisper_ridge", name: "Whisper Ridge Watch", x: 318, y: 92,
+    id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
     desc: "Northern lookout posts & signal beacons. Weakened by Week 30 Recon & Stables/Forge expansion.",
     statusFn: (s) => (s.endgame && s.endgame.recon30Done) ? "liberated" : ((s.week >= 20 || s.blacksmithLv >= 1) ? "contested" : "regime")
   },
   {
-    id: "harbor", name: "Harbor Customhouse", x: 382, y: 254,
+    id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
     desc: "River trade & smuggling routes. Swayed by thriving tavern cover, Stage bands & Taproom Lv.4+.",
     statusFn: (s) => (s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "liberated" : ((s.stageBuilt || s.taproomLv >= 3) ? "contested" : "regime")
   },
   {
-    id: "garrison", name: "Garrison Quarter", x: 472, y: 162,
+    id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
     desc: "Red Banner barracks ringing the inner walls. Infiltrated via Week 40 Capitol Recon & Lv.7+ Council.",
     statusFn: (s) => (s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "liberated" : ((s.endgame && s.endgame.recon30Done) || s.week >= 35 ? "contested" : "regime")
   },
   {
-    id: "citadel", name: "Citadel of Varek", x: 548, y: 84,
+    id: "citadel", name: "Citadel of Varek", x: 536, y: 109,
     desc: "The usurper's throne. Falls during Weeks 51–52 in the Night of the Cobalt Rose finale!",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "liberated" : (s.week >= 51 ? "contested" : "regime")
   }
@@ -4267,7 +4274,7 @@ const MISSION_HOT_LEADS = [
 
 const MISSION_TEMPLATES = {
   forage: [
-    { verb: "Harvest Wild {ING}", brief: "Track fresh {ING} growing near {LANDMARK} before Varek's requisition carts strip the {REGION} bare." },
+    { verb: "Harvest Fresh {ING}", brief: "Track fresh {ING} growing near {LANDMARK} before Varek's requisition carts strip the {REGION} bare." },
     { verb: "Scout {ING} Cache", brief: "A tip from {CLIENT} points to untouched {ING} tucked along {LANDMARK} in {REGION}." },
     { verb: "Midnight {ING} Gather", brief: "Slip into {REGION} before dawn to cut prime {ING} near {LANDMARK} without tripping patrol bells." },
     { verb: "Barter {ING} Satchels", brief: "Meet {CLIENT} beside {LANDMARK} to trade tavern rumors for fresh {ING} crates." },
@@ -5033,8 +5040,8 @@ const ASSET_LOADING = {};
 // Core Day-1 / Title essentials loaded immediately on boot (~6x smaller & faster on mobile cellular!)
 const CORE_BOOT_ASSETS = new Set([
   "intro_backdrop", "ui_intro_crest", "ui_hud", "ui_menus", "ui_buttons",
-  "Items_UI", "Relics_And_Secrets", "Props_Taps_Memorials",
-  "Master_Barkeep", "Vespera_Botanist",
+  "Items_UI", "Relics_And_Secrets", "Kingdom_Map", "Props_Taps_Memorials",
+  "Master_Barkeep", "Vespera_Botanist", "Patron_Hooded_Stranger",
   "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-2_Bar", "Level_1-2_Tables", "Railing",
   "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
   "Courtyard_BS0-S0"
@@ -7847,7 +7854,7 @@ function spawnPatron(forceType = null) {
     if (unseenHooded.length && Math.random() < 0.05) {
       hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
       tier = Math.min(S.taproomLv, 4);
-      assetKey = hoodedDef.id === "royal_archivist" ? "Patron_4_Female" : "Patron_4_Male";
+      assetKey = "Patron_Hooded_Stranger";
       roleLabel = hoodedDef.name;
       basePatience = 24;
       baseSpeed = 0.96;
@@ -11107,32 +11114,53 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Incident Badge!
+  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Ornate Alert Crest!
   if (S && S.phase === "service" && S.tavernIncident) {
     const inc = S.tavernIncident;
-    const pulse = 0.72 + 0.28 * Math.sin(now * 10);
-    const ix = inc.x, iy = inc.y - 44;
+    const pulse = 0.78 + 0.22 * Math.sin(now * 10);
+    const ix = inc.x, iy = inc.y - 46;
     const frac = Math.max(0, inc.timer / inc.maxTimer);
     ctx.save();
-    ctx.fillStyle = `rgba(140, 18, 26, ${pulse.toFixed(2)})`;
-    ctx.strokeStyle = "#ffe27a";
-    ctx.lineWidth = 2.4;
+    // Soft outer urgency halo
+    ctx.fillStyle = `rgba(210, 34, 46, ${(pulse * 0.26).toFixed(2)})`;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(ix - 66, iy - 18, 132, 34, 8);
-    else ctx.rect(ix - 66, iy - 18, 132, 34);
+    if (ctx.roundRect) ctx.roundRect(ix - 74, iy - 24, 148, 48, 10);
+    else ctx.rect(ix - 74, iy - 24, 148, 48);
     ctx.fill();
+    // Carved dark-crimson & antique-gold double-bordered crest
+    const cg = ctx.createLinearGradient(ix, iy - 20, ix, iy + 22);
+    cg.addColorStop(0, "#7c141d");
+    cg.addColorStop(1, "#38080c");
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = "#f5d068";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ix - 69, iy - 20, 138, 40, 7);
+    else ctx.rect(ix - 69, iy - 20, 138, 40);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 232, 148, 0.42)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ix - 66, iy - 17, 132, 34, 5);
+    else ctx.rect(ix - 66, iy - 17, 132, 34);
     ctx.stroke();
-    ctx.fillStyle = "#fff8dc";
-    ctx.font = "bold 11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`⚡ ${inc.title}!`, ix, iy - 3);
+    // Brass corner rivets
     ctx.fillStyle = "#ffe58f";
-    ctx.font = "bold 9.5px sans-serif";
-    ctx.fillText(`TAP TO STOP (${Math.ceil(inc.timer)}s)`, ix, iy + 10);
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(ix - 56, iy + 18, 112, 4);
-    ctx.fillStyle = "#ffe27a";
-    ctx.fillRect(ix - 56, iy + 18, Math.round(112 * frac), 4);
+    [[-63,-14],[63,-14],[-63,14],[63,14]].forEach(([rx, ry]) => {
+      ctx.beginPath(); ctx.arc(ix + rx, iy + ry, 1.5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#fff6db";
+    ctx.font = "bold 11.5px Bitter, Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`⚔ ${inc.title.toUpperCase()}`, ix, iy - 4);
+    ctx.fillStyle = "#ffe285";
+    ctx.font = "bold 9.5px Bitter, Georgia, serif";
+    ctx.fillText(`CLICK TO QUELL · ${Math.ceil(inc.timer)}s`, ix, iy + 8);
+    // Recessed brass countdown bar
+    ctx.fillStyle = "rgba(12, 4, 4, 0.85)";
+    ctx.fillRect(ix - 56, iy + 13, 112, 4.5);
+    ctx.fillStyle = frac < 0.35 ? "#ff5e5e" : "#f5cb52";
+    ctx.fillRect(ix - 56, iy + 13, Math.round(112 * frac), 4.5);
     ctx.restore();
   }
 
@@ -11317,17 +11345,35 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     ctx.restore();
   }
 
-  // Subtle status badge overlay in top-left of Courtyard (includes Season & Time of Day!)
+  // Ornate carved-oak & gilded-brass Courtyard status plaque (matches main HUD style!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
-  ctx.fillStyle = "rgba(12, 7, 4, 0.82)";
-  ctx.fillRect(10, 10, 430, 24);
-  ctx.strokeStyle = "#c89b3c";
-  ctx.strokeRect(10, 10, 430, 24);
-  ctx.fillStyle = "#f3c852";
-  ctx.font = "bold 11px sans-serif";
+  const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge Lv.${S.blacksmithLv}   ✦   Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`;
+  ctx.save();
+  ctx.font = "bold 11.5px Bitter, Georgia, serif";
+  const pw = Math.max(330, Math.ceil(ctx.measureText(plaqueTxt).width) + 28);
+  const pg = ctx.createLinearGradient(10, 10, 10, 37);
+  pg.addColorStop(0, "rgba(42, 23, 12, 0.92)");
+  pg.addColorStop(1, "rgba(20, 11, 6, 0.94)");
+  ctx.fillStyle = pg;
+  ctx.strokeStyle = "#d4a644";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(10, 10, pw, 27, 6);
+  else ctx.rect(10, 10, pw, 27);
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(255, 224, 130, 0.25)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(12.5, 12.5, pw - 5, 22, 4);
+  else ctx.rect(12.5, 12.5, pw - 5, 22);
+  ctx.stroke();
+  ctx.fillStyle = "#ffe8a3";
   ctx.textAlign = "left";
-  ctx.fillText(`${sObj.icon} ${sObj.name} · ${tObj.icon} ${tObj.name}  •  ⚒️ Forge Lv.${S.blacksmithLv}  •  🐎 Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`, 18, 26);
+  ctx.shadowColor = "rgba(0,0,0,0.9)";
+  ctx.shadowBlur = 3;
+  ctx.fillText(plaqueTxt, 24, 27.5);
+  ctx.restore();
 }
 
 function drawSanctumScene(ctx) {
@@ -12537,111 +12583,85 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 }
 
 /* ============================================================================
-   INTERACTIVE HAND-STYLED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
+   INTERACTIVE HAND-PAINTED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
    ============================================================================ */
 function renderKingdomMapCanvas(ctx, selectedId, overrideStatuses = null) {
   const W = 620, H = 340;
   ctx.clearRect(0, 0, W, H);
-  const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
-  bg.addColorStop(0, "#f2dfb6");
-  bg.addColorStop(0.7, "#dfc189");
-  bg.addColorStop(1, "#b48a52");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Kingdom_Map");
+  const mapImg = LOADED_ASSETS.Kingdom_Map;
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
 
   ctx.save();
-  ctx.strokeStyle = "rgba(92, 54, 22, 0.45)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(8, 8, W - 16, H - 16);
-  ctx.lineWidth = 1;
-  ctx.strokeRect(13, 13, W - 26, H - 26);
+  if (mapImg) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(mapImg, 0, 0, W, H);
+  } else {
+    // Offline fallback parchment backdrop
+    const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
+    bg.addColorStop(0, "#f2dfb6");
+    bg.addColorStop(0.7, "#dfc189");
+    bg.addColorStop(1, "#b48a52");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(92, 54, 22, 0.45)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+    const roads = [[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]];
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "rgba(96, 56, 24, 0.72)";
+    ctx.lineWidth = 2.4;
+    roads.forEach(([a, b]) => {
+      if (!districts[a] || !districts[b]) return;
+      ctx.beginPath(); ctx.moveTo(districts[a].x, districts[a].y); ctx.lineTo(districts[b].x, districts[b].y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
 
-  // River winding south-east to Harbor
-  ctx.strokeStyle = "rgba(66, 118, 148, 0.55)";
-  ctx.lineWidth = 14;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(22, 312);
-  ctx.bezierCurveTo(170, 290, 270, 232, 390, 272);
-  ctx.bezierCurveTo(470, 298, 540, 260, 608, 292);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(130, 186, 214, 0.45)";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  // Mountain peaks along Whisper Ridge & Citadel North
-  const peaks = [[275,66],[302,52],[338,62],[488,48],[522,42],[562,54]];
-  ctx.fillStyle = "rgba(110, 78, 48, 0.42)";
-  ctx.strokeStyle = "rgba(74, 48, 26, 0.65)";
-  ctx.lineWidth = 1.4;
-  peaks.forEach(([px, py]) => {
-    ctx.beginPath(); ctx.moveTo(px - 22, py + 24); ctx.lineTo(px, py); ctx.lineTo(px + 22, py + 24); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  });
-
-  // Pine grove clusters near Outskirts & Millbrook
-  const pines = [[62,210],[82,196],[150,276],[186,154],[248,224],[144,126]];
-  ctx.fillStyle = "rgba(54, 92, 52, 0.48)";
-  pines.forEach(([tx, ty]) => {
-    ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(tx + 8, ty); ctx.lineTo(tx - 8, ty); ctx.closePath(); ctx.fill();
-  });
-
-  // Cobblestone road network connecting the 6 districts
-  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
-  const roads = [[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]];
-  ctx.setLineDash([6, 5]);
-  ctx.strokeStyle = "rgba(96, 56, 24, 0.72)";
-  ctx.lineWidth = 2.4;
-  roads.forEach(([a, b]) => {
-    if (!districts[a] || !districts[b]) return;
-    ctx.beginPath();
-    ctx.moveTo(districts[a].x, districts[a].y);
-    ctx.lineTo(districts[b].x, districts[b].y);
-    ctx.stroke();
-  });
-  ctx.setLineDash([]);
-
-  // Compass Rose
-  ctx.fillStyle = "rgba(82, 48, 22, 0.65)";
-  ctx.font = "bold 11px Georgia, serif"; ctx.textAlign = "center";
-  ctx.fillText("N", 56, 48);
-  ctx.strokeStyle = "rgba(82, 48, 22, 0.55)"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(56, 68, 14, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(56, 52); ctx.lineTo(60, 68); ctx.lineTo(56, 84); ctx.lineTo(52, 68); ctx.closePath(); ctx.fill();
-
-  // Draw all 6 District Medallions colored by live rebellion control!
+  // Draw all 6 District Wax-Seal Medallions colored by live rebellion control directly over the 6 hand-inked landmarks!
   const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
   districts.forEach(d => {
     const status = (overrideStatuses && overrideStatuses[d.id])
       ? overrideStatuses[d.id]
       : (st.endlessMode ? "liberated" : (d.statusFn ? d.statusFn(st) : "regime"));
     const isSel = selectedId === d.id;
-    const fillCol = status === "liberated" ? "#2655a8" : (status === "contested" ? "#c97b1e" : "#9c1f28");
-    const rimCol  = isSel ? "#fff2a8" : (status === "liberated" ? "#f3c852" : (status === "contested" ? "#ffe099" : "#ff8888"));
-    const icon    = status === "liberated" ? "🌹" : (status === "contested" ? "⚔️" : "🚩");
+    const fillCol = status === "liberated" ? "#1e4fa3" : (status === "contested" ? "#c27416" : "#961b24");
+    const rimCol  = isSel ? "#fff6b8" : (status === "liberated" ? "#f5d064" : (status === "contested" ? "#ffe099" : "#ff9494"));
+    const glyph   = status === "liberated" ? "✦" : (status === "contested" ? "⚔" : "⚑");
 
     if (isSel || d.id === "outskirts" || (overrideStatuses && status === "liberated")) {
-      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.28)" : "rgba(243, 200, 82, 0.28)";
-      ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 26 : 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.34)" : "rgba(243, 200, 82, 0.32)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 23 : 20, 0, Math.PI * 2); ctx.fill();
     }
+    // Subtle drop shadow + stamped wax-seal pin
+    ctx.fillStyle = "rgba(18, 9, 4, 0.52)";
+    ctx.beginPath(); ctx.arc(d.x, d.y + 2, 14.5, 0, Math.PI * 2); ctx.fill();
+
     ctx.fillStyle = fillCol;
     ctx.strokeStyle = rimCol;
-    ctx.lineWidth = isSel ? 3 : 2;
-    ctx.beginPath(); ctx.arc(d.x, d.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(icon, d.x, d.y + 1);
+    ctx.lineWidth = isSel ? 2.8 : 2;
+    ctx.beginPath(); ctx.arc(d.x, d.y, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.font = "bold 10.5px Georgia, serif";
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 12px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(glyph, d.x, d.y + 0.5);
+
+    ctx.font = "bold 10px Bitter, Georgia, serif";
     const tw = ctx.measureText(d.name).width;
-    ctx.fillStyle = "rgba(32, 18, 9, 0.88)";
-    ctx.strokeStyle = rimCol; ctx.lineWidth = 1;
-    const px = Math.max(18, Math.min(W - tw - 28, d.x - tw / 2 - 6));
-    const py = d.y + 20;
-    ctx.fillRect(px, py, tw + 12, 17);
-    ctx.strokeRect(px, py, tw + 12, 17);
+    ctx.fillStyle = "rgba(26, 14, 7, 0.90)";
+    ctx.strokeStyle = rimCol; ctx.lineWidth = 1.1;
+    const px = Math.max(24, Math.min(W - tw - 32, d.x - tw / 2 - 6));
+    const py = d.y + 17;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(px, py, tw + 12, 16, 4);
+    else ctx.rect(px, py, tw + 12, 16);
+    ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fff3d1";
     ctx.textAlign = "left";
-    ctx.fillText(d.name, px + 6, py + 9.5);
+    ctx.fillText(d.name, px + 6, py + 8.5);
   });
   ctx.restore();
 }
@@ -13501,11 +13521,6 @@ function renderTitleScreenUI() {
       ? "👑 Master of Relics · Liberator of the Realm"
       : (META.victories.reallife > 0 ? "👑 Supreme Liberator (Real Life)" : `🏆 Liberator of the Realm (${totalWins}×)`);
   }
-  const stipBtn = document.getElementById("btn-title-stipend");
-  if (stipBtn) {
-    stipBtn.textContent = META.adsRemoved ? "👑 Guildmaster's Charter Active" : "👑 Guildmaster's Charter";
-    stipBtn.disabled = !!META.adsRemoved;
-  }
   const bkM = document.getElementById("btn-bk-male");
   const bkF = document.getElementById("btn-bk-female");
   if (bkM) bkM.classList.toggle("active", selectedBarkeepGender !== "female");
@@ -13934,8 +13949,13 @@ function renderUpgradeModal() {
     const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Taproom_Level_${nextLv}.jfif" alt="Taproom Level ${nextLv}" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>
       </div>`);
   }
@@ -13943,16 +13963,26 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(150);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release.</div>
+        <div class="upg-thumb-row">
+          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
       </div>`);
   } else if (S.tapTier === 2 && !rl) {
     const cost = getUpgradePrice(1400);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
+        <div class="upg-thumb-row">
+          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>
       </div>`);
   }
@@ -13960,8 +13990,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(300);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage (${S.taproomLv}b)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage (${S.taproomLv}b)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>
       </div>`);
   }
@@ -13996,8 +14031,13 @@ function renderUpgradeModal() {
     const cost = getUpgradePrice(1800);
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "🔒 Complete 'Forge Blueprint' Weekly Mission first."}</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "🔒 Complete 'Forge Blueprint' Weekly Mission first."}</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !S.bsUnlock1Done || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>
       </div>`);
   } else if (S.blacksmithLv === 2 && (S.taproomLv >= 4 || S.bsUnlock2A)) {
@@ -14005,8 +14045,13 @@ function renderUpgradeModal() {
     const gateTxt = S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : `🔒 Requires Taproom Lv.5 + Foundry Weekly Parts 1 & 2 (${S.bsUnlock2A ? "1/2" : "0/2"} done).`;
     cards.push(`
       <div class="menu-card">
-        <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
-        <div class="p-muted" style="margin:4px 0;">+15% Global Mission Success. ${gateTxt}</div>
+        <div class="upg-thumb-row">
+          <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${gateTxt}</div>
+          </div>
+        </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !S.bsUnlock2B || S.taproomLv < 5 || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>
       </div>`);
   }

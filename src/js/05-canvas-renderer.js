@@ -994,32 +994,53 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Incident Badge!
+  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Ornate Alert Crest!
   if (S && S.phase === "service" && S.tavernIncident) {
     const inc = S.tavernIncident;
-    const pulse = 0.72 + 0.28 * Math.sin(now * 10);
-    const ix = inc.x, iy = inc.y - 44;
+    const pulse = 0.78 + 0.22 * Math.sin(now * 10);
+    const ix = inc.x, iy = inc.y - 46;
     const frac = Math.max(0, inc.timer / inc.maxTimer);
     ctx.save();
-    ctx.fillStyle = `rgba(140, 18, 26, ${pulse.toFixed(2)})`;
-    ctx.strokeStyle = "#ffe27a";
-    ctx.lineWidth = 2.4;
+    // Soft outer urgency halo
+    ctx.fillStyle = `rgba(210, 34, 46, ${(pulse * 0.26).toFixed(2)})`;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(ix - 66, iy - 18, 132, 34, 8);
-    else ctx.rect(ix - 66, iy - 18, 132, 34);
+    if (ctx.roundRect) ctx.roundRect(ix - 74, iy - 24, 148, 48, 10);
+    else ctx.rect(ix - 74, iy - 24, 148, 48);
     ctx.fill();
+    // Carved dark-crimson & antique-gold double-bordered crest
+    const cg = ctx.createLinearGradient(ix, iy - 20, ix, iy + 22);
+    cg.addColorStop(0, "#7c141d");
+    cg.addColorStop(1, "#38080c");
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = "#f5d068";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ix - 69, iy - 20, 138, 40, 7);
+    else ctx.rect(ix - 69, iy - 20, 138, 40);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 232, 148, 0.42)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ix - 66, iy - 17, 132, 34, 5);
+    else ctx.rect(ix - 66, iy - 17, 132, 34);
     ctx.stroke();
-    ctx.fillStyle = "#fff8dc";
-    ctx.font = "bold 11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`⚡ ${inc.title}!`, ix, iy - 3);
+    // Brass corner rivets
     ctx.fillStyle = "#ffe58f";
-    ctx.font = "bold 9.5px sans-serif";
-    ctx.fillText(`TAP TO STOP (${Math.ceil(inc.timer)}s)`, ix, iy + 10);
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(ix - 56, iy + 18, 112, 4);
-    ctx.fillStyle = "#ffe27a";
-    ctx.fillRect(ix - 56, iy + 18, Math.round(112 * frac), 4);
+    [[-63,-14],[63,-14],[-63,14],[63,14]].forEach(([rx, ry]) => {
+      ctx.beginPath(); ctx.arc(ix + rx, iy + ry, 1.5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#fff6db";
+    ctx.font = "bold 11.5px Bitter, Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`⚔ ${inc.title.toUpperCase()}`, ix, iy - 4);
+    ctx.fillStyle = "#ffe285";
+    ctx.font = "bold 9.5px Bitter, Georgia, serif";
+    ctx.fillText(`CLICK TO QUELL · ${Math.ceil(inc.timer)}s`, ix, iy + 8);
+    // Recessed brass countdown bar
+    ctx.fillStyle = "rgba(12, 4, 4, 0.85)";
+    ctx.fillRect(ix - 56, iy + 13, 112, 4.5);
+    ctx.fillStyle = frac < 0.35 ? "#ff5e5e" : "#f5cb52";
+    ctx.fillRect(ix - 56, iy + 13, Math.round(112 * frac), 4.5);
     ctx.restore();
   }
 
@@ -1204,17 +1225,35 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     ctx.restore();
   }
 
-  // Subtle status badge overlay in top-left of Courtyard (includes Season & Time of Day!)
+  // Ornate carved-oak & gilded-brass Courtyard status plaque (matches main HUD style!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
-  ctx.fillStyle = "rgba(12, 7, 4, 0.82)";
-  ctx.fillRect(10, 10, 430, 24);
-  ctx.strokeStyle = "#c89b3c";
-  ctx.strokeRect(10, 10, 430, 24);
-  ctx.fillStyle = "#f3c852";
-  ctx.font = "bold 11px sans-serif";
+  const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge Lv.${S.blacksmithLv}   ✦   Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`;
+  ctx.save();
+  ctx.font = "bold 11.5px Bitter, Georgia, serif";
+  const pw = Math.max(330, Math.ceil(ctx.measureText(plaqueTxt).width) + 28);
+  const pg = ctx.createLinearGradient(10, 10, 10, 37);
+  pg.addColorStop(0, "rgba(42, 23, 12, 0.92)");
+  pg.addColorStop(1, "rgba(20, 11, 6, 0.94)");
+  ctx.fillStyle = pg;
+  ctx.strokeStyle = "#d4a644";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(10, 10, pw, 27, 6);
+  else ctx.rect(10, 10, pw, 27);
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(255, 224, 130, 0.25)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(12.5, 12.5, pw - 5, 22, 4);
+  else ctx.rect(12.5, 12.5, pw - 5, 22);
+  ctx.stroke();
+  ctx.fillStyle = "#ffe8a3";
   ctx.textAlign = "left";
-  ctx.fillText(`${sObj.icon} ${sObj.name} · ${tObj.icon} ${tObj.name}  •  ⚒️ Forge Lv.${S.blacksmithLv}  •  🐎 Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`, 18, 26);
+  ctx.shadowColor = "rgba(0,0,0,0.9)";
+  ctx.shadowBlur = 3;
+  ctx.fillText(plaqueTxt, 24, 27.5);
+  ctx.restore();
 }
 
 function drawSanctumScene(ctx) {
@@ -2424,111 +2463,85 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 }
 
 /* ============================================================================
-   INTERACTIVE HAND-STYLED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
+   INTERACTIVE HAND-PAINTED PARCHMENT KINGDOM REBELLION MAP (620 x 340)
    ============================================================================ */
 function renderKingdomMapCanvas(ctx, selectedId, overrideStatuses = null) {
   const W = 620, H = 340;
   ctx.clearRect(0, 0, W, H);
-  const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
-  bg.addColorStop(0, "#f2dfb6");
-  bg.addColorStop(0.7, "#dfc189");
-  bg.addColorStop(1, "#b48a52");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Kingdom_Map");
+  const mapImg = LOADED_ASSETS.Kingdom_Map;
+  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
 
   ctx.save();
-  ctx.strokeStyle = "rgba(92, 54, 22, 0.45)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(8, 8, W - 16, H - 16);
-  ctx.lineWidth = 1;
-  ctx.strokeRect(13, 13, W - 26, H - 26);
+  if (mapImg) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(mapImg, 0, 0, W, H);
+  } else {
+    // Offline fallback parchment backdrop
+    const bg = ctx.createRadialGradient(310, 170, 40, 310, 170, 380);
+    bg.addColorStop(0, "#f2dfb6");
+    bg.addColorStop(0.7, "#dfc189");
+    bg.addColorStop(1, "#b48a52");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(92, 54, 22, 0.45)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+    const roads = [[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]];
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "rgba(96, 56, 24, 0.72)";
+    ctx.lineWidth = 2.4;
+    roads.forEach(([a, b]) => {
+      if (!districts[a] || !districts[b]) return;
+      ctx.beginPath(); ctx.moveTo(districts[a].x, districts[a].y); ctx.lineTo(districts[b].x, districts[b].y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
 
-  // River winding south-east to Harbor
-  ctx.strokeStyle = "rgba(66, 118, 148, 0.55)";
-  ctx.lineWidth = 14;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(22, 312);
-  ctx.bezierCurveTo(170, 290, 270, 232, 390, 272);
-  ctx.bezierCurveTo(470, 298, 540, 260, 608, 292);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(130, 186, 214, 0.45)";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  // Mountain peaks along Whisper Ridge & Citadel North
-  const peaks = [[275,66],[302,52],[338,62],[488,48],[522,42],[562,54]];
-  ctx.fillStyle = "rgba(110, 78, 48, 0.42)";
-  ctx.strokeStyle = "rgba(74, 48, 26, 0.65)";
-  ctx.lineWidth = 1.4;
-  peaks.forEach(([px, py]) => {
-    ctx.beginPath(); ctx.moveTo(px - 22, py + 24); ctx.lineTo(px, py); ctx.lineTo(px + 22, py + 24); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  });
-
-  // Pine grove clusters near Outskirts & Millbrook
-  const pines = [[62,210],[82,196],[150,276],[186,154],[248,224],[144,126]];
-  ctx.fillStyle = "rgba(54, 92, 52, 0.48)";
-  pines.forEach(([tx, ty]) => {
-    ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(tx + 8, ty); ctx.lineTo(tx - 8, ty); ctx.closePath(); ctx.fill();
-  });
-
-  // Cobblestone road network connecting the 6 districts
-  const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
-  const roads = [[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]];
-  ctx.setLineDash([6, 5]);
-  ctx.strokeStyle = "rgba(96, 56, 24, 0.72)";
-  ctx.lineWidth = 2.4;
-  roads.forEach(([a, b]) => {
-    if (!districts[a] || !districts[b]) return;
-    ctx.beginPath();
-    ctx.moveTo(districts[a].x, districts[a].y);
-    ctx.lineTo(districts[b].x, districts[b].y);
-    ctx.stroke();
-  });
-  ctx.setLineDash([]);
-
-  // Compass Rose
-  ctx.fillStyle = "rgba(82, 48, 22, 0.65)";
-  ctx.font = "bold 11px Georgia, serif"; ctx.textAlign = "center";
-  ctx.fillText("N", 56, 48);
-  ctx.strokeStyle = "rgba(82, 48, 22, 0.55)"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(56, 68, 14, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(56, 52); ctx.lineTo(60, 68); ctx.lineTo(56, 84); ctx.lineTo(52, 68); ctx.closePath(); ctx.fill();
-
-  // Draw all 6 District Medallions colored by live rebellion control!
+  // Draw all 6 District Wax-Seal Medallions colored by live rebellion control directly over the 6 hand-inked landmarks!
   const st = S || { week: 1, taproomLv: 1, endgame: {}, society: { active: [] } };
   districts.forEach(d => {
     const status = (overrideStatuses && overrideStatuses[d.id])
       ? overrideStatuses[d.id]
       : (st.endlessMode ? "liberated" : (d.statusFn ? d.statusFn(st) : "regime"));
     const isSel = selectedId === d.id;
-    const fillCol = status === "liberated" ? "#2655a8" : (status === "contested" ? "#c97b1e" : "#9c1f28");
-    const rimCol  = isSel ? "#fff2a8" : (status === "liberated" ? "#f3c852" : (status === "contested" ? "#ffe099" : "#ff8888"));
-    const icon    = status === "liberated" ? "🌹" : (status === "contested" ? "⚔️" : "🚩");
+    const fillCol = status === "liberated" ? "#1e4fa3" : (status === "contested" ? "#c27416" : "#961b24");
+    const rimCol  = isSel ? "#fff6b8" : (status === "liberated" ? "#f5d064" : (status === "contested" ? "#ffe099" : "#ff9494"));
+    const glyph   = status === "liberated" ? "✦" : (status === "contested" ? "⚔" : "⚑");
 
     if (isSel || d.id === "outskirts" || (overrideStatuses && status === "liberated")) {
-      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.28)" : "rgba(243, 200, 82, 0.28)";
-      ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 26 : 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = status === "liberated" ? "rgba(62, 134, 245, 0.34)" : "rgba(243, 200, 82, 0.32)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, isSel ? 23 : 20, 0, Math.PI * 2); ctx.fill();
     }
+    // Subtle drop shadow + stamped wax-seal pin
+    ctx.fillStyle = "rgba(18, 9, 4, 0.52)";
+    ctx.beginPath(); ctx.arc(d.x, d.y + 2, 14.5, 0, Math.PI * 2); ctx.fill();
+
     ctx.fillStyle = fillCol;
     ctx.strokeStyle = rimCol;
-    ctx.lineWidth = isSel ? 3 : 2;
-    ctx.beginPath(); ctx.arc(d.x, d.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(icon, d.x, d.y + 1);
+    ctx.lineWidth = isSel ? 2.8 : 2;
+    ctx.beginPath(); ctx.arc(d.x, d.y, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.font = "bold 10.5px Georgia, serif";
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 12px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(glyph, d.x, d.y + 0.5);
+
+    ctx.font = "bold 10px Bitter, Georgia, serif";
     const tw = ctx.measureText(d.name).width;
-    ctx.fillStyle = "rgba(32, 18, 9, 0.88)";
-    ctx.strokeStyle = rimCol; ctx.lineWidth = 1;
-    const px = Math.max(18, Math.min(W - tw - 28, d.x - tw / 2 - 6));
-    const py = d.y + 20;
-    ctx.fillRect(px, py, tw + 12, 17);
-    ctx.strokeRect(px, py, tw + 12, 17);
+    ctx.fillStyle = "rgba(26, 14, 7, 0.90)";
+    ctx.strokeStyle = rimCol; ctx.lineWidth = 1.1;
+    const px = Math.max(24, Math.min(W - tw - 32, d.x - tw / 2 - 6));
+    const py = d.y + 17;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(px, py, tw + 12, 16, 4);
+    else ctx.rect(px, py, tw + 12, 16);
+    ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fff3d1";
     ctx.textAlign = "left";
-    ctx.fillText(d.name, px + 6, py + 9.5);
+    ctx.fillText(d.name, px + 6, py + 8.5);
   });
   ctx.restore();
 }
