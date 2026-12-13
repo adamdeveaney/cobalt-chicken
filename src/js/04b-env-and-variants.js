@@ -127,15 +127,17 @@ function getSeasonalCanvas(img, cacheKey, seasonId) {
   const key = `${cacheKey}|${seasonId}`;
   if (SEASONAL_IMG_CACHE[key]) return SEASONAL_IMG_CACHE[key];
 
+  const cw = Math.min(1376, img.naturalWidth || img.width || 1376);
+  const ch = Math.min(768, img.naturalHeight || img.height || 768);
   const c = document.createElement("canvas");
-  c.width = 960; c.height = 450;
+  c.width = cw; c.height = ch;
   const ctx = c.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, 0, 0, 960, 450);
+  ctx.drawImage(img, 0, 0, cw, ch);
 
   try {
-    const id = ctx.getImageData(0, 0, 960, 450);
+    const id = ctx.getImageData(0, 0, cw, ch);
     const d = id.data;
     for (let i = 0; i < d.length; i += 4) {
       if (d[i + 3] < 20) continue;
@@ -165,9 +167,9 @@ function getSeasonalCanvas(img, cacheKey, seasonId) {
           d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
         }
       } else if (seasonId === "winter") {
-        const yPx = Math.floor((i / 4) / 960);
+        const yNorm = Math.floor((i / 4) / cw) / ch;
         if (isFoliage) {
-          if (l > 0.34 && yPx > 190) {
+          if (l > 0.34 && yNorm > 0.422) {
             // Snow-blanketed meadow grass & bush tops!
             const snowL = Math.min(0.93, l * 1.38 + 0.24);
             const [nr, ng, nb] = hslToRgb(210, 0.18, snowL);
@@ -177,7 +179,7 @@ function getSeasonalCanvas(img, cacheKey, seasonId) {
             const [nr, ng, nb] = hslToRgb(198, Math.min(0.26, s * 0.45), Math.min(0.82, l * 1.08 + 0.04));
             d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
           }
-        } else if (l > 0.48 && h >= 25 && h <= 65 && yPx < 250 && yPx > 75) {
+        } else if (l > 0.48 && h >= 25 && h <= 65 && yNorm < 0.556 && yNorm > 0.167) {
           // Subtle frost dusting on sunlit roof shingles & stone ledges
           d[i]     = Math.min(255, Math.round(r * 0.80 + 48));
           d[i + 1] = Math.min(255, Math.round(g * 0.84 + 46));

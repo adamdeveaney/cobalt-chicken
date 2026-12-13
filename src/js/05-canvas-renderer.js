@@ -178,9 +178,9 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
 
     const dw = targetH * (sw / sh);
     ctx.save();
-    // Use high-quality supersampled filtering when downscaling 256px sprite cells to ~92-140px (prevents lopsided eyes & dropped pixel rows!)
-    ctx.imageSmoothingEnabled = (dw < sw * 0.92);
-    if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
+    // High-quality supersampled filtering unlocks full 256px sprite detail cleanly on 2x HiDPI 1920x900 canvases!
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(x), Math.round(y));
 
     // Selection / hover golden ground ring
@@ -780,20 +780,26 @@ function drawTaproomScene(ctx, dt) {
 
             const shortName = (p.roleLabel || "VIP").replace(/^★\s*/, "").trim().split(/\s+/).slice(-1)[0];
             const tagTxt = `★ VIP · ${shortName}`;
-            ctx.font = "bold 9.5px Bitter, Georgia, serif";
-            const tw = Math.max(46, Math.ceil(ctx.measureText(tagTxt).width) + 12);
+            ctx.font = "800 9.8px Bitter, Georgia, serif";
+            const tw = Math.max(48, Math.ceil(ctx.measureText(tagTxt).width) + 14);
             const rx = Math.round(mx - tw / 2);
-            const ry = Math.round(my - medR - 17);
-            ctx.fillStyle = "rgba(42, 22, 5, 0.94)";
+            const ry = Math.round(my - medR - 18);
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetY = 1.5;
+            ctx.fillStyle = "rgba(38, 19, 4, 0.95)";
             ctx.strokeStyle = "#ffe57a";
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.3;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(rx, ry, tw, 14, 5);
-            else ctx.rect(rx, ry, tw, 14);
+            if (ctx.roundRect) ctx.roundRect(rx, ry, tw, 15, 5);
+            else ctx.rect(rx, ry, tw, 15);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#fff09e";
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff4b5";
             ctx.textAlign = "center";
-            ctx.fillText(tagTxt, mx, ry + 10.2);
+            ctx.fillText(tagTxt, mx, ry + 10.8);
+            ctx.restore();
           } else if (p.isSoldier) {
             const pulse = 0.70 + 0.30 * Math.sin(now * 8);
             ctx.fillStyle = `rgba(220, 32, 48, ${pulse.toFixed(2)})`;
@@ -812,17 +818,22 @@ function drawTaproomScene(ctx, dt) {
           }
           // Compact "NEXT" priority pill below medallion when manually targeted to serve first!
           if (isPriority && !isTarget) {
-            ctx.fillStyle = "rgba(12, 34, 48, 0.92)";
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
+            ctx.shadowBlur = 3;
+            ctx.fillStyle = "rgba(10, 32, 46, 0.95)";
             ctx.strokeStyle = "#7be0ff";
             ctx.lineWidth = 1.1;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(mx - 18, my + medR + 5, 36, 11, 4);
-            else ctx.rect(mx - 18, my + medR + 5, 36, 11);
+            if (ctx.roundRect) ctx.roundRect(mx - 19, my + medR + 5, 38, 12, 4);
+            else ctx.rect(mx - 19, my + medR + 5, 38, 12);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#b5f0ff";
-            ctx.font = "bold 7.8px sans-serif";
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#c8f5ff";
+            ctx.font = "800 8.2px Bitter, Georgia, serif";
             ctx.textAlign = "center";
-            ctx.fillText("NEXT", mx, my + medR + 13);
+            ctx.fillText("NEXT", mx, my + medR + 13.6);
+            ctx.restore();
           }
           ctx.restore();
         } else {
@@ -955,6 +966,51 @@ function drawTaproomScene(ctx, dt) {
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffe9a6";
     ctx.fillText(window._shiftBannerText || "Doors Open — 8:00 AM", 480, by + 22);
+    ctx.restore();
+  }
+
+  // HD-2D Octopath-Style Warm Hearth, Flickering Wall Sconces & Subtle Doorway Light Shafts!
+  if (!SPRITE_RENDER_CFG.reducedEffects) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    // 1. Warm pulsing fireplace hearth glow spilling across the left timber tables
+    const hearthPulse = 0.88 + 0.12 * Math.sin(now * 6.8) + 0.05 * Math.sin(now * 14.3);
+    const hg = ctx.createRadialGradient(132, 286, 10, 144, 294, 152);
+    hg.addColorStop(0, `rgba(255, 168, 64, ${(0.28 * hearthPulse).toFixed(3)})`);
+    hg.addColorStop(0.45, `rgba(245, 122, 38, ${(0.12 * hearthPulse).toFixed(3)})`);
+    hg.addColorStop(1, "rgba(255, 110, 30, 0)");
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(144, 294, 152, 0, Math.PI * 2); ctx.fill();
+
+    // 2. Flickering warm lantern/sconce halos (hearth wall, upstairs landing, back booth & stage corner)
+    const sconces = [
+      { x: 38,  y: 194, r: 44, a: 0.16, ph: 0.3 },
+      { x: 192, y: 152, r: 48, a: 0.17, ph: 1.7 },
+      { x: 528, y: 112, r: 52, a: 0.16, ph: 2.9 },
+      { x: 816, y: 186, r: 58, a: 0.18, ph: 4.1 },
+      { x: 902, y: 214, r: 48, a: 0.16, ph: 5.4 },
+      { x: 466, y: 218, r: 62, a: 0.14, ph: 0.9 } // Warm kitchen archway light
+    ];
+    sconces.forEach(sc => {
+      const flk = 0.86 + 0.14 * Math.sin(now * 5.2 + sc.ph) + 0.05 * Math.cos(now * 11.7 + sc.ph);
+      const sg = ctx.createRadialGradient(sc.x, sc.y, 2, sc.x, sc.y, sc.r);
+      sg.addColorStop(0, `rgba(255, 206, 112, ${(sc.a * flk).toFixed(3)})`);
+      sg.addColorStop(0.55, `rgba(245, 152, 58, ${(sc.a * 0.38 * flk).toFixed(3)})`);
+      sg.addColorStop(1, "rgba(245, 140, 48, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, sc.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 3. Subtle Time-of-Day doorway threshold light shaft at the south tavern entrance
+    const todNow = (typeof getGameTimeOfDayId === "function") ? getGameTimeOfDayId() : "morning";
+    const isCool = (todNow === "night" || todNow === "dusk");
+    const dg = ctx.createLinearGradient(375, 450, 392, 358);
+    dg.addColorStop(0, isCool ? "rgba(150, 188, 255, 0.14)" : "rgba(255, 224, 150, 0.15)");
+    dg.addColorStop(1, "rgba(255, 220, 150, 0)");
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.moveTo(322, 450); ctx.lineTo(430, 450); ctx.lineTo(408, 362); ctx.lineTo(352, 362);
+    ctx.closePath(); ctx.fill();
     ctx.restore();
   }
 
@@ -1477,6 +1533,8 @@ function renderTitleCanvas(dt = 0.016) {
   const c = document.getElementById("title-canvas");
   if (!c || isTitleHidden()) return;
   const ctx = c.getContext("2d");
+  // 2x HiDPI transform: draw in logical 960x450 space onto crisp 1920x900 backing store!
+  ctx.setTransform(c.width / 960, 0, 0, c.height / 450, 0, 0);
   const now = performance.now() * 0.001;
   const hr = new Date().getHours();
   const seasonId = typeof getLocalSeasonId === "function" ? getLocalSeasonId() : "summer";
@@ -1557,6 +1615,8 @@ function renderGameCanvas(dt) {
   const canvas = document.getElementById("game-canvas");
   if (!canvas || !S) return;
   const ctx = canvas.getContext("2d");
+  // 2x HiDPI transform: draw in logical 960x450 space onto crisp 1920x900 backing store!
+  ctx.setTransform(canvas.width / 960, 0, 0, canvas.height / 450, 0, 0);
   if (lastRenderedRoom && lastRenderedRoom !== S.room) triggerRoomCrossfade();
   lastRenderedRoom = S.room;
   ctx.clearRect(0, 0, 960, 450);
@@ -1603,7 +1663,7 @@ function renderGameCanvas(dt) {
     ctx.restore();
   }
 
-  // Floating Gold / Intel / Reaction Popups
+  // Floating Gold / Intel / Reaction Popups (Crisp 2x HiDPI outlined Bitter serif!)
   for (let i = floatTexts.length - 1; i >= 0; i--) {
     const ft = floatTexts[i];
     ft.life -= dt;
@@ -1611,10 +1671,12 @@ function renderGameCanvas(dt) {
     if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
     ctx.save();
     ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-    ctx.font = "bold 12px 'Atkinson Hyperlegible', sans-serif";
+    ctx.font = "800 12.8px 'Bitter', Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#000000";
-    ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 2);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = "rgba(18, 8, 2, 0.94)";
+    ctx.strokeText(ft.text, Math.round(ft.x), Math.round(ft.y));
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
     ctx.restore();
@@ -1674,13 +1736,16 @@ function renderGameCanvas(dt) {
       const fadeOut = Math.min(1, q.life * 2.2);
       ctx.save();
       ctx.globalAlpha = Math.min(fadeIn, fadeOut);
-      ctx.font = "600 10.5px 'Atkinson Hyperlegible', sans-serif";
+      ctx.font = "700 10.8px 'Bitter', Georgia, serif";
       const tw = ctx.measureText(q.text).width;
-      const bw = Math.min(250, tw + 16);
-      const bh = 21;
+      const bw = Math.min(256, tw + 18);
+      const bh = 22;
       const bx = Math.max(10, Math.min(950 - bw, Math.round(q.x - bw / 2)));
       const by = Math.max(12, Math.round(q.y));
-      ctx.fillStyle = "rgba(248, 238, 214, 0.96)";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = "rgba(250, 240, 218, 0.97)";
       ctx.strokeStyle = "#6e441e";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -1688,6 +1753,8 @@ function renderGameCanvas(dt) {
       else ctx.rect(bx, by, bw, bh);
       ctx.fill();
       ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
       // Little parchment speech-bubble tail pointing toward the speaker
       const tx = Math.max(bx + 12, Math.min(bx + bw - 12, Math.round(q.x)));
       ctx.beginPath();
@@ -1697,7 +1764,7 @@ function renderGameCanvas(dt) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = q.color || "#241308";
+      ctx.fillStyle = q.color || "#1e0f06";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(q.text, bx + bw / 2, by + bh / 2 + 0.5, bw - 10);
