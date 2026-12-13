@@ -1687,9 +1687,14 @@ function updateServiceShift(rawDt) {
         addFloatText(targetP.x, targetP.y - 60, "🥊 Brawl Auto-Quelled! +15g", "#ffe58f");
         addLog(`🥊 Breaker's Gauntlets instantly silenced a ${isBrawl ? "Rowdy Brawl" : "Pickpocket"} (+15g)!`, "#ffe58f");
       } else {
+        const bx = Math.max(245, Math.min(675, Math.round(targetP.x + (targetP.x < 450 ? 34 : -34))));
+        const by = Math.max(305, Math.min(395, Math.round(targetP.y + 16)));
+        const variant = isBrawl ? (Math.random() < 0.45 ? 0 : (Math.random() < 0.78 ? 1 : 2)) : 2;
+        if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Brawl_Fight_Sheet");
         S.tavernIncident = {
-          x: targetP.x, y: targetP.y, seatId: targetP.seatId,
+          x: bx, y: by, seatId: targetP.seatId,
           kind: isBrawl ? "brawl" : "pickpocket",
+          variant,
           title: isBrawl ? "Rowdy Brawl" : "Table Pickpocket",
           timer: 10.5, maxTimer: 10.5
         };

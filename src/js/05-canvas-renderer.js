@@ -249,6 +249,13 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
   ctx.restore();
 }
 
+function getStageBookButtonRect() {
+  if (!S || S.room !== "taproom" || !S.stageBuilt) return null;
+  if (isWeekendBandActive()) return null;
+  if (typeof isFinaleMode === "function" && isFinaleMode()) return null;
+  return { x: 774, y: 318, w: 132, h: 36 };
+}
+
 function drawTaproomScene(ctx, dt) {
   const lv = S.taproomLv;
   const tapKey = `Taproom_Level_${lv}`;
@@ -485,6 +492,65 @@ function drawTaproomScene(ctx, dt) {
         ctx.fillText(phraseStep % 2 === 0 ? "♪" : "♫", 808 + Math.sin(now * 3.5) * 10, noteY);
         ctx.fillText(phraseStep % 2 === 1 ? "♪" : "♬", 876 + Math.cos(now * 2.8) * 9, noteY + 10);
         ctx.globalAlpha = 1;
+      }
+    } else {
+      // Dedicated On-Stage Band Booking Button (visible when stage is built & no band is currently performing!)
+      const sBtn = getStageBookButtonRect();
+      if (sBtn) {
+        const isHov = hoveredEntity && hoveredEntity.kind === "stage_book_btn";
+        const isBooked = !!S.bookedBand;
+        const pulse = 0.65 + 0.35 * Math.sin(now * 4.2);
+        const bookedObj = isBooked ? BANDS.find(x => x.id === S.bookedBand) : null;
+        ctx.save();
+        // Warm spotlight halo on empty stage deck inviting band booking
+        if (!isBooked || isHov) {
+          ctx.fillStyle = isHov
+            ? "rgba(255, 224, 118, 0.30)"
+            : `rgba(243, 198, 78, ${(0.14 + 0.10 * pulse).toFixed(3)})`;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(sBtn.x - 4, sBtn.y - 4, sBtn.w + 8, sBtn.h + 8, 10);
+          else ctx.rect(sBtn.x - 4, sBtn.y - 4, sBtn.w + 8, sBtn.h + 8);
+          ctx.fill();
+        }
+        // Carved emerald/gold (unbooked) or warm oak/gold (booked) stage button
+        const bgGrad = ctx.createLinearGradient(sBtn.x, sBtn.y, sBtn.x, sBtn.y + sBtn.h);
+        if (isBooked) {
+          bgGrad.addColorStop(0, isHov ? "#5a3418" : "#442510");
+          bgGrad.addColorStop(1, isHov ? "#361d0c" : "#241207");
+        } else {
+          bgGrad.addColorStop(0, isHov ? "#2d7c46" : "#1f5f34");
+          bgGrad.addColorStop(1, isHov ? "#184d2a" : "#11361e");
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.strokeStyle = isHov ? "#fff1a8" : (isBooked ? "#d4a644" : `rgba(248, 214, 104, ${(0.78 + 0.22 * pulse).toFixed(2)})`);
+        ctx.lineWidth = isHov ? 2.4 : 1.9;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(sBtn.x, sBtn.y, sBtn.w, sBtn.h, 7);
+        else ctx.rect(sBtn.x, sBtn.y, sBtn.w, sBtn.h);
+        ctx.fill(); ctx.stroke();
+        // Inner antique trim
+        ctx.strokeStyle = "rgba(255, 238, 175, 0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(sBtn.x + 2.5, sBtn.y + 2.5, sBtn.w - 5, sBtn.h - 5, 5);
+        else ctx.rect(sBtn.x + 2.5, sBtn.y + 2.5, sBtn.w - 5, sBtn.h - 5);
+        ctx.stroke();
+        // Corner brass rivets
+        ctx.fillStyle = "#ffe58f";
+        [[sBtn.x + 6, sBtn.y + 6], [sBtn.x + sBtn.w - 6, sBtn.y + 6], [sBtn.x + 6, sBtn.y + sBtn.h - 6], [sBtn.x + sBtn.w - 6, sBtn.y + sBtn.h - 6]].forEach(([rx, ry]) => {
+          ctx.beginPath(); ctx.arc(rx, ry, 1.3, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff8df";
+        ctx.font = "bold 12px 'Bitter', Georgia, serif";
+        ctx.fillText(isBooked ? "🎶 Band Booked" : "🎸 Book Band", sBtn.x + sBtn.w / 2, sBtn.y + 15.5);
+        ctx.fillStyle = isBooked ? "#ffe184" : "#a8f2be";
+        ctx.font = "bold 9px 'Bitter', Georgia, serif";
+        const subLbl = isBooked
+          ? (bookedObj ? `Thu–Sat · ${bookedObj.name.split(" ")[0]}` : "Thu–Sat Live")
+          : (S.dayIdx <= 4 ? "Tap for Thu–Sat Show" : "Next Booking Sun");
+        ctx.fillText(subLbl, sBtn.x + sBtn.w / 2, sBtn.y + 28.5);
+        ctx.restore();
       }
     }
   }
@@ -1073,13 +1139,56 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Interactive Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Ornate Alert Crest!
+  // Interactive Mid-Shift Rowdy Brawl / Pickpocket: Animated Fighting Sprite Sheet + Ornate Tap-to-Stop Alert Crest!
   if (S && S.phase === "service" && S.tavernIncident) {
     const inc = S.tavernIncident;
     const pulse = 0.78 + 0.22 * Math.sin(now * 10);
-    const ix = inc.x, iy = inc.y - 46;
     const frac = Math.max(0, inc.timer / inc.maxTimer);
+    if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Brawl_Fight_Sheet");
+    const brawlImg = LOADED_ASSETS.Brawl_Fight_Sheet;
+    const shakeX = Math.sin(now * 26) * 2.2;
+    const shakeY = Math.abs(Math.cos(now * 16)) * -1.8;
+
     ctx.save();
+    // 1. Animated HD-2D Brawling Patrons Sprite Sheet (3 variants x 4 crisp frames!)
+    // Ground dust shadow under scuffling fighters
+    ctx.fillStyle = "rgba(18, 8, 4, 0.44)";
+    ctx.beginPath();
+    ctx.ellipse(inc.x, inc.y + 2, 46, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!SPRITE_RENDER_CFG.reducedEffects) {
+      for (let d = 0; d < 4; d++) {
+        const ph = (now * 1.9 + d * 0.25) % 1;
+        const dx = inc.x + Math.cos(d * 1.7 + now * 4) * (24 + ph * 18);
+        const dy = inc.y - 4 - ph * 16;
+        ctx.fillStyle = `rgba(226, 202, 165, ${((1 - ph) * 0.42).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 4 + ph * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (brawlImg) {
+      const bw = brawlImg.width || brawlImg.naturalWidth;
+      const bh = brawlImg.height || brawlImg.naturalHeight;
+      const cw = bw / 4;
+      const ch = bh / 3;
+      const row = (typeof inc.variant === "number" ? inc.variant : (inc.kind === "pickpocket" ? 2 : 0)) % 3;
+      const col = Math.floor(now * 6.5) % 4;
+      const dh = 98;
+      const dw = dh * (cw / ch);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(
+        brawlImg,
+        col * cw + 1, row * ch + 1, cw - 2, ch - 2,
+        Math.round(inc.x - dw / 2 + shakeX), Math.round(inc.y - dh + 6 + shakeY),
+        Math.round(dw), Math.round(dh)
+      );
+    }
+
+    // 2. Ornate Tap-to-Quell Alert Crest floating cleanly above the fighting patrons
+    const ix = inc.x;
+    const iy = Math.max(58, inc.y - 108);
     // Soft outer urgency halo
     ctx.fillStyle = `rgba(210, 34, 46, ${(pulse * 0.26).toFixed(2)})`;
     ctx.beginPath();
@@ -1114,7 +1223,7 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillText(`⚔ ${inc.title.toUpperCase()}`, ix, iy - 4);
     ctx.fillStyle = "#ffe285";
     ctx.font = "bold 9.5px Bitter, Georgia, serif";
-    ctx.fillText(`CLICK TO QUELL · ${Math.ceil(inc.timer)}s`, ix, iy + 8);
+    ctx.fillText(`TAP TO QUELL · ${Math.ceil(inc.timer)}s`, ix, iy + 8);
     // Recessed brass countdown bar
     ctx.fillStyle = "rgba(12, 4, 4, 0.85)";
     ctx.fillRect(ix - 56, iy + 13, 112, 4.5);
@@ -1815,12 +1924,17 @@ function renderGameCanvas(dt) {
 function findEntityAtCanvas(cx, cy) {
   if (!S) return null;
   if (S.room === "taproom") {
-    // Check interactive Rowdy Brawl / Pickpocket Incident FIRST so tapping it stops it immediately!
+    // Check interactive Rowdy Brawl / Pickpocket Incident FIRST (covers both fighting sprites AND overhead alert crest!)
     if (S.phase === "service" && S.tavernIncident) {
       const inc = S.tavernIncident;
-      if (Math.abs(cx - inc.x) <= 72 && Math.abs(cy - (inc.y - 42)) <= 32) {
+      if (Math.abs(cx - inc.x) <= 74 && cy >= Math.max(32, inc.y - 134) && cy <= inc.y + 14) {
         return { kind: "incident", id: "tavern_incident", data: inc };
       }
+    }
+    // Check Dedicated On-Stage Band Booking Button (visible when stage is built & no band is performing!)
+    const sBtn = getStageBookButtonRect();
+    if (sBtn && cx >= sBtn.x - 4 && cx <= sBtn.x + sBtn.w + 4 && cy >= sBtn.y - 4 && cy <= sBtn.y + sBtn.h + 4) {
+      return { kind: "stage_book_btn", id: "stage_book_btn" };
     }
     for (let i = S.patrons.length - 1; i >= 0; i--) {
       const p = S.patrons[i];

@@ -116,7 +116,7 @@
       <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]"><span class="px-ico" data-px="map"></span>Map</button>
       <button class="btn society sm" id="btn-society" data-action="open-society" style="display:none;" title="Petal and Thorn [S]"><span class="px-ico" data-px="rose"></span>Society (<span id="btn-soc-cnt">0/5</span>)</button>
       <button class="btn sm" id="btn-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard & Pricing [M]"><span class="px-ico" data-px="mug"></span>Chalkboard</button>
-      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Upgrades & Bands [U]"><span class="px-ico" data-px="hammer"></span>Upgrades</button>
+      <button class="btn gold sm" id="btn-upgrades" data-action="open-modal" data-modal="modal-upgrade" title="Campus Upgrades [U]"><span class="px-ico" data-px="hammer"></span>Upgrades</button>
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck"><span class="px-ico" data-px="ledger"></span>Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
       <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools"><span class="px-ico" data-px="gear"></span>Settings</button>
@@ -244,18 +244,26 @@
   </div>
 </div>
 
-<!-- 2. UPGRADES & WEEKEND BAND BOOKINGS -->
+<!-- 2. CAMPUS UPGRADES -->
 <div class="modal-backdrop" id="modal-upgrade">
   <div class="modal skin-parchment">
     <h2>
-      <span>🔨 Campus Upgrades & Stage Bookings</span>
+      <span>🔨 Campus Upgrades</span>
       <button class="btn" data-action="close-modals">✕ Close</button>
     </h2>
     <div class="menu-grid" id="upgrade-list-grid"></div>
-    <div id="band-booking-section" style="display:none;margin-top:12px;border-top:1px solid rgba(92,54,24,0.35);padding-top:10px;">
-      <h3 style="margin:0 0 8px 0;font-size:14px;">🎸 Live Music Stage — Weekly Band Booking (Plays Thu / Fri / Sat)</h3>
-      <div id="band-offers-grid" class="menu-grid"></div>
-    </div>
+  </div>
+</div>
+
+<!-- 2B. LIVE MUSIC STAGE — DEDICATED WEEKLY BAND BOOKING -->
+<div class="modal-backdrop" id="modal-bands">
+  <div class="modal skin-parchment">
+    <h2>
+      <span>🎸 Live Music Stage — Weekly Band Booking</span>
+      <button class="btn" data-action="close-modals">✕ Close</button>
+    </h2>
+    <div id="band-booking-status" style="font-size:12.5px;margin-bottom:10px;text-align:center;"></div>
+    <div id="band-offers-grid" class="menu-grid"></div>
   </div>
 </div>
 

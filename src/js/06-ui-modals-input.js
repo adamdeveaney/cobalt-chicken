@@ -16,7 +16,7 @@ function stopBandAudition() {
 function toggleBandAudition(bandId) {
   if (bandAuditionId === bandId) {
     stopBandAudition();
-    if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+    if (document.getElementById("modal-bands").classList.contains("open")) renderBandModal();
     return;
   }
   stopBandAudition();
@@ -28,13 +28,13 @@ function toggleBandAudition(bandId) {
   SoundEngine.resume();
   SoundEngine.playBandStep(bandId, bandAuditionStep++);
   bandAuditionTimer = setInterval(() => {
-    if (!bandAuditionId || !document.getElementById("modal-upgrade").classList.contains("open")) {
+    if (!bandAuditionId || !document.getElementById("modal-bands").classList.contains("open")) {
       stopBandAudition();
       return;
     }
     SoundEngine.playBandStep(bandAuditionId, bandAuditionStep++);
   }, Math.round(song.stepSec * 1000));
-  if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+  if (document.getElementById("modal-bands").classList.contains("open")) renderBandModal();
 }
 
 const TUTORIAL_ORDER = [
@@ -121,8 +121,8 @@ const TUTORIAL_POPUPS = {
     caption: "Live Demo: Booked bands perform live Thu–Sat with mastered acoustic soundtracks & unique buffs!",
     body: "Your right-wall Music Stage is ready! Every week brings 3 touring bands you can audition and book for the weekend rush.",
     steps: [
-      "Open <b>Upgrades [U]</b> before Thursday to preview &amp; <b>Audition</b> this week's touring bands.",
-      "Book a band to perform live every <b>Thursday, Friday &amp; Saturday</b> shift.",
+      "Tap the glowing <b>🎸 Book Band</b> button directly on your empty Music Stage (Sun–Thu) to preview &amp; <b>Audition</b> this week's touring bands.",
+      "Book a band to perform live every <b>Thursday, Friday &amp; Saturday</b> shift (the stage button disappears while they perform and returns Sunday!).",
       "Each band plays its own <b>original soundtrack</b> and grants a unique shift buff (tips, Intel, or price tolerance)."
     ],
     tip: "<b>Pro Tip:</b> Use the bottom-right <b>Now Playing</b> pill during weekend shifts to see the live band's active buff!"
@@ -386,6 +386,7 @@ function openModal(modalId) {
 
   if (modalId === "modal-menu") renderMenuModal();
   else if (modalId === "modal-upgrade") renderUpgradeModal();
+  else if (modalId === "modal-bands") renderBandModal();
   else if (modalId === "modal-stables") renderStablesModal();
   else if (modalId === "modal-guild") renderGuildModal();
   else if (modalId === "modal-society") renderSocietyModal();
@@ -1498,45 +1499,61 @@ function renderUpgradeModal() {
 
   const grid = document.getElementById("upgrade-list-grid");
   if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All currently revealed Campus Upgrades have been constructed!</div>`;
+}
 
-  const bandSec = document.getElementById("band-booking-section");
+function renderBandModal() {
+  if (!S) return;
+  const locked = S.phase !== "setup";
+  const statusEl = document.getElementById("band-booking-status");
   const bandGrid = document.getElementById("band-offers-grid");
-  if (bandSec && bandGrid) {
-    if (!S.stageBuilt) bandSec.style.display = "none";
-    else {
-      bandSec.style.display = "block";
-      const BAND_ART_MAP = {
-        caitlin: "Band_Concepts/01_caitlin.jpg", velvet: "Band_Concepts/02_velvet.jpg",
-        crows: "Band_Concepts/03_crows.jpg", lateshift: "Band_Concepts/04_lateshift.jpg",
-        lowtide: "Band_Concepts/05_lowtide.jpg", heavyhearts: "Band_Concepts/06_heavyhearts.jpg",
-        coldfront: "Band_Concepts/07_coldfront.jpg", highwater: "Band_Concepts/08_highwater.jpg",
-        glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg",
-        cobalt_choir: "Band_Concepts/11_cobalt_choir.jpg"
-      };
-      bandGrid.innerHTML = S.bandOffers.map(id => {
-        const b = BANDS.find(x => x.id === id);
-        if (!b) return "";
-        const fee = getUpgradePrice(b.fee);
-        const isBooked = S.bookedBand === b.id;
-        const canBook = !S.bookedBand && S.dayIdx <= 4 && S.gold >= fee && !locked;
-        const song = (typeof BAND_SONGS !== "undefined" && BAND_SONGS[b.id]) ? BAND_SONGS[b.id] : null;
-        const isAud = bandAuditionId === b.id;
-        return `
-          <div class="menu-card" style="border-color:${isBooked ? "#8c5312" : "#967247"};">
-            ${BAND_ART_MAP[b.id] ? `<img class="band-book-thumb" src="${BAND_ART_MAP[b.id]}" alt="${b.name}">` : ""}
-            <div style="display:flex;justify-content:space-between;"><b>${b.secret ? "🌹" : "🎸"} ${b.name}${b.secret ? ` <span class="badge soc">SECRET</span>` : ""}</b><b class="p-gold">${fee}g</b></div>
-            <div class="p-cyan" style="font-size:10.5px;font-weight:700;margin:2px 0;">${b.tag}${song ? ` · ♪ "${song.title}"` : ""}</div>
-            <div class="p-muted" style="margin-bottom:6px;">${b.desc}</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button class="btn sm ${isAud ? "gold" : "cyan"}" data-action="audition-band" data-band="${b.id}">${isAud ? "⏹ Stop Song" : "🔊 Audition"}</button>
-              <button class="btn sm ${isBooked ? "gold" : "primary"}" style="flex:1;" data-action="book-band" data-band="${b.id}" ${canBook ? "" : "disabled"}>
-                ${isBooked ? "✓ Booked Thu–Sat" : (S.bookedBand ? "Slot Filled" : `Book (${fee}g)`)}
-              </button>
-            </div>
-          </div>`;
-      }).join("");
+  if (!bandGrid) return;
+  if (!S.stageBuilt) {
+    if (statusEl) statusEl.innerHTML = `<span class="p-muted">Build the Live Music Stage in Campus Upgrades first.</span>`;
+    bandGrid.innerHTML = "";
+    return;
+  }
+  const bookedObj = S.bookedBand ? BANDS.find(x => x.id === S.bookedBand) : null;
+  if (statusEl) {
+    if (bookedObj) {
+      statusEl.innerHTML = `<b style="color:#1b6b36;">✓ Booked for Thu–Sat:</b> <b>${bookedObj.name}</b> — ${bookedObj.desc}`;
+    } else if (S.dayIdx > 4) {
+      statusEl.innerHTML = `<span class="p-muted">Weekend shows are already underway — new touring bands arrive for booking on <b>Sunday morning</b>.</span>`;
+    } else if (locked) {
+      statusEl.innerHTML = `<b style="color:#8b5314;">🔔 Doors are open:</b> You can audition bands right now, and confirm your booking during <b>8:00 AM Setup</b> (Sun–Thu).`;
+    } else {
+      statusEl.innerHTML = `Audition &amp; book one touring band before Thursday evening — they'll take the stage live every <b>Thursday, Friday &amp; Saturday</b>!`;
     }
   }
+  const BAND_ART_MAP = {
+    caitlin: "Band_Concepts/01_caitlin.jpg", velvet: "Band_Concepts/02_velvet.jpg",
+    crows: "Band_Concepts/03_crows.jpg", lateshift: "Band_Concepts/04_lateshift.jpg",
+    lowtide: "Band_Concepts/05_lowtide.jpg", heavyhearts: "Band_Concepts/06_heavyhearts.jpg",
+    coldfront: "Band_Concepts/07_coldfront.jpg", highwater: "Band_Concepts/08_highwater.jpg",
+    glassharbor: "Band_Concepts/09_glassharbor.jpg", silverline: "Band_Concepts/10_silverline.jpg",
+    cobalt_choir: "Band_Concepts/11_cobalt_choir.jpg"
+  };
+  bandGrid.innerHTML = (S.bandOffers || []).map(id => {
+    const b = BANDS.find(x => x.id === id);
+    if (!b) return "";
+    const fee = getUpgradePrice(b.fee);
+    const isBooked = S.bookedBand === b.id;
+    const canBook = !S.bookedBand && S.dayIdx <= 4 && S.gold >= fee && !locked;
+    const song = (typeof BAND_SONGS !== "undefined" && BAND_SONGS[b.id]) ? BAND_SONGS[b.id] : null;
+    const isAud = bandAuditionId === b.id;
+    return `
+      <div class="menu-card" style="border-color:${isBooked ? "#8c5312" : "#967247"};">
+        ${BAND_ART_MAP[b.id] ? `<img class="band-book-thumb" src="${BAND_ART_MAP[b.id]}" alt="${b.name}">` : ""}
+        <div style="display:flex;justify-content:space-between;"><b>${b.secret ? "🌹" : "🎸"} ${b.name}${b.secret ? ` <span class="badge soc">SECRET</span>` : ""}</b><b class="p-gold">${fee}g</b></div>
+        <div class="p-cyan" style="font-size:10.5px;font-weight:700;margin:2px 0;">${b.tag}${song ? ` · ♪ "${song.title}"` : ""}</div>
+        <div class="p-muted" style="margin-bottom:6px;">${b.desc}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn sm ${isAud ? "gold" : "cyan"}" data-action="audition-band" data-band="${b.id}">${isAud ? "⏹ Stop Song" : "🔊 Audition"}</button>
+          <button class="btn sm ${isBooked ? "gold" : "primary"}" style="flex:1;" data-action="book-band" data-band="${b.id}" ${canBook ? "" : "disabled"}>
+            ${isBooked ? "✓ Booked Thu–Sat" : (S.bookedBand ? "Slot Filled" : `Book (${fee}g)`)}
+          </button>
+        </div>
+      </div>`;
+  }).join("");
 }
 
 function renderStablesModal() {
@@ -2629,7 +2646,7 @@ function bindAllEvents() {
       case "book-band":
         stopBandAudition();
         bookWeekendBand(btn.getAttribute("data-band"));
-        renderUpgradeModal(); renderAllUI();
+        renderBandModal(); renderAllUI();
         break;
       case "hire-recruit":
         hireRecruit(btn.getAttribute("data-id"));
@@ -2958,6 +2975,11 @@ function bindAllEvents() {
       const cy = (e.clientY - rect.top) * (450 / rect.height);
       const hit = findEntityAtCanvas(cx, cy);
 
+      if (hit && hit.kind === "stage_book_btn") {
+        SoundEngine.playSFX("ui_click");
+        openModal("modal-bands");
+        return;
+      }
       if (hit && (hit.kind === "egg_hearth" || hit.kind === "egg_sign") && typeof triggerCanvasEasterEgg === "function") {
         triggerCanvasEasterEgg(hit.kind);
         renderHUD(true);

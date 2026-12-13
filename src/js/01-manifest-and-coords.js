@@ -159,6 +159,7 @@ const ASSET_MANIFEST = {
   Regime_Officer_Female:{ file: "Regime_Officer_Female.png?v=2",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Male:  { file: "Regime_Soldier_Male.png",  fallbacks: ["Regime_Soldier_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Female:{ file: "Regime_Soldier_Female.png",fallbacks: ["Regime_Soldier_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
+  Brawl_Fight_Sheet:    { file: "Brawl_Fight_Sheet.png",    fallbacks: [],                             keyMode: "skip",   category: "patron" },
 
   // 5. TAPROOM BACKGROUNDS, MODULAR LAYERS & UPSTAIRS SANCTUM (15 FILES)
   Taproom_Level_1:      { file: "Taproom_Level_1.jfif",     fallbacks: ["Taproom_Level_1.png"],       keyMode: "skip",   category: "bg" },
