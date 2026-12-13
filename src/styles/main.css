@@ -961,6 +961,35 @@ canvas#game-canvas {
   padding: 1px 7px;
   font-size: 11px;
 }
+.badge-unpriced {
+  border-color: #ff9c42 !important;
+  color: #ffd38e !important;
+  background: rgba(132, 54, 14, 0.72) !important;
+}
+.price-exact-input {
+  width: 48px;
+  height: 27px;
+  text-align: center;
+  border-radius: 5px;
+  border: 1.5px solid #a87b3c;
+  background: rgba(14, 8, 4, 0.92);
+  color: #ffe58f;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 0 3px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.price-exact-input.unpriced {
+  border-color: #ff9c42;
+  color: #ffd38e;
+  box-shadow: 0 0 8px rgba(255, 156, 66, 0.35), inset 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.price-exact-input::-webkit-inner-spin-button,
+.price-exact-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 /* ==================== FTL-STYLE STORY BRIEFING MODAL ==================== */
 .story-modal {

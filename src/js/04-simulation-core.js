@@ -207,7 +207,7 @@ function buildDefaultCampaignState(diffId) {
   const servings = {};
   const knownReactions = {};
   MENU_ITEMS.forEach(m => {
-    prices[m.id] = m.sweet;
+    prices[m.id] = null;
     servings[m.id] = 0;
     knownReactions[m.id] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
   });
@@ -378,11 +378,26 @@ function migrateAndNormalizeState(raw) {
 
   m.pantry = Object.assign({ hops: 0, herbs: 0, berries: 0, spice: 0, honey: 0 }, raw.pantry || {});
   m.servings = Object.assign(base.servings, raw.servings || {});
-  m.prices = Object.assign(base.prices, raw.prices || {});
+  m.prices = Object.assign({}, base.prices, raw.prices || {});
   m.knownReactions = Object.assign(base.knownReactions, raw.knownReactions || {});
   MENU_ITEMS.forEach(item => {
     if (!m.knownReactions[item.id]) m.knownReactions[item.id] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
     if (!m.knownReactions[item.id].history) m.knownReactions[item.id].history = {};
+    // Ensure locked/untouched recipes in legacy saves arrive unpriced for true price discovery when unlocked!
+    const isUnlockedNow = item.secret
+      ? !!(raw.secrets && Array.isArray(raw.secrets.unlockedRecipes) && raw.secrets.unlockedRecipes.includes(item.id))
+      : item.reqTapLv <= (m.taproomLv || 1);
+    const hasHistory = Object.keys(m.knownReactions[item.id].history).length > 0;
+    const onBoard = Array.isArray(raw.chalkboard) && raw.chalkboard.some(c => (typeof c === "string" ? c : c && c.id) === item.id);
+    if (!isUnlockedNow && !hasHistory && !(m.servings[item.id] > 0) && !onBoard) {
+      m.prices[item.id] = null;
+    }
+    if (m.prices[item.id] !== null && m.prices[item.id] !== undefined) {
+      const n = Number(m.prices[item.id]);
+      m.prices[item.id] = (Number.isFinite(n) && n >= 1) ? Math.round(n) : null;
+    } else {
+      m.prices[item.id] = null;
+    }
   });
 
   if (!Array.isArray(m.chalkboard)) m.chalkboard = ["cobalt_ale", "", "", ""];
@@ -610,26 +625,35 @@ function getChalkSlotCaps() {
   const t = TAPROOM_TIERS[S ? S.taproomLv : 1];
   return { drinks: t.drinkSlots, foods: t.foodSlots, total: t.drinkSlots + t.foodSlots };
 }
+function isItemPriced(itemOrId) {
+  if (!S) return false;
+  const id = typeof itemOrId === "string" ? itemOrId : (itemOrId && itemOrId.id);
+  if (!id || !S.prices) return false;
+  return typeof S.prices[id] === "number" && Number.isFinite(S.prices[id]) && S.prices[id] >= 1;
+}
 function canStockItem(item) {
   if (!S || !item) return false;
+  if (!isItemPriced(item.id)) return false;
   if ((S.servings[item.id] || 0) > 0) return true;
   if (!S.autoStock) return false;
   return item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1);
 }
 function getSwillStockStatus() {
   if (!S || (typeof isFinaleMode === "function" && isFinaleMode())) {
-    return { active: false, allDry: false, hasSwillPatron: false, outItems: [], missingIngs: [], headline: "", shortMsg: "" };
+    return { active: false, allDry: false, hasSwillPatron: false, servingSwillNow: false, outItems: [], missingIngs: [], unpricedItems: [], headline: "", shortMsg: "" };
   }
   const activeMenu = (S.chalkboard || []).filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
+  const unpricedItems = activeMenu.filter(m => !isItemPriced(m.id));
   const outItems = activeMenu.filter(m => !canStockItem(m));
   const allDry = activeMenu.length > 0 && outItems.length === activeMenu.length;
   const hasSwillPatron = (S.patrons || []).some(p => p.state === "waiting" && (p.isSwill || p.orderId === "swill"));
   const active = allDry || hasSwillPatron || outItems.length > 0;
-  if (!active) return { active: false, allDry: false, hasSwillPatron: false, outItems: [], missingIngs: [], headline: "", shortMsg: "" };
+  if (!active) return { active: false, allDry: false, hasSwillPatron: false, servingSwillNow: false, outItems: [], missingIngs: [], unpricedItems: [], headline: "", shortMsg: "" };
 
   const missingSet = new Set();
   let blockedByAutoOff = false;
   outItems.forEach(m => {
+    if (!isItemPriced(m.id)) return;
     const hasIngs = m.ing.every(id => (S.pantry[id] || 0) >= 1);
     if (hasIngs && !S.autoStock) blockedByAutoOff = true;
     else {
@@ -646,7 +670,11 @@ function getSwillStockStatus() {
 
   let headline = "";
   let shortMsg = "";
-  if (servingSwillNow) {
+  if (unpricedItems.length && (allDry || unpricedItems.length === outItems.length)) {
+    const nm = unpricedItems[0].name;
+    headline = `⚠️ ${nm.toUpperCase()} IS UNPRICED — Tap Chalkboard to Set Initial Price!`;
+    shortMsg = `Set an initial price for ${nm} in Chalkboard before brewing!`;
+  } else if (servingSwillNow) {
     if (missingIngs.length) {
       const ingStr = missingIngs.slice(0, 2).join(" & ");
       headline = `⚠️ OUT OF ${ingStr.toUpperCase()} — SERVING 1g SWILL! Tap to Buy & Brew`;
@@ -668,7 +696,7 @@ function getSwillStockStatus() {
       shortMsg = `${itemName} is empty (Auto-Brew OFF) — tap Chalkboard to brew.`;
     }
   }
-  return { active, allDry, hasSwillPatron, servingSwillNow, outItems, missingIngs, headline, shortMsg };
+  return { active, allDry, hasSwillPatron, servingSwillNow, outItems, missingIngs, unpricedItems, headline, shortMsg };
 }
 function refreshWaitingSwillPatrons() {
   if (!S || S.phase !== "service" || !Array.isArray(S.patrons)) return;
@@ -685,7 +713,12 @@ function refreshWaitingSwillPatrons() {
 function prepManualBatch(itemId) {
   if (!S) return false;
   const item = MENU_ITEMS.find(m => m.id === itemId);
-  if (!item || !item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1)) return false;
+  if (!item) return false;
+  if (!isItemPriced(item.id)) {
+    addLog(`Set an initial price for ${item.name} before brewing/prepping stock.`, "#ffe58f");
+    return false;
+  }
+  if (!item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1)) return false;
   item.ing.forEach(ingId => { S.pantry[ingId] -= 1; });
   S.servings[item.id] = (S.servings[item.id] || 0) + 4;
   refreshWaitingSwillPatrons();
@@ -695,7 +728,7 @@ function prepManualBatch(itemId) {
 }
 function consumeItemServing(itemId) {
   const item = MENU_ITEMS.find(m => m.id === itemId);
-  if (!item) return false;
+  if (!item || !isItemPriced(item.id)) return false;
   if ((S.servings[item.id] || 0) <= 0) {
     if (!S.autoStock || !item.ing.every(ingId => (S.pantry[ingId] || 0) >= 1)) return false;
     item.ing.forEach(ingId => { S.pantry[ingId] -= 1; });
@@ -729,7 +762,20 @@ function setMenuPrice(itemId, delta) {
   if (!S) return;
   const item = MENU_ITEMS.find(m => m.id === itemId);
   if (!item || !isRecipeUnlocked(item)) return;
-  S.prices[itemId] = Math.max(1, Math.min(150, (S.prices[itemId] || item.sweet) + delta));
+  const cur = isItemPriced(itemId) ? S.prices[itemId] : 0;
+  if (cur === 0 && delta < 0) return;
+  S.prices[itemId] = Math.max(1, Math.min(150, cur + delta));
+  refreshWaitingSwillPatrons();
+  saveActiveRun();
+}
+function setMenuPriceExact(itemId, rawVal) {
+  if (!S) return;
+  const item = MENU_ITEMS.find(m => m.id === itemId);
+  if (!item || !isRecipeUnlocked(item)) return;
+  const n = parseInt(rawVal, 10);
+  if (!Number.isFinite(n) || n < 1) return;
+  S.prices[itemId] = Math.max(1, Math.min(150, n));
+  refreshWaitingSwillPatrons();
   saveActiveRun();
 }
 function toggleChalkboardItem(itemId) {
@@ -745,6 +791,10 @@ function toggleChalkboardItem(itemId) {
     }
     S.chalkboard[existingIdx] = "";
     saveActiveRun();
+    return;
+  }
+  if (!isItemPriced(itemId)) {
+    addLog(`Set an initial price for ${item.name} before adding it to the Chalkboard.`, "#ffe58f");
     return;
   }
 
@@ -821,11 +871,11 @@ function unlockSecretRecipe(recipeId, reasonMsg) {
   S.secrets.unlockedRecipes.push(recipeId);
   const item = MENU_ITEMS.find(m => m.id === recipeId);
   if (item) {
-    if (!S.prices[recipeId]) S.prices[recipeId] = item.sweet;
+    if (S.prices[recipeId] === undefined) S.prices[recipeId] = null;
     if (!S.knownReactions[recipeId]) S.knownReactions[recipeId] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
-    addLog(`🔥 SECRET RECIPE DISCOVERED: ${item.emoji} ${item.name}! ${reasonMsg} Now available on your Chalkboard!`, "#ffe58f");
+    addLog(`🔥 SECRET RECIPE DISCOVERED: ${item.emoji} ${item.name}! ${reasonMsg} Open Chalkboard to set its initial price & brew!`, "#ffe58f");
     if (typeof showSystemToast === "function") {
-      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, `${reasonMsg} Open <b>Chalkboard [M]</b> to add it to your menu!`);
+      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, `${reasonMsg} Open <b>Chalkboard [M]</b> to set its initial price and add it to your menu!`);
     }
     SoundEngine.playSFX("victory");
   }

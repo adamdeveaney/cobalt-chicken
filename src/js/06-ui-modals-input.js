@@ -49,9 +49,9 @@ const TUTORIAL_POPUPS = {
     caption: "Live Demo: Open Chalkboard, dial in Cobalt Ale's price, restock Hops, and hit Open Tavern!",
     body: "Each morning at <b>8:00 AM</b> is your calm Setup Phase before the shift begins. Set your menu, check stock, and open the doors when ready.",
     steps: [
-      "Open <b>Chalkboard [M]</b> (inside <b>☰ Menu</b> on mobile) to review active drinks and adjust menu prices with <b>[-5] [-1] [+1] [+5]</b>.",
-      "Tap <b>Restock Low Pantry</b> (or buy Hops) so your kegs never run dry mid-rush.",
-      "Press the green <b>Open Tavern (90s Shift)</b> button to begin your daily service shift."
+      "Open <b>Chalkboard [M]</b> (top-left on mobile) — new drinks &amp; foods arrive <b>unpriced</b>, so set your initial price first to unlock brewing and discover the hidden sweet spot!",
+      "Buy Hops (or tap <b>Restock All to 5</b>) and brew a batch so your kegs stay full during the rush.",
+      "Press the green <b>Open Bar</b> / <b>Open Tavern</b> button to begin your daily service shift."
     ],
     tip: "<b>Pro Tip:</b> You can still open <b>Chalkboard [M]</b> mid-shift to lower overpriced items live — the shift pauses automatically while the ledger is open!"
   },
@@ -1202,20 +1202,22 @@ function renderDeck() {
     chalkMini.innerHTML = activeIds.map(id => {
       const m = MENU_ITEMS.find(x => x.id === id);
       if (!m) return "";
+      const priced = isItemPriced(m.id);
       const stocked = canStockItem(m);
       const rem = S.servings[m.id] || 0;
-      const canPrep = m.ing.every(ingId => (S.pantry[ingId] || 0) >= 1);
+      const canPrep = priced && m.ing.every(ingId => (S.pantry[ingId] || 0) >= 1);
       const verb = m.cat === "drink" ? "Brew" : "Prep";
-      const kr = S.knownReactions[m.id] && S.knownReactions[m.id].history ? S.knownReactions[m.id].history[S.prices[m.id]] : "";
+      const kr = priced && S.knownReactions[m.id] && S.knownReactions[m.id].history ? S.knownReactions[m.id].history[S.prices[m.id]] : "";
+      const priceTxt = priced ? `${S.prices[m.id]}g` : `<span style="color:#ffae54;font-weight:800;">Unpriced</span>`;
       return `
         <div class="chalk-slot">
           <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">
             ${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 18) : getIconHTML(m.iconIdx, m.emoji, 18)}
             <b>${m.name}</b> ${kr || ""}
             <span style="color:${stocked ? "var(--gold)" : "#ff8a8a"};font-weight:700;">${rem} ${getMenuUnitPlural(m)}</span>
-            <span style="color:var(--muted);font-size:10.5px;">(${getMenuYieldLabel(m)} · ${S.prices[m.id]}g)</span>
+            <span style="color:var(--muted);font-size:10.5px;">(${getMenuYieldLabel(m)} · ${priceTxt})</span>
           </span>
-          <button class="btn sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${verb} +4</button>
+          <button class="btn sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${priced ? `${verb} +4` : "🔒 Set Price"}</button>
         </div>`;
     }).join("");
   }
@@ -1312,14 +1314,19 @@ function renderMenuModal() {
       `<input type="checkbox" id="chk-autostock-modal" ${S.autoStock ? "checked" : ""} style="margin:0;"> Auto-Brew on Empty</label>`;
     slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
       `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">` +
-      active.map(m => `<span class="badge" style="border-color:var(--gold);color:var(--gold);padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 16) : getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${S.prices[m.id]}g)</span>`).join("") +
+      active.map(m => {
+        const pLbl = isItemPriced(m.id) ? `${S.prices[m.id]}g` : "UNPRICED";
+        const bCol = isItemPriced(m.id) ? "var(--gold)" : "#ff9b4a";
+        return `<span class="badge" style="border-color:${bCol};color:${bCol};padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 16) : getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${pLbl})</span>`;
+      }).join("") +
       `</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${autoChk}${rBtn}</div></div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
   grid.innerHTML = MENU_ITEMS.filter(m => (typeof isRecipeUnlocked === "function") ? isRecipeUnlocked(m) : (m.reqTapLv <= S.taproomLv)).map(m => {
     const onBoard = S.chalkboard.includes(m.id);
-    const price = S.prices[m.id] || m.sweet;
+    const priced = isItemPriced(m.id);
+    const price = priced ? S.prices[m.id] : null;
     const batchCost = m.ing.reduce((sum, id) => sum + getDiff().ingCosts[INGREDIENTS.findIndex(x => x.id === id)], 0);
     const kr = S.knownReactions[m.id] || {};
     const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
@@ -1332,11 +1339,14 @@ function renderMenuModal() {
           const cls = em === "😊" ? "fair" : (em === "🤩" ? "cheap" : (em === "😒" ? "pricey" : "outr"));
           return `<span class="price-pin ${cls}">${p}g ${em}</span>`;
         }).join("")
-      : `<span style="color:var(--muted);font-style:italic;">Serve guests to map price reactions!</span>`;
+      : `<span style="color:var(--muted);font-style:italic;">${priced ? "Serve guests to map price reactions!" : "Set an initial price below to unlock brewing &amp; discover fair value!"}</span>`;
     const sweetBadge = (kr.minFair !== null && kr.minFair !== undefined)
       ? `<span style="color:#72e698;font-weight:700;">😊 Sweet Spot: ${kr.minFair === kr.maxFair ? `${kr.minFair}g` : `${kr.minFair}–${kr.maxFair}g`}</span>`
-      : `<span style="color:var(--cyan);">📖 Price Discovery Ledger</span>`;
-    const canPrep = m.ing.every(id => (S.pantry[id] || 0) >= 1);
+      : (!priced
+        ? `<span style="color:#ffbb5c;font-weight:800;">🔒 Unpriced — Set Initial Price First</span>`
+        : `<span style="color:var(--cyan);">📖 Price Discovery Ledger</span>`);
+    const hasIngs = m.ing.every(id => (S.pantry[id] || 0) >= 1);
+    const canPrep = priced && hasIngs;
     const readyQty = S.servings[m.id] || 0;
     const unitPlural = getMenuUnitPlural(m);
     const yieldLabel = getMenuYieldLabel(m);
@@ -1371,16 +1381,19 @@ function renderMenuModal() {
           <span class="brew-yield-tag">${yieldLabel}</span>
         </span>
         <span class="brew-stock-btns">
-          <button class="btn primary sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${verbIcon} ${verbWord} +4</button>
+          <button class="btn ${priced ? "primary" : ""} sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"} title="${priced ? "" : "Set an initial price before creating stock"}">${priced ? `${verbIcon} ${verbWord} +4` : "🔒 Locked"}</button>
         </span>
       </div>`;
 
+    const boardBtnDisabled = locked || (!onBoard && !priced);
+    const boardBtnText = onBoard ? "✓ On Board" : (priced ? "+ Add to Board" : "🔒 Price First");
+
     return `
-      <div class="menu-card" style="border-color:${onBoard ? "var(--gold)" : "#472b1b"};">
+      <div class="menu-card" style="border-color:${!priced ? "#e8923c" : (onBoard ? "var(--gold)" : "#472b1b")};">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-          <b style="display:inline-flex;align-items:center;gap:5px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 22) : getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge">${m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
-          <button class="btn sm ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${locked ? "disabled" : ""}>
-            ${onBoard ? "✓ On Board" : "+ Add to Board"}
+          <b style="display:inline-flex;align-items:center;gap:5px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 22) : getIconHTML(m.iconIdx, m.emoji, 20)} ${m.name} <span class="badge ${!priced ? "badge-unpriced" : ""}">${!priced ? "UNPRICED" : m.cat.toUpperCase()}</span>${m.secret ? ` <span class="badge soc" style="border-color:#f3c852;color:#ffe89e;">🔥 SECRET</span>` : ""}</b>
+          <button class="btn sm ${onBoard ? "gold" : ""}" data-action="toggle-chalk" data-item="${m.id}" ${boardBtnDisabled ? "disabled" : ""}>
+            ${boardBtnText}
           </button>
         </div>
         <div class="brew-stock-box">
@@ -1397,13 +1410,14 @@ function renderMenuModal() {
           </div>
           <div class="price-meter-pins">${pinsHtml}</div>
         </div>
-        <div style="display:flex;justify-content:center;align-items:center;gap:5px;margin-top:6px;">
-          <span style="font-size:11.5px;color:var(--muted);margin-right:2px;">Price:</span>
-          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" title="Decrease by 5g">-5</button>
-          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-1" title="Decrease by 1g">-</button>
-          <b style="color:var(--gold);min-width:38px;text-align:center;font-size:14px;">${price}g</b>
-          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="1" title="Increase by 1g">+</button>
-          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="5" title="Increase by 5g">+5</button>
+        <div style="display:flex;justify-content:center;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;color:${priced ? "var(--muted)" : "#ffbb5c"};font-weight:${priced ? "600" : "800"};margin-right:2px;">${priced ? "Price:" : "Set Price:"}</span>
+          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-5" ${priced ? "" : "disabled"} title="Decrease by 5g">-5</button>
+          <button class="btn sm" data-action="price-adj" data-item="${m.id}" data-delta="-1" ${priced ? "" : "disabled"} title="Decrease by 1g">-</button>
+          <input type="number" class="price-exact-input ${priced ? "" : "unpriced"}" data-action="price-exact" data-item="${m.id}" min="1" max="150" value="${priced ? price : ""}" placeholder="??g" aria-label="Price for ${m.name}">
+          <button class="btn sm ${priced ? "" : "gold"}" data-action="price-adj" data-item="${m.id}" data-delta="1" title="Increase by 1g">+1</button>
+          <button class="btn sm ${priced ? "" : "gold"}" data-action="price-adj" data-item="${m.id}" data-delta="5" title="Increase by 5g">+5</button>
+          ${!priced ? `<button class="btn sm gold" data-action="price-adj" data-item="${m.id}" data-delta="10" title="Set to 10g">+10</button>` : ""}
         </div>
       </div>`;
   }).join("");
@@ -2639,15 +2653,15 @@ function bindAllEvents() {
         break;
       case "price-adj":
         setMenuPrice(btn.getAttribute("data-item"), parseInt(btn.getAttribute("data-delta"), 10) || 0);
-        renderMenuModal(); renderDeck();
+        renderMenuModal(); renderDeck(); renderHUD(true);
         break;
       case "prep-batch":
         prepManualBatch(btn.getAttribute("data-item"));
-        renderMenuModal(); renderDeck();
+        renderMenuModal(); renderDeck(); renderHUD(true);
         break;
       case "toggle-chalk":
         toggleChalkboardItem(btn.getAttribute("data-item"));
-        renderMenuModal(); renderDeck();
+        renderMenuModal(); renderDeck(); renderHUD(true);
         break;
       case "buy-upgrade":
         buyUpgrade(btn.getAttribute("data-upg"));
@@ -2966,6 +2980,10 @@ function bindAllEvents() {
       META.sfxVol = Math.max(0, Math.min(1, parseInt(t.value, 10) / 100));
       const lb = document.getElementById("lbl-sfx-vol"); if (lb) lb.textContent = `${t.value}%`;
       SoundEngine.applyVolumeSettings(); SoundEngine.playSFX("ui_click"); saveMetaProfile();
+    }
+    else if (t.getAttribute("data-action") === "price-exact") {
+      setMenuPriceExact(t.getAttribute("data-item"), t.value);
+      renderMenuModal(); renderDeck(); renderHUD(true);
     }
     else if (t.getAttribute("data-action") === "station-select") { assignHeroStation(t.getAttribute("data-hero"), t.value); renderGuildModal(); renderDeck(); }
     else if (t.getAttribute("data-action") === "finale-select") { assignFinaleOperative(parseInt(t.getAttribute("data-slot"), 10), t.value, false); renderSocietyModal(); renderHUD(true); }
