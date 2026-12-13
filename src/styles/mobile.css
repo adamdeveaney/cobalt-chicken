@@ -449,9 +449,9 @@ canvas#game-canvas {
   padding: 3px 9px !important;
 }
 .title-arch-crest {
-  top: 20px !important;
-  width: 26px !important;
-  height: 26px !important;
+  top: 13px !important;
+  width: 38px !important;
+  height: 38px !important;
 }
 /* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
 .hud-bar {

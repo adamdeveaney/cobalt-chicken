@@ -1735,25 +1735,25 @@ table.sim-table th {
 /* Title Arch Crest Emblem & Inner Footer Padding */
 .title-arch-crest {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid #f0c85c;
-  background: #182a4e;
-  overflow: hidden;
+  border: none;
+  background: transparent;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 240, 185, 0.35);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
 }
 .title-arch-crest img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 .title-footer-row {
@@ -2525,9 +2525,9 @@ canvas#game-canvas {
   padding: 3px 9px !important;
 }
 .title-arch-crest {
-  top: 20px !important;
-  width: 26px !important;
-  height: 26px !important;
+  top: 13px !important;
+  width: 38px !important;
+  height: 38px !important;
 }
 /* Zero-Clip Single-Row Mobile Landscape Top HUD + Collapsible Quick-Drawer */
 .hud-bar {
@@ -2616,7 +2616,7 @@ canvas#game-canvas {
     <canvas id="title-canvas" width="960" height="450"></canvas>
     <div class="title-left-panel" id="title-left-panel">
       <div class="title-arch-crest" aria-hidden="true" title="The Cobalt Chicken">
-        <img src="src/ui/icon-192.png" alt="The Cobalt Chicken Crest" />
+        <img src="src/ui/title_crest_chicken.png" alt="The Cobalt Chicken Crest" />
       </div>
       <div class="title-view" id="title-view-main">
         <div class="crest-box">
