@@ -3267,11 +3267,18 @@ function resolveWeek52Coup() {
   const prob = S.endgame.overthrowProb;
   const goldenDawn = !!(S.legendary && S.legendary.vesperaDone);
   const finishWin = (baseTitle, baseDetail) => {
+    const vespDead = !!S.vesperaDead;
     if (goldenDawn) {
       unlockSecretMedal("golden_dawn");
-      triggerCampaignEnd(true, "🌅 GOLDEN DAWN — TRUE LIBERATION!", `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum, the noble houses rallied bloodlessly to rebuild the kingdom!`);
+      const gdLine = vespDead
+        ? `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum in her memory, the noble houses rallied bloodlessly to honor her sacrifice and rebuild the kingdom!`
+        : `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum, the noble houses rallied bloodlessly to rebuild the kingdom!`;
+      triggerCampaignEnd(true, "🌅 GOLDEN DAWN — TRUE LIBERATION!", gdLine);
     } else {
-      triggerCampaignEnd(true, baseTitle, baseDetail);
+      const winLine = vespDead
+        ? `${baseDetail} At dawn, a single cobalt rose is laid beside Vespera's courtyard statue — her hidden plans saw the realm freed at last.`
+        : baseDetail;
+      triggerCampaignEnd(true, baseTitle, winLine);
     }
   };
   if (!diff.realLifeRules && prob >= 85) {

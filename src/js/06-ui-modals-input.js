@@ -144,6 +144,7 @@ const TUTORIAL_POPUPS = {
     title: "Petal & Thorn — Prepare the Coup",
     caption: "Live Demo: Switch to Upstairs Sanctum [3] to see your sworn Council around the Rose War Table!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must forge an Inner Circle capable of toppling the regime.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Her Guild was always a cover — now you must forge an Inner Circle to finish what she began.",
     steps: [
       "Switch to the crimson <b>Upstairs Sanctum [3]</b> tab or open <b>Society [S]</b> to swear in your Inner Circle.",
       "Train at least <b>5 operatives to Lv.7+</b> and gather <b>Intel</b> for Week 30 &amp; Week 40 Recon strikes.",
@@ -200,7 +201,7 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   document.getElementById("tut-kicker").textContent = cfg.kicker;
   document.getElementById("tut-title").textContent = cfg.title;
   document.getElementById("tut-caption").textContent = cfg.caption || "";
-  document.getElementById("tut-body").innerHTML = cfg.body;
+  document.getElementById("tut-body").innerHTML = (S && S.vesperaDead && cfg.deadVesperaBody) ? cfg.deadVesperaBody : cfg.body;
   document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : 1} / ${TUTORIAL_ORDER.length}`;
   document.getElementById("tut-steps").innerHTML = (cfg.steps || []).map((st, i) => `
     <div class="tut-step-card">
@@ -664,7 +665,7 @@ function openRandomTavernEvent() {
     <div class="story-kicker">${ev.kicker}</div>
     <h2 class="story-headline" style="border:none;justify-content:center;padding:0;margin:4px 0 4px 0;">${ev.title}</h2>
     <div class="ornament-rule"><span>✦ 🍺 ✦</span></div>
-    <div class="story-prose"><p>${ev.body}</p></div>
+    <div class="story-prose"><p>${(S && S.vesperaDead && ev.deadVesperaBody) ? ev.deadVesperaBody : ev.body}</p></div>
     <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
       ${ev.choices.map((ch, idx) => {
         const ok = !ch.can || ch.can(S);
@@ -708,10 +709,11 @@ function renderTraitBadge(t) {
 }
 
 function openStoryDispatch(key, forceReplay = false) {
-  const d = STORY_DISPATCHES[key];
+  const base = STORY_DISPATCHES[key];
   const modal = document.getElementById("modal-story");
   const inner = document.getElementById("story-modal-inner");
-  if (!d || !modal || !inner) return;
+  if (!base || !modal || !inner) return;
+  const d = (S && S.vesperaDead && base.deadVariant) ? Object.assign({}, base, base.deadVariant) : base;
   if (!forceReplay && S && S.seenDispatches && S.seenDispatches[key]) return;
   if (S) {
     if (!S.seenDispatches) S.seenDispatches = {};
@@ -767,9 +769,13 @@ function renderOnboardingBanner() {
     }
   } else {
     if (S.phase === "setup" && S.guild.length <= 1 && !S.hiredToday) {
-      stepMsg = `<b>Day 2 Guild Tutorial:</b> Vespera is in the back booth! Open <b>🛡️ Guild [G] → Sunday Recruits</b> to hire your first adventurer, then send Vespera on a <b>📜 Daily Mission</b>.`;
+      stepMsg = S.vesperaDead
+        ? `<b>Day 2 Guild Tutorial:</b> Open <b>🛡️ Guild [G] → Sunday Recruits</b> to hire adventurers to carry forward Vespera's Guild, then dispatch a <b>📜 Daily Mission</b>.`
+        : `<b>Day 2 Guild Tutorial:</b> Vespera is in the back booth! Open <b>🛡️ Guild [G] → Sunday Recruits</b> to hire your first adventurer, then send Vespera on a <b>📜 Daily Mission</b>.`;
     } else if (S.phase === "setup" && S.activeMissions.length === 0) {
-      stepMsg = `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send Vespera or your new recruit foraging for free ingredients & gold, then click <b>Open Tavern</b>!`;
+      stepMsg = S.vesperaDead
+        ? `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send your Guild recruits foraging for free ingredients & gold, then click <b>Open Tavern</b>!`
+        : `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send Vespera or your new recruit foraging for free ingredients & gold, then click <b>Open Tavern</b>!`;
     } else if (S.phase === "setup") {
       stepMsg = `<b>Guild Ready:</b> Operative dispatched! Click <b>🚪 Open Tavern (90s Shift)</b> to open Monday service.`;
     } else {

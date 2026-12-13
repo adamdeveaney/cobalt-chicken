@@ -77,6 +77,16 @@ const STORY_DISPATCHES = {
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
       "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Prepare your Inner Circle carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
     ],
+    deadVariant: {
+      kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
+      title: "Vespera's Hidden Legacy: Petal and Thorn",
+      cta: "Carry Forward Her Plan →",
+      paragraphs: [
+        "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
+        "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Carry her blueprint through to the end—your Inner Circle alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+      ]
+    },
     tiles: [
       { ico: "society",   title: "Swear In Lv.7+ Heroes", desc: "Initiate up to 5 elite operatives into Petal & Thorn (1/week)" },
       { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 30 & Week 40 Capital Recon" },
@@ -92,6 +102,12 @@ const STORY_DISPATCHES = {
       "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
       "Complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Weeks 51 and 52."
     ],
+    deadVariant: {
+      paragraphs: [
+        "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations match the exact schedule Vespera once mapped in her upstairs ledgers. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
+        "Follow her plans and complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Weeks 51 and 52."
+      ]
+    },
     tiles: null
   },
   week40_recon: {
@@ -102,6 +118,12 @@ const STORY_DISPATCHES = {
       "Ten weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
       "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into a fatal ambush."
     ],
+    deadVariant: {
+      paragraphs: [
+        "Ten weeks remain before the uprising Vespera planned. Just as her margin warnings predicted, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
+        "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into the fatal ambush she feared."
+      ]
+    },
     tiles: null
   },
   week51_finale: {
@@ -112,6 +134,12 @@ const STORY_DISPATCHES = {
       "You bar the heavy oak doors of The Cobalt Chicken and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and whispered secrets have led to this moment.",
       "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
     ],
+    deadVariant: {
+      paragraphs: [
+        "You bar the heavy oak doors of The Cobalt Chicken, light a vigil candle beside Vespera's memorial, and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and the covert plans she left behind have led to this moment.",
+        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
+      ]
+    },
     tiles: null
   }
 };
@@ -417,6 +445,7 @@ const TAVERN_EVENTS = [
     kicker: "WEEKLY ENCOUNTER · COUNTER-ESPIONAGE",
     title: "Loose-Tongued Garrison Informant",
     body: "Vespera flags a shifty traveler lingering near your notice board, copying down the names of your regular patrons.",
+    deadVesperaBody: "One of your Guild scouts—keeping watch the way Vespera trained them—flags a shifty traveler lingering near your notice board, copying down the names of your regular patrons.",
     choices: [
       {
         label: "Buy him rounds until he forgets his notes (-18g → -2 Suspicion)",

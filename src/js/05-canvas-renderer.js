@@ -2755,14 +2755,26 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
   if (tutId === "society_ready") {
     // 9. Upstairs Secret Society Sanctum with corrected Cobalt Rooster Banner + Proper Sanctum_ChairBacks Layering + Crimson Society Button!
+    const vespDead = !!(typeof S !== "undefined" && S && S.vesperaDead);
     drawDemoCrop(ctx, "Secret_Society_Room", 160, 80, 640, 360);
     const seats = [
-      { k: "Vespera_Botanist", x: 240, y: 158, clk: 6 },
+      ...(vespDead ? [] : [{ k: "Vespera_Botanist", x: 240, y: 158, clk: 6 }]),
       { k: "Knight_Male",      x: 145, y: 168, clk: 4 },
       { k: "Assassin_Female",  x: 335, y: 168, clk: 8 }
     ];
-    seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.08, i === 0));
+    seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.08, !vespDead && i === 0));
     drawDemoCrop(ctx, "Sanctum_Table", 160, 80, 640, 360);
+    if (vespDead) {
+      // Honor Vespera's empty head chair with a warm memorial candle & lavender seal on her plans
+      const glow = ctx.createRadialGradient(240, 152, 2, 240, 152, 26);
+      glow.addColorStop(0, "rgba(210,165,255,0.68)");
+      glow.addColorStop(0.5, "rgba(255,205,110,0.34)");
+      glow.addColorStop(1, "rgba(255,180,80,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(240, 152, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f4ebd4"; ctx.fillRect(238, 152, 4, 8);
+      ctx.fillStyle = "#ffdf6b"; ctx.beginPath(); ctx.arc(240, 150 + Math.sin(t * 9) * 0.7, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
     drawCharacterSprite(ctx, "Professor_Male", 128, 226, 2, "seated", 4, 1.14, false);
     drawCharacterSprite(ctx, "Bard_Female",    352, 226, 10, "seated", 5, 1.14, false);
     drawDemoCrop(ctx, "Sanctum_ChairBacks", 160, 80, 640, 360);

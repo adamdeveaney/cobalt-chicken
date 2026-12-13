@@ -4024,6 +4024,16 @@ const STORY_DISPATCHES = {
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
       "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Prepare your Inner Circle carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
     ],
+    deadVariant: {
+      kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
+      title: "Vespera's Hidden Legacy: Petal and Thorn",
+      cta: "Carry Forward Her Plan →",
+      paragraphs: [
+        "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
+        "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn into the 5-seat Inner Circle (max 1 initiation per week). Carry her blueprint through to the end—your Inner Circle alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+      ]
+    },
     tiles: [
       { ico: "society",   title: "Swear In Lv.7+ Heroes", desc: "Initiate up to 5 elite operatives into Petal & Thorn (1/week)" },
       { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 30 & Week 40 Capital Recon" },
@@ -4039,6 +4049,12 @@ const STORY_DISPATCHES = {
       "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
       "Complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Weeks 51 and 52."
     ],
+    deadVariant: {
+      paragraphs: [
+        "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations match the exact schedule Vespera once mapped in her upstairs ledgers. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
+        "Follow her plans and complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Weeks 51 and 52."
+      ]
+    },
     tiles: null
   },
   week40_recon: {
@@ -4049,6 +4065,12 @@ const STORY_DISPATCHES = {
       "Ten weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
       "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into a fatal ambush."
     ],
+    deadVariant: {
+      paragraphs: [
+        "Ten weeks remain before the uprising Vespera planned. Just as her margin warnings predicted, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
+        "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Inner Circle operatives never walk blindly into the fatal ambush she feared."
+      ]
+    },
     tiles: null
   },
   week51_finale: {
@@ -4059,6 +4081,12 @@ const STORY_DISPATCHES = {
       "You bar the heavy oak doors of The Cobalt Chicken and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and whispered secrets have led to this moment.",
       "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
     ],
+    deadVariant: {
+      paragraphs: [
+        "You bar the heavy oak doors of The Cobalt Chicken, light a vigil candle beside Vespera's memorial, and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and the covert plans she left behind have led to this moment.",
+        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Inner Circle will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
+      ]
+    },
     tiles: null
   }
 };
@@ -4364,6 +4392,7 @@ const TAVERN_EVENTS = [
     kicker: "WEEKLY ENCOUNTER · COUNTER-ESPIONAGE",
     title: "Loose-Tongued Garrison Informant",
     body: "Vespera flags a shifty traveler lingering near your notice board, copying down the names of your regular patrons.",
+    deadVesperaBody: "One of your Guild scouts—keeping watch the way Vespera trained them—flags a shifty traveler lingering near your notice board, copying down the names of your regular patrons.",
     choices: [
       {
         label: "Buy him rounds until he forgets his notes (-18g → -2 Suspicion)",
@@ -10504,11 +10533,18 @@ function resolveWeek52Coup() {
   const prob = S.endgame.overthrowProb;
   const goldenDawn = !!(S.legendary && S.legendary.vesperaDone);
   const finishWin = (baseTitle, baseDetail) => {
+    const vespDead = !!S.vesperaDead;
     if (goldenDawn) {
       unlockSecretMedal("golden_dawn");
-      triggerCampaignEnd(true, "🌅 GOLDEN DAWN — TRUE LIBERATION!", `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum, the noble houses rallied bloodlessly to rebuild the kingdom!`);
+      const gdLine = vespDead
+        ? `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum in her memory, the noble houses rallied bloodlessly to honor her sacrifice and rebuild the kingdom!`
+        : `${baseDetail} With Vespera's First Cobalt Rose blooming atop the Sanctum, the noble houses rallied bloodlessly to rebuild the kingdom!`;
+      triggerCampaignEnd(true, "🌅 GOLDEN DAWN — TRUE LIBERATION!", gdLine);
     } else {
-      triggerCampaignEnd(true, baseTitle, baseDetail);
+      const winLine = vespDead
+        ? `${baseDetail} At dawn, a single cobalt rose is laid beside Vespera's courtyard statue — her hidden plans saw the realm freed at last.`
+        : baseDetail;
+      triggerCampaignEnd(true, baseTitle, winLine);
     }
   };
   if (!diff.realLifeRules && prob >= 85) {
@@ -13736,14 +13772,26 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
   if (tutId === "society_ready") {
     // 9. Upstairs Secret Society Sanctum with corrected Cobalt Rooster Banner + Proper Sanctum_ChairBacks Layering + Crimson Society Button!
+    const vespDead = !!(typeof S !== "undefined" && S && S.vesperaDead);
     drawDemoCrop(ctx, "Secret_Society_Room", 160, 80, 640, 360);
     const seats = [
-      { k: "Vespera_Botanist", x: 240, y: 158, clk: 6 },
+      ...(vespDead ? [] : [{ k: "Vespera_Botanist", x: 240, y: 158, clk: 6 }]),
       { k: "Knight_Male",      x: 145, y: 168, clk: 4 },
       { k: "Assassin_Female",  x: 335, y: 168, clk: 8 }
     ];
-    seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.08, i === 0));
+    seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.08, !vespDead && i === 0));
     drawDemoCrop(ctx, "Sanctum_Table", 160, 80, 640, 360);
+    if (vespDead) {
+      // Honor Vespera's empty head chair with a warm memorial candle & lavender seal on her plans
+      const glow = ctx.createRadialGradient(240, 152, 2, 240, 152, 26);
+      glow.addColorStop(0, "rgba(210,165,255,0.68)");
+      glow.addColorStop(0.5, "rgba(255,205,110,0.34)");
+      glow.addColorStop(1, "rgba(255,180,80,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(240, 152, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f4ebd4"; ctx.fillRect(238, 152, 4, 8);
+      ctx.fillStyle = "#ffdf6b"; ctx.beginPath(); ctx.arc(240, 150 + Math.sin(t * 9) * 0.7, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
     drawCharacterSprite(ctx, "Professor_Male", 128, 226, 2, "seated", 4, 1.14, false);
     drawCharacterSprite(ctx, "Bard_Female",    352, 226, 10, "seated", 5, 1.14, false);
     drawDemoCrop(ctx, "Sanctum_ChairBacks", 160, 80, 640, 360);
@@ -13990,6 +14038,7 @@ const TUTORIAL_POPUPS = {
     title: "Petal & Thorn — Prepare the Coup",
     caption: "Live Demo: Switch to Upstairs Sanctum [3] to see your sworn Council around the Rose War Table!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must forge an Inner Circle capable of toppling the regime.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Her Guild was always a cover — now you must forge an Inner Circle to finish what she began.",
     steps: [
       "Switch to the crimson <b>Upstairs Sanctum [3]</b> tab or open <b>Society [S]</b> to swear in your Inner Circle.",
       "Train at least <b>5 operatives to Lv.7+</b> and gather <b>Intel</b> for Week 30 &amp; Week 40 Recon strikes.",
@@ -14046,7 +14095,7 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   document.getElementById("tut-kicker").textContent = cfg.kicker;
   document.getElementById("tut-title").textContent = cfg.title;
   document.getElementById("tut-caption").textContent = cfg.caption || "";
-  document.getElementById("tut-body").innerHTML = cfg.body;
+  document.getElementById("tut-body").innerHTML = (S && S.vesperaDead && cfg.deadVesperaBody) ? cfg.deadVesperaBody : cfg.body;
   document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : 1} / ${TUTORIAL_ORDER.length}`;
   document.getElementById("tut-steps").innerHTML = (cfg.steps || []).map((st, i) => `
     <div class="tut-step-card">
@@ -14510,7 +14559,7 @@ function openRandomTavernEvent() {
     <div class="story-kicker">${ev.kicker}</div>
     <h2 class="story-headline" style="border:none;justify-content:center;padding:0;margin:4px 0 4px 0;">${ev.title}</h2>
     <div class="ornament-rule"><span>✦ 🍺 ✦</span></div>
-    <div class="story-prose"><p>${ev.body}</p></div>
+    <div class="story-prose"><p>${(S && S.vesperaDead && ev.deadVesperaBody) ? ev.deadVesperaBody : ev.body}</p></div>
     <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
       ${ev.choices.map((ch, idx) => {
         const ok = !ch.can || ch.can(S);
@@ -14554,10 +14603,11 @@ function renderTraitBadge(t) {
 }
 
 function openStoryDispatch(key, forceReplay = false) {
-  const d = STORY_DISPATCHES[key];
+  const base = STORY_DISPATCHES[key];
   const modal = document.getElementById("modal-story");
   const inner = document.getElementById("story-modal-inner");
-  if (!d || !modal || !inner) return;
+  if (!base || !modal || !inner) return;
+  const d = (S && S.vesperaDead && base.deadVariant) ? Object.assign({}, base, base.deadVariant) : base;
   if (!forceReplay && S && S.seenDispatches && S.seenDispatches[key]) return;
   if (S) {
     if (!S.seenDispatches) S.seenDispatches = {};
@@ -14613,9 +14663,13 @@ function renderOnboardingBanner() {
     }
   } else {
     if (S.phase === "setup" && S.guild.length <= 1 && !S.hiredToday) {
-      stepMsg = `<b>Day 2 Guild Tutorial:</b> Vespera is in the back booth! Open <b>🛡️ Guild [G] → Sunday Recruits</b> to hire your first adventurer, then send Vespera on a <b>📜 Daily Mission</b>.`;
+      stepMsg = S.vesperaDead
+        ? `<b>Day 2 Guild Tutorial:</b> Open <b>🛡️ Guild [G] → Sunday Recruits</b> to hire adventurers to carry forward Vespera's Guild, then dispatch a <b>📜 Daily Mission</b>.`
+        : `<b>Day 2 Guild Tutorial:</b> Vespera is in the back booth! Open <b>🛡️ Guild [G] → Sunday Recruits</b> to hire your first adventurer, then send Vespera on a <b>📜 Daily Mission</b>.`;
     } else if (S.phase === "setup" && S.activeMissions.length === 0) {
-      stepMsg = `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send Vespera or your new recruit foraging for free ingredients & gold, then click <b>Open Tavern</b>!`;
+      stepMsg = S.vesperaDead
+        ? `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send your Guild recruits foraging for free ingredients & gold, then click <b>Open Tavern</b>!`
+        : `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send Vespera or your new recruit foraging for free ingredients & gold, then click <b>Open Tavern</b>!`;
     } else if (S.phase === "setup") {
       stepMsg = `<b>Guild Ready:</b> Operative dispatched! Click <b>🚪 Open Tavern (90s Shift)</b> to open Monday service.`;
     } else {
