@@ -10508,12 +10508,12 @@ function claimNightlyStipend(choice) {
   saveActiveRun();
 }
 
-function getDistrictInfluenceStatus(d, st) {
+function getDistrictInfluenceStatus(d, st, forcePreFinale = false) {
   const s = st || S;
   if (!d || !s) return "fear";
   if (s.phase === "victory" || s.endlessMode) return "free";
-  // During Weeks 51-52 Finale, align district map state directly with live Coup Overthrow Probability!
-  if (typeof isFinaleMode === "function" && isFinaleMode(s)) {
+  // During Weeks 51-52 Finale (after start prob is initialized), align district map state directly with live Coup Overthrow Probability!
+  if (!forcePreFinale && typeof isFinaleMode === "function" && isFinaleMode(s)) {
     const prob = (s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25;
     const thresholds = {
       outskirts:     { ready: 0,  stir: 0  },
@@ -10531,13 +10531,13 @@ function getDistrictInfluenceStatus(d, st) {
   return d.statusFn ? d.statusFn(s) : "fear";
 }
 
-function getKingdomInfluenceSummary(st) {
+function getKingdomInfluenceSummary(st, forcePreFinale = false) {
   const s = st || S;
   const districts = (typeof KINGDOM_DISTRICTS !== "undefined") ? KINGDOM_DISTRICTS : [];
   let readyCnt = 0, stirCnt = 0, fearCnt = 0, freeCnt = 0;
   let mapBonus = 0;
   districts.forEach(d => {
-    const status = getDistrictInfluenceStatus(d, s);
+    const status = getDistrictInfluenceStatus(d, s, forcePreFinale);
     if (status === "free") freeCnt++;
     else if (status === "ready") { readyCnt++; if (d.id !== "citadel") mapBonus += 3; }
     else if (status === "stirring") { stirCnt++; if (d.id !== "citadel") mapBonus += 1; }
@@ -10547,7 +10547,7 @@ function getKingdomInfluenceSummary(st) {
   let coupOdds = 0;
   if (s && (s.phase === "victory" || s.endlessMode)) {
     coupOdds = 100;
-  } else if (s && typeof isFinaleMode === "function" && isFinaleMode(s)) {
+  } else if (!forcePreFinale && s && typeof isFinaleMode === "function" && isFinaleMode(s)) {
     coupOdds = Math.round((s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25);
   } else if (s) {
     // Exact same formula used when Week 51 Coup Finale starts — Map Influence directly drives your starting Coup %!
@@ -10559,11 +10559,12 @@ function getKingdomInfluenceSummary(st) {
       if ((s.suspicion || 0) === 0) p += cleanZero;
       else if ((s.suspicion || 0) <= 4) p += cleanLow;
     }
+    const compRelics = (s.legendary && Array.isArray(s.legendary.completed)) ? s.legendary.completed : [];
     let relicStart = 0;
-    (s.legendary && s.legendary.completed ? s.legendary.completed : []).forEach(artId => {
+    compRelics.forEach(artId => {
       relicStart += (artId === "first_cobalt_rose" ? 10 : 8);
     });
-    if (typeof hasRelic === "function" && hasRelic("cipher_codex") && (s.intel || 0) > 0) {
+    if (compRelics.includes("cipher_codex") && (s.intel || 0) > 0) {
       relicStart += Math.min(10, s.intel * 2);
     }
     const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
@@ -10690,7 +10691,7 @@ function advanceToNextMorning() {
       if (S.legendary && S.legendary.active) S.legendary.active = null;
 
       const diff = getDiff();
-      const infSum = getKingdomInfluenceSummary(S);
+      const infSum = getKingdomInfluenceSummary(S, true);
       const startProb = infSum.coupOdds;
       S.endgame.overthrowProb = startProb;
       S.room = "sanctum";
@@ -10848,7 +10849,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (gold >= cost + 55) { gold -= cost; guild.push(rollHero(pick.id, lv, false)); }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
-    if (tapTier === 1) tryBuy(150, () => { tapTier = 2; });
+    if (tapTier === 1 && tapLv >= 2) tryBuy(150, () => { tapTier = 2; });
     if (!stage && wk >= 2) tryBuy(300, () => { stage = true; });
     if (bsLv === 0 && wk >= 3) tryBuy(400, () => { bsLv = 1; });
     if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 3) lv3Week = wk; if (tapLv === 5) lv5Week = wk; });
