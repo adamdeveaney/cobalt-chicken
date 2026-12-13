@@ -1687,9 +1687,20 @@ function updateServiceShift(rawDt) {
         addFloatText(targetP.x, targetP.y - 60, "🥊 Brawl Auto-Quelled! +15g", "#ffe58f");
         addLog(`🥊 Breaker's Gauntlets instantly silenced a ${isBrawl ? "Rowdy Brawl" : "Pickpocket"} (+15g)!`, "#ffe58f");
       } else {
-        const bx = Math.max(245, Math.min(675, Math.round(targetP.x + (targetP.x < 450 ? 34 : -34))));
-        const by = Math.max(305, Math.min(395, Math.round(targetP.y + 16)));
-        const variant = isBrawl ? (Math.random() < 0.45 ? 0 : (Math.random() < 0.78 ? 1 : 2)) : 2;
+        // Place the brawl on the closest wide-open hardwood floor spot (so fighting patrons never clip through chairs or tables!)
+        const brawlSpots = [
+          { x: 618, y: 374 }, // Wide open hardwood highway east of Table 3
+          { x: 354, y: 392 }, // Open center floor between Table 1 & Table 3
+          { x: 565, y: 408 }, // Open south hardwood floor below Table 3
+          { x: 642, y: 342 }  // Open bar-east lane below S4
+        ];
+        let bestSpot = brawlSpots[0], bestDist = Infinity;
+        for (const sp of brawlSpots) {
+          const d = Math.hypot(sp.x - targetP.x, sp.y - targetP.y);
+          if (d < bestDist) { bestDist = d; bestSpot = sp; }
+        }
+        const bx = bestSpot.x, by = bestSpot.y;
+        const variant = isBrawl ? (Math.random() < 0.72 ? 0 : 1) : 1;
         if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Brawl_Fight_Sheet");
         S.tavernIncident = {
           x: bx, y: by, seatId: targetP.seatId,

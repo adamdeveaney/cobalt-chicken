@@ -3450,7 +3450,7 @@ const ASSET_MANIFEST = {
   Regime_Officer_Female:{ file: "Regime_Officer_Female.png?v=2",fallbacks: ["Regime_Officer_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Male:  { file: "Regime_Soldier_Male.png",  fallbacks: ["Regime_Soldier_Male.jfif"],  keyMode: "flood",  category: "regime", layout: "patron_5x6" },
   Regime_Soldier_Female:{ file: "Regime_Soldier_Female.png",fallbacks: ["Regime_Soldier_Female.jfif"],keyMode: "flood",  category: "regime", layout: "patron_5x6" },
-  Brawl_Fight_Sheet:    { file: "Brawl_Fight_Sheet.png",    fallbacks: [],                             keyMode: "skip",   category: "patron" },
+  Brawl_Fight_Sheet:    { file: "Brawl_Fight_Sheet.png?v=2",fallbacks: [],                             keyMode: "skip",   category: "patron" },
 
   // 5. TAPROOM BACKGROUNDS, MODULAR LAYERS & UPSTAIRS SANCTUM (15 FILES)
   Taproom_Level_1:      { file: "Taproom_Level_1.jfif",     fallbacks: ["Taproom_Level_1.png"],       keyMode: "skip",   category: "bg" },
@@ -8689,9 +8689,20 @@ function updateServiceShift(rawDt) {
         addFloatText(targetP.x, targetP.y - 60, "🥊 Brawl Auto-Quelled! +15g", "#ffe58f");
         addLog(`🥊 Breaker's Gauntlets instantly silenced a ${isBrawl ? "Rowdy Brawl" : "Pickpocket"} (+15g)!`, "#ffe58f");
       } else {
-        const bx = Math.max(245, Math.min(675, Math.round(targetP.x + (targetP.x < 450 ? 34 : -34))));
-        const by = Math.max(305, Math.min(395, Math.round(targetP.y + 16)));
-        const variant = isBrawl ? (Math.random() < 0.45 ? 0 : (Math.random() < 0.78 ? 1 : 2)) : 2;
+        // Place the brawl on the closest wide-open hardwood floor spot (so fighting patrons never clip through chairs or tables!)
+        const brawlSpots = [
+          { x: 618, y: 374 }, // Wide open hardwood highway east of Table 3
+          { x: 354, y: 392 }, // Open center floor between Table 1 & Table 3
+          { x: 565, y: 408 }, // Open south hardwood floor below Table 3
+          { x: 642, y: 342 }  // Open bar-east lane below S4
+        ];
+        let bestSpot = brawlSpots[0], bestDist = Infinity;
+        for (const sp of brawlSpots) {
+          const d = Math.hypot(sp.x - targetP.x, sp.y - targetP.y);
+          if (d < bestDist) { bestDist = d; bestSpot = sp; }
+        }
+        const bx = bestSpot.x, by = bestSpot.y;
+        const variant = isBrawl ? (Math.random() < 0.72 ? 0 : 1) : 1;
         if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Brawl_Fight_Sheet");
         S.tavernIncident = {
           x: bx, y: by, seatId: targetP.seatId,
@@ -11684,31 +11695,32 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Interactive Mid-Shift Rowdy Brawl / Pickpocket: Animated Fighting Sprite Sheet + Ornate Tap-to-Stop Alert Crest!
+  // Interactive Mid-Shift Rowdy Brawl / Pickpocket: 8-Frame Real-Patron Fight Sequence + Ornate Tap-to-Quell Crest!
   if (S && S.phase === "service" && S.tavernIncident) {
     const inc = S.tavernIncident;
     const pulse = 0.78 + 0.22 * Math.sin(now * 10);
     const frac = Math.max(0, inc.timer / inc.maxTimer);
     if (typeof ensureAssetLoaded === "function") ensureAssetLoaded("Brawl_Fight_Sheet");
     const brawlImg = LOADED_ASSETS.Brawl_Fight_Sheet;
-    const shakeX = Math.sin(now * 26) * 2.2;
-    const shakeY = Math.abs(Math.cos(now * 16)) * -1.8;
+    const frame8 = Math.floor(now * 5.2) % 8;
+    const isImpact = (frame8 === 2 || frame8 === 5 || frame8 === 6);
 
     ctx.save();
-    // 1. Animated HD-2D Brawling Patrons Sprite Sheet (3 variants x 4 crisp frames!)
-    // Ground dust shadow under scuffling fighters
-    ctx.fillStyle = "rgba(18, 8, 4, 0.44)";
+    // 1. Grounded isometric shadow beneath the two brawling patrons
+    ctx.fillStyle = "rgba(18, 8, 4, 0.40)";
     ctx.beginPath();
-    ctx.ellipse(inc.x, inc.y + 2, 46, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(inc.x - 20, inc.y + 1, 18, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(inc.x + 20, inc.y + 1, 18, 6, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (!SPRITE_RENDER_CFG.reducedEffects) {
-      for (let d = 0; d < 4; d++) {
-        const ph = (now * 1.9 + d * 0.25) % 1;
-        const dx = inc.x + Math.cos(d * 1.7 + now * 4) * (24 + ph * 18);
-        const dy = inc.y - 4 - ph * 16;
-        ctx.fillStyle = `rgba(226, 202, 165, ${((1 - ph) * 0.42).toFixed(3)})`;
+    // Subtle floor scuff sparks on punch/grapple frames
+    if (isImpact && !SPRITE_RENDER_CFG.reducedEffects) {
+      for (let d = 0; d < 3; d++) {
+        const ph = (now * 3.0 + d * 0.33) % 1;
+        const dx = inc.x + (d - 1) * 16 + Math.sin(now * 8 + d) * 4;
+        const dy = inc.y - 2 - ph * 10;
+        ctx.fillStyle = `rgba(232, 210, 174, ${((1 - ph) * 0.34).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(dx, dy, 4 + ph * 6, 0, Math.PI * 2);
+        ctx.arc(dx, dy, 2.2 + ph * 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -11716,17 +11728,18 @@ function drawTaproomScene(ctx, dt) {
       const bw = brawlImg.width || brawlImg.naturalWidth;
       const bh = brawlImg.height || brawlImg.naturalHeight;
       const cw = bw / 4;
-      const ch = bh / 3;
-      const row = (typeof inc.variant === "number" ? inc.variant : (inc.kind === "pickpocket" ? 2 : 0)) % 3;
-      const col = Math.floor(now * 6.5) % 4;
-      const dh = 98;
+      const ch = bh / 4;
+      const pairIdx = (typeof inc.variant === "number" ? inc.variant : (inc.kind === "pickpocket" ? 1 : 0)) % 2;
+      const row = pairIdx * 2 + Math.floor(frame8 / 4);
+      const col = frame8 % 4;
+      const dh = 96;
       const dw = dh * (cw / ch);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(
         brawlImg,
         col * cw + 1, row * ch + 1, cw - 2, ch - 2,
-        Math.round(inc.x - dw / 2 + shakeX), Math.round(inc.y - dh + 6 + shakeY),
+        Math.round(inc.x - dw / 2), Math.round(inc.y - dh + 6),
         Math.round(dw), Math.round(dh)
       );
     }
